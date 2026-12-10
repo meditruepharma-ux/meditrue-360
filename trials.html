@@ -92,7 +92,7 @@
       color: #e0f2fe;
       font-size: 11px;
       font-weight: 700;
-      padding: 5.5px 10px;
+      padding: 5.5px 11px;
       border-radius: 99px;
       cursor: pointer;
       white-space: nowrap;
@@ -252,29 +252,19 @@
     .cbtn-save.saved { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .cbtn-wa { background: var(--whatsapp); color: #fff; border-color: var(--whatsapp); }
     .pager-box {
-      background: #ffffff;
-      border: 1.5px solid #bae6fd;
-      border-radius: 14px;
-      padding: 13px;
-      text-align: center;
       margin-top: 6px;
-    }
-    .pager-info {
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 8px;
     }
     .load-more-btn {
       width: 100%;
-      padding: 12px;
-      border-radius: 11px;
+      padding: 12.5px;
+      border-radius: 12px;
       border: none;
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 750;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(8, 47, 82, 0.16);
     }
     .load-more-btn:disabled {
       opacity: 0.6;
@@ -359,7 +349,7 @@
 
   <div class="status-bar">
     <span id="statusText">Loading live OB/GYN &amp; IVF evidence...</span>
-    <span id="countText"></span>
+    <span id="streamLabelText"></span>
   </div>
 
   <div id="resultsList">
@@ -367,8 +357,7 @@
   </div>
 
   <div class="pager-box" id="pagerBox" style="display:none;">
-    <div class="pager-info" id="pagerInfo"></div>
-    <button type="button" class="load-more-btn" id="loadMoreBtn" onclick="loadNextPage()">Load Next Page (+More Trials &amp; Studies)</button>
+    <button type="button" class="load-more-btn" id="loadMoreBtn" onclick="loadNextPage()">Load More Studies &amp; Trials</button>
   </div>
 </div>
 
@@ -413,7 +402,6 @@
   let allResults = [];
   let seenUids = new Set();
   let savedTrials = JSON.parse(localStorage.getItem(SAVED_CME_KEY) || '[]');
-  let streamTotals = { ongoing: 0, future: 0, epmc: 0, openalex: 0 };
   let pageCursors = {
     epmcCursor: '*',
     epmcHasMore: true,
@@ -440,12 +428,6 @@
     const norm = startStr.length === 4 ? `${startStr}-01-01` : (startStr.length === 7 ? `${startStr}-01` : startStr.slice(0, 10));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(norm)) return false;
     return norm >= tomorrow;
-  }
-
-  function fmtNum(n) {
-    if (!n || n <= 0) return '0';
-    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-    return String(n);
   }
 
   function fetchWithTimeout(url, ms) {
@@ -537,7 +519,6 @@
       if (found) savedTrials.unshift(found);
     }
     localStorage.setItem(SAVED_CME_KEY, JSON.stringify(savedTrials));
-    updatePillLabels();
     renderResults();
   }
 
@@ -554,16 +535,7 @@
     btn.textContent = expanded ? 'Compact Strip ▴' : 'All 12 Briefings ▾';
   }
 
-  function updatePillLabels() {
-    const scoped = allResults.filter(isObgynRelevant);
-    const loadedCounts = {
-      ALL: scoped.length,
-      ongoing: scoped.filter(x => x.statusGroup === 'ongoing').length,
-      future: scoped.filter(x => x.statusGroup === 'future').length,
-      epmc: scoped.filter(x => x.sourceKey === 'epmc').length,
-      openalex: scoped.filter(x => x.sourceKey === 'openalex').length,
-      saved: savedTrials.length
-    };
+  function syncPillStates() {
     const baseLabels = {
       ALL: 'All',
       ongoing: 'Ongoing',
@@ -575,14 +547,13 @@
     document.querySelectorAll('.src-pill').forEach(el => {
       const v = el.dataset.view;
       el.classList.toggle('active', v === activeView);
-      const cnt = loadedCounts[v];
-      el.textContent = cnt > 0 ? `${baseLabels[v]} (${fmtNum(cnt)})` : baseLabels[v];
+      el.textContent = baseLabels[v];
     });
   }
 
   function quickStream(view) {
     activeView = view;
-    updatePillLabels();
+    syncPillStates();
     if (view === 'saved') {
       document.getElementById('statusText').textContent = 'Offline Saved CME Shelf';
       renderResults();
@@ -599,7 +570,10 @@
     const t = TOPICS[idx];
     if (!t) return;
     activeTopicObj = t;
-    if (activeView === 'saved') activeView = 'ALL';
+    if (activeView === 'saved') {
+      activeView = 'ALL';
+      syncPillStates();
+    }
     document.getElementById('qInput').value = t.ct;
     renderChips();
     executeSearch(t.pub, t.ct, t.label, false);
@@ -607,7 +581,10 @@
 
   function runManualSearch() {
     const typed = document.getElementById('qInput').value.trim();
-    if (activeView === 'saved') activeView = 'ALL';
+    if (activeView === 'saved') {
+      activeView = 'ALL';
+      syncPillStates();
+    }
     if (!typed) {
       activeTopicObj = null;
       renderChips();
@@ -625,7 +602,6 @@
     document.getElementById('btnRct').classList.toggle('active', filters.rct);
     document.getElementById('btnIndia').classList.toggle('active', filters.india);
     if (key === 'obgyn' && allResults.length) {
-      updatePillLabels();
       renderResults();
       return;
     }
@@ -697,7 +673,7 @@
     });
     const nextCursor = data.nextCursorMark || '';
     const hasMore = Boolean(nextCursor && nextCursor !== cursor && items.length >= PAGE_SIZE);
-    return { items, total: Number(data.hitCount || items.length), nextCursor, hasMore };
+    return { items, nextCursor, hasMore };
   }
 
   async function fetchOpenAlex(q, pageNum) {
@@ -742,12 +718,12 @@
         };
       });
     const total = Number((data.meta && data.meta.count) || items.length);
-    return { items, total, hasMore: items.length >= PAGE_SIZE && (pageNum * PAGE_SIZE) < total };
+    return { items, hasMore: items.length >= PAGE_SIZE && (pageNum * PAGE_SIZE) < total };
   }
 
   async function fetchClinicalTrialsByStatus(q, statusList, group, token) {
     const tomorrowIso = getTomorrowIso();
-    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&countTotal=true&pageSize=${PAGE_SIZE}`;
+    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}`;
     if (group === 'future') {
       url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
     }
@@ -815,13 +791,12 @@
       };
     });
 
-    // Strict client-side date guardrail: Future tab ONLY shows trials starting strictly after today
     const items = group === 'future'
       ? mapped.filter(it => isStrictlyFutureStart(it.startDt)).sort((a, b) => a.startDt.localeCompare(b.startDt))
       : mapped;
 
     const nextToken = data.nextPageToken || '';
-    return { items, total: Number(data.totalCount || items.length), nextToken, hasMore: Boolean(nextToken) };
+    return { items, nextToken, hasMore: Boolean(nextToken) };
   }
 
   function appendUniqueItems(newItems) {
@@ -832,7 +807,6 @@
         allResults.push(it);
       }
     });
-    updatePillLabels();
     renderResults();
   }
 
@@ -844,9 +818,8 @@
       document.getElementById('statusText').textContent = `Live: ${label}`;
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Load Next Page (+More Trials & Studies)';
+        btn.textContent = 'Load More Studies & Trials';
       }
-      updatePillLabels();
       renderResults();
     }
   }
@@ -867,7 +840,6 @@
     if (!isLoadMore) {
       allResults = [];
       seenUids = new Set();
-      streamTotals = { ongoing: 0, future: 0, epmc: 0, openalex: 0 };
       pageCursors = {
         epmcCursor: '*',
         epmcHasMore: true,
@@ -879,13 +851,11 @@
         futureHasMore: true
       };
       pagerBox.style.display = 'none';
-      updatePillLabels();
       statusEl.textContent = `Fetching ${label}...`;
-      document.getElementById('countText').textContent = '';
-      listEl.innerHTML = `<div class="empty-state">Loading OB/GYN published studies, ongoing trials &amp; upcoming future protocols...</div>`;
+      listEl.innerHTML = `<div class="empty-state">Loading OB/GYN published studies, ongoing trials &amp; upcoming protocols...</div>`;
     } else {
       moreBtn.disabled = true;
-      moreBtn.textContent = 'Loading Next Page...';
+      moreBtn.textContent = 'Loading More...';
       statusEl.textContent = `Loading more ${label}...`;
     }
 
@@ -897,7 +867,7 @@
     pendingStreams = (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runEpmc ? 1 : 0) + (runOa ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
-      moreBtn.textContent = 'All Available Pages Loaded';
+      moreBtn.textContent = 'Load More Studies & Trials';
       renderResults();
       return;
     }
@@ -906,7 +876,6 @@
       fetchClinicalTrialsByStatus(ctQ, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', pageCursors.ongoingToken)
         .then(res => {
           if (epoch !== searchEpoch) return;
-          streamTotals.ongoing = res.total;
           pageCursors.ongoingToken = res.nextToken;
           pageCursors.ongoingHasMore = res.hasMore;
           appendUniqueItems(res.items);
@@ -919,7 +888,6 @@
       fetchClinicalTrialsByStatus(ctQ, 'NOT_YET_RECRUITING', 'future', pageCursors.futureToken)
         .then(res => {
           if (epoch !== searchEpoch) return;
-          streamTotals.future = res.total;
           pageCursors.futureToken = res.nextToken;
           pageCursors.futureHasMore = res.hasMore;
           appendUniqueItems(res.items);
@@ -932,7 +900,6 @@
       fetchEuropePMC(pubQ, pageCursors.epmcCursor)
         .then(res => {
           if (epoch !== searchEpoch) return;
-          streamTotals.epmc = res.total;
           pageCursors.epmcCursor = res.nextCursor;
           pageCursors.epmcHasMore = res.hasMore;
           appendUniqueItems(res.items);
@@ -945,7 +912,6 @@
       fetchOpenAlex(oaQ, pageCursors.oaPage)
         .then(res => {
           if (epoch !== searchEpoch) return;
-          streamTotals.openalex = res.total;
           pageCursors.oaPage += 1;
           pageCursors.oaHasMore = res.hasMore;
           appendUniqueItems(res.items);
@@ -957,40 +923,39 @@
 
   function renderResults() {
     const listEl = document.getElementById('resultsList');
-    const countEl = document.getElementById('countText');
+    const streamLabelEl = document.getElementById('streamLabelText');
     const pagerBox = document.getElementById('pagerBox');
-    const pagerInfo = document.getElementById('pagerInfo');
     const moreBtn = document.getElementById('loadMoreBtn');
 
     let visible = activeView === 'saved' ? [...savedTrials] : allResults.filter(isObgynRelevant);
-    let totalInStream = streamTotals.ongoing + streamTotals.future + streamTotals.epmc + streamTotals.openalex;
     let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
+
+    const viewNames = {
+      ALL: 'All Evidence',
+      ongoing: 'Ongoing Trials',
+      future: 'Upcoming Trials',
+      epmc: 'PubMed / PMC',
+      openalex: 'OpenAlex',
+      saved: 'Saved CME'
+    };
+    streamLabelEl.textContent = viewNames[activeView] || '';
 
     if (activeView === 'ongoing') {
       visible = visible.filter(x => x.statusGroup === 'ongoing');
-      totalInStream = streamTotals.ongoing;
       hasMoreInStream = pageCursors.ongoingHasMore;
     } else if (activeView === 'future') {
       visible = visible.filter(x => x.statusGroup === 'future');
-      totalInStream = streamTotals.future;
       hasMoreInStream = pageCursors.futureHasMore;
     } else if (activeView === 'epmc') {
       visible = visible.filter(x => x.sourceKey === 'epmc');
-      totalInStream = streamTotals.epmc;
       hasMoreInStream = pageCursors.epmcHasMore;
     } else if (activeView === 'openalex') {
       visible = visible.filter(x => x.sourceKey === 'openalex');
-      totalInStream = streamTotals.openalex;
       hasMoreInStream = pageCursors.oaHasMore;
     }
 
-    countEl.textContent = activeView === 'saved'
-      ? `${visible.length} saved CME`
-      : (totalInStream > 0 ? `Loaded ${visible.length} of ${totalInStream.toLocaleString('en-IN')}` : `${visible.length} records`);
-
-    if (activeView !== 'saved' && visible.length > 0 && (hasMoreInStream || totalInStream > visible.length)) {
+    if (activeView !== 'saved' && visible.length > 0 && hasMoreInStream) {
       pagerBox.style.display = 'block';
-      pagerInfo.textContent = `Showing ${visible.length} OB/GYN records${totalInStream > visible.length ? ' out of ' + totalInStream.toLocaleString('en-IN') + ' total in registries' : ''}`;
       moreBtn.style.display = 'block';
     } else {
       pagerBox.style.display = 'none';
@@ -1000,7 +965,7 @@
       if (pendingStreams > 0 && activeView !== 'saved') return;
       listEl.innerHTML = activeView === 'saved'
         ? `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`
-        : `<div class="empty-state">No upcoming records found in this stream for the active filter. Tap <strong>All</strong> above or broaden your search.</div>`;
+        : `<div class="empty-state">No records found in this stream for the active filter. Tap <strong>All</strong> above or broaden your search.</div>`;
       return;
     }
 
