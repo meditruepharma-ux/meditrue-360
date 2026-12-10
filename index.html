@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#082f52" />
-  <title>Meditrue 360 | Choose Your Clinical Workspace</title>
+  <title>Meditrue 360 | Physician Clinical &amp; Practice Suite</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -23,12 +23,12 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 24px 18px 30px;
+      padding: 22px 18px 28px;
       border-bottom-left-radius: 24px;
       border-bottom-right-radius: 24px;
       box-shadow: 0 4px 18px rgba(8, 47, 82, 0.22);
@@ -45,13 +45,29 @@
       color: #bae6fd;
       margin-bottom: 4px;
     }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
     header h1 {
       font-size: 27px;
       font-weight: 800;
-      margin-bottom: 6px;
     }
     header h1 span {
       color: #5eead4;
+    }
+    .pill-360 {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
     }
     header p {
       font-size: 13.5px;
@@ -62,19 +78,137 @@
       margin: -16px auto 0;
       padding: 0 14px;
     }
-    .select-label {
-      background: #fff;
+    .panel-card {
+      background: var(--card);
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 11.5px;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+    .lock-badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      font-size: 10.5px;
       font-weight: 800;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--primary-dark);
-      text-align: center;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .panel-card h2 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .sub-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .dev-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .dev-box span { color: var(--muted); font-weight: 600; }
+    .dev-box strong { color: var(--primary-dark); font-size: 14.5px; letter-spacing: 0.5px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 16px 0;
+    }
+    .unlock-row {
+      display: flex;
+      gap: 8px;
+    }
+    .unlock-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    .unlock-row button {
+      width: auto;
+      padding: 0 18px;
+    }
+    .err-msg {
+      color: #dc2626;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 8px;
+      display: none;
+    }
+    /* Unlocked Suite View */
+    .verified-bar {
+      background: #fff;
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .verified-bar strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .verified-bar span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .verified-tag {
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
     }
     .option-card {
       display: block;
@@ -95,25 +229,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .opt-num {
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
       padding: 4px 10px;
       border-radius: 99px;
     }
     .num-1 { background: #ccfbf1; color: #0f766e; }
     .num-2 { background: #dbeafe; color: #1d4ed8; }
-    .opt-icon {
-      font-size: 24px;
-    }
     .opt-title {
       font-size: 18.5px;
       font-weight: 800;
-      color: var(--text);
       margin-bottom: 5px;
     }
     .opt-desc {
@@ -148,34 +278,18 @@
     }
     .go-1 { background: var(--accent); }
     .go-2 { background: var(--primary); }
-    .share-box {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 16px;
-      text-align: center;
-    }
-    .share-box p {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-    }
-    .sbtn {
-      flex: 1;
-      padding: 10px;
+    .key-out {
+      background: #f0fdfa;
+      border: 1.5px dashed var(--accent);
       border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
+      padding: 12px;
+      margin-top: 12px;
+      word-break: break-all;
+      font-family: monospace;
+      font-size: 12.5px;
+      color: var(--primary-dark);
+      display: none;
     }
-    .sbtn-wa { background: var(--whatsapp); color: #fff; }
-    .sbtn-cp { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
     footer {
       text-align: center;
       font-size: 11.5px;
@@ -190,106 +304,299 @@
 <header>
   <div class="header-inner">
     <div class="company-tag">Meditrue Pharmaceuticals</div>
-    <h1>Meditrue <span>360</span></h1>
-    <p>Select your clinical workspace below. Both tools open immediately with zero login fees.</p>
+    <div class="brand-row">
+      <h1>Meditrue <span>360</span></h1>
+      <span class="pill-360">Unified Physician Suite</span>
+    </div>
+    <p>One single approval unlocks both your Live OB/GYN &amp; IVF Clinical Trials Desk and your Paperless Clinic &amp; ANC Manager.</p>
   </div>
 </header>
 
 <div class="container">
-  <div class="select-label">Tap an Option Below to Launch</div>
 
-  <!-- OPTION 1: CLINICAL TRIALS & EVIDENCE -->
-  <a class="option-card" href="https://meditruepharma-ux.github.io/evidence-library/">
-    <div class="opt-top">
-      <span class="opt-num num-1">Option 1 • Research &amp; Trials</span>
-      <span class="opt-icon">🔬</span>
-    </div>
-    <div class="opt-title">OB/GYN &amp; IVF Clinical Trials Desk</div>
-    <div class="opt-desc">Instant 1-tap OPD clinical briefings across PubMed, PMC, OpenAlex &amp; ClinicalTrials.gov with full open-access papers, India cohort filter, and CME slide citations.</div>
-    <div class="pills">
-      <span class="pill">Live RCTs &amp; Meta-Analyses</span>
-      <span class="pill">Full Papers In-App</span>
-      <span class="pill">Trial Comparison</span>
-      <span class="pill">CME Citations</span>
-    </div>
-    <div class="go-btn go-1">
-      <span>Open Clinical Trials &amp; Evidence</span>
-      <span>→</span>
-    </div>
-  </a>
+  <!-- VIEW 1: SINGLE ONE-TIME APPROVAL GATE -->
+  <div id="gateView" class="panel-card" style="display:none;">
+    <span class="lock-badge">Single One-Time Activation • Unlocks Both Tools</span>
+    <h2>Doctor Suite Registration</h2>
+    <p class="sub-note">Apply once below to unlock both the Clinical Trials Desk and the OB/GYN Clinic &amp; ANC Manager on this device.</p>
 
-  <!-- OPTION 2: CLINIC & ANC MANAGER -->
-  <a class="option-card" href="https://drclinicmanager.netlify.app">
-    <div class="opt-top">
-      <span class="opt-num num-2">Option 2 • OPD Practice</span>
-      <span class="opt-icon">🩺</span>
+    <div class="dev-box">
+      <span>Your Device Request ID:</span>
+      <strong id="devIdDisplay">DEV-000000</strong>
     </div>
-    <div class="opt-title">OB/GYN Clinic &amp; ANC Manager</div>
-    <div class="opt-desc">Paperless digital ANC cards, trimester visit schedules, and streamlined daily OPD patient management for gynecology and fertility clinics.</div>
-    <div class="pills">
-      <span class="pill">Paperless ANC Cards</span>
-      <span class="pill">Trimester Tracking</span>
-      <span class="pill">Clinic Workflow</span>
-    </div>
-    <div class="go-btn go-2">
-      <span>Open Clinic &amp; ANC Manager</span>
-      <span>→</span>
-    </div>
-  </a>
 
-  <div class="share-box">
-    <p>Share this single <strong>Meditrue 360</strong> link with doctors or tap Chrome Menu (⋮) → <strong>Add to Home screen</strong>.</p>
-    <div class="btn-row">
-      <button class="sbtn sbtn-wa" onclick="shareSuite()">Share on WhatsApp</button>
-      <button class="sbtn sbtn-cp" id="copyBtn" onclick="copySuite()">Copy Master Link</button>
+    <label for="docName">Doctor Name &amp; Qualifications *</label>
+    <input type="text" id="docName" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+
+    <label for="clinicName">Clinic / Hospital Name *</label>
+    <input type="text" id="clinicName" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+
+    <label for="regArea">MMC Reg. No. &amp; Area *</label>
+    <input type="text" id="regArea" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+
+    <button type="button" class="btn btn-wa" onclick="requestSingleApproval()">
+      Step 1: Request 1-Time Approval on WhatsApp
+    </button>
+
+    <div class="divider"></div>
+
+    <label for="keyInput">Step 2: Paste Received Activation Key</label>
+    <div class="unlock-row">
+      <input type="text" id="keyInput" placeholder="Paste M360-... key from WhatsApp" />
+      <button type="button" class="btn btn-accent" onclick="verifyAndUnlock()">Unlock Both</button>
     </div>
+    <div class="err-msg" id="errMsg">Invalid key or wrong device ID. Please paste the exact key generated for this device.</div>
   </div>
+
+  <!-- VIEW 2: UNLOCKED 2-OPTION WORKSPACE -->
+  <div id="suiteView" style="display:none;">
+    <div class="verified-bar">
+      <div>
+        <strong id="hdrClinic">Clinic Name</strong>
+        <span id="hdrDoctor">Doctor Name • Reg No.</span>
+      </div>
+      <span class="verified-tag">✓ SUITE UNLOCKED</span>
+    </div>
+
+    <!-- OPTION 1 -->
+    <a class="option-card" href="./trials.html">
+      <div class="opt-top">
+        <span class="opt-num num-1">Option 1 • Live Evidence &amp; Trials</span>
+        <span style="font-size:23px;">🔬</span>
+      </div>
+      <div class="opt-title">OB/GYN &amp; IVF Clinical Trials Desk</div>
+      <div class="opt-desc">Zero-search 1-tap OPD clinical briefings across PubMed, PMC, OpenAlex &amp; ClinicalTrials.gov with Level-1 RCT filters, India cohort toggle, and CME slide citations.</div>
+      <div class="pills">
+        <span class="pill">12 OPD Briefings</span>
+        <span class="pill">Full Papers In-App</span>
+        <span class="pill">Side-by-Side Matrix</span>
+        <span class="pill">CME Citations</span>
+      </div>
+      <div class="go-btn go-1">
+        <span>Open Clinical Trials &amp; Evidence</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- OPTION 2 -->
+    <a class="option-card" href="./clinic.html">
+      <div class="opt-top">
+        <span class="opt-num num-2">Option 2 • OPD &amp; Antenatal Care</span>
+        <span style="font-size:23px;">🩺</span>
+      </div>
+      <div class="opt-title">OB/GYN Clinic &amp; ANC Manager</div>
+      <div class="opt-desc">Paperless digital ANC cards with your locked clinic letterhead, automatic EDD &amp; gestational age calculator, trimester milestones, and WhatsApp summaries.</div>
+      <div class="pills">
+        <span class="pill">Paperless ANC Cards</span>
+        <span class="pill">Auto EDD &amp; Weeks</span>
+        <span class="pill">Trimester Checklist</span>
+        <span class="pill">WhatsApp Rx Summary</span>
+      </div>
+      <div class="go-btn go-2">
+        <span>Open Clinic &amp; ANC Manager</span>
+        <span>→</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- VIEW 3: BUILT-IN ADMIN KEY GENERATOR (?admin=1) -->
+  <div id="adminView" class="panel-card" style="display:none;">
+    <span class="lock-badge">Meditrue 360 • Admin Key Generator</span>
+    <h2>Approve Doctor &amp; Generate Single Key</h2>
+    <p class="sub-note">Enter the doctor's details from their WhatsApp request. One key unlocks both Option 1 and Option 2 on their phone.</p>
+
+    <label for="admDev">Doctor's Device Request ID *</label>
+    <input type="text" id="admDev" placeholder="e.g., DEV-630209" />
+
+    <label for="admDoc">Doctor Name &amp; Qualifications *</label>
+    <input type="text" id="admDoc" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+
+    <label for="admClinic">Clinic / Hospital Name *</label>
+    <input type="text" id="admClinic" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+
+    <label for="admReg">MMC Reg. No. &amp; Area *</label>
+    <input type="text" id="admReg" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+
+    <button type="button" class="btn btn-primary" onclick="generateDoctorKey()">Generate Unified Activation Key</button>
+
+    <div class="key-out" id="generatedKeyBox"></div>
+
+    <div id="adminShareBtns" style="display:none; margin-top:10px; display:none; gap:8px;">
+      <button type="button" class="btn btn-wa" onclick="sendKeyWhatsApp()">Send Key on WhatsApp</button>
+      <button type="button" class="btn btn-accent" style="margin-top:8px;" onclick="copyAdminKey()">Copy Key</button>
+    </div>
+
+    <div class="divider"></div>
+    <a href="./index.html" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Doctor Portal</a>
+  </div>
+
 </div>
 
 <footer>
-  Meditrue 360 • Complimentary Physician Suite by Meditrue Pharmaceuticals
+  Meditrue 360 • All-in-One Physician Ecosystem by Meditrue Pharmaceuticals
 </footer>
 
 <script>
-  function shareSuite() {
-    const url = 'https://meditruepharma-ux.github.io/meditrue-360/';
-    const text = [
-      `*Meditrue 360 — Physician Digital Suite*`,
-      `_By Meditrue Pharmaceuticals_`,
-      ``,
-      `Choose your workspace under one link:`,
-      `• *Option 1:* OB/GYN & IVF Clinical Trials & Evidence Desk`,
-      `• *Option 2:* OB/GYN Clinic & ANC Manager`,
-      ``,
-      `Open Link: ${url}`
-    ].join('\n');
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  const LICENSE_KEY = 'm360_license_v1';
+  const DEV_STORAGE_KEY = 'm360_dev_id';
+  const SALT = 'MEDITRUE360_2026_LOCK';
+
+  function getDeviceId() {
+    let id = localStorage.getItem(DEV_STORAGE_KEY);
+    if (!id || !/^DEV-\d{6}$/.test(id)) {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      id = 'DEV-' + rand;
+      localStorage.setItem(DEV_STORAGE_KEY, id);
+    }
+    return id;
   }
 
-  function copySuite() {
-    const url = 'https://meditruepharma-ux.github.io/meditrue-360/';
-    const btn = document.getElementById('copyBtn');
-    const done = () => {
-      btn.textContent = '✓ Link Copied!';
-      setTimeout(() => { btn.textContent = 'Copy Master Link'; }, 2200);
+  function computeSig(str) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 = ((h2 << 5) + h2) ^ c;
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase().slice(0, 12);
+  }
+
+  function toB64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  function fromB64(b64) {
+    return decodeURIComponent(escape(atob(b64)));
+  }
+
+  function buildKey(devId, docName, clinicName, regArea) {
+    const cleanDev = devId.trim().toUpperCase();
+    const payload = {
+      d: cleanDev,
+      n: docName.trim(),
+      c: clinicName.trim(),
+      r: regArea.trim()
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
-    } else {
-      fallbackCopy(url, done);
+    const rawSignStr = `${payload.d}|${payload.n}|${payload.c}|${payload.r}|${SALT}`;
+    const sig = computeSig(rawSignStr);
+    return `M360-${toB64(JSON.stringify(payload))}-${sig}`;
+  }
+
+  function parseAndVerifyKey(keyStr, expectedDevId) {
+    try {
+      const trimmed = keyStr.trim();
+      if (!trimmed.startsWith('M360-')) return null;
+      const lastDash = trimmed.lastIndexOf('-');
+      if (lastDash <= 5) return null;
+      const b64Part = trimmed.slice(5, lastDash);
+      const sigPart = trimmed.slice(lastDash + 1).toUpperCase();
+      const payload = JSON.parse(fromB64(b64Part));
+      if (!payload || !payload.d || !payload.n || !payload.c) return null;
+      if (payload.d.toUpperCase() !== expectedDevId.toUpperCase()) return null;
+      const expectedSig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r || ''}|${SALT}`);
+      if (sigPart !== expectedSig) return null;
+      return payload;
+    } catch (e) {
+      return null;
     }
   }
 
-  function fallbackCopy(text, done) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(ta);
-    done();
+  const devId = getDeviceId();
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get('admin') === '1') {
+    document.getElementById('adminView').style.display = 'block';
+    document.getElementById('admDev').value = devId;
+  } else {
+    const savedLic = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
+    if (savedLic && savedLic.d === devId && savedLic.n && savedLic.c) {
+      showUnlockedSuite(savedLic);
+    } else {
+      document.getElementById('devIdDisplay').textContent = devId;
+      document.getElementById('gateView').style.display = 'block';
+    }
+  }
+
+  function showUnlockedSuite(lic) {
+    document.getElementById('gateView').style.display = 'none';
+    document.getElementById('suiteView').style.display = 'block';
+    document.getElementById('hdrClinic').textContent = lic.c;
+    document.getElementById('hdrDoctor').textContent = `${lic.n}${lic.r ? ' • ' + lic.r : ''}`;
+  }
+
+  function requestSingleApproval() {
+    const doc = document.getElementById('docName').value.trim();
+    const clinic = document.getElementById('clinicName').value.trim();
+    const reg = document.getElementById('regArea').value.trim();
+    if (!doc || !clinic || !reg) {
+      alert('Please fill in Doctor Name, Clinic Name, and MMC Reg. No. & Area first.');
+      return;
+    }
+    const msg = [
+      `*Meditrue 360 Suite — 1-Time Approval Request*`,
+      ``,
+      `*Device ID:* ${devId}`,
+      `*Doctor:* ${doc}`,
+      `*Clinic:* ${clinic}`,
+      `*MMC Reg & Area:* ${reg}`,
+      ``,
+      `Please send my single Activation Key to unlock both Clinical Trials Desk & Clinic Manager.`
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function verifyAndUnlock() {
+    const keyVal = document.getElementById('keyInput').value.trim();
+    const errEl = document.getElementById('errMsg');
+    const verified = parseAndVerifyKey(keyVal, devId);
+    if (!verified) {
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    localStorage.setItem(LICENSE_KEY, JSON.stringify(verified));
+    showUnlockedSuite(verified);
+  }
+
+  let lastGeneratedKey = '';
+  let lastGeneratedDoc = '';
+
+  function generateDoctorKey() {
+    const d = document.getElementById('admDev').value.trim();
+    const n = document.getElementById('admDoc').value.trim();
+    const c = document.getElementById('admClinic').value.trim();
+    const r = document.getElementById('admReg').value.trim();
+    if (!d || !n || !c) {
+      alert('Please enter Device ID, Doctor Name, and Clinic Name.');
+      return;
+    }
+    lastGeneratedKey = buildKey(d, n, c, r);
+    lastGeneratedDoc = n;
+    const box = document.getElementById('generatedKeyBox');
+    box.textContent = lastGeneratedKey;
+    box.style.display = 'block';
+    document.getElementById('adminShareBtns').style.display = 'block';
+  }
+
+  function sendKeyWhatsApp() {
+    if (!lastGeneratedKey) return;
+    const msg = [
+      `*Meditrue 360 — Approved Activation Key*`,
+      `For: *${lastGeneratedDoc}*`,
+      ``,
+      `Paste this single key at https://meditruepharma-ux.github.io/meditrue-360/ to unlock both Clinical Trials & Clinic Manager:`,
+      ``,
+      lastGeneratedKey
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function copyAdminKey() {
+    if (!lastGeneratedKey) return;
+    navigator.clipboard?.writeText(lastGeneratedKey);
+    alert('Activation Key copied!');
   }
 </script>
 </body>
