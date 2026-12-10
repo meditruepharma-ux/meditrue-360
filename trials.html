@@ -429,6 +429,19 @@
 
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  function getTomorrowIso() {
+    const d = new Date(Date.now() + 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function isStrictlyFutureStart(startStr) {
+    if (!startStr || startStr === 'Not listed') return false;
+    const tomorrow = getTomorrowIso();
+    const norm = startStr.length === 4 ? `${startStr}-01-01` : (startStr.length === 7 ? `${startStr}-01` : startStr.slice(0, 10));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(norm)) return false;
+    return norm >= tomorrow;
+  }
+
   function fmtNum(n) {
     if (!n || n <= 0) return '0';
     if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
@@ -692,8 +705,9 @@
     const res = await fetchWithTimeout(url, 8000);
     if (!res.ok) throw new Error('OpenAlex failed');
     const data = await res.json();
+    const currentYr = new Date().getFullYear();
     const items = (data.results || [])
-      .filter(w => !w.publication_year || w.publication_year <= 2026)
+      .filter(w => !w.publication_year || w.publication_year <= currentYr)
       .map(w => {
         const year = w.publication_year ? String(w.publication_year) : '';
         const jName = (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || 'OpenAlex Medicine';
@@ -732,12 +746,16 @@
   }
 
   async function fetchClinicalTrialsByStatus(q, statusList, group, token) {
+    const tomorrowIso = getTomorrowIso();
     let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&countTotal=true&pageSize=${PAGE_SIZE}`;
+    if (group === 'future') {
+      url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
+    }
     if (token) url += `&pageToken=${encodeURIComponent(token)}`;
     const res = await fetchWithTimeout(url, 8000);
     if (!res.ok) throw new Error('CT.gov failed');
     const data = await res.json();
-    const items = (data.studies || []).map(s => {
+    const mapped = (data.studies || []).map(s => {
       const p = s.protocolSection || {};
       const idMod = p.identificationModule || {};
       const stMod = p.statusModule || {};
@@ -774,7 +792,7 @@
         source: 'ClinicalTrials.gov',
         sourceKey: 'ctgov',
         statusGroup: group,
-        statusLabel: group === 'future' ? `Future: ${niceStatus}` : `Ongoing: ${niceStatus}`,
+        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : `Ongoing: ${niceStatus}`,
         badgeClass: 'b-ct',
         evLabel: ev.label,
         evClass: ev.cls,
@@ -783,7 +801,8 @@
         title: titleClean,
         authors: (sponMod.leadSponsor && sponMod.leadSponsor.name) || 'Clinical Trial Sponsor',
         journal: `${nct} • Start: ${startDt} • Est. End: ${compDt}`,
-        year: year ? `Start ${year}` : '',
+        startDt,
+        year: year ? `Starts ${year}` : '',
         phase: phases,
         enrollment: enroll,
         interventions,
@@ -795,6 +814,12 @@
         isIndia: indiaLocs.length > 0
       };
     });
+
+    // Strict client-side date guardrail: Future tab ONLY shows trials starting strictly after today
+    const items = group === 'future'
+      ? mapped.filter(it => isStrictlyFutureStart(it.startDt)).sort((a, b) => a.startDt.localeCompare(b.startDt))
+      : mapped;
+
     const nextToken = data.nextPageToken || '';
     return { items, total: Number(data.totalCount || items.length), nextToken, hasMore: Boolean(nextToken) };
   }
@@ -857,14 +882,13 @@
       updatePillLabels();
       statusEl.textContent = `Fetching ${label}...`;
       document.getElementById('countText').textContent = '';
-      listEl.innerHTML = `<div class="empty-state">Loading OB/GYN published studies, ongoing trials &amp; future protocols...</div>`;
+      listEl.innerHTML = `<div class="empty-state">Loading OB/GYN published studies, ongoing trials &amp; upcoming future protocols...</div>`;
     } else {
       moreBtn.disabled = true;
       moreBtn.textContent = 'Loading Next Page...';
       statusEl.textContent = `Loading more ${label}...`;
     }
 
-    // Decide which streams to query (on Load More, prioritize active tab or all remaining streams)
     const runOngoing = (!isLoadMore || activeView === 'ALL' || activeView === 'ongoing') && pageCursors.ongoingHasMore;
     const runFuture = (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
     const runEpmc = (!isLoadMore || activeView === 'ALL' || activeView === 'epmc') && pageCursors.epmcHasMore;
@@ -976,7 +1000,7 @@
       if (pendingStreams > 0 && activeView !== 'saved') return;
       listEl.innerHTML = activeView === 'saved'
         ? `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`
-        : `<div class="empty-state">No OB/GYN records in this stream for the active filter. Tap <strong>All</strong> above or clear a filter.</div>`;
+        : `<div class="empty-state">No upcoming records found in this stream for the active filter. Tap <strong>All</strong> above or broaden your search.</div>`;
       return;
     }
 
