@@ -78,14 +78,22 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    .source-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .source-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .src-pill {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #e0f2fe;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .src-pill:hover, .src-pill.active {
+      background: #14b8a6;
+      border-color: #5eead4;
+      color: #042f2e;
     }
     .container { max-width: 840px; margin: 12px auto 0; padding: 0 13px; }
     .search-panel {
@@ -242,7 +250,6 @@
       color: var(--muted);
       font-size: 13.5px;
     }
-    /* In-App Full Dossier Modal */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.76); z-index: 60; overflow-y: auto; padding: 12px; }
     .modal-bg.open { display: block; }
     .modal-box { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 15px; overflow: hidden; }
@@ -268,16 +275,16 @@
     <div class="hdr-top">
       <div>
         <h1>OB/GYN &amp; IVF Clinical Trials Desk</h1>
-        <p>Published Studies, Ongoing Trials &amp; Future Registered Protocols In-App</p>
+        <p>Tap any stream below or choose an OPD briefing to inspect live trials in-app</p>
       </div>
       <span class="open-pill">✓ ZERO LOGIN</span>
     </div>
-    <div class="source-pills">
-      <span class="src-pill">PubMed / Europe PMC</span>
-      <span class="src-pill">OpenAlex</span>
-      <span class="src-pill">Ongoing Trials</span>
-      <span class="src-pill">Future Registered Trials</span>
-      <span class="src-pill">NCBI Fallback</span>
+    <div class="source-pills" id="headerSourceBar">
+      <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
+      <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing Trials</button>
+      <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future Registered Trials</button>
+      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / Europe PMC</button>
+      <button type="button" class="src-pill" data-view="openalex" onclick="quickStream('openalex')">OpenAlex</button>
     </div>
   </div>
 </header>
@@ -298,20 +305,21 @@
     <div class="chips-wrap" id="topicChips"></div>
   </div>
 
-  <div class="status-tabs" id="statusTabs" style="display:none;">
-    <button type="button" class="stab active" data-tab="ALL" onclick="setStatusTab('ALL', this)">All (<span id="cntAll">0</span>)</button>
-    <button type="button" class="stab" data-tab="ongoing" onclick="setStatusTab('ongoing', this)">Ongoing / Recruiting (<span id="cntOngoing">0</span>)</button>
-    <button type="button" class="stab" data-tab="future" onclick="setStatusTab('future', this)">Future Registered (<span id="cntFuture">0</span>)</button>
-    <button type="button" class="stab" data-tab="published" onclick="setStatusTab('published', this)">Published Papers (<span id="cntPub">0</span>)</button>
+  <div class="status-tabs" id="statusTabs">
+    <button type="button" class="stab active" data-tab="ALL" onclick="quickStream('ALL')">All (<span id="cntAll">0</span>)</button>
+    <button type="button" class="stab" data-tab="ongoing" onclick="quickStream('ongoing')">Ongoing / Recruiting (<span id="cntOngoing">0</span>)</button>
+    <button type="button" class="stab" data-tab="future" onclick="quickStream('future')">Future Registered (<span id="cntFuture">0</span>)</button>
+    <button type="button" class="stab" data-tab="epmc" onclick="quickStream('epmc')">PubMed / PMC (<span id="cntEpmc">0</span>)</button>
+    <button type="button" class="stab" data-tab="openalex" onclick="quickStream('openalex')">OpenAlex (<span id="cntOa">0</span>)</button>
   </div>
 
   <div class="status-bar">
-    <span id="statusText">Select a 1-tap briefing or search any OB/GYN topic.</span>
+    <span id="statusText">Tap Ongoing Trials, Future Registered Trials, or any OPD briefing chip.</span>
     <span id="countText"></span>
   </div>
 
   <div id="resultsList">
-    <div class="empty-state">Tap any OB/GYN or IVF briefing chip above to view published studies, current undergoing trials, and future registered protocols right inside this screen.</div>
+    <div class="empty-state">Tap <strong>Ongoing Trials</strong>, <strong>Future Registered Trials</strong>, or any OB/GYN briefing chip above to load live clinical records right inside this screen.</div>
   </div>
 </div>
 
@@ -344,7 +352,7 @@
 
   let filters = { rct: false, india: false };
   let activeTopic = '';
-  let activeTab = 'ALL';
+  let activeView = 'ALL';
   let allResults = [];
 
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -364,25 +372,42 @@
     `).join('');
   }
 
+  function syncActiveButtons(view) {
+    activeView = view;
+    document.querySelectorAll('.src-pill').forEach(el => {
+      el.classList.toggle('active', el.dataset.view === view);
+    });
+    document.querySelectorAll('.stab').forEach(el => {
+      el.classList.toggle('active', el.dataset.tab === view);
+    });
+  }
+
+  async function quickStream(view) {
+    syncActiveButtons(view);
+    const input = document.getElementById('qInput');
+    if (!allResults.length) {
+      if (!input.value.trim()) {
+        input.value = 'pregnancy OR infertility OR PCOS OR IVF';
+      }
+      await runSearch(view);
+      return;
+    }
+    renderResults();
+    document.getElementById('statusTabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
   function selectTopic(label, query) {
     activeTopic = label;
     document.getElementById('qInput').value = query;
     renderChips();
-    runSearch();
+    runSearch(activeView);
   }
 
   function toggleFilter(key) {
     filters[key] = !filters[key];
     document.getElementById('btnRct').classList.toggle('active', filters.rct);
     document.getElementById('btnIndia').classList.toggle('active', filters.india);
-    if (document.getElementById('qInput').value.trim()) runSearch();
-  }
-
-  function setStatusTab(tab, btn) {
-    activeTab = tab;
-    document.querySelectorAll('.stab').forEach(el => el.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderResults();
+    if (document.getElementById('qInput').value.trim()) runSearch(activeView);
   }
 
   function buildQuery(base) {
@@ -402,6 +427,7 @@
       const fullAbs = item.abstractText ? item.abstractText.replace(/<[^>]*>/g, '') : 'Full peer-reviewed abstract available via PubMed/Europe PMC link below.';
       return {
         source: 'PubMed / PMC',
+        sourceKey: 'epmc',
         statusGroup: 'published',
         statusLabel: 'Published Study',
         badgeClass: 'b-pmc',
@@ -440,6 +466,7 @@
       if (!it) return null;
       return {
         source: 'PubMed (NCBI)',
+        sourceKey: 'epmc',
         statusGroup: 'published',
         statusLabel: 'Published Study',
         badgeClass: 'b-pmc',
@@ -453,8 +480,8 @@
         interventions: 'Reported in PubMed record',
         outcomes: 'Reported in PubMed record',
         locations: 'PubMed Indexed',
-        shortAbstract: 'Indexed via NCBI PubMed. Tap Read Full Protocol / Abstract for details.',
-        fullAbstract: 'Indexed via NCBI PubMed. Tap External Source Link below for full PubMed text.',
+        shortAbstract: 'Indexed via NCBI PubMed. Tap Read Full Details for record info.',
+        fullAbstract: 'Indexed via NCBI PubMed. Tap Registry Source below for full PubMed text.',
         url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
         isRct: /randomi[sz]ed|rct/i.test(it.title || ''),
         isIndia: /india|indian/i.test(it.title || '')
@@ -471,6 +498,7 @@
       const fullAbs = reconstructOpenAlexAbstract(w.abstract_inverted_index) || `Cited by ${w.cited_by_count || 0} scholarly works. Open-access status: ${(w.open_access && w.open_access.oa_status) || 'indexed'}.`;
       return {
         source: 'OpenAlex',
+        sourceKey: 'openalex',
         statusGroup: 'published',
         statusLabel: 'Published Study',
         badgeClass: 'b-oa',
@@ -530,6 +558,7 @@
 
       return {
         source: 'ClinicalTrials.gov',
+        sourceKey: 'ctgov',
         statusGroup: group,
         statusLabel: group === 'future' ? `Future: ${niceStatus}` : `Ongoing: ${niceStatus}`,
         badgeClass: 'b-ct',
@@ -552,25 +581,24 @@
     });
   }
 
-  async function runSearch() {
+  async function runSearch(preserveView) {
     const raw = document.getElementById('qInput').value.trim();
     if (!raw) return;
+    const targetView = preserveView || activeView || 'ALL';
     const q = buildQuery(raw);
     const statusEl = document.getElementById('statusText');
     const countEl = document.getElementById('countText');
     const listEl = document.getElementById('resultsList');
-    const tabsEl = document.getElementById('statusTabs');
 
     statusEl.textContent = 'Querying PubMed/PMC, OpenAlex, Ongoing & Future Registered Trials...';
     countEl.textContent = '';
-    tabsEl.style.display = 'none';
     listEl.innerHTML = `<div class="empty-state">Fetching published papers, ongoing recruiting trials, and future registered protocols...</div>`;
 
     const [epmcRes, oaRes, ongoingRes, futureRes] = await Promise.allSettled([
       fetchEuropePMC(q),
       fetchOpenAlex(q),
       fetchClinicalTrialsByStatus(q, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', 6),
-      fetchClinicalTrialsByStatus(q, 'NOT_YET_RECRUITING', 'future', 5)
+      fetchClinicalTrialsByStatus(q, 'NOT_YET_RECRUITING', 'future', 6)
     ]);
 
     let items = [];
@@ -587,18 +615,13 @@
     if (oaRes.status === 'fulfilled') items = items.concat(oaRes.value);
 
     allResults = items;
-    activeTab = 'ALL';
-    document.querySelectorAll('.stab').forEach(el => el.classList.toggle('active', el.dataset.tab === 'ALL'));
-
-    const ongoingCnt = items.filter(x => x.statusGroup === 'ongoing').length;
-    const futureCnt = items.filter(x => x.statusGroup === 'future').length;
-    const pubCnt = items.filter(x => x.statusGroup === 'published').length;
+    syncActiveButtons(targetView);
 
     document.getElementById('cntAll').textContent = items.length;
-    document.getElementById('cntOngoing').textContent = ongoingCnt;
-    document.getElementById('cntFuture').textContent = futureCnt;
-    document.getElementById('cntPub').textContent = pubCnt;
-    tabsEl.style.display = items.length ? 'flex' : 'none';
+    document.getElementById('cntOngoing').textContent = items.filter(x => x.statusGroup === 'ongoing').length;
+    document.getElementById('cntFuture').textContent = items.filter(x => x.statusGroup === 'future').length;
+    document.getElementById('cntEpmc').textContent = items.filter(x => x.sourceKey === 'epmc').length;
+    document.getElementById('cntOa').textContent = items.filter(x => x.sourceKey === 'openalex').length;
 
     statusEl.textContent = `Live results for "${raw}"`;
     renderResults();
@@ -608,14 +631,17 @@
     const listEl = document.getElementById('resultsList');
     const countEl = document.getElementById('countText');
 
-    const visible = activeTab === 'ALL'
-      ? allResults
-      : allResults.filter(x => x.statusGroup === activeTab);
+    let visible = allResults;
+    if (activeView === 'ongoing' || activeView === 'future') {
+      visible = allResults.filter(x => x.statusGroup === activeView);
+    } else if (activeView === 'epmc' || activeView === 'openalex') {
+      visible = allResults.filter(x => x.sourceKey === activeView);
+    }
 
     countEl.textContent = `${visible.length} shown`;
 
     if (!visible.length) {
-      listEl.innerHTML = `<div class="empty-state">No records in this category for the current filters. Switch tabs above or broaden your search term.</div>`;
+      listEl.innerHTML = `<div class="empty-state">No records in this stream for the current filters. Tap <strong>All Evidence</strong> or broaden your search term.</div>`;
       return;
     }
 
