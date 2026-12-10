@@ -39,7 +39,6 @@
       --ink: #0b1f3a;
       --ink-muted: #475569;
       --border-soft: #d6e6f5;
-      --border-focus: #38bdf8;
       --whatsapp: #16a34a;
       --danger: #dc2626;
     }
@@ -57,8 +56,6 @@
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* Executive Brand Header */
     .brand-header {
       position: relative;
       background: #ffffff;
@@ -92,37 +89,11 @@
       gap: 11px;
       min-width: 0;
     }
-    .logo-svg {
-      height: 36px;
-      width: auto;
-      flex-shrink: 0;
-    }
-    .brand-divider {
-      width: 1.5px;
-      height: 30px;
-      background: #94a3b8;
-      opacity: 0.55;
-      flex-shrink: 0;
-    }
-    .brand-tagline {
-      font-size: 11px;
-      line-height: 1.3;
-      color: var(--brand-navy);
-      font-weight: 600;
-    }
-    .brand-tagline em {
-      display: block;
-      font-style: italic;
-      font-weight: 700;
-      color: var(--brand-blue);
-    }
-    .header-icons {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #ffffff;
-      flex-shrink: 0;
-    }
+    .logo-svg { height: 36px; width: auto; flex-shrink: 0; }
+    .brand-divider { width: 1.5px; height: 30px; background: #94a3b8; opacity: 0.55; flex-shrink: 0; }
+    .brand-tagline { font-size: 11px; line-height: 1.3; color: var(--brand-navy); font-weight: 600; }
+    .brand-tagline em { display: block; font-style: italic; font-weight: 700; color: var(--brand-blue); }
+    .header-icons { display: flex; align-items: center; gap: 10px; color: #ffffff; flex-shrink: 0; }
     .hdr-icon-btn {
       width: 30px;
       height: 30px;
@@ -134,17 +105,7 @@
       justify-content: center;
       color: #ffffff;
     }
-
-    /* Main Workspace Container */
-    .container {
-      width: 100%;
-      max-width: 720px;
-      margin: 16px auto 0;
-      padding: 0 14px;
-      flex: 1;
-    }
-
-    /* Verified Clinician Banner */
+    .container { width: 100%; max-width: 720px; margin: 16px auto 0; padding: 0 14px; flex: 1; }
     .verified-bar {
       background: #ffffff;
       border: 1px solid #bae6fd;
@@ -158,19 +119,8 @@
       gap: 10px;
       box-shadow: 0 4px 14px rgba(0, 56, 118, 0.05);
     }
-    .verified-bar strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-    .verified-bar span {
-      display: block;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
+    .verified-bar strong { display: block; font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .verified-bar span { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
     .verified-tag {
       background: #ecfdf5;
       border: 1px solid #86efac;
@@ -182,8 +132,6 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-
-    /* Specialist Option Cards (Matching Executive Mockup) */
     .option-card {
       position: relative;
       display: block;
@@ -200,41 +148,17 @@
       overflow: hidden;
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .option-card.card-2 {
-      border-color: #38bdf8;
-    }
-    .option-card:hover,
-    .option-card:focus-visible {
+    .option-card.card-2 { border-color: #38bdf8; }
+    .option-card:hover, .option-card:focus-visible {
       border-color: var(--brand-blue);
       box-shadow: 0 12px 28px rgba(0, 91, 181, 0.14);
       transform: translateY(-2px);
     }
-    .option-card:active {
-      transform: scale(0.99);
-    }
-    .opt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .opt-num {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 99px;
-    }
-    .num-1 {
-      background: var(--mint-bg);
-      color: var(--mint-ink);
-    }
-    .num-2 {
-      background: var(--sky-pill-bg);
-      color: var(--sky-pill-ink);
-    }
+    .option-card:active { transform: scale(0.99); }
+    .opt-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .opt-num { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 99px; }
+    .num-1 { background: var(--mint-bg); color: var(--mint-ink); }
+    .num-2 { background: var(--sky-pill-bg); color: var(--sky-pill-ink); }
     .icon-badge {
       width: 44px;
       height: 44px;
@@ -248,26 +172,9 @@
       flex-shrink: 0;
       box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
     }
-
-    .opt-title {
-      font-size: 19.5px;
-      font-weight: 850;
-      letter-spacing: -0.25px;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-    .opt-desc {
-      font-size: 13.2px;
-      color: var(--ink-muted);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 16px;
-    }
+    .opt-title { font-size: 19.5px; font-weight: 850; letter-spacing: -0.25px; color: var(--ink); margin-bottom: 6px; }
+    .opt-desc { font-size: 13.2px; color: var(--ink-muted); margin-bottom: 14px; line-height: 1.5; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
     .pill {
       display: inline-flex;
       align-items: center;
@@ -281,11 +188,7 @@
       border-radius: 99px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
-    .pill svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
+    .pill svg { width: 14px; height: 14px; flex-shrink: 0; }
     .go-btn {
       display: flex;
       justify-content: space-between;
@@ -298,17 +201,9 @@
       background: linear-gradient(90deg, #004799 0%, #0066cc 55%, #0284c7 100%);
       box-shadow: 0 4px 14px rgba(0, 91, 181, 0.25);
     }
-    .go-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Gate & Admin Panels (Matching Brand Theme) */
+    .go-left { display: inline-flex; align-items: center; gap: 10px; }
     .panel-card {
-      background:
-        radial-gradient(circle at 95% 90%, rgba(186, 230, 253, 0.35), transparent 55%),
-        #ffffff;
+      background: radial-gradient(circle at 95% 90%, rgba(186, 230, 253, 0.35), transparent 55%), #ffffff;
       border: 1.5px solid #bae6fd;
       border-radius: 22px;
       padding: 22px 18px;
@@ -350,13 +245,7 @@
       margin-bottom: 16px;
       font-size: 13.5px;
     }
-    .review-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 6px 0;
-      border-bottom: 1px solid #e2e8f0;
-    }
+    .review-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
     .review-row:last-child { border-bottom: none; }
     .review-row span { color: var(--ink-muted); font-weight: 600; }
     .review-row strong { color: var(--ink); text-align: right; }
@@ -407,14 +296,7 @@
       color: var(--brand-navy);
       display: none;
     }
-
-    /* Executive Bottom Footer & Wave */
-    .brand-footer {
-      position: relative;
-      margin-top: 24px;
-      padding-top: 8px;
-      text-align: center;
-    }
+    .brand-footer { position: relative; margin-top: 24px; padding-top: 8px; text-align: center; }
     .footer-line-wrap {
       max-width: 720px;
       margin: 0 auto 12px;
@@ -426,18 +308,8 @@
       font-weight: 650;
       color: var(--brand-navy);
     }
-    .footer-line-wrap::before,
-    .footer-line-wrap::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: #93c5fd;
-    }
-    .footer-wave {
-      display: block;
-      width: 100%;
-      height: 26px;
-    }
+    .footer-line-wrap::before, .footer-line-wrap::after { content: ""; flex: 1; height: 1px; background: #93c5fd; }
+    .footer-wave { display: block; width: 100%; height: 26px; }
     @media (max-width: 430px) {
       .brand-tagline { font-size: 10px; }
       .logo-svg { height: 31px; }
@@ -448,7 +320,6 @@
 </head>
 <body>
 
-<!-- TOP BRAND HEADER WITH SWEEPING WAVE -->
 <header class="brand-header">
   <svg class="header-wave-bg" viewBox="0 0 260 80" preserveAspectRatio="none" aria-hidden="true">
     <path d="M55,0 C95,48 155,74 260,68 L260,0 Z" fill="#0284c7" opacity="0.22"></path>
@@ -456,7 +327,6 @@
   </svg>
   <div class="header-inner">
     <div class="brand-lockup">
-      <!-- Meditrue 360 Orbital Swoosh SVG Logo -->
       <svg class="logo-svg" viewBox="0 0 250 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Meditrue 360">
         <text x="2" y="38" fill="#003876" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.6">Meditrue</text>
         <ellipse cx="184" cy="28" rx="45" ry="21" transform="rotate(-11 184 28)" stroke="#0ea5e9" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="215 28"></ellipse>
@@ -488,7 +358,7 @@
   <div id="gateView" class="panel-card" style="display:none;">
     <span class="lock-badge">1-Click Specialist Unlock • Both Modules Included</span>
     <h2>Physician Portal Access</h2>
-    <p class="sub-note">Register once to activate your personal clinic letterhead lock and instant access to both Clinical Trials Desk and ANC Manager.</p>
+    <p class="sub-note">Register once to activate your personal clinic letterhead lock and instant access to both Scientific Appraisal Desk and ANC Workstation.</p>
 
     <div class="dev-box">
       <span>Device Request ID:</span>
@@ -525,23 +395,23 @@
     <!-- OPTION 1 CARD -->
     <a class="option-card card-1" href="./trials.html" onclick="return goFresh('./trials.html')">
       <div class="opt-top">
-        <span class="opt-num num-1">Option 1 • Evidence &amp; IVF Trials</span>
+        <span class="opt-num num-1">Option 1 • Scientific Appraisal &amp; Trials</span>
         <span class="icon-badge" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
           </svg>
         </span>
       </div>
-      <div class="opt-title">OB/GYN &amp; IVF Clinical Trials Desk</div>
-      <div class="opt-desc">Zero-search 1-tap OPD clinical briefings across PubMed, PMC, OpenAlex &amp; ClinicalTrials.gov—showing published studies, ongoing recruiting trials, and future registered protocols in-app.</div>
+      <div class="opt-title">OB/GYN Scientific Appraisal &amp; Trials Desk</div>
+      <div class="opt-desc">OCEBM-graded Level-1 RCTs, meta-analyses, ongoing &amp; future clinical trials—with automated statistical signal extraction, bottom-line conclusions, offline CME shelf, and Vancouver citations.</div>
       <div class="pills">
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="#005bb5" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-          12 OPD Briefings
+          OCEBM Level 1A/1B
         </span>
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="#005bb5" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Full Protocol In-App
+          PICO &amp; Stat Signals
         </span>
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="#005bb5" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -549,13 +419,13 @@
         </span>
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="#005bb5"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.21-1.79 4-4 4v-2a2 2 0 0 0 2-2v-3zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.21-1.79 4-4 4v-2a2 2 0 0 0 2-2v-3z"/></svg>
-          Citations &amp; Share
+          Offline CME &amp; Cite
         </span>
       </div>
       <div class="go-btn">
         <span class="go-left">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39C21.61 2.39 16.66 .269 11 5.93C8.81 8.12 7.5 10.53 6.65 12.64C6.37 13.39 6.56 14.21 7.11 14.77L9.24 16.89C9.79 17.45 10.61 17.63 11.36 17.35C13.5 16.53 15.88 15.19 18.07 13C23.73 7.34 21.61 2.39 21.61 2.39M14.54 9.46C13.76 8.68 13.76 7.41 14.54 6.63S16.59 5.85 17.37 6.63C18.14 7.41 18.15 8.68 17.37 9.46C16.59 10.24 15.32 10.24 14.54 9.46Z"/></svg>
-          Launch Clinical Trials Desk
+          Launch Scientific Appraisal Desk
         </span>
         <span>→</span>
       </div>
@@ -564,15 +434,15 @@
     <!-- OPTION 2 CARD -->
     <a class="option-card card-2" href="./clinic.html" onclick="return goFresh('./clinic.html')">
       <div class="opt-top">
-        <span class="opt-num num-2">Option 2 • OPD &amp; Antenatal Care</span>
+        <span class="opt-num num-2">Option 2 • Clinical Workstation &amp; ANC</span>
         <span class="icon-badge" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>
           </svg>
         </span>
       </div>
-      <div class="opt-title">OB/GYN Clinic &amp; ANC Manager</div>
-      <div class="opt-desc">Paperless digital ANC cards locked to your clinic letterhead, automatic EDD &amp; gestational age calculator, trimester milestones, longitudinal visit logs, and instant WhatsApp Rx summaries.</div>
+      <div class="opt-title">OB/GYN Clinical Workstation &amp; ANC Manager</div>
+      <div class="opt-desc">Paperless ANC cards locked to your clinic letterhead—with week-specific clinical protocols, automated Hb/BP/Rh alerts, built-in Bishop/Ganzoni/USG calculators, and WhatsApp Rx summaries.</div>
       <div class="pills">
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="#005bb5" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 9h3M15 13h3M6 16c.6-1.5 2-2 3-2s2.4.5 3 2"/></svg>
@@ -580,11 +450,11 @@
         </span>
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="#005bb5" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Auto EDD &amp; Weeks
+          GA Clinical Protocols
         </span>
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="#005bb5" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.2 14.2 15.5 9.8"/></svg>
-          Trimester Checklist
+          Bishop &amp; Ganzoni Calc
         </span>
         <span class="pill">
           <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
@@ -594,7 +464,7 @@
       <div class="go-btn">
         <span class="go-left">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39C21.61 2.39 16.66 .269 11 5.93C8.81 8.12 7.5 10.53 6.65 12.64C6.37 13.39 6.56 14.21 7.11 14.77L9.24 16.89C9.79 17.45 10.61 17.63 11.36 17.35C13.5 16.53 15.88 15.19 18.07 13C23.73 7.34 21.61 2.39 21.61 2.39M14.54 9.46C13.76 8.68 13.76 7.41 14.54 6.63S16.59 5.85 17.37 6.63C18.14 7.41 18.15 8.68 17.37 9.46C16.59 10.24 15.32 10.24 14.54 9.46Z"/></svg>
-          Launch Clinic &amp; ANC Manager
+          Launch Clinical Workstation
         </span>
         <span>→</span>
       </div>
@@ -650,7 +520,6 @@
 
 </div>
 
-<!-- EXECUTIVE FOOTER & BOTTOM WAVE -->
 <footer class="brand-footer">
   <div class="footer-line-wrap">
     Meditrue 360 • Specialist Clinical Workspace by Meditrue Pharmaceuticals
@@ -825,7 +694,7 @@
       `*Meditrue 360 — Portal Approved*`,
       `Dear *${data.n}* (${data.c}),`,
       ``,
-      `Tap this single link once to unlock both Clinical Trials Desk & Clinic Manager:`,
+      `Tap this single link once to unlock both Scientific Appraisal Desk & Clinical Workstation:`,
       oneClickLink
     ].join('\n');
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
