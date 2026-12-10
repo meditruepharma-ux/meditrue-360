@@ -3,8 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#082f52" />
   <title>Meditrue 360 | Physician Clinical &amp; Practice Suite</title>
+  <script>
+    (function enforceFreshSession() {
+      try {
+        if (!sessionStorage.getItem('m360_fresh_index')) {
+          sessionStorage.setItem('m360_fresh_index', '1');
+          const u = new URL(window.location.href);
+          u.searchParams.set('v', Date.now());
+          window.location.replace(u.toString());
+        }
+      } catch (e) {}
+    })();
+    function goFresh(path) {
+      window.location.href = path + '?v=' + Date.now();
+      return false;
+    }
+  </script>
   <style>
     :root {
       --primary: #0f4c81;
@@ -33,10 +52,7 @@
       border-bottom-right-radius: 24px;
       box-shadow: 0 4px 18px rgba(8, 47, 82, 0.22);
     }
-    .header-inner {
-      max-width: 680px;
-      margin: 0 auto;
-    }
+    .header-inner { max-width: 680px; margin: 0 auto; }
     .company-tag {
       font-size: 11px;
       font-weight: 700;
@@ -52,13 +68,8 @@
       gap: 10px;
       margin-bottom: 6px;
     }
-    header h1 {
-      font-size: 27px;
-      font-weight: 800;
-    }
-    header h1 span {
-      color: #5eead4;
-    }
+    header h1 { font-size: 27px; font-weight: 800; }
+    header h1 span { color: #5eead4; }
     .pill-360 {
       background: rgba(255, 255, 255, 0.15);
       border: 1px solid rgba(255, 255, 255, 0.3);
@@ -69,15 +80,8 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    header p {
-      font-size: 13.5px;
-      color: #e0f2fe;
-    }
-    .container {
-      max-width: 680px;
-      margin: -16px auto 0;
-      padding: 0 14px;
-    }
+    header p { font-size: 13.5px; color: #e0f2fe; }
+    .container { max-width: 680px; margin: -16px auto 0; padding: 0 14px; }
     .panel-card {
       background: var(--card);
       border: 1px solid #e2e8f0;
@@ -98,16 +102,8 @@
       border-radius: 99px;
       margin-bottom: 8px;
     }
-    .panel-card h2 {
-      font-size: 19px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-    .sub-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
+    .panel-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+    .sub-note { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     .dev-box {
       display: flex;
       justify-content: space-between;
@@ -121,13 +117,7 @@
     }
     .dev-box span { color: var(--muted); font-weight: 600; }
     .dev-box strong { color: var(--primary-dark); font-size: 14.5px; letter-spacing: 0.5px; }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 4px;
-    }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input {
       width: 100%;
       padding: 10px 12px;
@@ -137,9 +127,7 @@
       margin-bottom: 12px;
       outline: none;
     }
-    input:focus {
-      border-color: var(--accent);
-    }
+    input:focus { border-color: var(--accent); }
     .btn {
       width: 100%;
       padding: 12px 14px;
@@ -155,31 +143,11 @@
     .btn-wa { background: var(--whatsapp); color: #fff; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
-    .divider {
-      height: 1px;
-      background: #e2e8f0;
-      margin: 16px 0;
-    }
-    .unlock-row {
-      display: flex;
-      gap: 8px;
-    }
-    .unlock-row input {
-      margin-bottom: 0;
-      flex: 1;
-    }
-    .unlock-row button {
-      width: auto;
-      padding: 0 18px;
-    }
-    .err-msg {
-      color: #dc2626;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-top: 8px;
-      display: none;
-    }
-    /* Unlocked Suite View */
+    .divider { height: 1px; background: #e2e8f0; margin: 16px 0; }
+    .unlock-row { display: flex; gap: 8px; }
+    .unlock-row input { margin-bottom: 0; flex: 1; }
+    .unlock-row button { width: auto; padding: 0 18px; }
+    .err-msg { color: #dc2626; font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
     .verified-bar {
       background: #fff;
       border: 1px solid #99f6e4;
@@ -192,15 +160,8 @@
       align-items: center;
       gap: 10px;
     }
-    .verified-bar strong {
-      display: block;
-      font-size: 14px;
-      color: var(--text);
-    }
-    .verified-bar span {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .verified-bar strong { display: block; font-size: 14px; color: var(--text); }
+    .verified-bar span { font-size: 11.5px; color: var(--muted); }
     .verified-tag {
       background: #ccfbf1;
       color: #0f766e;
@@ -221,16 +182,8 @@
       color: var(--text);
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
-    .option-card:active {
-      border-color: var(--accent);
-      transform: scale(0.99);
-    }
-    .opt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 9px;
-    }
+    .option-card:active { border-color: var(--accent); transform: scale(0.99); }
+    .opt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
     .opt-num {
       font-size: 11px;
       font-weight: 800;
@@ -241,22 +194,9 @@
     }
     .num-1 { background: #ccfbf1; color: #0f766e; }
     .num-2 { background: #dbeafe; color: #1d4ed8; }
-    .opt-title {
-      font-size: 18.5px;
-      font-weight: 800;
-      margin-bottom: 5px;
-    }
-    .opt-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .opt-title { font-size: 18.5px; font-weight: 800; margin-bottom: 5px; }
+    .opt-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .pill {
       font-size: 11px;
       font-weight: 600;
@@ -290,13 +230,7 @@
       color: var(--primary-dark);
       display: none;
     }
-    footer {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 22px;
-      padding: 0 16px;
-    }
+    footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 22px; padding: 0 16px; }
   </style>
 </head>
 <body>
@@ -314,7 +248,6 @@
 
 <div class="container">
 
-  <!-- VIEW 1: SINGLE ONE-TIME APPROVAL GATE -->
   <div id="gateView" class="panel-card" style="display:none;">
     <span class="lock-badge">Single One-Time Activation • Unlocks Both Tools</span>
     <h2>Doctor Suite Registration</h2>
@@ -348,7 +281,6 @@
     <div class="err-msg" id="errMsg">Invalid key or wrong device ID. Please paste the exact key generated for this device.</div>
   </div>
 
-  <!-- VIEW 2: UNLOCKED 2-OPTION WORKSPACE -->
   <div id="suiteView" style="display:none;">
     <div class="verified-bar">
       <div>
@@ -358,8 +290,7 @@
       <span class="verified-tag">✓ SUITE UNLOCKED</span>
     </div>
 
-    <!-- OPTION 1 -->
-    <a class="option-card" href="./trials.html">
+    <a class="option-card" href="./trials.html" onclick="return goFresh('./trials.html')">
       <div class="opt-top">
         <span class="opt-num num-1">Option 1 • Live Evidence &amp; Trials</span>
         <span style="font-size:23px;">🔬</span>
@@ -378,8 +309,7 @@
       </div>
     </a>
 
-    <!-- OPTION 2 -->
-    <a class="option-card" href="./clinic.html">
+    <a class="option-card" href="./clinic.html" onclick="return goFresh('./clinic.html')">
       <div class="opt-top">
         <span class="opt-num num-2">Option 2 • OPD &amp; Antenatal Care</span>
         <span style="font-size:23px;">🩺</span>
@@ -399,7 +329,6 @@
     </a>
   </div>
 
-  <!-- VIEW 3: BUILT-IN ADMIN KEY GENERATOR (?admin=1) -->
   <div id="adminView" class="panel-card" style="display:none;">
     <span class="lock-badge">Meditrue 360 • Admin Key Generator</span>
     <h2>Approve Doctor &amp; Generate Single Key</h2>
@@ -421,13 +350,13 @@
 
     <div class="key-out" id="generatedKeyBox"></div>
 
-    <div id="adminShareBtns" style="display:none; margin-top:10px; display:none; gap:8px;">
+    <div id="adminShareBtns" style="display:none; margin-top:10px;">
       <button type="button" class="btn btn-wa" onclick="sendKeyWhatsApp()">Send Key on WhatsApp</button>
       <button type="button" class="btn btn-accent" style="margin-top:8px;" onclick="copyAdminKey()">Copy Key</button>
     </div>
 
     <div class="divider"></div>
-    <a href="./index.html" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Doctor Portal</a>
+    <a href="./index.html" onclick="return goFresh('./index.html')" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Doctor Portal</a>
   </div>
 
 </div>
@@ -437,6 +366,27 @@
 </footer>
 
 <script>
+  (function setupPWA() {
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#082f52"/><text x="96" y="114" font-family="sans-serif" font-size="64" font-weight="bold" fill="#5eead4" text-anchor="middle">360</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifest = {
+        name: 'Meditrue 360 — Physician Suite',
+        short_name: 'Meditrue 360',
+        start_url: 'https://meditruepharma-ux.github.io/meditrue-360/',
+        display: 'standalone',
+        background_color: '#f1f5f9',
+        theme_color: '#082f52',
+        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+  })();
+
   const LICENSE_KEY = 'm360_license_v1';
   const DEV_STORAGE_KEY = 'm360_dev_id';
   const SALT = 'MEDITRUE360_2026_LOCK';
@@ -463,24 +413,13 @@
     return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase().slice(0, 12);
   }
 
-  function toB64(str) {
-    return btoa(unescape(encodeURIComponent(str)));
-  }
-
-  function fromB64(b64) {
-    return decodeURIComponent(escape(atob(b64)));
-  }
+  function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function fromB64(b64) { return decodeURIComponent(escape(atob(b64))); }
 
   function buildKey(devId, docName, clinicName, regArea) {
     const cleanDev = devId.trim().toUpperCase();
-    const payload = {
-      d: cleanDev,
-      n: docName.trim(),
-      c: clinicName.trim(),
-      r: regArea.trim()
-    };
-    const rawSignStr = `${payload.d}|${payload.n}|${payload.c}|${payload.r}|${SALT}`;
-    const sig = computeSig(rawSignStr);
+    const payload = { d: cleanDev, n: docName.trim(), c: clinicName.trim(), r: regArea.trim() };
+    const sig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r}|${SALT}`);
     return `M360-${toB64(JSON.stringify(payload))}-${sig}`;
   }
 
