@@ -83,6 +83,70 @@
     .stat-box strong { display: block; font-size: 18px; color: #5eead4; }
     .stat-box span { font-size: 10.5px; color: #e0f2fe; font-weight: 600; }
     .container { max-width: 820px; margin: 12px auto 0; padding: 0 13px; }
+    .backup-reminder {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .backup-reminder button {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .backup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 11px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .backup-meta { font-size: 12px; color: #334155; }
+    .backup-meta strong { color: var(--text); }
+    .backup-meta span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .backup-btns { display: flex; gap: 7px; }
+    .b-export {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .b-import {
+      background: var(--primary);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
     .top-actions { display: flex; gap: 8px; margin-bottom: 11px; }
     .search-box { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; }
     .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -151,9 +215,28 @@
 </header>
 
 <div class="container">
+  <div id="m360-backup-reminder" class="backup-reminder">
+    <span><strong>Weekly Backup:</strong> Save a 1-tap backup file so records stay safe if browser data is cleared.</span>
+    <button type="button" onclick="m360ExportBackup()">Backup Now</button>
+  </div>
+
+  <div class="backup-bar">
+    <div class="backup-meta">
+      <strong>100% On-Device Storage:</strong> Stays on this phone.
+      <span id="m360-last-backup">Last backup: Checking...</span>
+    </div>
+    <div class="backup-btns">
+      <button type="button" class="b-export" onclick="m360ExportBackup()">⬇ Backup</button>
+      <label class="b-import">
+        ⬆ Restore
+        <input type="file" id="m360-restore-input" accept=".json" onchange="m360ImportBackup(event)" style="display:none;" />
+      </label>
+    </div>
+  </div>
+
   <div class="top-actions">
     <input type="search" class="search-box" id="ptSearch" placeholder="Search patient name or mobile..." oninput="renderPatients()" />
-    <button class="add-btn" onclick="openAddModal()">+ New Patient</button>
+    <button type="button" class="add-btn" onclick="openAddModal()">+ New Patient</button>
   </div>
   <div id="patientsList"></div>
 </div>
@@ -162,7 +245,7 @@
   <div class="modal-box">
     <div class="modal-hdr">
       <h3>Register Patient / ANC Visit</h3>
-      <button class="close-x" onclick="closeBg('addModal')">✕</button>
+      <button type="button" class="close-x" onclick="closeBg('addModal')">✕</button>
     </div>
     <div class="modal-body">
       <div class="grid-2">
@@ -227,7 +310,7 @@
       <label>Next Follow-Up Date</label>
       <input type="date" id="pNextDate" />
 
-      <button class="save-btn" onclick="savePatient()">Save Patient Record</button>
+      <button type="button" class="save-btn" onclick="savePatient()">Save Patient Record</button>
     </div>
   </div>
 </div>
@@ -236,7 +319,7 @@
   <div class="modal-box">
     <div class="modal-hdr no-print">
       <h3>Paperless Digital ANC &amp; OPD Card</h3>
-      <button class="close-x" onclick="closeBg('cardModal')">✕</button>
+      <button type="button" class="close-x" onclick="closeBg('cardModal')">✕</button>
     </div>
     <div class="modal-body" id="cardPreviewBody"></div>
   </div>
@@ -257,6 +340,9 @@
   })();
 
   const STORAGE_KEY = 'm360_clinic_patients_v1';
+  const BACKUP_META_KEY = 'm360_last_backup_ts';
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
   let patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
   const MILESTONES = [
@@ -304,6 +390,96 @@
 
   function closeBg(id) { document.getElementById(id).classList.remove('open'); }
 
+  function updateBackupUI() {
+    const label = document.getElementById('m360-last-backup');
+    const banner = document.getElementById('m360-backup-reminder');
+    if (!label) return;
+
+    const lastTs = Number(localStorage.getItem(BACKUP_META_KEY) || 0);
+    const hasPatients = patients.length > 0;
+
+    if (!lastTs) {
+      label.textContent = hasPatients ? 'Last backup: Not yet saved' : 'Ready — no records yet';
+      if (banner) banner.style.display = hasPatients ? 'flex' : 'none';
+      return;
+    }
+
+    const dateStr = new Date(lastTs).toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+    label.textContent = 'Last backup: ' + dateStr;
+
+    if (banner) {
+      banner.style.display = (hasPatients && (Date.now() - lastTs > SEVEN_DAYS_MS)) ? 'flex' : 'none';
+    }
+  }
+
+  function m360ExportBackup() {
+    if (!patients.length) {
+      alert('No patient records found to back up yet.');
+      return;
+    }
+
+    const payload = {
+      app: 'Meditrue 360 ANC & OPD Manager',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      clinic: activeLicense ? activeLicense.c : '',
+      doctor: activeLicense ? activeLicense.n : '',
+      patients: patients
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Meditrue360_ANC_Backup_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
+    updateBackupUI();
+  }
+
+  function m360ImportBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const importedList = Array.isArray(parsed)
+          ? parsed
+          : (parsed && Array.isArray(parsed.patients) ? parsed.patients : null);
+
+        if (!importedList) {
+          throw new Error('Invalid backup structure');
+        }
+
+        if (!confirm(`Restore ${importedList.length} patient record(s) into Meditrue 360? This replaces current local patient records on this browser.`)) {
+          event.target.value = '';
+          return;
+        }
+
+        patients = importedList;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+        localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
+        event.target.value = '';
+        renderPatients();
+        updateBackupUI();
+        alert('Backup restored successfully.');
+      } catch (err) {
+        event.target.value = '';
+        alert('Could not restore file. Please choose a valid Meditrue 360 .json backup file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
   function savePatient() {
     const name = document.getElementById('pName').value.trim();
     const age = document.getElementById('pAge').value.trim();
@@ -327,6 +503,7 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
     closeBg('addModal');
     renderPatients();
+    updateBackupUI();
   }
 
   function toggleMilestone(ptId, mId) {
@@ -344,6 +521,7 @@
     patients = patients.filter(x => x.id !== ptId);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
     renderPatients();
+    updateBackupUI();
   }
 
   function viewDigitalCard(ptId) {
@@ -364,8 +542,8 @@
         ${pt.nextDate ? `<p style="margin-top:8px;"><strong>Next Follow-Up Date:</strong> ${esc(pt.nextDate)}</p>` : ''}
       </div>
       <div class="no-print" style="display:flex;gap:8px;margin-top:12px;">
-        <button class="save-btn" onclick="window.print()">Print / Save PDF Card</button>
-        <button class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${esc(pt.id)}')">Send on WhatsApp</button>
+        <button type="button" class="save-btn" onclick="window.print()">Print / Save PDF Card</button>
+        <button type="button" class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${esc(pt.id)}')">Send on WhatsApp</button>
       </div>
     `;
     document.getElementById('cardPreviewBody').innerHTML = html;
@@ -409,6 +587,7 @@
 
     wrap.innerHTML = filtered.map(pt => {
       const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp) : null;
+      const done = pt.doneMilestones || [];
       return `
         <div class="pt-card">
           <div class="pt-top">
@@ -428,23 +607,23 @@
           ${(pt.vitals || pt.notes) ? `
             <div class="vitals-row">
               ${pt.vitals ? `<div><strong>Vitals:</strong> ${esc(pt.vitals)}</div>` : ''}
-              ${pt.notes ? `<div><strong>Advice:</strong> ${esc(pt.notes)}</div>` : ''}
+              ${pt.notes ? `<div style="${pt.vitals ? 'margin-top:4px;' : ''}"><strong>Advice:</strong> ${esc(pt.notes)}</div>` : ''}
             </div>
           ` : ''}
 
           ${pt.type === 'ANC' ? `
             <div class="milestones">
               ${MILESTONES.map(m => {
-                const isDone = (pt.doneMilestones || []).includes(m.id);
-                return `<button type="button" class="m-chip ${isDone ? 'done' : ''}" onclick="toggleMilestone('${esc(pt.id)}', '${m.id}')">${isDone ? '✓ ' : '○ '}${esc(m.label)}</button>`;
+                const isDone = done.includes(m.id);
+                return `<button type="button" class="m-chip ${isDone ? 'done' : ''}" onclick="toggleMilestone('${esc(pt.id)}', '${m.id}')">${isDone ? '✓ ' : ''}${esc(m.label)}</button>`;
               }).join('')}
             </div>
           ` : ''}
 
           <div class="pt-actions">
-            <button class="pbtn pbtn-card" onclick="viewDigitalCard('${esc(pt.id)}')">Digital ANC Card</button>
-            <button class="pbtn pbtn-wa" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp Summary</button>
-            <button class="pbtn pbtn-del" onclick="deletePatient('${esc(pt.id)}')">Delete</button>
+            <button type="button" class="pbtn pbtn-card" onclick="viewDigitalCard('${esc(pt.id)}')">ANC / OPD Card</button>
+            <button type="button" class="pbtn pbtn-wa" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp</button>
+            <button type="button" class="pbtn pbtn-del" onclick="deletePatient('${esc(pt.id)}')">Delete</button>
           </div>
         </div>
       `;
@@ -452,6 +631,7 @@
   }
 
   renderPatients();
+  updateBackupUI();
 </script>
 </body>
 </html>
