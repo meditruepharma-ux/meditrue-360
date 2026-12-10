@@ -366,6 +366,9 @@
 </footer>
 
 <script>
+  // Direct WhatsApp number for receiving 1-time doctor approval requests (91 + 10-digit mobile)
+  const ADMIN_WHATSAPP = '918149083490';
+
   (function setupPWA() {
     try {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#082f52"/><text x="96" y="114" font-family="sans-serif" font-size="64" font-weight="bold" fill="#5eead4" text-anchor="middle">360</text></svg>`;
@@ -483,7 +486,7 @@
       ``,
       `Please send my single Activation Key to unlock both Clinical Trials Desk & Clinic Manager.`
     ].join('\n');
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   function verifyAndUnlock() {
