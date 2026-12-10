@@ -43,7 +43,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 50px;
+      padding-bottom: 54px;
     }
     .suite-bar {
       background: #06233d;
@@ -84,10 +84,22 @@
     .stat-box strong { display: block; font-size: 17px; color: #5eead4; }
     .stat-box span { font-size: 10px; color: #e0f2fe; font-weight: 600; }
     .container { max-width: 840px; margin: 12px auto 0; padding: 0 13px; }
-    .top-actions { display: flex; gap: 7px; margin-bottom: 9px; }
+    .top-actions { display: flex; gap: 7px; margin-bottom: 8px; }
     .search-box { flex: 1; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; }
-    .calc-btn { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--primary); border-radius: 10px; padding: 0 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 13px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 750; cursor: pointer; white-space: nowrap; }
+    .tool-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+    .tool-btn {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      padding: 7.5px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
     .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
     .filter-strip::-webkit-scrollbar { display: none; }
     .f-pill {
@@ -112,6 +124,7 @@
     .b-tri { background: #e0f2fe; color: #0369a1; }
     .b-edd { background: #dbeafe; color: #1d4ed8; }
     .b-risk { background: #fee2e2; color: #b91c1c; }
+    .b-asa { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .b-bg { background: #fef3c7; color: #92400e; }
     .b-type { background: #f1f5f9; color: #475569; }
     .ga-guidance {
@@ -130,10 +143,11 @@
     .milestones { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
     .m-chip { font-size: 10.5px; font-weight: 600; padding: 4px 8px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
     .m-chip.done { background: #dcfce7; border-color: #86efac; color: #166534; }
-    .pt-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
-    .pbtn { padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; border: 1px solid #cbd5e1; background: #fff; color: var(--text); cursor: pointer; text-align: center; }
+    .pt-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+    .pbtn { padding: 8px 3px; border-radius: 8px; font-size: 10.5px; font-weight: 700; border: 1px solid #cbd5e1; background: #fff; color: var(--text); cursor: pointer; text-align: center; }
     .pbtn-edit { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
     .pbtn-card { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
+    .pbtn-diet { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .pbtn-wa { background: var(--whatsapp); color: #fff; border-color: var(--whatsapp); }
     .pbtn-del { color: var(--danger); }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.76); z-index: 60; overflow-y: auto; padding: 10px; }
@@ -180,6 +194,27 @@
       cursor: pointer;
     }
     .r-chk.selected { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; font-weight: 700; }
+    .pe-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .pe-title { font-size: 11px; font-weight: 800; color: #92400e; text-transform: uppercase; margin-bottom: 6px; }
+    .pe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .pe-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #1e293b; cursor: pointer; }
+    .pe-item input { width: auto; margin: 0; }
+    .pe-alert {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #fee2e2;
+      color: #991c1c;
+      display: none;
+    }
     .rx-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
     .rx-chip {
       font-size: 10.5px;
@@ -192,17 +227,23 @@
       cursor: pointer;
     }
     .save-btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .calc-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .ctab { padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; }
+    .calc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .ctab { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
     .ctab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .calc-result { background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 10px; padding: 11px; font-size: 13px; color: #0f766e; font-weight: 700; margin-top: 6px; }
+    .calc-result { background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 10px; padding: 11px; font-size: 12.5px; color: #0f766e; font-weight: 700; margin-top: 6px; margin-bottom: 10px; }
     .anc-sheet { border: 2px solid var(--primary-dark); border-radius: 12px; padding: 16px; background: #fff; font-size: 13px; }
     .anc-sheet-hdr { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; text-align: center; }
+    .anc-sheet-ftr { margin-top: 12px; padding-top: 7px; border-top: 1px dashed #cbd5e1; text-align: center; font-size: 10.5px; color: #64748b; }
     .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
     .visit-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5px; }
     .visit-table th, .visit-table td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
     .visit-table th { background: #f1f5f9; color: #0f172a; }
+    .lang-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+    .ltab { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .ltab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .diet-sheet { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 13px; font-size: 12.5px; line-height: 1.6; white-space: pre-line; color: #0f172a; }
     .empty-state { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
+    .reception-banner { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 10px 13px; border-radius: 11px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
     @media print {
       .suite-bar, header, .container, .modal-hdr, .no-print { display: none !important; }
       .modal-bg { position: static; background: #fff; padding: 0; }
@@ -212,9 +253,9 @@
 </head>
 <body>
 
-<div class="suite-bar">
+<div class="suite-bar" id="topSuiteBar">
   <a class="back-link" href="./index.html" onclick="return goFresh('./index.html')">← Meditrue 360 Home</a>
-  <a class="switch-link" href="./trials.html" onclick="return goFresh('./trials.html')">Scientific Trials →</a>
+  <a class="switch-link" href="./trials.html" onclick="return goFresh('./trials.html')">Scientific Appraisal →</a>
 </div>
 
 <header>
@@ -224,9 +265,9 @@
         <h1 id="hdrClinicName">OB/GYN Clinic &amp; ANC Manager</h1>
         <p id="hdrDocInfo">Verified Physician Workstation</p>
       </div>
-      <span class="verified-pill">✓ LOCKED HEADER</span>
+      <span class="verified-pill" id="hdrBadge">✓ LOCKED HEADER</span>
     </div>
-    <div class="stats-grid">
+    <div class="stats-grid" id="hdrStatsGrid">
       <div class="stat-box"><strong id="stTotal">0</strong><span>Total Patients</span></div>
       <div class="stat-box"><strong id="stAnc">0</strong><span>Active ANC</span></div>
       <div class="stat-box"><strong id="stRisk">0</strong><span>High-Risk</span></div>
@@ -235,11 +276,17 @@
   </div>
 </header>
 
-<div class="container">
+<!-- DOCTOR MAIN WORKSTATION VIEW -->
+<div class="container" id="doctorWorkstationView">
   <div class="top-actions">
     <input type="search" class="search-box" id="ptSearch" placeholder="Search name, mobile, diagnosis..." oninput="renderPatients()" />
-    <button type="button" class="calc-btn" onclick="openCalcModal()">🧮 Calculators</button>
     <button type="button" class="add-btn" onclick="openPatientModal()">+ Patient</button>
+  </div>
+
+  <div class="tool-strip">
+    <button type="button" class="tool-btn" onclick="openCalcModal()">🧮 Calculators</button>
+    <button type="button" class="tool-btn" onclick="openReceptionShareModal()">📥 Reception Intake</button>
+    <button type="button" class="tool-btn" onclick="openBackupModal()">💾 Backup / Excel</button>
   </div>
 
   <div class="filter-strip">
@@ -252,6 +299,82 @@
   </div>
 
   <div id="patientsList"></div>
+</div>
+
+<!-- RECEPTIONIST / JUNIOR DOCTOR QUICK-INTAKE VIEW (NO PATIENT DB EXPOSED) -->
+<div class="container" id="receptionOnlyView" style="display:none;">
+  <div class="reception-banner">
+    Front-Desk &amp; Junior Doctor Vitals Intake Mode — Record patient vitals below and send a 1-tap handoff link directly to the consultant's WhatsApp.
+  </div>
+  <div class="pt-card">
+    <div class="sec-title">Patient Demographics &amp; Anthropometry</div>
+    <div class="grid-2">
+      <div>
+        <label>Patient Full Name *</label>
+        <input type="text" id="rName" placeholder="e.g., Mrs. Priya Deshmukh" />
+      </div>
+      <div>
+        <label>Age (Years) *</label>
+        <input type="number" id="rAge" placeholder="28" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div>
+        <label>Husband / Spouse</label>
+        <input type="text" id="rHusband" placeholder="Rahul" />
+      </div>
+      <div>
+        <label>WhatsApp Mobile</label>
+        <input type="tel" id="rPhone" placeholder="9876543210" />
+      </div>
+      <div>
+        <label>Blood Group</label>
+        <select id="rBlood">
+          <option value="">Select</option>
+          <option value="O+">O+</option><option value="O-">O-</option>
+          <option value="A+">A+</option><option value="A-">A-</option>
+          <option value="B+">B+</option><option value="B-">B-</option>
+          <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div>
+        <label>Height (cm)</label>
+        <input type="number" id="rHeight" placeholder="158" />
+      </div>
+      <div>
+        <label>Weight (kg)</label>
+        <input type="number" step="0.1" id="rWeight" placeholder="58.5" />
+      </div>
+      <div>
+        <label>BP &amp; Pulse</label>
+        <input type="text" id="rVitals" placeholder="BP 118/76 • PR 80" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div>
+        <label>Care Type</label>
+        <select id="rType">
+          <option value="ANC">ANC</option>
+          <option value="IVF">IVF / Fertility</option>
+          <option value="GYN">GYN / PCOS</option>
+        </select>
+      </div>
+      <div>
+        <label>LMP Date</label>
+        <input type="date" id="rLmp" />
+      </div>
+      <div>
+        <label>Obstetric Score</label>
+        <input type="text" id="rObs" placeholder="G2P1L1A0" />
+      </div>
+    </div>
+    <label>Chief Complaint / Labs Summary</label>
+    <input type="text" id="rLabs" placeholder="e.g., Routine ANC checkup • Hb 11.2 g/dL" />
+
+    <button type="button" class="save-btn" style="background:#16a34a;" onclick="dispatchReceptionHandoff()">Send Vitals to Consultant on WhatsApp</button>
+  </div>
 </div>
 
 <!-- ADD / EDIT PATIENT & VISIT MODAL -->
@@ -272,7 +395,7 @@
         </div>
         <div>
           <label>Age (Years) *</label>
-          <input type="number" id="pAge" placeholder="28" />
+          <input type="number" id="pAge" placeholder="28" oninput="evaluatePeRisk()" />
         </div>
       </div>
 
@@ -359,8 +482,21 @@
         </div>
       </div>
 
-      <div class="sec-title">3. High-Risk Factors (Tap to Toggle)</div>
+      <div class="sec-title">3. High-Risk Flags &amp; ACOG/FOGSI Preeclampsia Screener</div>
       <div class="risk-grid" id="riskChipsBox"></div>
+
+      <div class="pe-box">
+        <div class="pe-title">Preeclampsia / Low-Dose Aspirin (150 mg HS) Risk Screener</div>
+        <div class="pe-grid">
+          <label class="pe-item"><input type="checkbox" class="pe-chk" data-tier="high" value="Prior PIH/PE" onchange="evaluatePeRisk()" /> Prior Preeclampsia / PIH</label>
+          <label class="pe-item"><input type="checkbox" class="pe-chk" data-tier="high" value="Chronic HTN" onchange="evaluatePeRisk()" /> Chronic Hypertension</label>
+          <label class="pe-item"><input type="checkbox" class="pe-chk" data-tier="high" value="Pre-GDM/DM" onchange="evaluatePeRisk()" /> Pre-Gestational Diabetes</label>
+          <label class="pe-item"><input type="checkbox" class="pe-chk" data-tier="mod" value="Nulliparity" onchange="evaluatePeRisk()" /> Nulliparity (1st Pregnancy)</label>
+          <label class="pe-item"><input type="checkbox" class="pe-chk" data-tier="mod" value="BMI >= 30" onchange="evaluatePeRisk()" /> Obesity (BMI ≥ 30)</label>
+          <label class="pe-item"><input type="checkbox" class="pe-chk" data-tier="mod" value="IVF/Age >= 35" onchange="evaluatePeRisk()" /> IVF Conception / Age ≥ 35</label>
+        </div>
+        <div class="pe-alert" id="peAlertBox"></div>
+      </div>
 
       <div class="sec-title">4. Vitals, Labs &amp; Ultrasound</div>
       <div class="grid-2">
@@ -383,6 +519,7 @@
         <button type="button" class="rx-chip" onclick="appendRx('Liposomal Iron + Apo-Lactoferrin 1 cap BD')">+ Iron+Lactoferrin</button>
         <button type="button" class="rx-chip" onclick="appendRx('Calcium + Vitamin D3 1 tab OD')">+ Calcium+D3</button>
         <button type="button" class="rx-chip" onclick="appendRx('Magnesium Bisglycinate + P-5-P at night')">+ Magnesium</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Low-dose Aspirin 150 mg HS (12–36 wks)')">+ Aspirin 150mg</button>
         <button type="button" class="rx-chip" onclick="appendRx('Micronized Progesterone luteal/pregnancy support')">+ Progesterone</button>
         <button type="button" class="rx-chip" onclick="appendRx('Myo-Inositol 500 mg BD + insulin-sensitizing diet')">+ Myo-Inositol</button>
       </div>
@@ -409,18 +546,49 @@
   </div>
 </div>
 
+<!-- MULTILINGUAL PATIENT DIET & CARE COUNSELING MODAL -->
+<div class="modal-bg" id="dietModal">
+  <div class="modal-box">
+    <div class="modal-hdr no-print">
+      <h3>Trimester Diet &amp; Patient Care Sheet</h3>
+      <button type="button" class="close-x" onclick="closeBg('dietModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="lang-tabs no-print">
+        <button type="button" class="ltab active" id="langEn" onclick="setDietLang('en')">English</button>
+        <button type="button" class="ltab" id="langMr" onclick="setDietLang('mr')">मराठी (Marathi)</button>
+        <button type="button" class="ltab" id="langHi" onclick="setDietLang('hi')">हिंदी (Hindi)</button>
+      </div>
+      <label class="no-print">Select Care / Diet Protocol</label>
+      <select id="dietTopicSelect" class="no-print" onchange="renderDietContent()">
+        <option value="tri1">1st Trimester Care, Folate &amp; Nausea Guide</option>
+        <option value="tri2">2nd Trimester Iron, Calcium &amp; Anomaly Scan Guide</option>
+        <option value="tri3">3rd Trimester Protein, Doppler &amp; Kick-Count (DFMC)</option>
+        <option value="anemia">Maternal Anemia &amp; Iron-Rich Diet Guide</option>
+        <option value="pcos">PCOS &amp; Fertility Insulin-Balance Lifestyle Guide</option>
+      </select>
+      <div class="diet-sheet" id="dietSheetPreview"></div>
+      <div class="no-print" style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="save-btn" onclick="window.print()">Print Sheet</button>
+        <button type="button" class="save-btn" style="background:#16a34a;" onclick="sendDietWhatsApp()">Send to Patient on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- BUILT-IN OB/GYN CLINICAL CALCULATORS MODAL -->
 <div class="modal-bg" id="calcModal">
   <div class="modal-box">
     <div class="modal-hdr">
-      <h3>OB/GYN Clinical Decision Calculators</h3>
+      <h3>OB/GYN Clinical Calculators</h3>
       <button type="button" class="close-x" onclick="closeBg('calcModal')">✕</button>
     </div>
     <div class="modal-body">
       <div class="calc-tabs">
-        <button type="button" class="ctab active" id="tabUsg" onclick="switchCalcTab('usg')">USG / EDD Dating</button>
+        <button type="button" class="ctab active" id="tabUsg" onclick="switchCalcTab('usg')">USG / EDD</button>
+        <button type="button" class="ctab" id="tabIvf" onclick="switchCalcTab('ivf')">IVF β-hCG &amp; FET</button>
         <button type="button" class="ctab" id="tabBishop" onclick="switchCalcTab('bishop')">Bishop Score</button>
-        <button type="button" class="ctab" id="tabIron" onclick="switchCalcTab('iron')">Ganzoni Iron &amp; BMI</button>
+        <button type="button" class="ctab" id="tabIron" onclick="switchCalcTab('iron')">Ganzoni Iron</button>
       </div>
 
       <!-- TAB 1: USG / EDD DATING -->
@@ -442,7 +610,43 @@
         <div class="calc-result" id="usgCalcOut">Enter an ultrasound scan date and gestational age to compute current GA, Trimester, and USG-corrected EDD.</div>
       </div>
 
-      <!-- TAB 2: BISHOP SCORE -->
+      <!-- TAB 2: IVF BETA-HCG DOUBLING & FET EDD -->
+      <div id="calcIvfBox" style="display:none;">
+        <div class="sec-title">A. Serial Serum β-hCG Doubling Time</div>
+        <div class="grid-3">
+          <div>
+            <label>1st β-hCG (mIU/mL)</label>
+            <input type="number" id="hcg1" placeholder="240" oninput="runHcgCalc()" />
+          </div>
+          <div>
+            <label>2nd β-hCG (mIU/mL)</label>
+            <input type="number" id="hcg2" placeholder="540" oninput="runHcgCalc()" />
+          </div>
+          <div>
+            <label>Interval (Hours)</label>
+            <input type="number" id="hcgHrs" value="48" oninput="runHcgCalc()" />
+          </div>
+        </div>
+        <div class="calc-result" id="hcgCalcOut">Enter two serial β-hCG values to compute 48-hour percentage rise and doubling time in hours.</div>
+
+        <div class="sec-title">B. IVF / FET Embryo Transfer EDD</div>
+        <div class="grid-2">
+          <div>
+            <label>Embryo Transfer Date</label>
+            <input type="date" id="fetDate" oninput="runFetCalc()" />
+          </div>
+          <div>
+            <label>Embryo Stage</label>
+            <select id="fetStage" onchange="runFetCalc()">
+              <option value="5">Day-5 / Day-6 Blastocyst (+263d)</option>
+              <option value="3">Day-3 Cleavage Embryo (+265d)</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-result" id="fetCalcOut">Select Embryo Transfer Date to compute exact IVF Gestational Age and EDD.</div>
+      </div>
+
+      <!-- TAB 3: BISHOP SCORE -->
       <div id="calcBishopBox" style="display:none;">
         <div class="grid-2">
           <div>
@@ -490,7 +694,7 @@
         <div class="calc-result" id="bishopCalcOut">Bishop Score: 0 / 13 — Unfavorable cervix; pre-induction cervical ripening recommended.</div>
       </div>
 
-      <!-- TAB 3: GANZONI IRON DEFICIT & BMI -->
+      <!-- TAB 4: GANZONI IRON DEFICIT -->
       <div id="calcIronBox" style="display:none;">
         <div class="grid-3">
           <div>
@@ -512,9 +716,66 @@
   </div>
 </div>
 
+<!-- RECEPTION / JUNIOR DOCTOR QUICK-INTAKE SHARE MODAL -->
+<div class="modal-bg" id="receptionModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3>Front-Desk / Junior Doctor Quick-Intake</h3>
+      <button type="button" class="close-x" onclick="closeBg('receptionModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#334155;margin-bottom:10px;">Share this dedicated intake link with your receptionist or junior doctor. They can record patient weight, height, BP, and LMP on their own phone (without seeing your private patient database) and send a 1-tap handoff straight into your registration screen.</p>
+      <div id="receptionLinkDisplay" style="background:#f0f9ff;border:1.5px dashed #0284c7;border-radius:10px;padding:10px;font-size:12px;word-break:break-all;color:#082f52;margin-bottom:12px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="save-btn" style="background:#16a34a;" onclick="shareReceptionLinkWA()">Send Link on WhatsApp</button>
+        <button type="button" class="save-btn" onclick="openReceptionSameTablet()">Open Form on This Device</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP & EXCEL EXPORT MODAL -->
+<div class="modal-bg" id="backupModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3>Clinic Register Excel Export &amp; Backup</h3>
+      <button type="button" class="close-x" onclick="closeBg('backupModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#334155;margin-bottom:12px;">All patient records stay privately stored on this device. Export an Excel-ready CSV register anytime or save a full JSON backup file before changing phones.</p>
+      <button type="button" class="save-btn" style="background:#0d9488;margin-bottom:9px;" onclick="exportExcelCsv()">📊 Download Excel / CSV Register</button>
+      <button type="button" class="save-btn" style="margin-bottom:12px;" onclick="exportJsonBackup()">💾 Download Full Clinic Backup (.json)</button>
+      <div style="border-top:1px solid #e2e8f0;padding-top:11px;">
+        <label>Restore From Backup File (.json)</label>
+        <input type="file" accept=".json,application/json" onchange="restoreJsonBackup(event)" />
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+  const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
+  const CLINIC_URL = SUITE_URL + 'clinic.html';
+  const urlParams = new URLSearchParams(window.location.search);
+  const isReceptionMode = urlParams.get('mode') === 'reception';
+
   let activeLicense = null;
-  (function verifyUnlock() {
+  let receptionClinicMeta = {
+    c: urlParams.get('c') || 'OB/GYN Clinic',
+    n: urlParams.get('n') || 'Consultant OB/GYN'
+  };
+
+  (function initAccessMode() {
+    if (isReceptionMode) {
+      document.getElementById('topSuiteBar').style.display = 'none';
+      document.getElementById('hdrStatsGrid').style.display = 'none';
+      document.getElementById('doctorWorkstationView').style.display = 'none';
+      document.getElementById('receptionOnlyView').style.display = 'block';
+      document.getElementById('hdrClinicName').textContent = receptionClinicMeta.c;
+      document.getElementById('hdrDocInfo').textContent = `Front-Desk Vitals Intake for ${receptionClinicMeta.n}`;
+      document.getElementById('hdrBadge').textContent = 'INTAKE DESK';
+      return;
+    }
     const devId = localStorage.getItem('m360_dev_id');
     const lic = JSON.parse(localStorage.getItem('m360_license_v1') || 'null');
     if (!lic || !devId || lic.d !== devId) {
@@ -530,6 +791,8 @@
   let patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let activeFilter = 'ALL';
   let selectedRisks = [];
+  let activeDietPatient = null;
+  let activeDietLang = 'en';
 
   const RISK_OPTIONS = [
     'Anemia',
@@ -553,6 +816,88 @@
     { id: 'cbc', label: 'Repeat CBC/Hb' }
   ];
 
+  const DIET_GUIDES = {
+    tri1: {
+      en: `1ST TRIMESTER CARE & NUTRITION GUIDE (Weeks 1–13)
+• Essential Nutrients: Take prescribed active Folate (5-MTHF) daily for fetal neural tube and brain development.
+• Nausea & Acidity Control: Eat small, dry, frequent meals every 2.5 hours (roasted makhana, khakhra, coconut water, ginger-lemon water). Avoid lying down immediately after meals.
+• Hydration & Safe Foods: Drink 2.5–3 liters of water daily. Avoid papaya, pineapple, unpasteurized dairy, raw sprouts, and self-medication.
+• Red-Flag Warning Signs (Contact Clinic Immediately): Vaginal bleeding/spotting, severe lower abdominal cramps, persistent vomiting with inability to keep fluids down, or high fever.`,
+      mr: `पहिला तिमाही आहार व काळजी मार्गदर्शक (१ ते १३ आठवडे)
+• आवश्यक पोषण: बाळाच्या मेंदू व पाठीच्या कण्याच्या निरोगी वाढीसाठी डॉक्टरांनी दिलेली फोलिक ॲसिड / 5-MTHF गोळी दररोज न चुकता घ्या.
+• मळमळ व ॲसिडिटीवर उपाय: एकाच वेळी भरपूर न खाता दर २.५ तासांनी थोडे-थोडे खा (भाजलेले मखाणे, खाकरा, नारळपाणी, आले-लिंबू पाणी). जेवणानंतर लगेच झोपू नका.
+• पाणी व पथ्य: दररोज २.५ ते ३ लिटर पाणी प्या. पपई, अननस, कच्चे दूध किंवा डॉक्टरांच्या सल्ल्याशिवाय कोणतीही गोळी घेणे टाळा.
+• धोक्याची लक्षणे (तात्काळ क्लिनिकशी संपर्क साधा): योनीमार्गे रक्तस्राव, पोटात तीव्र दुखणे, पाणीही न टिकणारी उलटी किंवा तीव्र ताप.`,
+      hi: `पहली तिमाही आहार एवं देखभाल गाइड (1 से 13 सप्ताह)
+• आवश्यक पोषण: शिशु के मस्तिष्क और रीढ़ के स्वस्थ विकास के लिए डॉक्टर द्वारा दी गई फोलेट (5-MTHF) की गोली रोज़ाना नियमित लें।
+• मतली और एसिडिटी से बचाव: एक बार में अधिक न खाकर हर 2.5 घंटे में थोड़ा-थोड़ा हल्का आहार लें (भुने मखाने, खाखरा, नारियल पानी, अदरक-नींबू पानी)। भोजन के तुरंत बाद न लेटें।
+• पानी व परहेज़: रोज़ 2.5–3 लीटर पानी पिएं। पपीता, अनानास, कच्चा दूध और बिना डॉक्टर की सलाह के कोई भी दवा न लें।
+• खतरे के लक्षण (तुरंत क्लिनिक से संपर्क करें): योनि से रक्तस्राव, पेट में तेज़ दर्द, लगातार उल्टी या तेज़ बुखार।`
+    },
+    tri2: {
+      en: `2ND TRIMESTER CARE & NUTRITION GUIDE (Weeks 14–27)
+• Blood & Bone Building: Take prescribed Iron/Lactoferrin (with Vitamin C/lemon water, away from tea/coffee) and Calcium + Vitamin D3 (2 hours apart from Iron).
+• Protein & Healthy Fats: Include dal, sprouts, paneer, curd, nuts, seeds, and prescribed DHA + Choline for fetal neurodevelopment.
+• Key Scans & Tests: Complete Level-2 Anomaly Scan (18–20 weeks) and 75g OGTT sugar screening (24–28 weeks).
+• Red-Flag Warning Signs: Sudden swelling of face/hands, severe headache, blurred vision, leaking fluid, or severe calf pain.`,
+      mr: `दुसरा तिमाही आहार व काळजी मार्गदर्शक (१४ ते २७ आठवडे)
+• रक्त व हाडांची मजबुती: डॉक्टरांनी दिलेली आयर्न / लॅक्टोफेरिन गोळी लिंबूपाण्यासोबत घ्या (चहा/कॉफीसोबत घेऊ नका). कॅल्शियम व आयर्नच्या गोळीत किमान २ तासांचे अंतर ठेवा.
+• प्रथिने व मेंदू विकास: आहारात डाळी, कडधान्ये, पनीर, दही, सुकामेवा आणि बाळाच्या मेंदू विकासासाठी DHA + Choline नियमित घ्या.
+• महत्त्वाच्या तपासण्या: १८–२० आठवड्यांत ॲनॉमली सोनोग्राफी आणि २४–२८ आठवड्यांत साखरेची (OGTT) तपासणी वेळेवर करा.
+• धोक्याची लक्षणे: चेहरा किंवा हातांवर अचानक सूज, तीव्र डोकेदुखी, धूसर दिसणे किंवा पाण्यासारखा स्राव होणे.`,
+      hi: `दूसरी तिमाही आहार एवं देखभाल गाइड (14 से 27 सप्ताह)
+• रक्त और हड्डियों का विकास: डॉक्टर द्वारा दी गई आयरन / लैक्टोफेरिन गोली नींबू पानी के साथ लें (चाय/कॉफी से दूर रखें)। आयरन और कैल्शियम की गोली के बीच कम से कम 2 घंटे का अंतर रखें।
+• प्रोटीन व मस्तिष्क विकास: आहार में दालें, अंकुरित अनाज, पनीर, दही, मेवे और शिशु के मस्तिष्क विकास के लिए DHA + Choline नियमित लें।
+• ज़रूरी जांच: 18–20 सप्ताह में लेवल-2 अल्ट्रासाउंड (Anomaly Scan) और 24–28 सप्ताह में शुगर (OGTT) जांच ज़रूर कराएं।
+• खतरे के लक्षण: चेहरे या हाथों में अचानक सूजन, तेज़ सिरदर्द, धुंधला दिखाई देना या पानी जैसा स्राव होना।`
+    },
+    tri3: {
+      en: `3RD TRIMESTER CARE, DOPPLER & KICK-COUNT GUIDE (Weeks 28–40)
+• Daily Fetal Movement Count (DFMC): After meals, lie on your left side and track baby movements—you should feel at least 10 distinct movements within 2 hours (or 3–4 movements in the hour after each meal).
+• High-Protein & Magnesium Diet: Eat 65–75g protein daily (paneer, pulses, milk, nuts, seeds). Take prescribed Magnesium + B-vitamins to prevent night leg cramps and support healthy blood pressure.
+• Preparation: Complete Tdap vaccination, 32–36 week Growth & Color Doppler scan, and keep all ANC reports ready in one folder.
+• Red-Flag Warning Signs (Come to Hospital Immediately): Reduced baby movements, watery discharge, bleeding, regular painful contractions, or severe headache/BP rise.`,
+      mr: `तिसरा तिमाही आहार, डॉप्लर व बाळाच्या हालचाली (२८ ते ४० आठवडे)
+• बाळाच्या हालचालींची नोंद (DFMC): जेवणानंतर डाव्या कुशीवर झोपून बाळाच्या हालचाली मोजा—२ तासांत किमान १० हालचाली जाणवल्या पाहिजेत. हालचाली कमी वाटल्यास तात्काळ क्लिनिकमध्ये या.
+• प्रथिने व मॅग्नेशियम आहार: बाळाच्या योग्य वजनासाठी दररोज डाळी, पनीर, दूध, सुकामेवा घ्या. रात्री पायांचे गोळे येऊ नयेत व रक्तदाब नियंत्रित राहण्यासाठी दिलेले मॅग्नेशियम नियमित घ्या.
+• प्रसूतीपूर्व तयारी: Tdap लस, ३२–३६ आठवड्यांत ग्रोथ व डॉप्लर सोनोग्राफी पूर्ण करा आणि सर्व रिपोर्ट्सची फाईल तयार ठेवा.
+• धोक्याची लक्षणे: बाळाच्या हालचाली कमी होणे, पाणी जाणे, रक्तस्राव, पोटात कळा येणे किंवा तीव्र डोकेदुखी.`,
+      hi: `तीसरी तिमाही आहार, डॉप्लर एवं शिशु की हलचल (28 से 40 सप्ताह)
+• शिशु की हलचल की गिनती (DFMC): भोजन के बाद बाईं करवट लेटकर शिशु की हलचल पर ध्यान दें—2 घंटे में कम से कम 10 हलचल महसूस होनी चाहिए। हलचल कम लगे तो तुरंत क्लिनिक आएं।
+• प्रोटीन एवं मैग्नीशियम आहार: शिशु के सही वजन के लिए रोज़ दालें, पनीर, दूध, मेवे लें। रात में पैरों की ऐंठन रोकने और बीपी सामान्य रखने के लिए दी गई मैग्नीशियम की दवा नियमित लें।
+• डिलीवरी की तैयारी: Tdap टीका, 32–36 सप्ताह में ग्रोथ व डॉप्लर स्कैन पूरा करें और सभी रिपोर्ट्स एक फाइल में तैयार रखें।
+• खतरे के लक्षण: शिशु की हलचल कम होना, पानी छूटना, रक्तस्राव, नियमित दर्द उठना या तेज़ सिरदर्द।`
+    },
+    anemia: {
+      en: `MATERNAL ANEMIA & IRON-RICH NUTRITION GUIDE
+• Smart Iron Absorption: Take Iron / Apo-Lactoferrin capsules with Vitamin C (amla, orange, lemon water). Never take iron within 1 hour of tea, coffee, milk, or calcium tablets.
+• Iron-Dense Daily Foods: Garden cress seeds (halim/aliv laddoo), black raisins, dates, roasted chana, jaggery, bajra/nachni (ragi) bhakri, moringa (drumstick) leaves, spinach, and pomegranate.
+• Repeat Hemoglobin: Check CBC/Hb after 4 weeks of therapy to confirm rise in hemoglobin.`,
+      mr: `गर्भावस्थेतील ॲनिमिया व हिमोग्लोबिन वाढवण्यासाठी आहार
+• आयर्न शोषणाचे नियम: आयर्न / लॅक्टोफेरिन गोळी लिंबूपाणी, आवळा किंवा संत्र्यासोबत घ्या. गोळी घेतल्यानंतर १ तास चहा, कॉफी, दूध किंवा कॅल्शियम घेऊ नका.
+• हिमोग्लोबिन वाढवणारे पदार्थ: अळीवाचे (हळीम) लाडू, काळे मनुके, खजूर, फुटाणे, गूळ, नाचणी व बाजरीची भाकरी, शेवग्याच्या पाल्याची भाजी आणि डाळिंब रोजच्या आहारात ठेवा.
+• तपासणी: उपचार सुरू केल्यानंतर ४ आठवड्यांनी पुन्हा CBC/Hb तपासणी करा.`,
+      hi: `गर्भावस्था में एनीमिया एवं हीमोग्लोबिन बढ़ाने की आहार गाइड
+• आयरन अवशोषण के नियम: आयरन / लैक्टोफेरिन कैप्सूल नींबू पानी, आंवला या संतरे के साथ लें। दवा के 1 घंटे के भीतर चाय, कॉफी, दूध या कैल्शियम न लें।
+• हीमोग्लोबिन बढ़ाने वाले आहार: हलीम (अलीव) के लड्डू, काले मुनक्के, खजूर, भुना चना, गुड़, रागी (नाचनी) व बाजरे की रोटी, सहजन के पत्ते और अनार नियमित खाएं।
+• जांच: उपचार शुरू करने के 4 सप्ताह बाद दोबारा CBC/Hb की जांच कराएं।`
+    },
+    pcos: {
+      en: `PCOS & FERTILITY INSULIN-BALANCE LIFESTYLE GUIDE
+• Low-Glycemic Plate Rule: Fill half your plate with fiber-rich vegetables, one-quarter with protein (dal, paneer, sprouts, curd), and one-quarter with complex grains (jowar, bajra, whole wheat).
+• Cut Insulin Spikes: Strictly avoid sugary drinks, bakery maida items, deep-fried snacks, and late-night heavy dinners.
+• Daily Movement & Supplements: Walk briskly for 30–40 minutes daily, sleep 7–8 hours consistently, and take prescribed Myo-Inositol + Active Folate / CoQ10 regularly.`,
+      mr: `PCOS व वंध्यत्व निवारण जीवनशैली मार्गदर्शक
+• संतुलित आहार सूत्र: जेवणाच्या ताटात निम्मा भाग पालेभाज्या/कोशिंबीर, पाव भाग प्रथिने (डाळ, पनीर, कडधान्ये, दही) आणि पाव भाग ज्वारी/बाजरी/गव्हाची भाकरी ठेवा.
+• साखर व मैदा टाळा: गोड पेये, बेकरी पदार्थ, मैदा, तळलेले पदार्थ आणि रात्री उशिरा जेवणे टाळा.
+• व्यायाम व औषधे: दररोज ३०–४० मिनिटे वेगाने चाला, ७–८ तास शांत झोप घ्या आणि डॉक्टरांनी दिलेले Myo-Inositol व फोलिक ॲसिड नियमित घ्या.`,
+      hi: `PCOS एवं फर्टिलिटी इंसुलिन-बैलेंस जीवनशैली गाइड
+• संतुलित थाली नियम: अपनी थाली का आधा हिस्सा सब्ज़ियों/सलाद से, एक-चौथाई प्रोटीन (दाल, पनीर, अंकुरित अनाज, दही) और एक-चौथाई ज्वार/बाजरा/साबुत अनाज से भरें।
+• शुगर व मैदा से बचें: मीठे पेय, बेकरी/मैदा उत्पाद, तला हुआ भोजन और देर रात भारी भोजन बिल्कुल न करें।
+• नियमित व्यायाम व दवाएं: रोज़ 30–40 मिनट तेज़ चलें, 7–8 घंटे की नींद लें और डॉक्टर द्वारा दी गई Myo-Inositol एवं फोलेट नियमित लें।`
+    }
+  };
+
   function persistPatients() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
   }
@@ -571,10 +916,10 @@
     if (!h || !w || h < 100 || w < 25) return null;
     const bmi = w / Math.pow(h / 100, 2);
     const val = bmi.toFixed(1);
-    if (bmi < 18.5) return { bmi: val, cat: 'Underweight', gain: 'IOM Target: 12.5–18 kg total (~0.5 kg/wk in 2nd/3rd trim)' };
-    if (bmi < 25.0) return { bmi: val, cat: 'Normal BMI', gain: 'IOM Target: 11.5–16 kg total (~0.4 kg/wk in 2nd/3rd trim)' };
-    if (bmi < 30.0) return { bmi: val, cat: 'Overweight', gain: 'IOM Target: 7–11.5 kg total (~0.28 kg/wk in 2nd/3rd trim)' };
-    return { bmi: val, cat: 'Obese (GDM/PE Risk)', gain: 'IOM Target: 5–9 kg total (~0.22 kg/wk in 2nd/3rd trim)' };
+    if (bmi < 18.5) return { bmi: val, num: bmi, cat: 'Underweight', gain: 'IOM Target: 12.5–18 kg total (~0.5 kg/wk in 2nd/3rd trim)' };
+    if (bmi < 25.0) return { bmi: val, num: bmi, cat: 'Normal BMI', gain: 'IOM Target: 11.5–16 kg total (~0.4 kg/wk in 2nd/3rd trim)' };
+    if (bmi < 30.0) return { bmi: val, num: bmi, cat: 'Overweight', gain: 'IOM Target: 7–11.5 kg total (~0.28 kg/wk in 2nd/3rd trim)' };
+    return { bmi: val, num: bmi, cat: 'Obese (PE/GDM Risk)', gain: 'IOM Target: 5–9 kg total (~0.22 kg/wk in 2nd/3rd trim)' };
   }
 
   function getGaProtocolGuidance(wks, bloodGroup) {
@@ -658,9 +1003,32 @@
     renderRiskChips();
   }
 
+  function evaluatePeRisk() {
+    const chks = Array.from(document.querySelectorAll('.pe-chk'));
+    let high = 0;
+    let mod = 0;
+    const picked = [];
+    chks.forEach(c => {
+      if (c.checked) {
+        picked.push(c.value);
+        if (c.dataset.tier === 'high') high += 1;
+        else mod += 1;
+      }
+    });
+    const box = document.getElementById('peAlertBox');
+    if (high >= 1 || mod >= 2) {
+      box.style.display = 'block';
+      box.innerHTML = `⚠ ACOG/FOGSI Indication (${esc(picked.join(', '))}): Start Low-Dose Aspirin 150 mg HS between 12–16 weeks until 36 weeks. <button type="button" style="margin-left:6px;padding:2px 7px;border-radius:5px;border:1px solid #991c1c;background:#fff;color:#991c1c;font-weight:700;cursor:pointer;" onclick="appendRx('Tab Aspirin 150 mg HS (Preeclampsia prophylaxis)')">+ Add to Rx</button>`;
+    } else {
+      box.style.display = 'none';
+    }
+    return { indicated: high >= 1 || mod >= 2, factors: picked };
+  }
+
   function appendRx(text) {
     const box = document.getElementById('pNotes');
     const cur = box.value.trim();
+    if (cur.includes(text)) return;
     box.value = cur ? `${cur}\n• ${text}` : `• ${text}`;
   }
 
@@ -683,6 +1051,10 @@
     if (!info) { box.style.display = 'none'; return; }
     box.style.display = 'block';
     box.textContent = `BMI: ${info.bmi} kg/m² (${info.cat}) • ${info.gain}`;
+    if (info.num >= 30) {
+      const bmiChk = Array.from(document.querySelectorAll('.pe-chk')).find(c => c.value === 'BMI >= 30');
+      if (bmiChk && !bmiChk.checked) { bmiChk.checked = true; evaluatePeRisk(); }
+    }
   }
 
   function updatePregPreview() {
@@ -704,36 +1076,45 @@
     renderPatients();
   }
 
-  function openPatientModal(ptId) {
+  function openPatientModal(ptId, intakeData) {
     const existing = ptId ? patients.find(x => x.id === ptId) : null;
+    const src = existing || intakeData || null;
     document.getElementById('editPtId').value = existing ? existing.id : '';
-    document.getElementById('modalTitle').textContent = existing ? 'Update Patient / Log New Visit' : 'Register Patient / ANC Visit';
+    document.getElementById('modalTitle').textContent = existing
+      ? 'Update Patient / Log New Visit'
+      : (intakeData ? 'Complete Front-Desk Vitals Intake' : 'Register Patient / ANC Visit');
 
-    document.getElementById('pName').value = existing ? existing.name : '';
-    document.getElementById('pAge').value = existing ? existing.age : '';
-    document.getElementById('pHusband').value = existing ? (existing.husband || '') : '';
-    document.getElementById('pPhone').value = existing ? (existing.phone || '') : '';
-    document.getElementById('pBlood').value = existing ? (existing.bloodGroup || '') : '';
-    document.getElementById('pHeight').value = existing ? (existing.heightCm || '') : '';
-    document.getElementById('pWeight').value = existing ? (existing.weightKg || '') : '';
-    document.getElementById('pType').value = existing ? (existing.type || 'ANC') : 'ANC';
-    document.getElementById('pAllergy').value = existing ? (existing.allergies || '') : '';
-    document.getElementById('pLmp').value = existing ? (existing.lmp || '') : '';
-    document.getElementById('pManualEdd').value = existing ? (existing.manualEdd || '') : '';
-    document.getElementById('pObs').value = existing ? (existing.obs || '') : '';
-    document.getElementById('pStage').value = existing ? (existing.stage || '') : '';
-    document.getElementById('pBaseline').value = existing ? (existing.baseline || '') : '';
-    document.getElementById('pVitals').value = existing ? (existing.vitals || '') : '';
-    document.getElementById('pLabs').value = existing ? (existing.labs || '') : '';
-    document.getElementById('pUsg').value = existing ? (existing.usg || '') : '';
-    document.getElementById('pNotes').value = existing ? (existing.notes || '') : '';
-    document.getElementById('pNextDate').value = existing ? (existing.nextDate || '') : '';
+    document.getElementById('pName').value = src ? (src.name || '') : '';
+    document.getElementById('pAge').value = src ? (src.age || '') : '';
+    document.getElementById('pHusband').value = src ? (src.husband || '') : '';
+    document.getElementById('pPhone').value = src ? (src.phone || '') : '';
+    document.getElementById('pBlood').value = src ? (src.bloodGroup || '') : '';
+    document.getElementById('pHeight').value = src ? (src.heightCm || '') : '';
+    document.getElementById('pWeight').value = src ? (src.weightKg || '') : '';
+    document.getElementById('pType').value = src ? (src.type || 'ANC') : 'ANC';
+    document.getElementById('pAllergy').value = src ? (src.allergies || '') : '';
+    document.getElementById('pLmp').value = src ? (src.lmp || '') : '';
+    document.getElementById('pManualEdd').value = src ? (src.manualEdd || '') : '';
+    document.getElementById('pObs').value = src ? (src.obs || '') : '';
+    document.getElementById('pStage').value = src ? (src.stage || '') : '';
+    document.getElementById('pBaseline').value = src ? (src.baseline || '') : '';
+    document.getElementById('pVitals').value = src ? (src.vitals || '') : '';
+    document.getElementById('pLabs').value = src ? (src.labs || '') : '';
+    document.getElementById('pUsg').value = src ? (src.usg || '') : '';
+    document.getElementById('pNotes').value = src ? (src.notes || '') : '';
+    document.getElementById('pNextDate').value = src ? (src.nextDate || '') : '';
 
     selectedRisks = existing ? [...getRiskList(existing)] : [];
+    const savedPe = existing && Array.isArray(existing.peFactors) ? existing.peFactors : [];
+    document.querySelectorAll('.pe-chk').forEach(c => {
+      c.checked = savedPe.includes(c.value);
+    });
+
     renderRiskChips();
     toggleCategoryFields();
     updateBmiPreview();
     updatePregPreview();
+    evaluatePeRisk();
     document.getElementById('patientModal').classList.add('open');
   }
 
@@ -754,6 +1135,7 @@
     const labs = document.getElementById('pLabs').value.trim();
     const usg = document.getElementById('pUsg').value.trim();
     const notes = document.getElementById('pNotes').value.trim();
+    const peStatus = evaluatePeRisk();
     const preg = type === 'ANC' ? calcPregnancy(lmp, manualEdd) : null;
     const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -793,6 +1175,8 @@
           usg,
           risks: [...selectedRisks],
           risk: selectedRisks.join(', '),
+          peIndicated: peStatus.indicated,
+          peFactors: peStatus.factors,
           notes,
           nextDate: document.getElementById('pNextDate').value,
           visits: visits.slice(0, 20),
@@ -821,6 +1205,8 @@
         usg,
         risks: [...selectedRisks],
         risk: selectedRisks.join(', '),
+        peIndicated: peStatus.indicated,
+        peFactors: peStatus.factors,
         notes,
         nextDate: document.getElementById('pNextDate').value,
         doneMilestones: [],
@@ -881,6 +1267,7 @@
         ${preg ? `<p style="margin-bottom:6px;"><strong>LMP:</strong> ${esc(pt.lmp || 'USG Dated')} • <strong>GA:</strong> ${esc(preg.ga)} (${esc(preg.trimester)}) • <strong>EDD:</strong> ${esc(preg.edd)}</p>` : ''}
         ${pt.stage ? `<p style="margin-bottom:6px;"><strong>Stage / Diagnosis:</strong> ${esc(pt.stage)} ${pt.baseline ? '(' + esc(pt.baseline) + ')' : ''}</p>` : ''}
         ${(risks.length || autoAlerts.length) ? `<p style="margin-bottom:6px;color:#b91c1c;"><strong>Clinical Risk Alerts:</strong> ${esc([...new Set([...risks, ...autoAlerts])].join(', '))}</p>` : ''}
+        ${pt.peIndicated ? `<p style="margin-bottom:6px;color:#92400e;"><strong>Preeclampsia Prophylaxis:</strong> Low-dose Aspirin 150 mg HS indicated (${esc((pt.peFactors || []).join(', '))})</p>` : ''}
         ${pt.vitals ? `<p style="margin-bottom:6px;"><strong>Current Vitals:</strong> ${pt.weightKg ? 'Wt ' + esc(pt.weightKg) + ' kg • ' : ''}${esc(pt.vitals)}</p>` : ''}
         ${pt.labs ? `<p style="margin-bottom:6px;"><strong>Lab Investigations:</strong> ${esc(pt.labs)}</p>` : ''}
         ${pt.usg ? `<p style="margin-bottom:6px;"><strong>Ultrasound / Doppler:</strong> ${esc(pt.usg)}</p>` : ''}
@@ -898,11 +1285,16 @@
             </table>
           </div>
         ` : ''}
+
+        <div class="anc-sheet-ftr">
+          Digital ANC &amp; Evidence Suite • Meditrue 360 • Clinician Portal: ${SUITE_URL}
+        </div>
       </div>
 
-      <div class="no-print" style="display:flex;gap:8px;margin-top:12px;">
-        <button type="button" class="save-btn" onclick="window.print()">Print / Save PDF Card</button>
-        <button type="button" class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${esc(pt.id)}')">Send on WhatsApp</button>
+      <div class="no-print" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px;">
+        <button type="button" class="save-btn" onclick="window.print()">Print / PDF</button>
+        <button type="button" class="save-btn" style="background:#d97706;" onclick="closeBg('cardModal');openDietModal('${esc(pt.id)}')">Diet Guide</button>
+        <button type="button" class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp</button>
       </div>
     `;
     document.getElementById('cardPreviewBody').innerHTML = html;
@@ -922,11 +1314,14 @@
       preg ? `*Gestational Age:* ${preg.ga} (${preg.trimester}) | *EDD:* ${preg.edd}` : '',
       pt.stage ? `*Diagnosis/Stage:* ${pt.stage}` : '',
       risks.length ? `*Risk Note:* ${risks.join(', ')}` : '',
+      pt.peIndicated ? `*PE Prophylaxis:* Low-dose Aspirin 150 mg HS` : '',
       pt.vitals ? `*Vitals:* ${pt.weightKg ? 'Wt ' + pt.weightKg + ' kg | ' : ''}${pt.vitals}` : '',
       pt.labs ? `*Labs:* ${pt.labs}` : '',
       pt.usg ? `*USG:* ${pt.usg}` : '',
       pt.notes ? `*Advice & Rx:*\n${pt.notes}` : '',
-      pt.nextDate ? `*Next Visit:* ${pt.nextDate}` : ''
+      pt.nextDate ? `*Next Visit:* ${pt.nextDate}` : '',
+      ``,
+      `_Digital ANC Card via Meditrue 360 • Clinician Access: ${SUITE_URL}_`
     ].filter(Boolean).join('\n');
 
     const cleanPhone = (pt.phone || '').replace(/\D/g, '');
@@ -936,19 +1331,191 @@
     window.open(waBase + encodeURIComponent(lines), '_blank');
   }
 
+  // Multilingual Diet & Care Counseling
+  function openDietModal(ptId) {
+    const pt = patients.find(x => x.id === ptId);
+    if (!pt) return;
+    activeDietPatient = pt;
+    const sel = document.getElementById('dietTopicSelect');
+    const risks = getRiskList(pt);
+    if (risks.includes('Anemia') || detectClinicalAlerts(pt).some(a => a.startsWith('Low Hb'))) {
+      sel.value = 'anemia';
+    } else if (pt.type === 'GYN' || pt.type === 'IVF') {
+      sel.value = 'pcos';
+    } else {
+      const preg = calcPregnancy(pt.lmp, pt.manualEdd);
+      if (preg && preg.wks >= 28) sel.value = 'tri3';
+      else if (preg && preg.wks >= 14) sel.value = 'tri2';
+      else sel.value = 'tri1';
+    }
+    renderDietContent();
+    document.getElementById('dietModal').classList.add('open');
+  }
+
+  function setDietLang(lang) {
+    activeDietLang = lang;
+    ['en', 'mr', 'hi'].forEach(l => {
+      document.getElementById('lang' + l.charAt(0).toUpperCase() + l.slice(1)).classList.toggle('active', l === lang);
+    });
+    renderDietContent();
+  }
+
+  function renderDietContent() {
+    const topic = document.getElementById('dietTopicSelect').value;
+    const bodyText = (DIET_GUIDES[topic] && DIET_GUIDES[topic][activeDietLang]) || DIET_GUIDES.tri1.en;
+    const ptName = activeDietPatient ? activeDietPatient.name : 'Patient';
+    const header = `${activeLicense?.c || 'OB/GYN Clinic'} (${activeLicense?.n || ''})\nPatient: ${ptName}\n----------------------------------------\n`;
+    const footer = `\n----------------------------------------\nDigital Patient Care Guide • Meditrue 360 (${SUITE_URL})`;
+    document.getElementById('dietSheetPreview').textContent = header + bodyText + footer;
+  }
+
+  function sendDietWhatsApp() {
+    const text = document.getElementById('dietSheetPreview').textContent;
+    const cleanPhone = (activeDietPatient?.phone || '').replace(/\D/g, '');
+    const waBase = cleanPhone.length >= 10
+      ? `https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=`
+      : `https://wa.me/?text=`;
+    window.open(waBase + encodeURIComponent(text), '_blank');
+  }
+
+  // Reception / Junior Doctor Intake Handoff
+  function getReceptionShareUrl() {
+    const c = activeLicense?.c || 'OB/GYN Clinic';
+    const n = activeLicense?.n || 'Consultant';
+    return `${CLINIC_URL}?mode=reception&c=${encodeURIComponent(c)}&n=${encodeURIComponent(n)}`;
+  }
+
+  function openReceptionShareModal() {
+    const link = getReceptionShareUrl();
+    document.getElementById('receptionLinkDisplay').textContent = link;
+    document.getElementById('receptionModal').classList.add('open');
+  }
+
+  function shareReceptionLinkWA() {
+    const link = getReceptionShareUrl();
+    const msg = [
+      `*${activeLicense?.c || 'OB/GYN Clinic'} — Front-Desk Vitals Intake*`,
+      `Open this link on the reception phone/tablet to record patient weight, height, BP & LMP and send a 1-tap handoff to the doctor:`,
+      link
+    ].join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function openReceptionSameTablet() {
+    window.location.href = getReceptionShareUrl();
+  }
+
+  function dispatchReceptionHandoff() {
+    const name = document.getElementById('rName').value.trim();
+    const age = document.getElementById('rAge').value.trim();
+    if (!name || !age) {
+      alert('Please enter Patient Name and Age.');
+      return;
+    }
+    const payload = {
+      name,
+      age,
+      husband: document.getElementById('rHusband').value.trim(),
+      phone: document.getElementById('rPhone').value.trim(),
+      bloodGroup: document.getElementById('rBlood').value,
+      heightCm: document.getElementById('rHeight').value.trim(),
+      weightKg: document.getElementById('rWeight').value.trim(),
+      vitals: document.getElementById('rVitals').value.trim(),
+      type: document.getElementById('rType').value,
+      lmp: document.getElementById('rLmp').value,
+      obs: document.getElementById('rObs').value.trim(),
+      labs: document.getElementById('rLabs').value.trim()
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const handoffUrl = `${CLINIC_URL}?intake=${encodeURIComponent(encoded)}`;
+    const msg = [
+      `*OPD Vitals Intake Ready*`,
+      `Patient: *${name}* (${age} yrs)`,
+      payload.vitals ? `Vitals: ${payload.vitals}` : '',
+      payload.weightKg ? `Weight: ${payload.weightKg} kg` : '',
+      ``,
+      `Tap to open directly in Doctor Workstation:`,
+      handoffUrl
+    ].filter(Boolean).join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // Backup & Excel Export
+  function openBackupModal() {
+    document.getElementById('backupModal').classList.add('open');
+  }
+
+  function exportExcelCsv() {
+    if (!patients.length) { alert('No patient records to export yet.'); return; }
+    const headers = ['Patient Name', 'Age', 'Spouse', 'Mobile', 'Category', 'Blood Group', 'Height (cm)', 'Weight (kg)', 'Obstetric Score', 'LMP', 'Current GA', 'EDD', 'High-Risk Flags', 'PE Aspirin 150mg', 'Vitals', 'Labs', 'USG', 'Rx & Notes', 'Next Follow-Up'];
+    const rows = patients.map(pt => {
+      const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
+      return [
+        pt.name, pt.age, pt.husband || '', pt.phone || '', pt.type || '', pt.bloodGroup || '',
+        pt.heightCm || '', pt.weightKg || '', pt.obs || '', pt.lmp || '',
+        preg ? preg.ga : (pt.stage || ''), preg ? preg.edd : '',
+        getRiskList(pt).join('; '), pt.peIndicated ? 'Yes' : 'No',
+        pt.vitals || '', pt.labs || '', pt.usg || '', (pt.notes || '').replace(/\n/g, ' | '), pt.nextDate || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Meditrue360_Clinic_Register_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  function exportJsonBackup() {
+    const payload = { exportedAt: new Date().toISOString(), clinic: activeLicense?.c || '', patients };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Meditrue360_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  function restoreJsonBackup(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const list = Array.isArray(parsed) ? parsed : parsed.patients;
+        if (!Array.isArray(list)) throw new Error('Invalid backup');
+        const existingIds = new Set(patients.map(x => x.id));
+        let added = 0;
+        list.forEach(item => {
+          if (item && item.id && !existingIds.has(item.id)) {
+            patients.push(item);
+            added += 1;
+          }
+        });
+        persistPatients();
+        renderPatients();
+        closeBg('backupModal');
+        alert(`Restored ${added} patient record(s) successfully.`);
+      } catch (e) {
+        alert('Could not read backup file. Please select a valid Meditrue 360 .json backup.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
   function isFollowUpDue(nextDateStr) {
     if (!nextDateStr) return false;
     const todayIso = new Date().toISOString().slice(0, 10);
     return nextDateStr <= todayIso;
   }
 
-  // Built-in OB/GYN Calculators
+  // Built-in 4-Tab OB/GYN & IVF Calculators
   function openCalcModal() {
     document.getElementById('calcModal').classList.add('open');
   }
 
   function switchCalcTab(tab) {
-    ['usg', 'bishop', 'iron'].forEach(t => {
+    ['usg', 'ivf', 'bishop', 'iron'].forEach(t => {
       document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
       document.getElementById('calc' + t.charAt(0).toUpperCase() + t.slice(1) + 'Box').style.display = t === tab ? 'block' : 'none';
     });
@@ -971,6 +1538,40 @@
     const tri = curW < 14 ? '1st Trimester' : (curW < 28 ? '2nd Trimester' : '3rd Trimester');
     const eddStr = edd.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
     out.innerHTML = `Current GA: ${curW}w ${curD}d (${tri}) • USG-Corrected EDD: ${eddStr}<br><span style="font-weight:500;font-size:12px;">${esc(getGaProtocolGuidance(curW, ''))}</span>`;
+  }
+
+  function runHcgCalc() {
+    const v1 = parseFloat(document.getElementById('hcg1').value);
+    const v2 = parseFloat(document.getElementById('hcg2').value);
+    const hrs = parseFloat(document.getElementById('hcgHrs').value || '48');
+    const out = document.getElementById('hcgCalcOut');
+    if (!v1 || !v2 || v1 <= 0 || v2 <= 0 || hrs <= 0) return;
+    const ratio = v2 / v1;
+    const rise48 = (Math.pow(ratio, 48 / hrs) - 1) * 100;
+    const doublingHrs = v2 > v1 ? (hrs * Math.log(2)) / Math.log(ratio) : Infinity;
+    const dText = isFinite(doublingHrs) ? `${doublingHrs.toFixed(1)} hours` : 'Declining / Plateau';
+    const note = rise48 >= 66
+      ? 'Normal viable intrauterine rise (≥66% in 48h).'
+      : 'Suboptimal rise (<66% in 48h) — correlate with TVS & repeat serial β-hCG to rule out ectopic or non-viable pregnancy.';
+    out.textContent = `48-Hr Rise: ${rise48 >= 0 ? '+' : ''}${rise48.toFixed(1)}% • Doubling Time: ${dText} — ${note}`;
+  }
+
+  function runFetCalc() {
+    const dtStr = document.getElementById('fetDate').value;
+    const stage = parseInt(document.getElementById('fetStage').value, 10);
+    const out = document.getElementById('fetCalcOut');
+    if (!dtStr) return;
+    const etDate = new Date(dtStr + 'T00:00:00');
+    const addDays = stage === 5 ? 263 : 265;
+    const edd = new Date(etDate.getTime() + addDays * 86400000);
+    const equivLmp = new Date(edd.getTime() - 280 * 86400000);
+    const today = new Date();
+    const curDays = Math.max(0, Math.floor((today - equivLmp) / 86400000));
+    const w = Math.floor(curDays / 7);
+    const d = curDays % 7;
+    const tri = w < 14 ? '1st Trimester' : (w < 28 ? '2nd Trimester' : '3rd Trimester');
+    const eddStr = edd.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    out.textContent = `IVF Gestational Age: ${w}w ${d}d (${tri}) • Exact IVF EDD: ${eddStr}`;
   }
 
   function runBishopCalc() {
@@ -1000,17 +1601,18 @@
   }
 
   function renderPatients() {
+    if (isReceptionMode) return;
     const q = document.getElementById('ptSearch').value.trim().toLowerCase();
     document.getElementById('stTotal').textContent = patients.length;
     document.getElementById('stAnc').textContent = patients.filter(x => x.type === 'ANC').length;
-    document.getElementById('stRisk').textContent = patients.filter(x => getRiskList(x).length > 0 || detectClinicalAlerts(x).length > 0).length;
+    document.getElementById('stRisk').textContent = patients.filter(x => getRiskList(x).length > 0 || x.peIndicated || detectClinicalAlerts(x).length > 0).length;
     document.getElementById('stDue').textContent = patients.filter(x => isFollowUpDue(x.nextDate)).length;
 
     let filtered = patients;
     if (activeFilter === 'ANC' || activeFilter === 'IVF' || activeFilter === 'GYN') {
       filtered = filtered.filter(x => x.type === activeFilter);
     } else if (activeFilter === 'RISK') {
-      filtered = filtered.filter(x => getRiskList(x).length > 0 || detectClinicalAlerts(x).length > 0);
+      filtered = filtered.filter(x => getRiskList(x).length > 0 || x.peIndicated || detectClinicalAlerts(x).length > 0);
     } else if (activeFilter === 'DUE') {
       filtered = filtered.filter(x => isFollowUpDue(x.nextDate));
     }
@@ -1052,6 +1654,7 @@
             ${bmi ? `<span class="badge b-type">BMI ${esc(bmi.bmi)}</span>` : ''}
             ${preg ? `<span class="badge b-ga">GA: ${esc(preg.ga)}</span><span class="badge b-tri">${esc(preg.trimester)}</span><span class="badge b-edd">EDD: ${esc(preg.edd)}</span>` : ''}
             ${pt.stage ? `<span class="badge b-tri">${esc(pt.stage)}</span>` : ''}
+            ${pt.peIndicated ? `<span class="badge b-asa">Aspirin 150mg</span>` : ''}
             ${risks.map(r => `<span class="badge b-risk">⚠ ${esc(r)}</span>`).join('')}
             ${autoAlerts.map(a => `<span class="badge b-risk">⚡ ${esc(a)}</span>`).join('')}
             ${pt.nextDate ? `<span class="badge ${isFollowUpDue(pt.nextDate) ? 'b-risk' : 'b-type'}">Next: ${esc(pt.nextDate)}</span>` : ''}
@@ -1079,7 +1682,8 @@
 
           <div class="pt-actions">
             <button type="button" class="pbtn pbtn-edit" onclick="openPatientModal('${esc(pt.id)}')">Edit / Visit</button>
-            <button type="button" class="pbtn pbtn-card" onclick="viewDigitalCard('${esc(pt.id)}')">ANC / OPD Card</button>
+            <button type="button" class="pbtn pbtn-card" onclick="viewDigitalCard('${esc(pt.id)}')">ANC Card</button>
+            <button type="button" class="pbtn pbtn-diet" onclick="openDietModal('${esc(pt.id)}')">Diet Guide</button>
             <button type="button" class="pbtn pbtn-wa" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp</button>
             <button type="button" class="pbtn pbtn-del" onclick="deletePatient('${esc(pt.id)}')">Delete</button>
           </div>
@@ -1088,7 +1692,18 @@
     }).join('');
   }
 
-  renderPatients();
+  if (!isReceptionMode) {
+    renderPatients();
+    const intakeParam = urlParams.get('intake');
+    if (intakeParam) {
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(intakeParam))));
+        if (decoded && decoded.name) {
+          openPatientModal(null, decoded);
+        }
+      } catch (e) {}
+    }
+  }
 </script>
 </body>
 </html>
