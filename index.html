@@ -35,6 +35,7 @@
       --muted: #64748b;
       --border: #cbd5e1;
       --whatsapp: #16a34a;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -117,6 +118,29 @@
     }
     .dev-box span { color: var(--muted); font-weight: 600; }
     .dev-box strong { color: var(--primary-dark); font-size: 14.5px; letter-spacing: 0.5px; }
+    .review-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+    }
+    .review-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .review-row:last-child { border-bottom: none; }
+    .review-row span { color: var(--muted); font-weight: 600; }
+    .review-row strong { color: var(--text); text-align: right; }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input {
       width: 100%;
@@ -130,7 +154,7 @@
     input:focus { border-color: var(--accent); }
     .btn {
       width: 100%;
-      padding: 12px 14px;
+      padding: 13px 14px;
       border: none;
       border-radius: 11px;
       font-size: 14px;
@@ -141,13 +165,14 @@
       text-decoration: none;
     }
     .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-reject { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .divider { height: 1px; background: #e2e8f0; margin: 16px 0; }
     .unlock-row { display: flex; gap: 8px; }
     .unlock-row input { margin-bottom: 0; flex: 1; }
     .unlock-row button { width: auto; padding: 0 18px; }
-    .err-msg { color: #dc2626; font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
+    .err-msg { color: var(--danger); font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
     .verified-bar {
       background: #fff;
       border: 1px solid #99f6e4;
@@ -248,6 +273,7 @@
 
 <div class="container">
 
+  <!-- DOCTOR REGISTRATION GATE -->
   <div id="gateView" class="panel-card" style="display:none;">
     <span class="lock-badge">Single One-Time Activation • Unlocks Both Tools</span>
     <h2>Doctor Suite Registration</h2>
@@ -281,6 +307,7 @@
     <div class="err-msg" id="errMsg">Invalid key or wrong device ID. Please paste the exact key generated for this device.</div>
   </div>
 
+  <!-- UNLOCKED 2-OPTION SUITE -->
   <div id="suiteView" style="display:none;">
     <div class="verified-bar">
       <div>
@@ -329,30 +356,49 @@
     </a>
   </div>
 
+  <!-- ADMIN PANEL: 1-TAP ACCEPT OR REJECT -->
   <div id="adminView" class="panel-card" style="display:none;">
-    <span class="lock-badge">Meditrue 360 • Admin Key Generator</span>
-    <h2>Approve Doctor &amp; Generate Single Key</h2>
-    <p class="sub-note">Enter the doctor's details from their WhatsApp request. One key unlocks both Option 1 and Option 2 on their phone.</p>
+    <span class="lock-badge">Meditrue 360 • Admin Approval</span>
+    <h2>Doctor Access Request</h2>
+    <p class="sub-note">Review the doctor's details below and tap Accept or Reject.</p>
 
-    <label for="admDev">Doctor's Device Request ID *</label>
-    <input type="text" id="admDev" placeholder="e.g., DEV-630209" />
+    <!-- 1-Tap Review Card (Auto-filled from WhatsApp link) -->
+    <div id="quickReviewBox" style="display:none;">
+      <div class="review-card">
+        <div class="review-row"><span>Device ID:</span><strong id="revDev">—</strong></div>
+        <div class="review-row"><span>Doctor:</span><strong id="revDoc">—</strong></div>
+        <div class="review-row"><span>Clinic:</span><strong id="revClinic">—</strong></div>
+        <div class="review-row"><span>MMC Reg / Area:</span><strong id="revReg">—</strong></div>
+      </div>
 
-    <label for="admDoc">Doctor Name &amp; Qualifications *</label>
-    <input type="text" id="admDoc" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+      <div class="decision-grid">
+        <button type="button" class="btn btn-wa" onclick="acceptRequest()">✓ Accept &amp; Send Key</button>
+        <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
+      </div>
 
-    <label for="admClinic">Clinic / Hospital Name *</label>
-    <input type="text" id="admClinic" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+      <div class="key-out" id="quickKeyOut"></div>
+    </div>
 
-    <label for="admReg">MMC Reg. No. &amp; Area *</label>
-    <input type="text" id="admReg" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+    <!-- Fallback Manual Entry (Only if opened without a request link) -->
+    <div id="manualAdminBox" style="display:none;">
+      <label for="admDev">Doctor's Device Request ID *</label>
+      <input type="text" id="admDev" placeholder="e.g., DEV-630209" />
 
-    <button type="button" class="btn btn-primary" onclick="generateDoctorKey()">Generate Unified Activation Key</button>
+      <label for="admDoc">Doctor Name &amp; Qualifications *</label>
+      <input type="text" id="admDoc" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
 
-    <div class="key-out" id="generatedKeyBox"></div>
+      <label for="admClinic">Clinic / Hospital Name *</label>
+      <input type="text" id="admClinic" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
 
-    <div id="adminShareBtns" style="display:none; margin-top:10px;">
-      <button type="button" class="btn btn-wa" onclick="sendKeyWhatsApp()">Send Key on WhatsApp</button>
-      <button type="button" class="btn btn-accent" style="margin-top:8px;" onclick="copyAdminKey()">Copy Key</button>
+      <label for="admReg">MMC Reg. No. &amp; Area *</label>
+      <input type="text" id="admReg" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+
+      <div class="decision-grid">
+        <button type="button" class="btn btn-wa" onclick="acceptManual()">✓ Accept &amp; Send Key</button>
+        <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
+      </div>
+
+      <div class="key-out" id="generatedKeyBox"></div>
     </div>
 
     <div class="divider"></div>
@@ -366,8 +412,8 @@
 </footer>
 
 <script>
-  // Direct WhatsApp number for receiving 1-time doctor approval requests (91 + 10-digit mobile)
   const ADMIN_WHATSAPP = '918149083490';
+  const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
 
   (function setupPWA() {
     try {
@@ -376,7 +422,7 @@
       const manifest = {
         name: 'Meditrue 360 — Physician Suite',
         short_name: 'Meditrue 360',
-        start_url: 'https://meditruepharma-ux.github.io/meditrue-360/',
+        start_url: SUITE_URL,
         display: 'standalone',
         background_color: '#f1f5f9',
         theme_color: '#082f52',
@@ -447,10 +493,26 @@
 
   const devId = getDeviceId();
   const params = new URLSearchParams(window.location.search);
+  let reqData = null;
 
   if (params.get('admin') === '1') {
     document.getElementById('adminView').style.display = 'block';
-    document.getElementById('admDev').value = devId;
+    const pDev = params.get('d');
+    const pDoc = params.get('n');
+    const pClinic = params.get('c');
+    const pReg = params.get('r') || '';
+
+    if (pDev && pDoc && pClinic) {
+      reqData = { d: pDev, n: pDoc, c: pClinic, r: pReg };
+      document.getElementById('revDev').textContent = pDev;
+      document.getElementById('revDoc').textContent = pDoc;
+      document.getElementById('revClinic').textContent = pClinic;
+      document.getElementById('revReg').textContent = pReg || '—';
+      document.getElementById('quickReviewBox').style.display = 'block';
+    } else {
+      document.getElementById('admDev').value = devId;
+      document.getElementById('manualAdminBox').style.display = 'block';
+    }
   } else {
     const savedLic = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
     if (savedLic && savedLic.d === devId && savedLic.n && savedLic.c) {
@@ -476,6 +538,7 @@
       alert('Please fill in Doctor Name, Clinic Name, and MMC Reg. No. & Area first.');
       return;
     }
+    const adminReviewLink = `${SUITE_URL}?admin=1&d=${encodeURIComponent(devId)}&n=${encodeURIComponent(doc)}&c=${encodeURIComponent(clinic)}&r=${encodeURIComponent(reg)}`;
     const msg = [
       `*Meditrue 360 Suite — 1-Time Approval Request*`,
       ``,
@@ -484,7 +547,8 @@
       `*Clinic:* ${clinic}`,
       `*MMC Reg & Area:* ${reg}`,
       ``,
-      `Please send my single Activation Key to unlock both Clinical Trials Desk & Clinic Manager.`
+      `*1-Tap Accept / Reject Link (Admin Only):*`,
+      adminReviewLink
     ].join('\n');
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   }
@@ -502,10 +566,26 @@
     showUnlockedSuite(verified);
   }
 
-  let lastGeneratedKey = '';
-  let lastGeneratedDoc = '';
+  function acceptRequest() {
+    if (!reqData) return;
+    const key = buildKey(reqData.d, reqData.n, reqData.c, reqData.r);
+    const out = document.getElementById('quickKeyOut');
+    out.textContent = '✓ Approved Key: ' + key;
+    out.style.display = 'block';
+    navigator.clipboard?.writeText(key);
 
-  function generateDoctorKey() {
+    const msg = [
+      `*Meditrue 360 — Approved Activation Key*`,
+      `For: *${reqData.n}* (${reqData.c})`,
+      ``,
+      `Paste this single key at ${SUITE_URL} to unlock both Clinical Trials & Clinic Manager:`,
+      ``,
+      key
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function acceptManual() {
     const d = document.getElementById('admDev').value.trim();
     const n = document.getElementById('admDoc').value.trim();
     const c = document.getElementById('admClinic').value.trim();
@@ -514,31 +594,29 @@
       alert('Please enter Device ID, Doctor Name, and Clinic Name.');
       return;
     }
-    lastGeneratedKey = buildKey(d, n, c, r);
-    lastGeneratedDoc = n;
-    const box = document.getElementById('generatedKeyBox');
-    box.textContent = lastGeneratedKey;
-    box.style.display = 'block';
-    document.getElementById('adminShareBtns').style.display = 'block';
-  }
+    reqData = { d, n, c, r };
+    const key = buildKey(d, n, c, r);
+    const out = document.getElementById('generatedKeyBox');
+    out.textContent = '✓ Approved Key: ' + key;
+    out.style.display = 'block';
+    navigator.clipboard?.writeText(key);
 
-  function sendKeyWhatsApp() {
-    if (!lastGeneratedKey) return;
     const msg = [
       `*Meditrue 360 — Approved Activation Key*`,
-      `For: *${lastGeneratedDoc}*`,
+      `For: *${n}* (${c})`,
       ``,
-      `Paste this single key at https://meditruepharma-ux.github.io/meditrue-360/ to unlock both Clinical Trials & Clinic Manager:`,
+      `Paste this single key at ${SUITE_URL} to unlock both Clinical Trials & Clinic Manager:`,
       ``,
-      lastGeneratedKey
+      key
     ].join('\n');
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  function copyAdminKey() {
-    if (!lastGeneratedKey) return;
-    navigator.clipboard?.writeText(lastGeneratedKey);
-    alert('Activation Key copied!');
+  function rejectRequest() {
+    if (!confirm('Reject this access request?')) return;
+    const docName = reqData?.n || 'Doctor';
+    const msg = `Hello ${docName}, your Meditrue 360 access request could not be verified at this time. Please reply with your valid MMC registration details to activate.`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 </script>
 </body>
