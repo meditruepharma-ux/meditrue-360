@@ -3,8 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#082f52" />
   <title>Meditrue 360 | OB/GYN Clinic &amp; ANC Manager</title>
+  <script>
+    (function enforceFreshSession() {
+      try {
+        if (!sessionStorage.getItem('m360_fresh_clinic')) {
+          sessionStorage.setItem('m360_fresh_clinic', '1');
+          const u = new URL(window.location.href);
+          u.searchParams.set('v', Date.now());
+          window.location.replace(u.toString());
+        }
+      } catch (e) {}
+    })();
+    function goFresh(path) {
+      window.location.href = path + '?v=' + Date.now();
+      return false;
+    }
+  </script>
   <style>
     :root {
       --primary: #0f4c81;
@@ -46,13 +65,7 @@
       box-shadow: 0 2px 12px rgba(8, 47, 82, 0.2);
     }
     .hdr-inner { max-width: 820px; margin: 0 auto; }
-    .clinic-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .clinic-banner { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
     .clinic-banner h1 { font-size: 18px; font-weight: 800; }
     .clinic-banner p { font-size: 12px; color: #bae6fd; }
     .verified-pill {
@@ -65,60 +78,16 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 8px 10px;
-      text-align: center;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 8px 10px; text-align: center; }
     .stat-box strong { display: block; font-size: 18px; color: #5eead4; }
     .stat-box span { font-size: 10.5px; color: #e0f2fe; font-weight: 600; }
     .container { max-width: 820px; margin: 12px auto 0; padding: 0 13px; }
-    .top-actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 11px;
-    }
-    .search-box {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .add-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pt-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 11px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-    }
-    .pt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .top-actions { display: flex; gap: 8px; margin-bottom: 11px; }
+    .search-box { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; }
+    .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .pt-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 11px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); }
+    .pt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .pt-name { font-size: 16px; font-weight: 800; color: var(--text); }
     .pt-sub { font-size: 12px; color: var(--muted); }
     .badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
@@ -127,135 +96,29 @@
     .b-edd { background: #dbeafe; color: #1d4ed8; }
     .b-risk { background: #fee2e2; color: #b91c1c; }
     .b-type { background: #f1f5f9; color: #475569; }
-    .vitals-row {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12px;
-      color: #334155;
-      margin-bottom: 8px;
-    }
-    .milestones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .m-chip {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      cursor: pointer;
-    }
-    .m-chip.done {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
-    }
-    .pt-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid #e2e8f0;
-    }
-    .pbtn {
-      padding: 8px 6px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-    }
+    .vitals-row { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #334155; margin-bottom: 8px; }
+    .milestones { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .m-chip { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+    .m-chip.done { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .pt-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+    .pbtn { padding: 8px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; border: 1px solid #cbd5e1; background: #fff; color: var(--text); cursor: pointer; text-align: center; }
     .pbtn-card { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
     .pbtn-wa { background: var(--whatsapp); color: #fff; border-color: var(--whatsapp); }
     .pbtn-del { color: #dc2626; }
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.74);
-      z-index: 60;
-      overflow-y: auto;
-      padding: 12px;
-    }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74); z-index: 60; overflow-y: auto; padding: 12px; }
     .modal-bg.open { display: block; }
-    .modal-box {
-      max-width: 640px;
-      margin: 0 auto;
-      background: #fff;
-      border-radius: 15px;
-      overflow: hidden;
-    }
-    .modal-hdr {
-      background: var(--primary-dark);
-      color: #fff;
-      padding: 13px 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .modal-box { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 15px; overflow: hidden; }
+    .modal-hdr { background: var(--primary-dark); color: #fff; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; }
     .modal-hdr h3 { font-size: 15px; }
-    .close-x {
-      background: rgba(255,255,255,0.18);
-      border: none;
-      color: #fff;
-      padding: 5px 11px;
-      border-radius: 7px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .close-x { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 5px 11px; border-radius: 7px; font-weight: 700; cursor: pointer; }
     .modal-body { padding: 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 13.5px;
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
-    .save-btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .anc-sheet {
-      border: 2px solid var(--primary-dark);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fff;
-    }
-    .anc-sheet-hdr {
-      border-bottom: 2px solid var(--primary);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-    .empty-state {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13.5px;
-    }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 13.5px; margin-bottom: 10px; font-family: inherit; }
+    .save-btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .anc-sheet { border: 2px solid var(--primary-dark); border-radius: 12px; padding: 16px; background: #fff; }
+    .anc-sheet-hdr { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; text-align: center; }
+    .empty-state { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
     @media print {
       .suite-bar, header, .container, .modal-hdr, .no-print { display: none !important; }
       .modal-bg { position: static; background: #fff; padding: 0; }
@@ -266,8 +129,8 @@
 <body>
 
 <div class="suite-bar">
-  <a class="back-link" href="./index.html">← Meditrue 360 Home</a>
-  <a class="switch-link" href="./trials.html">Option 1: Clinical Trials →</a>
+  <a class="back-link" href="./index.html" onclick="return goFresh('./index.html')">← Meditrue 360 Home</a>
+  <a class="switch-link" href="./trials.html" onclick="return goFresh('./trials.html')">Option 1: Clinical Trials →</a>
 </div>
 
 <header>
@@ -292,11 +155,9 @@
     <input type="search" class="search-box" id="ptSearch" placeholder="Search patient name or mobile..." oninput="renderPatients()" />
     <button class="add-btn" onclick="openAddModal()">+ New Patient</button>
   </div>
-
   <div id="patientsList"></div>
 </div>
 
-<!-- Add / Edit Patient Modal -->
 <div class="modal-bg" id="addModal">
   <div class="modal-box">
     <div class="modal-hdr">
@@ -371,7 +232,6 @@
   </div>
 </div>
 
-<!-- Digital ANC Card Preview & Print Modal -->
 <div class="modal-bg" id="cardModal">
   <div class="modal-box">
     <div class="modal-hdr no-print">
@@ -388,7 +248,7 @@
     const devId = localStorage.getItem('m360_dev_id');
     const lic = JSON.parse(localStorage.getItem('m360_license_v1') || 'null');
     if (!lic || !devId || lic.d !== devId) {
-      window.location.replace('./index.html');
+      window.location.replace('./index.html?v=' + Date.now());
       return;
     }
     activeLicense = lic;
@@ -442,17 +302,12 @@
     document.getElementById('addModal').classList.add('open');
   }
 
-  function closeBg(id) {
-    document.getElementById(id).classList.remove('open');
-  }
+  function closeBg(id) { document.getElementById(id).classList.remove('open'); }
 
   function savePatient() {
     const name = document.getElementById('pName').value.trim();
     const age = document.getElementById('pAge').value.trim();
-    if (!name || !age) {
-      alert('Please enter Patient Name and Age.');
-      return;
-    }
+    if (!name || !age) { alert('Please enter Patient Name and Age.'); return; }
     const pt = {
       id: 'PT-' + Date.now(),
       name,
@@ -478,11 +333,8 @@
     const pt = patients.find(x => x.id === ptId);
     if (!pt) return;
     pt.doneMilestones = pt.doneMilestones || [];
-    if (pt.doneMilestones.includes(mId)) {
-      pt.doneMilestones = pt.doneMilestones.filter(x => x !== mId);
-    } else {
-      pt.doneMilestones.push(mId);
-    }
+    if (pt.doneMilestones.includes(mId)) pt.doneMilestones = pt.doneMilestones.filter(x => x !== mId);
+    else pt.doneMilestones.push(mId);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
     renderPatients();
   }
@@ -548,10 +400,7 @@
     document.getElementById('stAnc').textContent = patients.filter(x => x.type === 'ANC').length;
     document.getElementById('stRisk').textContent = patients.filter(x => x.risk).length;
 
-    const filtered = q
-      ? patients.filter(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q))
-      : patients;
-
+    const filtered = q ? patients.filter(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q)) : patients;
     const wrap = document.getElementById('patientsList');
     if (!filtered.length) {
       wrap.innerHTML = `<div class="empty-state">No patient records yet. Tap <strong>+ New Patient</strong> above to create a paperless ANC card or OPD record.</div>`;
