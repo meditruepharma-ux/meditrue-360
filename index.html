@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#082f52" />
+  <title>Meditrue 360 | Physician Clinical &amp; Practice Suite</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #082f52;
+      --accent: #0d9488;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --whatsapp: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 44px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 24px 18px 28px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 18px rgba(8, 47, 82, 0.22);
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .company-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #bae6fd;
+      margin-bottom: 4px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    header h1 span {
+      color: #5eead4;
+    }
+    .pill-360 {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    header p {
+      font-size: 13.5px;
+      color: #e0f2fe;
+      max-width: 560px;
+    }
+    .container {
+      max-width: 720px;
+      margin: -14px auto 0;
+      padding: 0 14px;
+    }
+    .app-card {
+      display: block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 13px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .ic-teal { background: #ccfbf1; color: #0f766e; }
+    .ic-blue { background: #dbeafe; color: #1d4ed8; }
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .app-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .app-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .fpill {
+      font-size: 11px;
+      font-weight: 600;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .launch-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .share-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 16px;
+      text-align: center;
+    }
+    .share-card h3 {
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+    .share-card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-wa {
+      background: var(--whatsapp);
+      color: #fff;
+    }
+    .btn-copy {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+    footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 24px;
+      padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="company-tag">Meditrue Pharmaceuticals</div>
+    <div class="brand-row">
+      <h1>Meditrue <span>360</span></h1>
+      <span class="pill-360">Physician Digital Suite</span>
+    </div>
+    <p>One unified workspace for live OB/GYN &amp; IVF clinical trials, paperless clinic management, and patient care utilities.</p>
+  </div>
+</header>
+
+<div class="container">
+  <div id="appsList"></div>
+
+  <div class="share-card">
+    <h3>Share Meditrue 360 with Colleagues</h3>
+    <p>Install via Chrome Menu (⋮) → <strong>Add to Home screen</strong> for 1-tap OPD access.</p>
+    <div class="btn-row">
+      <button class="btn btn-wa" onclick="sharePortalWA()">Share on WhatsApp</button>
+      <button class="btn btn-copy" id="copyBtn" onclick="copyPortalLink()">Copy Suite Link</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Meditrue 360 • Complimentary Clinical &amp; Practice Ecosystem by Meditrue Pharmaceuticals
+</footer>
+
+<script>
+  const MEDITRUE_360_APPS = [
+    {
+      title: 'Clinical Trials & Evidence Desk',
+      tag: 'LIVE • AUTO-UPDATING',
+      icon: '🔬',
+      iconClass: 'ic-teal',
+      desc: 'Zero-search 1-tap OPD clinical briefings across PubMed, PMC, OpenAlex & ClinicalTrials.gov with Level-1 RCT filters, India cohort toggle, and CME slide citations.',
+      features: ['12 OPD Briefings', 'In-App Full Papers', 'Side-by-Side Matrix', 'CME Slide Cite'],
+      url: 'https://meditruepharma-ux.github.io/evidence-library/',
+      cta: 'Open Clinical Trials Desk'
+    },
+    {
+      title: 'OB/GYN Clinic & ANC Manager',
+      tag: 'PRACTICE UTILITY',
+      icon: '🩺',
+      iconClass: 'ic-blue',
+      desc: 'Streamlined antenatal care tracking, trimester schedules, and paperless digital ANC card generation designed for busy OB/GYN and fertility clinics.',
+      features: ['Paperless ANC Cards', 'Trimester Milestones', 'Fast OPD Workflow'],
+      url: 'https://drclinicmanager.netlify.app',
+      cta: 'Open Clinic & ANC Manager'
+    }
+  ];
+
+  (function setupPWA() {
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#082f52"/><text x="96" y="114" font-family="sans-serif" font-size="64" font-weight="bold" fill="#5eead4" text-anchor="middle">360</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifest = {
+        name: 'Meditrue 360 — Physician Suite',
+        short_name: 'Meditrue 360',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#f1f5f9',
+        theme_color: '#082f52',
+        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+  })();
+
+  const esc = (s) => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  document.getElementById('appsList').innerHTML = MEDITRUE_360_APPS.map(app => `
+    <a class="app-card" href="${esc(app.url)}">
+      <div class="card-top">
+        <div class="icon-badge ${esc(app.iconClass)}">${app.icon}</div>
+        <span class="status-tag">${esc(app.tag)}</span>
+      </div>
+      <div class="app-title">${esc(app.title)}</div>
+      <div class="app-desc">${esc(app.desc)}</div>
+      <div class="feature-pills">
+        ${app.features.map(f => `<span class="fpill">${esc(f)}</span>`).join('')}
+      </div>
+      <div class="launch-bar">
+        <span>${esc(app.cta)}</span>
+        <span>→</span>
+      </div>
+    </a>
+  `).join('');
+
+  function sharePortalWA() {
+    const portalUrl = window.location.origin + window.location.pathname;
+    const msg = [
+      `*Meditrue 360 — Physician Digital Suite*`,
+      `_Complimentary clinical workspace by Meditrue Pharmaceuticals_`,
+      ``,
+      `1. *Live OB/GYN & IVF Clinical Trials Desk:* Instant RCTs, full papers & CME citations`,
+      `2. *OB/GYN Clinic & ANC Manager:* Paperless ANC cards & trimester tracking`,
+      ``,
+      `Access Meditrue 360: ${portalUrl}`
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function copyPortalLink() {
+    const portalUrl = window.location.origin + window.location.pathname;
+    navigator.clipboard?.writeText(portalUrl);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Link Copied!';
+    setTimeout(() => { btn.textContent = 'Copy Suite Link'; }, 2200);
+  }
+</script>
+</body>
+</html>
