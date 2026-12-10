@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#082f52" />
-  <title>Meditrue 360 | OB/GYN Clinic &amp; ANC Manager</title>
+  <title>Meditrue 360 | OB/GYN Clinical Workstation &amp; ANC Manager</title>
   <script>
     (function enforceFreshSession() {
       try {
@@ -84,10 +84,12 @@
     .stat-box strong { display: block; font-size: 17px; color: #5eead4; }
     .stat-box span { font-size: 10px; color: #e0f2fe; font-weight: 600; }
     .container { max-width: 840px; margin: 12px auto 0; padding: 0 13px; }
-    .top-actions { display: flex; gap: 8px; margin-bottom: 9px; }
-    .search-box { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; }
-    .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .top-actions { display: flex; gap: 7px; margin-bottom: 9px; }
+    .search-box { flex: 1; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; }
+    .calc-btn { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--primary); border-radius: 10px; padding: 0 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 13px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .filter-strip::-webkit-scrollbar { display: none; }
     .f-pill {
       font-size: 11.5px;
       font-weight: 700;
@@ -112,6 +114,16 @@
     .b-risk { background: #fee2e2; color: #b91c1c; }
     .b-bg { background: #fef3c7; color: #92400e; }
     .b-type { background: #f1f5f9; color: #475569; }
+    .ga-guidance {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 3.5px solid var(--primary);
+      border-radius: 8px;
+      padding: 6.5px 9px;
+      font-size: 11.5px;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
     .clin-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #334155; margin-bottom: 8px; }
     .clin-line { margin-bottom: 3px; }
     .clin-line:last-child { margin-bottom: 0; }
@@ -152,7 +164,7 @@
       color: #0f766e;
       font-size: 12px;
       font-weight: 700;
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: 8px;
       margin-bottom: 10px;
       display: none;
@@ -180,6 +192,10 @@
       cursor: pointer;
     }
     .save-btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .calc-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .ctab { padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; }
+    .ctab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .calc-result { background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 10px; padding: 11px; font-size: 13px; color: #0f766e; font-weight: 700; margin-top: 6px; }
     .anc-sheet { border: 2px solid var(--primary-dark); border-radius: 12px; padding: 16px; background: #fff; font-size: 13px; }
     .anc-sheet-hdr { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; text-align: center; }
     .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
@@ -198,7 +214,7 @@
 
 <div class="suite-bar">
   <a class="back-link" href="./index.html" onclick="return goFresh('./index.html')">← Meditrue 360 Home</a>
-  <a class="switch-link" href="./trials.html" onclick="return goFresh('./trials.html')">Option 1: Clinical Trials →</a>
+  <a class="switch-link" href="./trials.html" onclick="return goFresh('./trials.html')">Scientific Trials →</a>
 </div>
 
 <header>
@@ -206,7 +222,7 @@
     <div class="clinic-banner">
       <div>
         <h1 id="hdrClinicName">OB/GYN Clinic &amp; ANC Manager</h1>
-        <p id="hdrDocInfo">Verified Physician Workspace</p>
+        <p id="hdrDocInfo">Verified Physician Workstation</p>
       </div>
       <span class="verified-pill">✓ LOCKED HEADER</span>
     </div>
@@ -221,8 +237,9 @@
 
 <div class="container">
   <div class="top-actions">
-    <input type="search" class="search-box" id="ptSearch" placeholder="Search name, husband, mobile, or diagnosis..." oninput="renderPatients()" />
-    <button type="button" class="add-btn" onclick="openPatientModal()">+ New Patient</button>
+    <input type="search" class="search-box" id="ptSearch" placeholder="Search name, mobile, diagnosis..." oninput="renderPatients()" />
+    <button type="button" class="calc-btn" onclick="openCalcModal()">🧮 Calculators</button>
+    <button type="button" class="add-btn" onclick="openPatientModal()">+ Patient</button>
   </div>
 
   <div class="filter-strip">
@@ -247,7 +264,7 @@
     <div class="modal-body">
       <input type="hidden" id="editPtId" value="" />
 
-      <div class="sec-title">1. Patient Demographics &amp; Contact</div>
+      <div class="sec-title">1. Patient Demographics &amp; Anthropometry</div>
       <div class="grid-2">
         <div>
           <label>Patient Full Name *</label>
@@ -270,7 +287,7 @@
         </div>
         <div>
           <label>Blood Group &amp; Rh</label>
-          <select id="pBlood">
+          <select id="pBlood" onchange="updatePregPreview()">
             <option value="">Select</option>
             <option value="O+">O Positive (O+)</option>
             <option value="O-">O Negative (O-)</option>
@@ -284,7 +301,7 @@
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div>
           <label>Care Category</label>
           <select id="pType" onchange="toggleCategoryFields()">
@@ -294,14 +311,22 @@
           </select>
         </div>
         <div>
-          <label>Known Drug Allergies</label>
-          <input type="text" id="pAllergy" placeholder="e.g., None / Penicillin / Sulfa" />
+          <label>Height (cm)</label>
+          <input type="number" id="pHeight" placeholder="158" oninput="updateBmiPreview()" />
+        </div>
+        <div>
+          <label>Weight (kg)</label>
+          <input type="number" step="0.1" id="pWeight" placeholder="58.5" oninput="updateBmiPreview()" />
         </div>
       </div>
+      <div class="calc-preview" id="bmiPreview"></div>
+
+      <label>Known Drug Allergies</label>
+      <input type="text" id="pAllergy" placeholder="e.g., None / Penicillin / Sulfa" />
 
       <!-- ANC SPECIFIC -->
       <div id="ancSection">
-        <div class="sec-title">2. Obstetric &amp; Pregnancy Dating</div>
+        <div class="sec-title">2. Obstetric Dating &amp; Trimester Protocol</div>
         <div class="grid-3">
           <div>
             <label>LMP Date</label>
@@ -340,11 +365,11 @@
       <div class="sec-title">4. Vitals, Labs &amp; Ultrasound</div>
       <div class="grid-2">
         <div>
-          <label>Vitals (BP / Pulse / Weight / Edema)</label>
-          <input type="text" id="pVitals" placeholder="BP 118/76 • PR 82 • Wt 58 kg • No edema" />
+          <label>Vitals (BP / Pulse / Edema)</label>
+          <input type="text" id="pVitals" placeholder="BP 118/76 mmHg • PR 82/min • No edema" />
         </div>
         <div>
-          <label>Key Labs (Hb / Sugar / TSH / Viral)</label>
+          <label>Key Labs (Hb / OGTT / TSH / Viral)</label>
           <input type="text" id="pLabs" placeholder="Hb 11.4 g/dL • OGTT Normal • TSH 2.1 • Viral Neg" />
         </div>
       </div>
@@ -352,18 +377,18 @@
       <label>Latest Ultrasound / Doppler Findings</label>
       <input type="text" id="pUsg" placeholder="e.g., 19w2d Anomaly scan normal, placenta anterior, AFI 14 cm" />
 
-      <div class="sec-title">5. Prescription, Supplementation &amp; Follow-Up</div>
+      <div class="sec-title">5. Evidence-Based Rx, Supplementation &amp; Follow-Up</div>
       <div class="rx-chips">
-        <button type="button" class="rx-chip" onclick="appendRx('L-Methylfolate + DHA + Choline 1 tab daily')">+ Folate+DHA+Choline</button>
+        <button type="button" class="rx-chip" onclick="appendRx('L-Methylfolate + DHA + Choline 1 tab daily')">+ 5-MTHF+DHA+Choline</button>
         <button type="button" class="rx-chip" onclick="appendRx('Liposomal Iron + Apo-Lactoferrin 1 cap BD')">+ Iron+Lactoferrin</button>
         <button type="button" class="rx-chip" onclick="appendRx('Calcium + Vitamin D3 1 tab OD')">+ Calcium+D3</button>
         <button type="button" class="rx-chip" onclick="appendRx('Magnesium Bisglycinate + P-5-P at night')">+ Magnesium</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Micronized Progesterone support')">+ Progesterone</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Myo-Inositol 500 mg BD + lifestyle modification')">+ Myo-Inositol</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Micronized Progesterone luteal/pregnancy support')">+ Progesterone</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Myo-Inositol 500 mg BD + insulin-sensitizing diet')">+ Myo-Inositol</button>
       </div>
 
-      <label>Clinical Notes, Rx &amp; Diet Advice</label>
-      <textarea id="pNotes" rows="3" placeholder="Enter medications, dosage, diet advice, and warning signs explained..."></textarea>
+      <label>Clinical Notes, Rx &amp; Counseling Advice</label>
+      <textarea id="pNotes" rows="3" placeholder="Enter medications, dosage, diet advice, and red-flag warning signs explained..."></textarea>
 
       <label>Next Follow-Up Date</label>
       <input type="date" id="pNextDate" />
@@ -381,6 +406,109 @@
       <button type="button" class="close-x" onclick="closeBg('cardModal')">✕</button>
     </div>
     <div class="modal-body" id="cardPreviewBody"></div>
+  </div>
+</div>
+
+<!-- BUILT-IN OB/GYN CLINICAL CALCULATORS MODAL -->
+<div class="modal-bg" id="calcModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3>OB/GYN Clinical Decision Calculators</h3>
+      <button type="button" class="close-x" onclick="closeBg('calcModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="calc-tabs">
+        <button type="button" class="ctab active" id="tabUsg" onclick="switchCalcTab('usg')">USG / EDD Dating</button>
+        <button type="button" class="ctab" id="tabBishop" onclick="switchCalcTab('bishop')">Bishop Score</button>
+        <button type="button" class="ctab" id="tabIron" onclick="switchCalcTab('iron')">Ganzoni Iron &amp; BMI</button>
+      </div>
+
+      <!-- TAB 1: USG / EDD DATING -->
+      <div id="calcUsgBox">
+        <div class="grid-3">
+          <div>
+            <label>USG Scan Date *</label>
+            <input type="date" id="cUsgDate" oninput="runUsgCalc()" />
+          </div>
+          <div>
+            <label>GA Weeks on Scan *</label>
+            <input type="number" id="cUsgWks" placeholder="12" oninput="runUsgCalc()" />
+          </div>
+          <div>
+            <label>GA Days on Scan</label>
+            <input type="number" id="cUsgDays" placeholder="3" oninput="runUsgCalc()" />
+          </div>
+        </div>
+        <div class="calc-result" id="usgCalcOut">Enter an ultrasound scan date and gestational age to compute current GA, Trimester, and USG-corrected EDD.</div>
+      </div>
+
+      <!-- TAB 2: BISHOP SCORE -->
+      <div id="calcBishopBox" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <label>Cervical Dilation (cm)</label>
+            <select id="bDil" onchange="runBishopCalc()">
+              <option value="0">Closed (0)</option>
+              <option value="1">1–2 cm (+1)</option>
+              <option value="2">3–4 cm (+2)</option>
+              <option value="3">≥ 5 cm (+3)</option>
+            </select>
+          </div>
+          <div>
+            <label>Effacement (%)</label>
+            <select id="bEff" onchange="runBishopCalc()">
+              <option value="0">0–30% (0)</option>
+              <option value="1">40–50% (+1)</option>
+              <option value="2">60–70% (+2)</option>
+              <option value="3">≥ 80% (+3)</option>
+            </select>
+          </div>
+          <div>
+            <label>Fetal Station</label>
+            <select id="bSta" onchange="runBishopCalc()">
+              <option value="0">-3 (0)</option>
+              <option value="1">-2 (+1)</option>
+              <option value="2">-1, 0 (+2)</option>
+              <option value="3">+1, +2 (+3)</option>
+            </select>
+          </div>
+          <div>
+            <label>Cervical Consistency</label>
+            <select id="bCon" onchange="runBishopCalc()">
+              <option value="0">Firm (0)</option>
+              <option value="1">Medium (+1)</option>
+              <option value="2">Soft (+2)</option>
+            </select>
+          </div>
+        </div>
+        <label>Cervical Position</label>
+        <select id="bPos" onchange="runBishopCalc()">
+          <option value="0">Posterior (0)</option>
+          <option value="1">Mid-position (+1)</option>
+          <option value="2">Anterior (+2)</option>
+        </select>
+        <div class="calc-result" id="bishopCalcOut">Bishop Score: 0 / 13 — Unfavorable cervix; pre-induction cervical ripening recommended.</div>
+      </div>
+
+      <!-- TAB 3: GANZONI IRON DEFICIT & BMI -->
+      <div id="calcIronBox" style="display:none;">
+        <div class="grid-3">
+          <div>
+            <label>Body Weight (kg) *</label>
+            <input type="number" step="0.1" id="gWt" placeholder="58" oninput="runGanzoniCalc()" />
+          </div>
+          <div>
+            <label>Actual Hb (g/dL) *</label>
+            <input type="number" step="0.1" id="gActHb" placeholder="8.8" oninput="runGanzoniCalc()" />
+          </div>
+          <div>
+            <label>Target Hb (g/dL)</label>
+            <input type="number" step="0.1" id="gTgtHb" value="11.5" oninput="runGanzoniCalc()" />
+          </div>
+        </div>
+        <div class="calc-result" id="ganzoniCalcOut">Enter Weight and Actual Hb to compute total elemental iron deficit (mg) including 500 mg iron stores.</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -435,6 +563,55 @@
     if (Array.isArray(pt.risks)) return pt.risks;
     if (pt.risk && typeof pt.risk === 'string') return [pt.risk];
     return [];
+  }
+
+  function calcBmiInfo(htCm, wtKg) {
+    const h = parseFloat(htCm);
+    const w = parseFloat(wtKg);
+    if (!h || !w || h < 100 || w < 25) return null;
+    const bmi = w / Math.pow(h / 100, 2);
+    const val = bmi.toFixed(1);
+    if (bmi < 18.5) return { bmi: val, cat: 'Underweight', gain: 'IOM Target: 12.5–18 kg total (~0.5 kg/wk in 2nd/3rd trim)' };
+    if (bmi < 25.0) return { bmi: val, cat: 'Normal BMI', gain: 'IOM Target: 11.5–16 kg total (~0.4 kg/wk in 2nd/3rd trim)' };
+    if (bmi < 30.0) return { bmi: val, cat: 'Overweight', gain: 'IOM Target: 7–11.5 kg total (~0.28 kg/wk in 2nd/3rd trim)' };
+    return { bmi: val, cat: 'Obese (GDM/PE Risk)', gain: 'IOM Target: 5–9 kg total (~0.22 kg/wk in 2nd/3rd trim)' };
+  }
+
+  function getGaProtocolGuidance(wks, bloodGroup) {
+    let tip = '';
+    if (wks < 11) {
+      tip = '1st Trim Protocol (<11w): Confirm intrauterine viability/dating, 5-MTHF/folate, baseline CBC, Blood Group/Rh, TSH, OGTT/HbA1c, Viral markers & Urine R/M.';
+    } else if (wks < 14) {
+      tip = '11–13+6w Window: Schedule NT/NB Scan + Dual Marker; screen preeclampsia risk factors for low-dose Aspirin (150 mg HS) initiation.';
+    } else if (wks < 18) {
+      tip = '14–17w Window: Quadruple marker (if 1st-trim screening missed); transvaginal cervical length if prior preterm birth.';
+    } else if (wks < 23) {
+      tip = '18–22w Window: TIFFA / Level-2 Targeted Anomaly Scan; start elemental Iron + Calcium + DHA/Choline supplementation.';
+    } else if (wks < 29) {
+      tip = '24–28w Window: 75g OGTT / DIPSI for GDM screening, repeat Hb/CBC; administer Anti-D (300 mcg) at 28w if Rh-negative.';
+    } else if (wks < 37) {
+      tip = '29–36w Window: Tdap vaccine (27–36w), Growth & Color Doppler scan (32–36w), counsel Daily Fetal Movement Count (DFMC).';
+    } else {
+      tip = 'Term Window (≥37w): Confirm presentation, Bishop/pelvic assessment, birth plan & labor/danger-sign counseling.';
+    }
+    if (bloodGroup && bloodGroup.endsWith('-')) {
+      tip += ' [Rh-Negative Alert: Verify ICT & 28w Anti-D]';
+    }
+    return tip;
+  }
+
+  function detectClinicalAlerts(pt) {
+    const alerts = [];
+    if (pt.bloodGroup && pt.bloodGroup.endsWith('-')) alerts.push('Rh-Negative (Anti-D)');
+    const hbMatch = (pt.labs || '').match(/\bhb\s*[:\-]?\s*(\d+(?:\.\d+)?)/i);
+    if (hbMatch && parseFloat(hbMatch[1]) < 11.0) {
+      alerts.push(`Low Hb (${hbMatch[1]} g/dL)`);
+    }
+    const bpMatch = (pt.vitals || '').match(/\bbp\s*[:\-]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i);
+    if (bpMatch && (parseInt(bpMatch[1], 10) >= 140 || parseInt(bpMatch[2], 10) >= 90)) {
+      alerts.push(`Elevated BP (${bpMatch[1]}/${bpMatch[2]})`);
+    }
+    return alerts;
   }
 
   function calcPregnancy(lmpStr, manualEddStr) {
@@ -500,17 +677,24 @@
     }
   }
 
+  function updateBmiPreview() {
+    const info = calcBmiInfo(document.getElementById('pHeight').value, document.getElementById('pWeight').value);
+    const box = document.getElementById('bmiPreview');
+    if (!info) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    box.textContent = `BMI: ${info.bmi} kg/m² (${info.cat}) • ${info.gain}`;
+  }
+
   function updatePregPreview() {
     const lmp = document.getElementById('pLmp').value;
     const medd = document.getElementById('pManualEdd').value;
+    const bg = document.getElementById('pBlood').value;
     const box = document.getElementById('pregPreview');
     const preg = calcPregnancy(lmp, medd);
-    if (!preg) {
-      box.style.display = 'none';
-      return;
-    }
+    if (!preg) { box.style.display = 'none'; return; }
+    const guide = getGaProtocolGuidance(preg.wks, bg);
     box.style.display = 'block';
-    box.textContent = `Calculated: GA ${preg.ga} • ${preg.trimester} • EDD ${preg.edd}`;
+    box.innerHTML = `GA ${esc(preg.ga)} • ${esc(preg.trimester)} • EDD ${esc(preg.edd)}<br><span style="font-weight:500;font-size:11.5px;">${esc(guide)}</span>`;
   }
 
   function setFilter(f, btn) {
@@ -530,6 +714,8 @@
     document.getElementById('pHusband').value = existing ? (existing.husband || '') : '';
     document.getElementById('pPhone').value = existing ? (existing.phone || '') : '';
     document.getElementById('pBlood').value = existing ? (existing.bloodGroup || '') : '';
+    document.getElementById('pHeight').value = existing ? (existing.heightCm || '') : '';
+    document.getElementById('pWeight').value = existing ? (existing.weightKg || '') : '';
     document.getElementById('pType').value = existing ? (existing.type || 'ANC') : 'ANC';
     document.getElementById('pAllergy').value = existing ? (existing.allergies || '') : '';
     document.getElementById('pLmp').value = existing ? (existing.lmp || '') : '';
@@ -546,6 +732,7 @@
     selectedRisks = existing ? [...getRiskList(existing)] : [];
     renderRiskChips();
     toggleCategoryFields();
+    updateBmiPreview();
     updatePregPreview();
     document.getElementById('patientModal').classList.add('open');
   }
@@ -561,6 +748,8 @@
     const type = document.getElementById('pType').value;
     const lmp = document.getElementById('pLmp').value;
     const manualEdd = document.getElementById('pManualEdd').value;
+    const heightCm = document.getElementById('pHeight').value.trim();
+    const weightKg = document.getElementById('pWeight').value.trim();
     const vitals = document.getElementById('pVitals').value.trim();
     const labs = document.getElementById('pLabs').value.trim();
     const usg = document.getElementById('pUsg').value.trim();
@@ -568,10 +757,11 @@
     const preg = type === 'ANC' ? calcPregnancy(lmp, manualEdd) : null;
     const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
+    const wtTag = weightKg ? `Wt ${weightKg} kg • ` : '';
     const visitSnap = {
       date: todayStr,
       ga: preg ? preg.ga : (document.getElementById('pStage').value.trim() || type),
-      vitals: vitals || '—',
+      vitals: (wtTag + (vitals || '')).trim() || '—',
       labs: labs || '—',
       notes: notes || usg || 'Routine consultation'
     };
@@ -589,6 +779,8 @@
           husband: document.getElementById('pHusband').value.trim(),
           phone: document.getElementById('pPhone').value.trim(),
           bloodGroup: document.getElementById('pBlood').value,
+          heightCm,
+          weightKg,
           allergies: document.getElementById('pAllergy').value.trim(),
           type,
           lmp,
@@ -615,6 +807,8 @@
         husband: document.getElementById('pHusband').value.trim(),
         phone: document.getElementById('pPhone').value.trim(),
         bloodGroup: document.getElementById('pBlood').value,
+        heightCm,
+        weightKg,
         allergies: document.getElementById('pAllergy').value.trim(),
         type,
         lmp,
@@ -662,7 +856,9 @@
     const pt = patients.find(x => x.id === ptId);
     if (!pt) return;
     const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
+    const bmi = calcBmiInfo(pt.heightCm, pt.weightKg);
     const risks = getRiskList(pt);
+    const autoAlerts = detectClinicalAlerts(pt);
     const visits = Array.isArray(pt.visits) ? pt.visits : [];
 
     const html = `
@@ -678,13 +874,14 @@
           ${pt.husband ? `<div><strong>Spouse:</strong> ${esc(pt.husband)}</div>` : ''}
           ${pt.phone ? `<div><strong>Mobile:</strong> ${esc(pt.phone)}</div>` : ''}
           ${pt.bloodGroup ? `<div><strong>Blood Group:</strong> ${esc(pt.bloodGroup)}</div>` : ''}
+          ${bmi ? `<div><strong>BMI:</strong> ${esc(bmi.bmi)} kg/m² (${esc(bmi.cat)})</div>` : ''}
           ${pt.allergies ? `<div><strong>Allergies:</strong> ${esc(pt.allergies)}</div>` : ''}
         </div>
 
         ${preg ? `<p style="margin-bottom:6px;"><strong>LMP:</strong> ${esc(pt.lmp || 'USG Dated')} • <strong>GA:</strong> ${esc(preg.ga)} (${esc(preg.trimester)}) • <strong>EDD:</strong> ${esc(preg.edd)}</p>` : ''}
         ${pt.stage ? `<p style="margin-bottom:6px;"><strong>Stage / Diagnosis:</strong> ${esc(pt.stage)} ${pt.baseline ? '(' + esc(pt.baseline) + ')' : ''}</p>` : ''}
-        ${risks.length ? `<p style="margin-bottom:6px;color:#b91c1c;"><strong>High-Risk Factors:</strong> ${esc(risks.join(', '))}</p>` : ''}
-        ${pt.vitals ? `<p style="margin-bottom:6px;"><strong>Current Vitals:</strong> ${esc(pt.vitals)}</p>` : ''}
+        ${(risks.length || autoAlerts.length) ? `<p style="margin-bottom:6px;color:#b91c1c;"><strong>Clinical Risk Alerts:</strong> ${esc([...new Set([...risks, ...autoAlerts])].join(', '))}</p>` : ''}
+        ${pt.vitals ? `<p style="margin-bottom:6px;"><strong>Current Vitals:</strong> ${pt.weightKg ? 'Wt ' + esc(pt.weightKg) + ' kg • ' : ''}${esc(pt.vitals)}</p>` : ''}
         ${pt.labs ? `<p style="margin-bottom:6px;"><strong>Lab Investigations:</strong> ${esc(pt.labs)}</p>` : ''}
         ${pt.usg ? `<p style="margin-bottom:6px;"><strong>Ultrasound / Doppler:</strong> ${esc(pt.usg)}</p>` : ''}
         ${pt.notes ? `<p style="margin-bottom:8px;"><strong>Rx, Supplementation &amp; Clinical Advice:</strong><br>${esc(pt.notes).replace(/\n/g, '<br>')}</p>` : ''}
@@ -692,7 +889,7 @@
 
         ${visits.length ? `
           <div style="margin-top:10px;">
-            <strong>Consultation &amp; Visit Log:</strong>
+            <strong>Longitudinal Consultation &amp; Visit Log:</strong>
             <table class="visit-table">
               <thead><tr><th>Date</th><th>GA / Stage</th><th>Vitals &amp; Labs</th><th>Notes / Rx</th></tr></thead>
               <tbody>
@@ -725,7 +922,7 @@
       preg ? `*Gestational Age:* ${preg.ga} (${preg.trimester}) | *EDD:* ${preg.edd}` : '',
       pt.stage ? `*Diagnosis/Stage:* ${pt.stage}` : '',
       risks.length ? `*Risk Note:* ${risks.join(', ')}` : '',
-      pt.vitals ? `*Vitals:* ${pt.vitals}` : '',
+      pt.vitals ? `*Vitals:* ${pt.weightKg ? 'Wt ' + pt.weightKg + ' kg | ' : ''}${pt.vitals}` : '',
       pt.labs ? `*Labs:* ${pt.labs}` : '',
       pt.usg ? `*USG:* ${pt.usg}` : '',
       pt.notes ? `*Advice & Rx:*\n${pt.notes}` : '',
@@ -745,18 +942,75 @@
     return nextDateStr <= todayIso;
   }
 
+  // Built-in OB/GYN Calculators
+  function openCalcModal() {
+    document.getElementById('calcModal').classList.add('open');
+  }
+
+  function switchCalcTab(tab) {
+    ['usg', 'bishop', 'iron'].forEach(t => {
+      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      document.getElementById('calc' + t.charAt(0).toUpperCase() + t.slice(1) + 'Box').style.display = t === tab ? 'block' : 'none';
+    });
+  }
+
+  function runUsgCalc() {
+    const dtStr = document.getElementById('cUsgDate').value;
+    const wks = parseInt(document.getElementById('cUsgWks').value, 10);
+    const days = parseInt(document.getElementById('cUsgDays').value || '0', 10);
+    const out = document.getElementById('usgCalcOut');
+    if (!dtStr || isNaN(wks)) return;
+    const scanDate = new Date(dtStr + 'T00:00:00');
+    const gaAtScanDays = wks * 7 + days;
+    const estLmp = new Date(scanDate.getTime() - gaAtScanDays * 86400000);
+    const edd = new Date(estLmp.getTime() + 280 * 86400000);
+    const today = new Date();
+    const curDays = Math.max(0, Math.floor((today - estLmp) / 86400000));
+    const curW = Math.floor(curDays / 7);
+    const curD = curDays % 7;
+    const tri = curW < 14 ? '1st Trimester' : (curW < 28 ? '2nd Trimester' : '3rd Trimester');
+    const eddStr = edd.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    out.innerHTML = `Current GA: ${curW}w ${curD}d (${tri}) • USG-Corrected EDD: ${eddStr}<br><span style="font-weight:500;font-size:12px;">${esc(getGaProtocolGuidance(curW, ''))}</span>`;
+  }
+
+  function runBishopCalc() {
+    const score =
+      parseInt(document.getElementById('bDil').value, 10) +
+      parseInt(document.getElementById('bEff').value, 10) +
+      parseInt(document.getElementById('bSta').value, 10) +
+      parseInt(document.getElementById('bCon').value, 10) +
+      parseInt(document.getElementById('bPos').value, 10);
+    let interp = 'Unfavorable cervix (< 6); pre-induction cervical ripening (dinoprostone/misoprostol/Foley) recommended.';
+    if (score >= 8) interp = 'Favorable cervix (≥ 8); high likelihood of successful vaginal delivery with standard induction.';
+    else if (score >= 6) interp = 'Moderately favorable (6–7); clinical judgment for cervical ripening vs. oxytocin induction.';
+    document.getElementById('bishopCalcOut').textContent = `Bishop Score: ${score} / 13 — ${interp}`;
+  }
+
+  function runGanzoniCalc() {
+    const wt = parseFloat(document.getElementById('gWt').value);
+    const act = parseFloat(document.getElementById('gActHb').value);
+    const tgt = parseFloat(document.getElementById('gTgtHb').value || '11.5');
+    const out = document.getElementById('ganzoniCalcOut');
+    if (!wt || !act || act >= tgt) {
+      out.textContent = 'Enter Body Weight and Actual Hb below Target Hb to compute total iron deficit.';
+      return;
+    }
+    const deficit = Math.round(wt * (tgt - act) * 2.4 + 500);
+    out.textContent = `Total Elemental Iron Deficit: ${deficit.toLocaleString('en-IN')} mg (includes 500 mg replenishment stores).`;
+  }
+
   function renderPatients() {
     const q = document.getElementById('ptSearch').value.trim().toLowerCase();
     document.getElementById('stTotal').textContent = patients.length;
     document.getElementById('stAnc').textContent = patients.filter(x => x.type === 'ANC').length;
-    document.getElementById('stRisk').textContent = patients.filter(x => getRiskList(x).length > 0).length;
+    document.getElementById('stRisk').textContent = patients.filter(x => getRiskList(x).length > 0 || detectClinicalAlerts(x).length > 0).length;
     document.getElementById('stDue').textContent = patients.filter(x => isFollowUpDue(x.nextDate)).length;
 
     let filtered = patients;
     if (activeFilter === 'ANC' || activeFilter === 'IVF' || activeFilter === 'GYN') {
       filtered = filtered.filter(x => x.type === activeFilter);
     } else if (activeFilter === 'RISK') {
-      filtered = filtered.filter(x => getRiskList(x).length > 0);
+      filtered = filtered.filter(x => getRiskList(x).length > 0 || detectClinicalAlerts(x).length > 0);
     } else if (activeFilter === 'DUE') {
       filtered = filtered.filter(x => isFollowUpDue(x.nextDate));
     }
@@ -773,14 +1027,16 @@
 
     const wrap = document.getElementById('patientsList');
     if (!filtered.length) {
-      wrap.innerHTML = `<div class="empty-state">No matching patient records. Tap <strong>+ New Patient</strong> above to create a paperless ANC card or OPD record.</div>`;
+      wrap.innerHTML = `<div class="empty-state">No matching patient records. Tap <strong>+ Patient</strong> above to create a paperless ANC card or OPD record.</div>`;
       return;
     }
 
     wrap.innerHTML = filtered.map(pt => {
       const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
+      const bmi = calcBmiInfo(pt.heightCm, pt.weightKg);
       const done = pt.doneMilestones || [];
       const risks = getRiskList(pt);
+      const autoAlerts = detectClinicalAlerts(pt);
       return `
         <div class="pt-card">
           <div class="pt-top">
@@ -793,15 +1049,19 @@
 
           <div class="badges">
             ${pt.bloodGroup ? `<span class="badge b-bg">🩸 ${esc(pt.bloodGroup)}</span>` : ''}
+            ${bmi ? `<span class="badge b-type">BMI ${esc(bmi.bmi)}</span>` : ''}
             ${preg ? `<span class="badge b-ga">GA: ${esc(preg.ga)}</span><span class="badge b-tri">${esc(preg.trimester)}</span><span class="badge b-edd">EDD: ${esc(preg.edd)}</span>` : ''}
             ${pt.stage ? `<span class="badge b-tri">${esc(pt.stage)}</span>` : ''}
             ${risks.map(r => `<span class="badge b-risk">⚠ ${esc(r)}</span>`).join('')}
+            ${autoAlerts.map(a => `<span class="badge b-risk">⚡ ${esc(a)}</span>`).join('')}
             ${pt.nextDate ? `<span class="badge ${isFollowUpDue(pt.nextDate) ? 'b-risk' : 'b-type'}">Next: ${esc(pt.nextDate)}</span>` : ''}
           </div>
 
+          ${preg ? `<div class="ga-guidance">${esc(getGaProtocolGuidance(preg.wks, pt.bloodGroup))}</div>` : ''}
+
           ${(pt.vitals || pt.labs || pt.usg || pt.notes) ? `
             <div class="clin-box">
-              ${pt.vitals ? `<div class="clin-line"><strong>Vitals:</strong> ${esc(pt.vitals)}</div>` : ''}
+              ${pt.vitals ? `<div class="clin-line"><strong>Vitals:</strong> ${pt.weightKg ? 'Wt ' + esc(pt.weightKg) + ' kg • ' : ''}${esc(pt.vitals)}</div>` : ''}
               ${pt.labs ? `<div class="clin-line"><strong>Labs:</strong> ${esc(pt.labs)}</div>` : ''}
               ${pt.usg ? `<div class="clin-line"><strong>USG:</strong> ${esc(pt.usg)}</div>` : ''}
               ${pt.notes ? `<div class="clin-line"><strong>Rx / Advice:</strong> ${esc(pt.notes)}</div>` : ''}
