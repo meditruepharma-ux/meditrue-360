@@ -35,6 +35,7 @@
       --muted: #64748b;
       --border: #cbd5e1;
       --whatsapp: #16a34a;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -61,10 +62,10 @@
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 16px 15px 18px;
+      padding: 15px 15px 17px;
       box-shadow: 0 2px 12px rgba(8, 47, 82, 0.2);
     }
-    .hdr-inner { max-width: 820px; margin: 0 auto; }
+    .hdr-inner { max-width: 840px; margin: 0 auto; }
     .clinic-banner { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
     .clinic-banner h1 { font-size: 18px; font-weight: 800; }
     .clinic-banner p { font-size: 12px; color: #bae6fd; }
@@ -78,110 +79,113 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-box { background: rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 8px 10px; text-align: center; }
-    .stat-box strong { display: block; font-size: 18px; color: #5eead4; }
-    .stat-box span { font-size: 10.5px; color: #e0f2fe; font-weight: 600; }
-    .container { max-width: 820px; margin: 12px auto 0; padding: 0 13px; }
-    .backup-reminder {
-      display: none;
-      background: #fffbeb;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .backup-reminder button {
-      background: #d97706;
-      color: #fff;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .backup-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 11px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-    }
-    .backup-meta { font-size: 12px; color: #334155; }
-    .backup-meta strong { color: var(--text); }
-    .backup-meta span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .backup-btns { display: flex; gap: 7px; }
-    .b-export {
-      background: #0f766e;
-      color: #fff;
-      border: none;
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .b-import {
-      background: var(--primary);
-      color: #fff;
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-    }
-    .top-actions { display: flex; gap: 8px; margin-bottom: 11px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .stat-box { background: rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 7px 6px; text-align: center; }
+    .stat-box strong { display: block; font-size: 17px; color: #5eead4; }
+    .stat-box span { font-size: 10px; color: #e0f2fe; font-weight: 600; }
+    .container { max-width: 840px; margin: 12px auto 0; padding: 0 13px; }
+    .top-actions { display: flex; gap: 8px; margin-bottom: 9px; }
     .search-box { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; }
     .add-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .f-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .f-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .pt-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 11px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); }
-    .pt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .pt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
     .pt-name { font-size: 16px; font-weight: 800; color: var(--text); }
-    .pt-sub { font-size: 12px; color: var(--muted); }
+    .pt-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
     .badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
     .badge { font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 6px; }
     .b-ga { background: #ccfbf1; color: #0f766e; }
+    .b-tri { background: #e0f2fe; color: #0369a1; }
     .b-edd { background: #dbeafe; color: #1d4ed8; }
     .b-risk { background: #fee2e2; color: #b91c1c; }
+    .b-bg { background: #fef3c7; color: #92400e; }
     .b-type { background: #f1f5f9; color: #475569; }
-    .vitals-row { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #334155; margin-bottom: 8px; }
-    .milestones { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .m-chip { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+    .clin-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #334155; margin-bottom: 8px; }
+    .clin-line { margin-bottom: 3px; }
+    .clin-line:last-child { margin-bottom: 0; }
+    .milestones { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .m-chip { font-size: 10.5px; font-weight: 600; padding: 4px 8px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
     .m-chip.done { background: #dcfce7; border-color: #86efac; color: #166534; }
-    .pt-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
-    .pbtn { padding: 8px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; border: 1px solid #cbd5e1; background: #fff; color: var(--text); cursor: pointer; text-align: center; }
+    .pt-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+    .pbtn { padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; border: 1px solid #cbd5e1; background: #fff; color: var(--text); cursor: pointer; text-align: center; }
+    .pbtn-edit { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
     .pbtn-card { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
     .pbtn-wa { background: var(--whatsapp); color: #fff; border-color: var(--whatsapp); }
-    .pbtn-del { color: #dc2626; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74); z-index: 60; overflow-y: auto; padding: 12px; }
+    .pbtn-del { color: var(--danger); }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.76); z-index: 60; overflow-y: auto; padding: 10px; }
     .modal-bg.open { display: block; }
-    .modal-box { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 15px; overflow: hidden; }
+    .modal-box { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 15px; overflow: hidden; }
     .modal-hdr { background: var(--primary-dark); color: #fff; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; }
     .modal-hdr h3 { font-size: 15px; }
     .close-x { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 5px 11px; border-radius: 7px; font-weight: 700; cursor: pointer; }
-    .modal-body { padding: 16px; }
+    .modal-body { padding: 15px; }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      background: #f1f5f9;
+      padding: 5px 9px;
+      border-radius: 6px;
+      margin: 4px 0 9px;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 13.5px; margin-bottom: 10px; font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 8.5px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; margin-bottom: 9px; font-family: inherit; }
+    .calc-preview {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .risk-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .r-chk {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+    }
+    .r-chk.selected { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; font-weight: 700; }
+    .rx-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+    .rx-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 99px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      cursor: pointer;
+    }
     .save-btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .anc-sheet { border: 2px solid var(--primary-dark); border-radius: 12px; padding: 16px; background: #fff; }
+    .anc-sheet { border: 2px solid var(--primary-dark); border-radius: 12px; padding: 16px; background: #fff; font-size: 13px; }
     .anc-sheet-hdr { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; text-align: center; }
+    .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+    .visit-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5px; }
+    .visit-table th, .visit-table td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+    .visit-table th { background: #f1f5f9; color: #0f172a; }
     .empty-state { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
     @media print {
       .suite-bar, header, .container, .modal-hdr, .no-print { display: none !important; }
@@ -209,45 +213,41 @@
     <div class="stats-grid">
       <div class="stat-box"><strong id="stTotal">0</strong><span>Total Patients</span></div>
       <div class="stat-box"><strong id="stAnc">0</strong><span>Active ANC</span></div>
-      <div class="stat-box"><strong id="stRisk">0</strong><span>High-Risk Cases</span></div>
+      <div class="stat-box"><strong id="stRisk">0</strong><span>High-Risk</span></div>
+      <div class="stat-box"><strong id="stDue">0</strong><span>Follow-Up Due</span></div>
     </div>
   </div>
 </header>
 
 <div class="container">
-  <div id="m360-backup-reminder" class="backup-reminder">
-    <span><strong>Weekly Backup:</strong> Save a 1-tap backup file so records stay safe if browser data is cleared.</span>
-    <button type="button" onclick="m360ExportBackup()">Backup Now</button>
-  </div>
-
-  <div class="backup-bar">
-    <div class="backup-meta">
-      <strong>100% On-Device Storage:</strong> Stays on this phone.
-      <span id="m360-last-backup">Last backup: Checking...</span>
-    </div>
-    <div class="backup-btns">
-      <button type="button" class="b-export" onclick="m360ExportBackup()">⬇ Backup</button>
-      <label class="b-import">
-        ⬆ Restore
-        <input type="file" id="m360-restore-input" accept=".json" onchange="m360ImportBackup(event)" style="display:none;" />
-      </label>
-    </div>
-  </div>
-
   <div class="top-actions">
-    <input type="search" class="search-box" id="ptSearch" placeholder="Search patient name or mobile..." oninput="renderPatients()" />
-    <button type="button" class="add-btn" onclick="openAddModal()">+ New Patient</button>
+    <input type="search" class="search-box" id="ptSearch" placeholder="Search name, husband, mobile, or diagnosis..." oninput="renderPatients()" />
+    <button type="button" class="add-btn" onclick="openPatientModal()">+ New Patient</button>
   </div>
+
+  <div class="filter-strip">
+    <button type="button" class="f-pill active" data-filter="ALL" onclick="setFilter('ALL', this)">All Patients</button>
+    <button type="button" class="f-pill" data-filter="ANC" onclick="setFilter('ANC', this)">ANC</button>
+    <button type="button" class="f-pill" data-filter="IVF" onclick="setFilter('IVF', this)">IVF / Fertility</button>
+    <button type="button" class="f-pill" data-filter="GYN" onclick="setFilter('GYN', this)">GYN / PCOS</button>
+    <button type="button" class="f-pill" data-filter="RISK" onclick="setFilter('RISK', this)">High-Risk</button>
+    <button type="button" class="f-pill" data-filter="DUE" onclick="setFilter('DUE', this)">Follow-Up Due</button>
+  </div>
+
   <div id="patientsList"></div>
 </div>
 
-<div class="modal-bg" id="addModal">
+<!-- ADD / EDIT PATIENT & VISIT MODAL -->
+<div class="modal-bg" id="patientModal">
   <div class="modal-box">
     <div class="modal-hdr">
-      <h3>Register Patient / ANC Visit</h3>
-      <button type="button" class="close-x" onclick="closeBg('addModal')">✕</button>
+      <h3 id="modalTitle">Register Patient / ANC Visit</h3>
+      <button type="button" class="close-x" onclick="closeBg('patientModal')">✕</button>
     </div>
     <div class="modal-body">
+      <input type="hidden" id="editPtId" value="" />
+
+      <div class="sec-title">1. Patient Demographics &amp; Contact</div>
       <div class="grid-2">
         <div>
           <label>Patient Full Name *</label>
@@ -259,62 +259,121 @@
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div>
-          <label>WhatsApp Mobile No.</label>
+          <label>Husband / Spouse</label>
+          <input type="text" id="pHusband" placeholder="e.g., Rahul" />
+        </div>
+        <div>
+          <label>WhatsApp Mobile</label>
           <input type="tel" id="pPhone" placeholder="9876543210" />
         </div>
         <div>
+          <label>Blood Group &amp; Rh</label>
+          <select id="pBlood">
+            <option value="">Select</option>
+            <option value="O+">O Positive (O+)</option>
+            <option value="O-">O Negative (O-)</option>
+            <option value="A+">A Positive (A+)</option>
+            <option value="A-">A Negative (A-)</option>
+            <option value="B+">B Positive (B+)</option>
+            <option value="B-">B Negative (B-)</option>
+            <option value="AB+">AB Positive (AB+)</option>
+            <option value="AB-">AB Negative (AB-)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
           <label>Care Category</label>
-          <select id="pType" onchange="toggleLmpField()">
+          <select id="pType" onchange="toggleCategoryFields()">
             <option value="ANC">Antenatal Care (ANC)</option>
             <option value="IVF">Infertility / IVF</option>
             <option value="GYN">PCOS / Gynecology</option>
           </select>
         </div>
-      </div>
-
-      <div class="grid-2" id="ancFieldsRow">
         <div>
-          <label>LMP Date (Auto-Calculates EDD)</label>
-          <input type="date" id="pLmp" />
-        </div>
-        <div>
-          <label>Obstetric Score</label>
-          <input type="text" id="pObs" placeholder="e.g., G2P1L1A0" />
+          <label>Known Drug Allergies</label>
+          <input type="text" id="pAllergy" placeholder="e.g., None / Penicillin / Sulfa" />
         </div>
       </div>
 
+      <!-- ANC SPECIFIC -->
+      <div id="ancSection">
+        <div class="sec-title">2. Obstetric &amp; Pregnancy Dating</div>
+        <div class="grid-3">
+          <div>
+            <label>LMP Date</label>
+            <input type="date" id="pLmp" onchange="updatePregPreview()" />
+          </div>
+          <div>
+            <label>USG-Corrected EDD (Opt.)</label>
+            <input type="date" id="pManualEdd" onchange="updatePregPreview()" />
+          </div>
+          <div>
+            <label>Obstetric Score</label>
+            <input type="text" id="pObs" placeholder="G2P1L1A0" />
+          </div>
+        </div>
+        <div class="calc-preview" id="pregPreview"></div>
+      </div>
+
+      <!-- IVF / GYN SPECIFIC -->
+      <div id="nonAncSection" style="display:none;">
+        <div class="sec-title">2. Fertility / Gynecology Profile</div>
+        <div class="grid-2">
+          <div>
+            <label id="stageLabel">Cycle Stage / Diagnosis</label>
+            <input type="text" id="pStage" placeholder="e.g., Ovulation Induction / PCOS / AUB" />
+          </div>
+          <div>
+            <label>Key Baseline (AMH / AFC / Cycle)</label>
+            <input type="text" id="pBaseline" placeholder="e.g., AMH 2.4 ng/mL • Day 2" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">3. High-Risk Factors (Tap to Toggle)</div>
+      <div class="risk-grid" id="riskChipsBox"></div>
+
+      <div class="sec-title">4. Vitals, Labs &amp; Ultrasound</div>
       <div class="grid-2">
         <div>
-          <label>Vitals (BP / Hb / Weight)</label>
-          <input type="text" id="pVitals" placeholder="e.g., BP 118/76 • Hb 11.4 g/dL • 58 kg" />
+          <label>Vitals (BP / Pulse / Weight / Edema)</label>
+          <input type="text" id="pVitals" placeholder="BP 118/76 • PR 82 • Wt 58 kg • No edema" />
         </div>
         <div>
-          <label>High-Risk Flag</label>
-          <select id="pRisk">
-            <option value="">None (Routine)</option>
-            <option value="Anemia">Maternal Anemia</option>
-            <option value="GDM">Gestational Diabetes (GDM)</option>
-            <option value="PIH / Preeclampsia">PIH / Preeclampsia</option>
-            <option value="Previous LSCS">Previous LSCS</option>
-            <option value="RPL / BOH">Recurrent Pregnancy Loss</option>
-            <option value="PCOS / OHSS Risk">PCOS / Metabolic Risk</option>
-          </select>
+          <label>Key Labs (Hb / Sugar / TSH / Viral)</label>
+          <input type="text" id="pLabs" placeholder="Hb 11.4 g/dL • OGTT Normal • TSH 2.1 • Viral Neg" />
         </div>
       </div>
 
-      <label>Clinical Notes, Supplements &amp; Advice</label>
-      <textarea id="pNotes" rows="3" placeholder="e.g., Continue L-Methylfolate + DHA + Choline, iron-rich diet, anomaly scan at 19 weeks..."></textarea>
+      <label>Latest Ultrasound / Doppler Findings</label>
+      <input type="text" id="pUsg" placeholder="e.g., 19w2d Anomaly scan normal, placenta anterior, AFI 14 cm" />
+
+      <div class="sec-title">5. Prescription, Supplementation &amp; Follow-Up</div>
+      <div class="rx-chips">
+        <button type="button" class="rx-chip" onclick="appendRx('L-Methylfolate + DHA + Choline 1 tab daily')">+ Folate+DHA+Choline</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Liposomal Iron + Apo-Lactoferrin 1 cap BD')">+ Iron+Lactoferrin</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Calcium + Vitamin D3 1 tab OD')">+ Calcium+D3</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Magnesium Bisglycinate + P-5-P at night')">+ Magnesium</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Micronized Progesterone support')">+ Progesterone</button>
+        <button type="button" class="rx-chip" onclick="appendRx('Myo-Inositol 500 mg BD + lifestyle modification')">+ Myo-Inositol</button>
+      </div>
+
+      <label>Clinical Notes, Rx &amp; Diet Advice</label>
+      <textarea id="pNotes" rows="3" placeholder="Enter medications, dosage, diet advice, and warning signs explained..."></textarea>
 
       <label>Next Follow-Up Date</label>
       <input type="date" id="pNextDate" />
 
-      <button type="button" class="save-btn" onclick="savePatient()">Save Patient Record</button>
+      <button type="button" class="save-btn" onclick="savePatient()">Save Patient &amp; Visit Record</button>
     </div>
   </div>
 </div>
 
+<!-- DIGITAL ANC / OPD CARD MODAL -->
 <div class="modal-bg" id="cardModal">
   <div class="modal-box">
     <div class="modal-hdr no-print">
@@ -340,170 +399,246 @@
   })();
 
   const STORAGE_KEY = 'm360_clinic_patients_v1';
-  const BACKUP_META_KEY = 'm360_last_backup_ts';
-  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
   let patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let activeFilter = 'ALL';
+  let selectedRisks = [];
+
+  const RISK_OPTIONS = [
+    'Anemia',
+    'GDM',
+    'PIH / Preeclampsia',
+    'Rh Negative',
+    'Previous LSCS',
+    'Hypothyroidism',
+    'RPL / BOH',
+    'Twin / Multiple',
+    'IUGR / Oligo',
+    'PCOS / Metabolic'
+  ];
 
   const MILESTONES = [
     { id: 'nt', label: 'NT Scan (11–13w)' },
     { id: 'anom', label: 'Anomaly Scan (18–20w)' },
     { id: 'ogtt', label: 'OGTT (24–28w)' },
-    { id: 'tdap', label: 'Tdap Vaccine (27–36w)' },
-    { id: 'doppler', label: 'Growth/Doppler (32–36w)' }
+    { id: 'tdap', label: 'Tdap (27–36w)' },
+    { id: 'doppler', label: 'Doppler (32–36w)' },
+    { id: 'cbc', label: 'Repeat CBC/Hb' }
   ];
+
+  function persistPatients() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+  }
 
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  function calcPregnancy(lmpStr) {
-    if (!lmpStr) return null;
-    const lmp = new Date(lmpStr + 'T00:00:00');
-    if (isNaN(lmp.getTime())) return null;
-    const edd = new Date(lmp.getTime() + 280 * 24 * 60 * 60 * 1000);
+  function getRiskList(pt) {
+    if (Array.isArray(pt.risks)) return pt.risks;
+    if (pt.risk && typeof pt.risk === 'string') return [pt.risk];
+    return [];
+  }
+
+  function calcPregnancy(lmpStr, manualEddStr) {
+    let eddDate = null;
+    let lmpDate = null;
+
+    if (lmpStr) {
+      const d = new Date(lmpStr + 'T00:00:00');
+      if (!isNaN(d.getTime())) {
+        lmpDate = d;
+        eddDate = new Date(d.getTime() + 280 * 24 * 60 * 60 * 1000);
+      }
+    }
+    if (manualEddStr) {
+      const m = new Date(manualEddStr + 'T00:00:00');
+      if (!isNaN(m.getTime())) {
+        eddDate = m;
+        if (!lmpDate) {
+          lmpDate = new Date(m.getTime() - 280 * 24 * 60 * 60 * 1000);
+        }
+      }
+    }
+    if (!eddDate || !lmpDate) return null;
+
     const today = new Date();
-    const diffDays = Math.floor((today - lmp) / (24 * 60 * 60 * 1000));
+    const diffDays = Math.floor((today - lmpDate) / (24 * 60 * 60 * 1000));
     const wks = Math.max(0, Math.floor(diffDays / 7));
     const days = Math.max(0, diffDays % 7);
-    const eddFormatted = edd.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-    return { ga: `${wks}w ${days}d`, edd: eddFormatted, wks };
+    const trimester = wks < 14 ? '1st Trimester' : (wks < 28 ? '2nd Trimester' : '3rd Trimester');
+    const eddFormatted = eddDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    return { ga: `${wks}w ${days}d`, edd: eddFormatted, wks, trimester };
   }
 
-  function toggleLmpField() {
+  function renderRiskChips() {
+    document.getElementById('riskChipsBox').innerHTML = RISK_OPTIONS.map(r => {
+      const active = selectedRisks.includes(r);
+      return `<button type="button" class="r-chk ${active ? 'selected' : ''}" onclick="toggleRiskChip('${esc(r)}')">${active ? '⚠ ' : '+ '}${esc(r)}</button>`;
+    }).join('');
+  }
+
+  function toggleRiskChip(r) {
+    if (selectedRisks.includes(r)) selectedRisks = selectedRisks.filter(x => x !== r);
+    else selectedRisks.push(r);
+    renderRiskChips();
+  }
+
+  function appendRx(text) {
+    const box = document.getElementById('pNotes');
+    const cur = box.value.trim();
+    box.value = cur ? `${cur}\n• ${text}` : `• ${text}`;
+  }
+
+  function toggleCategoryFields() {
     const t = document.getElementById('pType').value;
-    document.getElementById('ancFieldsRow').style.display = t === 'ANC' ? 'grid' : 'none';
+    document.getElementById('ancSection').style.display = t === 'ANC' ? 'block' : 'none';
+    document.getElementById('nonAncSection').style.display = t === 'ANC' ? 'none' : 'block';
+    if (t === 'IVF') {
+      document.getElementById('stageLabel').textContent = 'IVF / Fertility Stage';
+      document.getElementById('pStage').placeholder = 'e.g., Ovulation Induction / IUI / IVF Luteal Support';
+    } else if (t === 'GYN') {
+      document.getElementById('stageLabel').textContent = 'Gynecology Diagnosis';
+      document.getElementById('pStage').placeholder = 'e.g., PCOS / AUB / Endometriosis / Pre-Conception';
+    }
   }
 
-  function openAddModal() {
-    document.getElementById('pName').value = '';
-    document.getElementById('pAge').value = '';
-    document.getElementById('pPhone').value = '';
-    document.getElementById('pType').value = 'ANC';
-    document.getElementById('pLmp').value = '';
-    document.getElementById('pObs').value = '';
-    document.getElementById('pVitals').value = '';
-    document.getElementById('pRisk').value = '';
-    document.getElementById('pNotes').value = '';
-    document.getElementById('pNextDate').value = '';
-    toggleLmpField();
-    document.getElementById('addModal').classList.add('open');
+  function updatePregPreview() {
+    const lmp = document.getElementById('pLmp').value;
+    const medd = document.getElementById('pManualEdd').value;
+    const box = document.getElementById('pregPreview');
+    const preg = calcPregnancy(lmp, medd);
+    if (!preg) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    box.textContent = `Calculated: GA ${preg.ga} • ${preg.trimester} • EDD ${preg.edd}`;
+  }
+
+  function setFilter(f, btn) {
+    activeFilter = f;
+    document.querySelectorAll('.f-pill').forEach(el => el.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderPatients();
+  }
+
+  function openPatientModal(ptId) {
+    const existing = ptId ? patients.find(x => x.id === ptId) : null;
+    document.getElementById('editPtId').value = existing ? existing.id : '';
+    document.getElementById('modalTitle').textContent = existing ? 'Update Patient / Log New Visit' : 'Register Patient / ANC Visit';
+
+    document.getElementById('pName').value = existing ? existing.name : '';
+    document.getElementById('pAge').value = existing ? existing.age : '';
+    document.getElementById('pHusband').value = existing ? (existing.husband || '') : '';
+    document.getElementById('pPhone').value = existing ? (existing.phone || '') : '';
+    document.getElementById('pBlood').value = existing ? (existing.bloodGroup || '') : '';
+    document.getElementById('pType').value = existing ? (existing.type || 'ANC') : 'ANC';
+    document.getElementById('pAllergy').value = existing ? (existing.allergies || '') : '';
+    document.getElementById('pLmp').value = existing ? (existing.lmp || '') : '';
+    document.getElementById('pManualEdd').value = existing ? (existing.manualEdd || '') : '';
+    document.getElementById('pObs').value = existing ? (existing.obs || '') : '';
+    document.getElementById('pStage').value = existing ? (existing.stage || '') : '';
+    document.getElementById('pBaseline').value = existing ? (existing.baseline || '') : '';
+    document.getElementById('pVitals').value = existing ? (existing.vitals || '') : '';
+    document.getElementById('pLabs').value = existing ? (existing.labs || '') : '';
+    document.getElementById('pUsg').value = existing ? (existing.usg || '') : '';
+    document.getElementById('pNotes').value = existing ? (existing.notes || '') : '';
+    document.getElementById('pNextDate').value = existing ? (existing.nextDate || '') : '';
+
+    selectedRisks = existing ? [...getRiskList(existing)] : [];
+    renderRiskChips();
+    toggleCategoryFields();
+    updatePregPreview();
+    document.getElementById('patientModal').classList.add('open');
   }
 
   function closeBg(id) { document.getElementById(id).classList.remove('open'); }
-
-  function updateBackupUI() {
-    const label = document.getElementById('m360-last-backup');
-    const banner = document.getElementById('m360-backup-reminder');
-    if (!label) return;
-
-    const lastTs = Number(localStorage.getItem(BACKUP_META_KEY) || 0);
-    const hasPatients = patients.length > 0;
-
-    if (!lastTs) {
-      label.textContent = hasPatients ? 'Last backup: Not yet saved' : 'Ready — no records yet';
-      if (banner) banner.style.display = hasPatients ? 'flex' : 'none';
-      return;
-    }
-
-    const dateStr = new Date(lastTs).toLocaleDateString('en-IN', {
-      day: '2-digit', month: 'short', year: 'numeric'
-    });
-    label.textContent = 'Last backup: ' + dateStr;
-
-    if (banner) {
-      banner.style.display = (hasPatients && (Date.now() - lastTs > SEVEN_DAYS_MS)) ? 'flex' : 'none';
-    }
-  }
-
-  function m360ExportBackup() {
-    if (!patients.length) {
-      alert('No patient records found to back up yet.');
-      return;
-    }
-
-    const payload = {
-      app: 'Meditrue 360 ANC & OPD Manager',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      clinic: activeLicense ? activeLicense.c : '',
-      doctor: activeLicense ? activeLicense.n : '',
-      patients: patients
-    };
-
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const stamp = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `Meditrue360_ANC_Backup_${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
-    updateBackupUI();
-  }
-
-  function m360ImportBackup(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        const importedList = Array.isArray(parsed)
-          ? parsed
-          : (parsed && Array.isArray(parsed.patients) ? parsed.patients : null);
-
-        if (!importedList) {
-          throw new Error('Invalid backup structure');
-        }
-
-        if (!confirm(`Restore ${importedList.length} patient record(s) into Meditrue 360? This replaces current local patient records on this browser.`)) {
-          event.target.value = '';
-          return;
-        }
-
-        patients = importedList;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
-        localStorage.setItem(BACKUP_META_KEY, String(Date.now()));
-        event.target.value = '';
-        renderPatients();
-        updateBackupUI();
-        alert('Backup restored successfully.');
-      } catch (err) {
-        event.target.value = '';
-        alert('Could not restore file. Please choose a valid Meditrue 360 .json backup file.');
-      }
-    };
-    reader.readAsText(file);
-  }
 
   function savePatient() {
     const name = document.getElementById('pName').value.trim();
     const age = document.getElementById('pAge').value.trim();
     if (!name || !age) { alert('Please enter Patient Name and Age.'); return; }
-    const pt = {
-      id: 'PT-' + Date.now(),
-      name,
-      age,
-      phone: document.getElementById('pPhone').value.trim(),
-      type: document.getElementById('pType').value,
-      lmp: document.getElementById('pLmp').value,
-      obs: document.getElementById('pObs').value.trim(),
-      vitals: document.getElementById('pVitals').value.trim(),
-      risk: document.getElementById('pRisk').value,
-      notes: document.getElementById('pNotes').value.trim(),
-      nextDate: document.getElementById('pNextDate').value,
-      doneMilestones: [],
-      updatedAt: new Date().toLocaleDateString('en-IN')
+
+    const editId = document.getElementById('editPtId').value;
+    const type = document.getElementById('pType').value;
+    const lmp = document.getElementById('pLmp').value;
+    const manualEdd = document.getElementById('pManualEdd').value;
+    const vitals = document.getElementById('pVitals').value.trim();
+    const labs = document.getElementById('pLabs').value.trim();
+    const usg = document.getElementById('pUsg').value.trim();
+    const notes = document.getElementById('pNotes').value.trim();
+    const preg = type === 'ANC' ? calcPregnancy(lmp, manualEdd) : null;
+    const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    const visitSnap = {
+      date: todayStr,
+      ga: preg ? preg.ga : (document.getElementById('pStage').value.trim() || type),
+      vitals: vitals || '—',
+      labs: labs || '—',
+      notes: notes || usg || 'Routine consultation'
     };
-    patients.unshift(pt);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
-    closeBg('addModal');
+
+    if (editId) {
+      const idx = patients.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        const old = patients[idx];
+        const visits = Array.isArray(old.visits) ? [...old.visits] : [];
+        visits.unshift(visitSnap);
+        patients[idx] = {
+          ...old,
+          name,
+          age,
+          husband: document.getElementById('pHusband').value.trim(),
+          phone: document.getElementById('pPhone').value.trim(),
+          bloodGroup: document.getElementById('pBlood').value,
+          allergies: document.getElementById('pAllergy').value.trim(),
+          type,
+          lmp,
+          manualEdd,
+          obs: document.getElementById('pObs').value.trim(),
+          stage: document.getElementById('pStage').value.trim(),
+          baseline: document.getElementById('pBaseline').value.trim(),
+          vitals,
+          labs,
+          usg,
+          risks: [...selectedRisks],
+          risk: selectedRisks.join(', '),
+          notes,
+          nextDate: document.getElementById('pNextDate').value,
+          visits: visits.slice(0, 20),
+          updatedAt: todayStr
+        };
+      }
+    } else {
+      const pt = {
+        id: 'PT-' + Date.now(),
+        name,
+        age,
+        husband: document.getElementById('pHusband').value.trim(),
+        phone: document.getElementById('pPhone').value.trim(),
+        bloodGroup: document.getElementById('pBlood').value,
+        allergies: document.getElementById('pAllergy').value.trim(),
+        type,
+        lmp,
+        manualEdd,
+        obs: document.getElementById('pObs').value.trim(),
+        stage: document.getElementById('pStage').value.trim(),
+        baseline: document.getElementById('pBaseline').value.trim(),
+        vitals,
+        labs,
+        usg,
+        risks: [...selectedRisks],
+        risk: selectedRisks.join(', '),
+        notes,
+        nextDate: document.getElementById('pNextDate').value,
+        doneMilestones: [],
+        visits: [visitSnap],
+        updatedAt: todayStr
+      };
+      patients.unshift(pt);
+    }
+
+    persistPatients();
+    closeBg('patientModal');
     renderPatients();
-    updateBackupUI();
   }
 
   function toggleMilestone(ptId, mId) {
@@ -512,35 +647,62 @@
     pt.doneMilestones = pt.doneMilestones || [];
     if (pt.doneMilestones.includes(mId)) pt.doneMilestones = pt.doneMilestones.filter(x => x !== mId);
     else pt.doneMilestones.push(mId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+    persistPatients();
     renderPatients();
   }
 
   function deletePatient(ptId) {
     if (!confirm('Remove this patient record from this device?')) return;
     patients = patients.filter(x => x.id !== ptId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+    persistPatients();
     renderPatients();
-    updateBackupUI();
   }
 
   function viewDigitalCard(ptId) {
     const pt = patients.find(x => x.id === ptId);
     if (!pt) return;
-    const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp) : null;
+    const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
+    const risks = getRiskList(pt);
+    const visits = Array.isArray(pt.visits) ? pt.visits : [];
+
     const html = `
       <div class="anc-sheet">
         <div class="anc-sheet-hdr">
           <strong style="font-size:17px;color:#082f52;">${esc(activeLicense?.c || 'OB/GYN Clinic')}</strong><br>
           <span style="font-size:12px;color:#334155;">${esc(activeLicense?.n || '')} ${activeLicense?.r ? '• ' + esc(activeLicense.r) : ''}</span>
         </div>
-        <p style="margin-bottom:6px;"><strong>Patient:</strong> ${esc(pt.name)} (${esc(pt.age)} yrs) ${pt.obs ? '• <strong>Obs:</strong> ' + esc(pt.obs) : ''}</p>
-        ${preg ? `<p style="margin-bottom:6px;"><strong>LMP:</strong> ${esc(pt.lmp)} • <strong>Gestational Age:</strong> ${esc(preg.ga)} • <strong>EDD:</strong> ${esc(preg.edd)}</p>` : ''}
-        ${pt.risk ? `<p style="margin-bottom:6px;color:#b91c1c;"><strong>High-Risk Alert:</strong> ${esc(pt.risk)}</p>` : ''}
-        ${pt.vitals ? `<p style="margin-bottom:6px;"><strong>Vitals &amp; Labs:</strong> ${esc(pt.vitals)}</p>` : ''}
-        ${pt.notes ? `<p style="margin-bottom:6px;"><strong>Clinical Advice &amp; Supplementation:</strong><br>${esc(pt.notes)}</p>` : ''}
-        ${pt.nextDate ? `<p style="margin-top:8px;"><strong>Next Follow-Up Date:</strong> ${esc(pt.nextDate)}</p>` : ''}
+
+        <div class="sheet-grid">
+          <div><strong>Patient:</strong> ${esc(pt.name)} (${esc(pt.age)} yrs)</div>
+          <div><strong>Category:</strong> ${esc(pt.type)} ${pt.obs ? '• ' + esc(pt.obs) : ''}</div>
+          ${pt.husband ? `<div><strong>Spouse:</strong> ${esc(pt.husband)}</div>` : ''}
+          ${pt.phone ? `<div><strong>Mobile:</strong> ${esc(pt.phone)}</div>` : ''}
+          ${pt.bloodGroup ? `<div><strong>Blood Group:</strong> ${esc(pt.bloodGroup)}</div>` : ''}
+          ${pt.allergies ? `<div><strong>Allergies:</strong> ${esc(pt.allergies)}</div>` : ''}
+        </div>
+
+        ${preg ? `<p style="margin-bottom:6px;"><strong>LMP:</strong> ${esc(pt.lmp || 'USG Dated')} • <strong>GA:</strong> ${esc(preg.ga)} (${esc(preg.trimester)}) • <strong>EDD:</strong> ${esc(preg.edd)}</p>` : ''}
+        ${pt.stage ? `<p style="margin-bottom:6px;"><strong>Stage / Diagnosis:</strong> ${esc(pt.stage)} ${pt.baseline ? '(' + esc(pt.baseline) + ')' : ''}</p>` : ''}
+        ${risks.length ? `<p style="margin-bottom:6px;color:#b91c1c;"><strong>High-Risk Factors:</strong> ${esc(risks.join(', '))}</p>` : ''}
+        ${pt.vitals ? `<p style="margin-bottom:6px;"><strong>Current Vitals:</strong> ${esc(pt.vitals)}</p>` : ''}
+        ${pt.labs ? `<p style="margin-bottom:6px;"><strong>Lab Investigations:</strong> ${esc(pt.labs)}</p>` : ''}
+        ${pt.usg ? `<p style="margin-bottom:6px;"><strong>Ultrasound / Doppler:</strong> ${esc(pt.usg)}</p>` : ''}
+        ${pt.notes ? `<p style="margin-bottom:8px;"><strong>Rx, Supplementation &amp; Clinical Advice:</strong><br>${esc(pt.notes).replace(/\n/g, '<br>')}</p>` : ''}
+        ${pt.nextDate ? `<p style="margin-bottom:8px;"><strong>Next Follow-Up Date:</strong> ${esc(pt.nextDate)}</p>` : ''}
+
+        ${visits.length ? `
+          <div style="margin-top:10px;">
+            <strong>Consultation &amp; Visit Log:</strong>
+            <table class="visit-table">
+              <thead><tr><th>Date</th><th>GA / Stage</th><th>Vitals &amp; Labs</th><th>Notes / Rx</th></tr></thead>
+              <tbody>
+                ${visits.map(v => `<tr><td>${esc(v.date)}</td><td>${esc(v.ga)}</td><td>${esc(v.vitals)}<br>${esc(v.labs)}</td><td>${esc(v.notes)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
       </div>
+
       <div class="no-print" style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" class="save-btn" onclick="window.print()">Print / Save PDF Card</button>
         <button type="button" class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${esc(pt.id)}')">Send on WhatsApp</button>
@@ -553,15 +715,20 @@
   function sharePatientWA(ptId) {
     const pt = patients.find(x => x.id === ptId);
     if (!pt) return;
-    const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp) : null;
+    const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
+    const risks = getRiskList(pt);
     const lines = [
       `*${activeLicense?.c || 'OB/GYN Clinic'}*`,
       `_${activeLicense?.n || ''}_`,
       ``,
-      `*Patient:* ${pt.name} (${pt.age} yrs)`,
-      preg ? `*Gestational Age:* ${preg.ga} | *EDD:* ${preg.edd}` : '',
+      `*Patient:* ${pt.name} (${pt.age} yrs)${pt.bloodGroup ? ' | *BG:* ' + pt.bloodGroup : ''}`,
+      preg ? `*Gestational Age:* ${preg.ga} (${preg.trimester}) | *EDD:* ${preg.edd}` : '',
+      pt.stage ? `*Diagnosis/Stage:* ${pt.stage}` : '',
+      risks.length ? `*Risk Note:* ${risks.join(', ')}` : '',
       pt.vitals ? `*Vitals:* ${pt.vitals}` : '',
-      pt.notes ? `*Advice:* ${pt.notes}` : '',
+      pt.labs ? `*Labs:* ${pt.labs}` : '',
+      pt.usg ? `*USG:* ${pt.usg}` : '',
+      pt.notes ? `*Advice & Rx:*\n${pt.notes}` : '',
       pt.nextDate ? `*Next Visit:* ${pt.nextDate}` : ''
     ].filter(Boolean).join('\n');
 
@@ -572,42 +739,72 @@
     window.open(waBase + encodeURIComponent(lines), '_blank');
   }
 
+  function isFollowUpDue(nextDateStr) {
+    if (!nextDateStr) return false;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    return nextDateStr <= todayIso;
+  }
+
   function renderPatients() {
     const q = document.getElementById('ptSearch').value.trim().toLowerCase();
     document.getElementById('stTotal').textContent = patients.length;
     document.getElementById('stAnc').textContent = patients.filter(x => x.type === 'ANC').length;
-    document.getElementById('stRisk').textContent = patients.filter(x => x.risk).length;
+    document.getElementById('stRisk').textContent = patients.filter(x => getRiskList(x).length > 0).length;
+    document.getElementById('stDue').textContent = patients.filter(x => isFollowUpDue(x.nextDate)).length;
 
-    const filtered = q ? patients.filter(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q)) : patients;
+    let filtered = patients;
+    if (activeFilter === 'ANC' || activeFilter === 'IVF' || activeFilter === 'GYN') {
+      filtered = filtered.filter(x => x.type === activeFilter);
+    } else if (activeFilter === 'RISK') {
+      filtered = filtered.filter(x => getRiskList(x).length > 0);
+    } else if (activeFilter === 'DUE') {
+      filtered = filtered.filter(x => isFollowUpDue(x.nextDate));
+    }
+
+    if (q) {
+      filtered = filtered.filter(x =>
+        (x.name || '').toLowerCase().includes(q) ||
+        (x.husband || '').toLowerCase().includes(q) ||
+        (x.phone || '').includes(q) ||
+        (x.stage || '').toLowerCase().includes(q) ||
+        (x.notes || '').toLowerCase().includes(q)
+      );
+    }
+
     const wrap = document.getElementById('patientsList');
     if (!filtered.length) {
-      wrap.innerHTML = `<div class="empty-state">No patient records yet. Tap <strong>+ New Patient</strong> above to create a paperless ANC card or OPD record.</div>`;
+      wrap.innerHTML = `<div class="empty-state">No matching patient records. Tap <strong>+ New Patient</strong> above to create a paperless ANC card or OPD record.</div>`;
       return;
     }
 
     wrap.innerHTML = filtered.map(pt => {
-      const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp) : null;
+      const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
       const done = pt.doneMilestones || [];
+      const risks = getRiskList(pt);
       return `
         <div class="pt-card">
           <div class="pt-top">
             <div>
               <div class="pt-name">${esc(pt.name)} <span style="font-size:12.5px;font-weight:600;color:#64748b;">(${esc(pt.age)}y)</span></div>
-              <div class="pt-sub">${pt.obs ? esc(pt.obs) + ' • ' : ''}${pt.phone ? '📞 ' + esc(pt.phone) : 'Updated ' + esc(pt.updatedAt)}</div>
+              <div class="pt-sub">${pt.husband ? 'W/o ' + esc(pt.husband) + ' • ' : ''}${pt.obs ? esc(pt.obs) + ' • ' : ''}${pt.phone ? '📞 ' + esc(pt.phone) : 'Updated ' + esc(pt.updatedAt)}</div>
             </div>
             <span class="badge b-type">${esc(pt.type)}</span>
           </div>
 
           <div class="badges">
-            ${preg ? `<span class="badge b-ga">GA: ${esc(preg.ga)}</span><span class="badge b-edd">EDD: ${esc(preg.edd)}</span>` : ''}
-            ${pt.risk ? `<span class="badge b-risk">⚠ ${esc(pt.risk)}</span>` : ''}
-            ${pt.nextDate ? `<span class="badge b-type">Next: ${esc(pt.nextDate)}</span>` : ''}
+            ${pt.bloodGroup ? `<span class="badge b-bg">🩸 ${esc(pt.bloodGroup)}</span>` : ''}
+            ${preg ? `<span class="badge b-ga">GA: ${esc(preg.ga)}</span><span class="badge b-tri">${esc(preg.trimester)}</span><span class="badge b-edd">EDD: ${esc(preg.edd)}</span>` : ''}
+            ${pt.stage ? `<span class="badge b-tri">${esc(pt.stage)}</span>` : ''}
+            ${risks.map(r => `<span class="badge b-risk">⚠ ${esc(r)}</span>`).join('')}
+            ${pt.nextDate ? `<span class="badge ${isFollowUpDue(pt.nextDate) ? 'b-risk' : 'b-type'}">Next: ${esc(pt.nextDate)}</span>` : ''}
           </div>
 
-          ${(pt.vitals || pt.notes) ? `
-            <div class="vitals-row">
-              ${pt.vitals ? `<div><strong>Vitals:</strong> ${esc(pt.vitals)}</div>` : ''}
-              ${pt.notes ? `<div style="${pt.vitals ? 'margin-top:4px;' : ''}"><strong>Advice:</strong> ${esc(pt.notes)}</div>` : ''}
+          ${(pt.vitals || pt.labs || pt.usg || pt.notes) ? `
+            <div class="clin-box">
+              ${pt.vitals ? `<div class="clin-line"><strong>Vitals:</strong> ${esc(pt.vitals)}</div>` : ''}
+              ${pt.labs ? `<div class="clin-line"><strong>Labs:</strong> ${esc(pt.labs)}</div>` : ''}
+              ${pt.usg ? `<div class="clin-line"><strong>USG:</strong> ${esc(pt.usg)}</div>` : ''}
+              ${pt.notes ? `<div class="clin-line"><strong>Rx / Advice:</strong> ${esc(pt.notes)}</div>` : ''}
             </div>
           ` : ''}
 
@@ -621,6 +818,7 @@
           ` : ''}
 
           <div class="pt-actions">
+            <button type="button" class="pbtn pbtn-edit" onclick="openPatientModal('${esc(pt.id)}')">Edit / Visit</button>
             <button type="button" class="pbtn pbtn-card" onclick="viewDigitalCard('${esc(pt.id)}')">ANC / OPD Card</button>
             <button type="button" class="pbtn pbtn-wa" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp</button>
             <button type="button" class="pbtn pbtn-del" onclick="deletePatient('${esc(pt.id)}')">Delete</button>
@@ -631,7 +829,6 @@
   }
 
   renderPatients();
-  updateBackupUI();
 </script>
 </body>
 </html>
