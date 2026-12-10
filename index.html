@@ -136,11 +136,7 @@
     .review-row:last-child { border-bottom: none; }
     .review-row span { color: var(--muted); font-weight: 600; }
     .review-row strong { color: var(--text); text-align: right; }
-    .decision-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input {
       width: 100%;
@@ -166,12 +162,7 @@
     }
     .btn-wa { background: var(--whatsapp); color: #fff; }
     .btn-reject { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
     .divider { height: 1px; background: #e2e8f0; margin: 16px 0; }
-    .unlock-row { display: flex; gap: 8px; }
-    .unlock-row input { margin-bottom: 0; flex: 1; }
-    .unlock-row button { width: auto; padding: 0 18px; }
     .err-msg { color: var(--danger); font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
     .verified-bar {
       background: #fff;
@@ -243,14 +234,13 @@
     }
     .go-1 { background: var(--accent); }
     .go-2 { background: var(--primary); }
-    .key-out {
+    .link-out {
       background: #f0fdfa;
       border: 1.5px dashed var(--accent);
       border-radius: 10px;
       padding: 12px;
       margin-top: 12px;
       word-break: break-all;
-      font-family: monospace;
       font-size: 12.5px;
       color: var(--primary-dark);
       display: none;
@@ -275,9 +265,9 @@
 
   <!-- DOCTOR REGISTRATION GATE -->
   <div id="gateView" class="panel-card" style="display:none;">
-    <span class="lock-badge">Single One-Time Activation • Unlocks Both Tools</span>
+    <span class="lock-badge">1-Click Portal Unlock • Both Tools Included</span>
     <h2>Doctor Suite Registration</h2>
-    <p class="sub-note">Apply once below to unlock both the Clinical Trials Desk and the OB/GYN Clinic &amp; ANC Manager on this device.</p>
+    <p class="sub-note">Submit once to get your personal 1-click unlock link for both Clinical Trials Desk and Clinic &amp; ANC Manager.</p>
 
     <div class="dev-box">
       <span>Your Device Request ID:</span>
@@ -294,17 +284,10 @@
     <input type="text" id="regArea" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
 
     <button type="button" class="btn btn-wa" onclick="requestSingleApproval()">
-      Step 1: Request 1-Time Approval on WhatsApp
+      Request Approval on WhatsApp
     </button>
 
-    <div class="divider"></div>
-
-    <label for="keyInput">Step 2: Paste Received Activation Key</label>
-    <div class="unlock-row">
-      <input type="text" id="keyInput" placeholder="Paste M360-... key from WhatsApp" />
-      <button type="button" class="btn btn-accent" onclick="verifyAndUnlock()">Unlock Both</button>
-    </div>
-    <div class="err-msg" id="errMsg">Invalid key or wrong device ID. Please paste the exact key generated for this device.</div>
+    <div class="err-msg" id="errMsg">This unlock link belongs to a different device ID. Please open the link sent for this device.</div>
   </div>
 
   <!-- UNLOCKED 2-OPTION SUITE -->
@@ -360,9 +343,8 @@
   <div id="adminView" class="panel-card" style="display:none;">
     <span class="lock-badge">Meditrue 360 • Admin Approval</span>
     <h2>Doctor Access Request</h2>
-    <p class="sub-note">Review the doctor's details below and tap Accept or Reject.</p>
+    <p class="sub-note">Tap Accept to generate and send the doctor's 1-click unlock link, or Reject to decline.</p>
 
-    <!-- 1-Tap Review Card (Auto-filled from WhatsApp link) -->
     <div id="quickReviewBox" style="display:none;">
       <div class="review-card">
         <div class="review-row"><span>Device ID:</span><strong id="revDev">—</strong></div>
@@ -372,14 +354,13 @@
       </div>
 
       <div class="decision-grid">
-        <button type="button" class="btn btn-wa" onclick="acceptRequest()">✓ Accept &amp; Send Key</button>
+        <button type="button" class="btn btn-wa" onclick="acceptRequest()">✓ Accept &amp; Send Link</button>
         <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
       </div>
 
-      <div class="key-out" id="quickKeyOut"></div>
+      <div class="link-out" id="quickLinkOut"></div>
     </div>
 
-    <!-- Fallback Manual Entry (Only if opened without a request link) -->
     <div id="manualAdminBox" style="display:none;">
       <label for="admDev">Doctor's Device Request ID *</label>
       <input type="text" id="admDev" placeholder="e.g., DEV-630209" />
@@ -394,15 +375,15 @@
       <input type="text" id="admReg" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
 
       <div class="decision-grid">
-        <button type="button" class="btn btn-wa" onclick="acceptManual()">✓ Accept &amp; Send Key</button>
+        <button type="button" class="btn btn-wa" onclick="acceptManual()">✓ Accept &amp; Send Link</button>
         <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
       </div>
 
-      <div class="key-out" id="generatedKeyBox"></div>
+      <div class="link-out" id="generatedLinkBox"></div>
     </div>
 
     <div class="divider"></div>
-    <a href="./index.html" onclick="return goFresh('./index.html')" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Doctor Portal</a>
+    <a href="./index.html" onclick="return goFresh('./index.html')" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Portal</a>
   </div>
 
 </div>
@@ -465,16 +446,16 @@
   function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
   function fromB64(b64) { return decodeURIComponent(escape(atob(b64))); }
 
-  function buildKey(devId, docName, clinicName, regArea) {
+  function buildToken(devId, docName, clinicName, regArea) {
     const cleanDev = devId.trim().toUpperCase();
     const payload = { d: cleanDev, n: docName.trim(), c: clinicName.trim(), r: regArea.trim() };
     const sig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r}|${SALT}`);
     return `M360-${toB64(JSON.stringify(payload))}-${sig}`;
   }
 
-  function parseAndVerifyKey(keyStr, expectedDevId) {
+  function parseAndVerifyToken(tokenStr, expectedDevId) {
     try {
-      const trimmed = keyStr.trim();
+      const trimmed = tokenStr.trim();
       if (!trimmed.startsWith('M360-')) return null;
       const lastDash = trimmed.lastIndexOf('-');
       if (lastDash <= 5) return null;
@@ -495,7 +476,19 @@
   const params = new URLSearchParams(window.location.search);
   let reqData = null;
 
-  if (params.get('admin') === '1') {
+  // 1. Check if doctor tapped their 1-Click Unlock Link (?unlock=...)
+  const unlockParam = params.get('unlock');
+  if (unlockParam) {
+    const verified = parseAndVerifyToken(unlockParam, devId);
+    if (verified) {
+      localStorage.setItem(LICENSE_KEY, JSON.stringify(verified));
+      window.location.replace(SUITE_URL + '?v=' + Date.now());
+    } else {
+      document.getElementById('devIdDisplay').textContent = devId;
+      document.getElementById('gateView').style.display = 'block';
+      document.getElementById('errMsg').style.display = 'block';
+    }
+  } else if (params.get('admin') === '1') {
     document.getElementById('adminView').style.display = 'block';
     const pDev = params.get('d');
     const pDoc = params.get('n');
@@ -540,7 +533,7 @@
     }
     const adminReviewLink = `${SUITE_URL}?admin=1&d=${encodeURIComponent(devId)}&n=${encodeURIComponent(doc)}&c=${encodeURIComponent(clinic)}&r=${encodeURIComponent(reg)}`;
     const msg = [
-      `*Meditrue 360 Suite — 1-Time Approval Request*`,
+      `*Meditrue 360 Suite — Approval Request*`,
       ``,
       `*Device ID:* ${devId}`,
       `*Doctor:* ${doc}`,
@@ -553,36 +546,26 @@
     window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  function verifyAndUnlock() {
-    const keyVal = document.getElementById('keyInput').value.trim();
-    const errEl = document.getElementById('errMsg');
-    const verified = parseAndVerifyKey(keyVal, devId);
-    if (!verified) {
-      errEl.style.display = 'block';
-      return;
-    }
-    errEl.style.display = 'none';
-    localStorage.setItem(LICENSE_KEY, JSON.stringify(verified));
-    showUnlockedSuite(verified);
+  function dispatchUnlockLink(data, boxId) {
+    const token = buildToken(data.d, data.n, data.c, data.r);
+    const oneClickLink = `${SUITE_URL}?unlock=${encodeURIComponent(token)}`;
+    const box = document.getElementById(boxId);
+    box.innerHTML = `<strong>✓ 1-Click Unlock Link Ready:</strong><br><a href="${oneClickLink}" style="color:#0f4c81;font-weight:700;">${oneClickLink}</a>`;
+    box.style.display = 'block';
+
+    const msg = [
+      `*Meditrue 360 — Portal Approved*`,
+      `Dear *${data.n}* (${data.c}),`,
+      ``,
+      `Tap this single link once to unlock both Clinical Trials Desk & Clinic Manager:`,
+      oneClickLink
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   function acceptRequest() {
     if (!reqData) return;
-    const key = buildKey(reqData.d, reqData.n, reqData.c, reqData.r);
-    const out = document.getElementById('quickKeyOut');
-    out.textContent = '✓ Approved Key: ' + key;
-    out.style.display = 'block';
-    navigator.clipboard?.writeText(key);
-
-    const msg = [
-      `*Meditrue 360 — Approved Activation Key*`,
-      `For: *${reqData.n}* (${reqData.c})`,
-      ``,
-      `Paste this single key at ${SUITE_URL} to unlock both Clinical Trials & Clinic Manager:`,
-      ``,
-      key
-    ].join('\n');
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    dispatchUnlockLink(reqData, 'quickLinkOut');
   }
 
   function acceptManual() {
@@ -595,27 +578,13 @@
       return;
     }
     reqData = { d, n, c, r };
-    const key = buildKey(d, n, c, r);
-    const out = document.getElementById('generatedKeyBox');
-    out.textContent = '✓ Approved Key: ' + key;
-    out.style.display = 'block';
-    navigator.clipboard?.writeText(key);
-
-    const msg = [
-      `*Meditrue 360 — Approved Activation Key*`,
-      `For: *${n}* (${c})`,
-      ``,
-      `Paste this single key at ${SUITE_URL} to unlock both Clinical Trials & Clinic Manager:`,
-      ``,
-      key
-    ].join('\n');
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    dispatchUnlockLink(reqData, 'generatedLinkBox');
   }
 
   function rejectRequest() {
     if (!confirm('Reject this access request?')) return;
     const docName = reqData?.n || 'Doctor';
-    const msg = `Hello ${docName}, your Meditrue 360 access request could not be verified at this time. Please reply with your valid MMC registration details to activate.`;
+    const msg = `Hello ${docName}, your Meditrue 360 access request could not be approved at this time.`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 </script>
