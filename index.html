@@ -316,10 +316,22 @@
 
   function copyPortalLink() {
     const portalUrl = window.location.origin + window.location.pathname;
-    navigator.clipboard?.writeText(portalUrl);
     const btn = document.getElementById('copyBtn');
-    btn.textContent = '✓ Link Copied!';
-    setTimeout(() => { btn.textContent = 'Copy Suite Link'; }, 2200);
+    const done = () => {
+      btn.textContent = '✓ Link Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Suite Link'; }, 2200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(portalUrl).then(done).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = portalUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      });
+    }
   }
 </script>
 </body>
