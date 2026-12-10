@@ -61,33 +61,41 @@
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 15px 15px 17px;
+      padding: 14px 15px 15px;
       box-shadow: 0 2px 12px rgba(8, 47, 82, 0.2);
     }
     .hdr-inner { max-width: 840px; margin: 0 auto; }
-    .hdr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-    .hdr-top h1 { font-size: 18px; font-weight: 800; }
-    .hdr-top p { font-size: 12px; color: #bae6fd; margin-top: 2px; }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .hdr-top h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .hdr-sub { font-size: 12px; color: #bae6fd; margin-bottom: 10px; }
     .open-pill {
       background: rgba(16, 185, 129, 0.22);
       border: 1px solid rgba(110, 231, 183, 0.45);
       color: #a7f3d0;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 99px;
       white-space: nowrap;
     }
-    .source-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .source-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .source-pills::-webkit-scrollbar { display: none; }
     .src-pill {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       color: #e0f2fe;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 99px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .src-pill:hover, .src-pill.active {
@@ -95,40 +103,49 @@
       border-color: #5eead4;
       color: #042f2e;
     }
-    .container { max-width: 840px; margin: 12px auto 0; padding: 0 13px; }
+    .container { max-width: 840px; margin: 11px auto 0; padding: 0 13px; }
     .search-panel {
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
-    .search-row { display: flex; gap: 8px; margin-bottom: 9px; }
+    .search-row { display: flex; gap: 7px; margin-bottom: 8px; }
     .search-input {
       flex: 1;
-      padding: 10px 12px;
+      padding: 9.5px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       font-size: 13.5px;
       outline: none;
     }
+    .search-input:focus { border-color: var(--primary); }
     .search-btn {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 0 16px;
+      padding: 0 15px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .filter-left { display: flex; gap: 6px; flex-wrap: wrap; }
     .toggle-btn {
       font-size: 11.5px;
       font-weight: 700;
-      padding: 5.5px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #f8fafc;
@@ -140,15 +157,27 @@
       border-color: #0d9488;
       color: #0f766e;
     }
-    .section-lbl {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
+    .expand-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 2px;
     }
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips-wrap {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips-wrap::-webkit-scrollbar { display: none; }
+    .chips-wrap.expanded {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
     .topic-chip {
       font-size: 11.5px;
       font-weight: 600;
@@ -158,54 +187,32 @@
       background: #f8fafc;
       color: var(--primary-dark);
       cursor: pointer;
+      white-space: nowrap;
     }
     .topic-chip:hover, .topic-chip.selected {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
     }
-    .status-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 9px;
-    }
-    .stab {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #334155;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .stab.active {
-      background: var(--primary-dark);
-      border-color: var(--primary-dark);
-      color: #fff;
-    }
     .status-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--muted);
-      margin: 0 2px 9px;
+      margin: 0 2px 8px;
     }
     .trial-card {
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 11px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
     .badge { font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 6px; }
     .b-pmc { background: #dbeafe; color: #1d4ed8; }
     .b-oa { background: #ede9fe; color: #6d28d9; }
@@ -216,15 +223,15 @@
     .b-ind { background: #fce7f3; color: #be185d; }
     .b-yr { background: #f1f5f9; color: #475569; }
     .trial-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; line-height: 1.35; }
-    .trial-meta { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    .trial-meta { font-size: 11.8px; color: var(--muted); margin-bottom: 7px; }
     .trial-abs {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 9px;
-      padding: 9px 10px;
+      padding: 8.5px 10px;
       font-size: 12.5px;
       color: #334155;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .card-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 9px; border-top: 1px solid #e2e8f0; }
     .cbtn {
@@ -245,10 +252,10 @@
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
-      padding: 28px 16px;
+      padding: 24px 16px;
       text-align: center;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.76); z-index: 60; overflow-y: auto; padding: 12px; }
     .modal-bg.open { display: block; }
@@ -267,23 +274,21 @@
 
 <div class="suite-bar">
   <a class="back-link" href="./index.html" onclick="return goFresh('./index.html')">← Meditrue 360 Home</a>
-  <a class="switch-link" href="./clinic.html" onclick="return goFresh('./clinic.html')">Option 2: Clinic &amp; ANC Manager →</a>
+  <a class="switch-link" href="./clinic.html" onclick="return goFresh('./clinic.html')">Clinic &amp; ANC Manager →</a>
 </div>
 
 <header>
   <div class="hdr-inner">
     <div class="hdr-top">
-      <div>
-        <h1>OB/GYN &amp; IVF Clinical Trials Desk</h1>
-        <p>Tap any stream below or choose an OPD briefing to inspect live trials in-app</p>
-      </div>
+      <h1>OB/GYN &amp; IVF Clinical Trials Desk</h1>
       <span class="open-pill">✓ ZERO LOGIN</span>
     </div>
+    <p class="hdr-sub">Published Studies • Ongoing Trials • Future Registered Protocols</p>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing Trials</button>
-      <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future Registered Trials</button>
-      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / Europe PMC</button>
+      <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future Registered</button>
+      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
       <button type="button" class="src-pill" data-view="openalex" onclick="quickStream('openalex')">OpenAlex</button>
     </div>
   </div>
@@ -292,34 +297,28 @@
 <div class="container">
   <div class="search-panel">
     <div class="search-row">
-      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, condition, or trial (e.g., PCOS myo-inositol, lactoferrin)..." onkeydown="if(event.key==='Enter') runSearch()" />
+      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, condition, or NCT ID..." onkeydown="if(event.key==='Enter') runSearch()" />
       <button type="button" class="search-btn" onclick="runSearch()">Search</button>
     </div>
 
     <div class="filter-row">
-      <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / Trial Only</button>
-      <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India / South Asia Cohort</button>
+      <div class="filter-left">
+        <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">RCT Only</button>
+        <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
+      </div>
+      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">All 12 Briefings ▾</button>
     </div>
 
-    <div class="section-lbl">1-Tap OB/GYN &amp; Fertility Briefings</div>
     <div class="chips-wrap" id="topicChips"></div>
   </div>
 
-  <div class="status-tabs" id="statusTabs">
-    <button type="button" class="stab active" data-tab="ALL" onclick="quickStream('ALL')">All (<span id="cntAll">0</span>)</button>
-    <button type="button" class="stab" data-tab="ongoing" onclick="quickStream('ongoing')">Ongoing / Recruiting (<span id="cntOngoing">0</span>)</button>
-    <button type="button" class="stab" data-tab="future" onclick="quickStream('future')">Future Registered (<span id="cntFuture">0</span>)</button>
-    <button type="button" class="stab" data-tab="epmc" onclick="quickStream('epmc')">PubMed / PMC (<span id="cntEpmc">0</span>)</button>
-    <button type="button" class="stab" data-tab="openalex" onclick="quickStream('openalex')">OpenAlex (<span id="cntOa">0</span>)</button>
-  </div>
-
   <div class="status-bar">
-    <span id="statusText">Tap Ongoing Trials, Future Registered Trials, or any OPD briefing chip.</span>
+    <span id="statusText">Loading live OB/GYN &amp; IVF evidence...</span>
     <span id="countText"></span>
   </div>
 
   <div id="resultsList">
-    <div class="empty-state">Tap <strong>Ongoing Trials</strong>, <strong>Future Registered Trials</strong>, or any OB/GYN briefing chip above to load live clinical records right inside this screen.</div>
+    <div class="empty-state">Fetching published papers, ongoing trials, and future registered protocols...</div>
   </div>
 </div>
 
@@ -327,7 +326,7 @@
 <div class="modal-bg" id="trialModal">
   <div class="modal-box">
     <div class="modal-hdr">
-      <h3 id="modalSourceTitle">Full Clinical Study &amp; Trial Protocol</h3>
+      <h3 id="modalSourceTitle">Clinical Study &amp; Trial Protocol</h3>
       <button type="button" class="close-x" onclick="closeTrialModal()">✕ Close</button>
     </div>
     <div class="modal-body" id="trialModalBody"></div>
@@ -335,18 +334,20 @@
 </div>
 
 <script>
+  const DEFAULT_QUERY = 'pregnancy OR infertility OR PCOS OR IVF';
+
   const TOPICS = [
     { label: 'PCOS & Myo-Inositol', query: 'myo-inositol PCOS ovulation insulin' },
-    { label: 'Maternal Anemia & Lactoferrin', query: 'lactoferrin iron deficiency anemia pregnancy' },
+    { label: 'Anemia & Lactoferrin', query: 'lactoferrin iron deficiency anemia pregnancy' },
     { label: 'Active Folate (5-MTHF)', query: 'L-methylfolate 5-MTHF pregnancy neural tube' },
-    { label: 'DHA + Choline Fetal Brain', query: 'DHA choline pregnancy neurodevelopment' },
+    { label: 'DHA + Choline Brain', query: 'DHA choline pregnancy neurodevelopment' },
     { label: 'Recurrent Pregnancy Loss', query: 'recurrent pregnancy loss progesterone folate' },
-    { label: 'Gestational Diabetes (GDM)', query: 'gestational diabetes mellitus myo-inositol' },
+    { label: 'Gestational Diabetes', query: 'gestational diabetes mellitus myo-inositol' },
     { label: 'Preeclampsia / PIH', query: 'preeclampsia prevention aspirin calcium pregnancy' },
     { label: 'Magnesium in Pregnancy', query: 'magnesium bisglycinate pregnancy cramps preeclampsia' },
     { label: 'IVF Luteal Support', query: 'IVF luteal phase support progesterone' },
     { label: 'Endometriosis', query: 'endometriosis fertility dienogest NAC' },
-    { label: 'Preterm Birth Prevention', query: 'preterm birth vaginal progesterone cervical' },
+    { label: 'Preterm Birth', query: 'preterm birth vaginal progesterone cervical' },
     { label: 'Vaginal Microbiome', query: 'lactobacillus vaginal microbiome pregnancy fertility' }
   ];
 
@@ -372,42 +373,58 @@
     `).join('');
   }
 
-  function syncActiveButtons(view) {
-    activeView = view;
+  function toggleTopicsExpand() {
+    const wrap = document.getElementById('topicChips');
+    const btn = document.getElementById('expandTopicsBtn');
+    const expanded = wrap.classList.toggle('expanded');
+    btn.textContent = expanded ? 'Compact Strip ▴' : 'All 12 Briefings ▾';
+  }
+
+  function updatePillLabels() {
+    const hasData = allResults.length > 0;
+    const counts = {
+      ALL: allResults.length,
+      ongoing: allResults.filter(x => x.statusGroup === 'ongoing').length,
+      future: allResults.filter(x => x.statusGroup === 'future').length,
+      epmc: allResults.filter(x => x.sourceKey === 'epmc').length,
+      openalex: allResults.filter(x => x.sourceKey === 'openalex').length
+    };
+    const baseLabels = {
+      ALL: 'All Evidence',
+      ongoing: 'Ongoing Trials',
+      future: 'Future Registered',
+      epmc: 'PubMed / PMC',
+      openalex: 'OpenAlex'
+    };
     document.querySelectorAll('.src-pill').forEach(el => {
-      el.classList.toggle('active', el.dataset.view === view);
-    });
-    document.querySelectorAll('.stab').forEach(el => {
-      el.classList.toggle('active', el.dataset.tab === view);
+      const v = el.dataset.view;
+      el.classList.toggle('active', v === activeView);
+      el.textContent = hasData ? `${baseLabels[v]} • ${counts[v]}` : baseLabels[v];
     });
   }
 
   async function quickStream(view) {
-    syncActiveButtons(view);
-    const input = document.getElementById('qInput');
+    activeView = view;
+    updatePillLabels();
     if (!allResults.length) {
-      if (!input.value.trim()) {
-        input.value = 'pregnancy OR infertility OR PCOS OR IVF';
-      }
-      await runSearch(view);
+      await runSearch(view, true);
       return;
     }
     renderResults();
-    document.getElementById('statusTabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function selectTopic(label, query) {
     activeTopic = label;
     document.getElementById('qInput').value = query;
     renderChips();
-    runSearch(activeView);
+    runSearch(activeView, false);
   }
 
   function toggleFilter(key) {
     filters[key] = !filters[key];
     document.getElementById('btnRct').classList.toggle('active', filters.rct);
     document.getElementById('btnIndia').classList.toggle('active', filters.india);
-    if (document.getElementById('qInput').value.trim()) runSearch(activeView);
+    runSearch(activeView, !document.getElementById('qInput').value.trim());
   }
 
   function buildQuery(base) {
@@ -418,7 +435,7 @@
   }
 
   async function fetchEuropePMC(q) {
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=6&resultType=core`;
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=8&resultType=core`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
@@ -441,7 +458,7 @@
         interventions: 'See study abstract below',
         outcomes: 'Primary clinical endpoints reported in abstract',
         locations: item.affiliation || 'Global / Indexed',
-        shortAbstract: fullAbs.slice(0, 250) + (fullAbs.length > 250 ? '...' : ''),
+        shortAbstract: fullAbs.slice(0, 230) + (fullAbs.length > 230 ? '...' : ''),
         fullAbstract: fullAbs,
         url: item.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${item.pmid}/` : (item.pmcid ? `https://europepmc.org/article/PMC/${item.pmcid}` : 'https://europepmc.org/'),
         isRct: /randomi[sz]ed|rct/i.test((item.title || '') + ' ' + fullAbs),
@@ -451,7 +468,7 @@
   }
 
   async function fetchNCBIFallback(q) {
-    const sUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=5&term=${encodeURIComponent(q)}`;
+    const sUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=6&term=${encodeURIComponent(q)}`;
     const sRes = await fetch(sUrl);
     if (!sRes.ok) return [];
     const sData = await sRes.json();
@@ -480,7 +497,7 @@
         interventions: 'Reported in PubMed record',
         outcomes: 'Reported in PubMed record',
         locations: 'PubMed Indexed',
-        shortAbstract: 'Indexed via NCBI PubMed. Tap Read Full Details for record info.',
+        shortAbstract: 'Indexed via NCBI PubMed. Tap Full Details for record info.',
         fullAbstract: 'Indexed via NCBI PubMed. Tap Registry Source below for full PubMed text.',
         url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
         isRct: /randomi[sz]ed|rct/i.test(it.title || ''),
@@ -490,7 +507,7 @@
   }
 
   async function fetchOpenAlex(q) {
-    const url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=5`;
+    const url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=6`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('OpenAlex failed');
     const data = await res.json();
@@ -512,7 +529,7 @@
         interventions: 'See study abstract below',
         outcomes: 'See study abstract below',
         locations: 'Global Academic Index',
-        shortAbstract: fullAbs.slice(0, 250) + (fullAbs.length > 250 ? '...' : ''),
+        shortAbstract: fullAbs.slice(0, 230) + (fullAbs.length > 230 ? '...' : ''),
         fullAbstract: fullAbs,
         url: w.doi || (w.primary_location && w.primary_location.landing_page_url) || w.id,
         isRct: /randomi[sz]ed|rct/i.test(w.display_name || ''),
@@ -572,7 +589,7 @@
         interventions,
         outcomes: primaryOutcomes ? '• ' + primaryOutcomes : 'Not specified',
         locations: locSummary,
-        shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 250) + '...',
+        shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 230) + '...',
         fullAbstract: fullSummary,
         url: `https://clinicaltrials.gov/study/${nct}`,
         isRct: /interventional|randomized/i.test((desMod.studyType || '') + ' ' + JSON.stringify(desMod.designInfo || {})),
@@ -581,27 +598,33 @@
     });
   }
 
-  async function runSearch(preserveView) {
-    const raw = document.getElementById('qInput').value.trim();
-    if (!raw) return;
+  async function runSearch(preserveView, isInitialDefault) {
+    const typed = document.getElementById('qInput').value.trim();
+    const raw = typed || DEFAULT_QUERY;
+    const displayLabel = typed || 'OB/GYN & Fertility Feed';
     const targetView = preserveView || activeView || 'ALL';
     const q = buildQuery(raw);
+
     const statusEl = document.getElementById('statusText');
     const countEl = document.getElementById('countText');
     const listEl = document.getElementById('resultsList');
 
-    statusEl.textContent = 'Querying PubMed/PMC, OpenAlex, Ongoing & Future Registered Trials...';
+    statusEl.textContent = `Loading ${displayLabel}...`;
     countEl.textContent = '';
-    listEl.innerHTML = `<div class="empty-state">Fetching published papers, ongoing recruiting trials, and future registered protocols...</div>`;
+    if (!isInitialDefault) {
+      listEl.innerHTML = `<div class="empty-state">Fetching published papers, ongoing trials, and future registered protocols...</div>`;
+    }
 
     const [epmcRes, oaRes, ongoingRes, futureRes] = await Promise.allSettled([
       fetchEuropePMC(q),
       fetchOpenAlex(q),
-      fetchClinicalTrialsByStatus(q, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', 6),
-      fetchClinicalTrialsByStatus(q, 'NOT_YET_RECRUITING', 'future', 6)
+      fetchClinicalTrialsByStatus(q, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', 8),
+      fetchClinicalTrialsByStatus(q, 'NOT_YET_RECRUITING', 'future', 8)
     ]);
 
     let items = [];
+    if (ongoingRes.status === 'fulfilled') items = items.concat(ongoingRes.value);
+    if (futureRes.status === 'fulfilled') items = items.concat(futureRes.value);
     if (epmcRes.status === 'fulfilled' && epmcRes.value.length) {
       items = items.concat(epmcRes.value);
     } else {
@@ -610,20 +633,13 @@
         items = items.concat(fb);
       } catch (e) {}
     }
-    if (ongoingRes.status === 'fulfilled') items = items.concat(ongoingRes.value);
-    if (futureRes.status === 'fulfilled') items = items.concat(futureRes.value);
     if (oaRes.status === 'fulfilled') items = items.concat(oaRes.value);
 
     allResults = items;
-    syncActiveButtons(targetView);
+    activeView = targetView;
+    updatePillLabels();
 
-    document.getElementById('cntAll').textContent = items.length;
-    document.getElementById('cntOngoing').textContent = items.filter(x => x.statusGroup === 'ongoing').length;
-    document.getElementById('cntFuture').textContent = items.filter(x => x.statusGroup === 'future').length;
-    document.getElementById('cntEpmc').textContent = items.filter(x => x.sourceKey === 'epmc').length;
-    document.getElementById('cntOa').textContent = items.filter(x => x.sourceKey === 'openalex').length;
-
-    statusEl.textContent = `Live results for "${raw}"`;
+    statusEl.textContent = typed ? `Live results: "${typed}"` : 'Live OB/GYN & IVF Evidence Feed';
     renderResults();
   }
 
@@ -638,10 +654,10 @@
       visible = allResults.filter(x => x.sourceKey === activeView);
     }
 
-    countEl.textContent = `${visible.length} shown`;
+    countEl.textContent = `${visible.length} records`;
 
     if (!visible.length) {
-      listEl.innerHTML = `<div class="empty-state">No records in this stream for the current filters. Tap <strong>All Evidence</strong> or broaden your search term.</div>`;
+      listEl.innerHTML = `<div class="empty-state">No records in this stream for the active filter. Tap <strong>All Evidence</strong> above or clear a filter.</div>`;
       return;
     }
 
@@ -660,7 +676,7 @@
           <div class="trial-meta">${esc(it.journal)} • ${esc(it.authors)}</div>
           <div class="trial-abs">${esc(it.shortAbstract)}</div>
           <div class="card-actions">
-            <button type="button" class="cbtn cbtn-read" onclick="openTrialModal(${realIdx})">Read Full Details</button>
+            <button type="button" class="cbtn cbtn-read" onclick="openTrialModal(${realIdx})">Full Details</button>
             <button type="button" class="cbtn" onclick="copyCitation(${realIdx})">Copy Citation</button>
             <button type="button" class="cbtn cbtn-wa" onclick="shareTrialWA(${realIdx})">WhatsApp</button>
           </div>
@@ -734,6 +750,7 @@
   }
 
   renderChips();
+  runSearch('ALL', true);
 </script>
 </body>
 </html>
