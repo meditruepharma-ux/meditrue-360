@@ -251,9 +251,7 @@
     .cbtn-read { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
     .cbtn-save.saved { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .cbtn-wa { background: var(--whatsapp); color: #fff; border-color: var(--whatsapp); }
-    .pager-box {
-      margin-top: 6px;
-    }
+    .pager-box { margin-top: 6px; }
     .load-more-btn {
       width: 100%;
       padding: 12.5px;
@@ -266,10 +264,7 @@
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(8, 47, 82, 0.16);
     }
-    .load-more-btn:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+    .load-more-btn:disabled { opacity: 0.6; cursor: wait; }
     .empty-state {
       background: #fff;
       border: 1px solid #e2e8f0;
@@ -316,7 +311,7 @@
       <h1>OB/GYN Scientific Appraisal Desk</h1>
       <span class="open-pill">✓ OCEBM GRADED</span>
     </div>
-    <p class="hdr-sub">Level-1 Evidence • Ongoing &amp; Future Trials • PICO &amp; Statistical Signals</p>
+    <p class="hdr-sub">Level-1 Evidence • Ongoing &amp; Upcoming Trials • CME Journal Club Cards</p>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing</button>
@@ -353,7 +348,7 @@
   </div>
 
   <div id="resultsList">
-    <div class="empty-state">Fetching OB/GYN published studies, ongoing trials &amp; future protocols...</div>
+    <div class="empty-state">Fetching OB/GYN published studies, ongoing trials &amp; upcoming protocols...</div>
   </div>
 
   <div class="pager-box" id="pagerBox" style="display:none;">
@@ -373,6 +368,7 @@
 </div>
 
 <script>
+  const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
   const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR gestational diabetes OR maternal anemia)';
   const DEFAULT_CT_QUERY = 'PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
@@ -988,7 +984,7 @@
             <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${esc(it.uid)}')">Appraisal</button>
             <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" onclick="toggleSaveTrial('${esc(it.uid)}')">${saved ? '★ Saved' : '☆ Save'}</button>
             <button type="button" class="cbtn" onclick="copyCitationByUid('${esc(it.uid)}')">Cite</button>
-            <button type="button" class="cbtn cbtn-wa" onclick="shareTrialByUid('${esc(it.uid)}')">WhatsApp</button>
+            <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${esc(it.uid)}')">CME Card</button>
           </div>
         </div>
       `;
@@ -997,6 +993,25 @@
 
   function findItemByUid(uid) {
     return allResults.find(x => x.uid === uid) || savedTrials.find(x => x.uid === uid);
+  }
+
+  function buildCmePearlText(it) {
+    const ap = extractAppraisal(it);
+    return [
+      `*CLINICAL EVIDENCE BRIEF • OB/GYN & IVF*`,
+      `*Grade:* ${it.evLabel} | ${it.statusLabel}${it.year ? ' (' + it.year + ')' : ''}`,
+      ``,
+      `*${it.title}*`,
+      `_${it.journal} (${it.regId})_`,
+      `• *Cohort / Sample:* ${ap.sampleText}`,
+      `• *Statistical Signal:* ${ap.statSignals}`,
+      `• *Clinical Takeaway:* ${ap.conclusion}`,
+      ``,
+      `*Vancouver Cite:* ${it.authors}. ${it.title}. ${it.journal}. ${it.regId}.`,
+      `*Source:* ${it.url}`,
+      ``,
+      `_Appraised via Meditrue 360 Scientific Desk • Request Clinician Access: ${SUITE_URL}_`
+    ].join('\n');
   }
 
   function openTrialModalByUid(uid) {
@@ -1038,8 +1053,8 @@
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;">
-        <button type="button" class="cbtn cbtn-read" onclick="copyCitationByUid('${esc(it.uid)}')">Vancouver Cite</button>
-        <button type="button" class="cbtn cbtn-wa" onclick="shareTrialByUid('${esc(it.uid)}')">Share WhatsApp</button>
+        <button type="button" class="cbtn cbtn-read" onclick="copyCmePearlByUid('${esc(it.uid)}')">Copy CME Pearl</button>
+        <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${esc(it.uid)}')">Share CME Card</button>
         <a class="cbtn" href="${esc(it.url)}" target="_blank" rel="noopener">Registry Source ↗</a>
       </div>
     `;
@@ -1057,19 +1072,17 @@
     navigator.clipboard.writeText(cite).then(() => alert('Vancouver citation copied.')).catch(() => alert(cite));
   }
 
-  function shareTrialByUid(uid) {
+  function copyCmePearlByUid(uid) {
     const it = findItemByUid(uid);
     if (!it) return;
-    const ap = extractAppraisal(it);
-    const msg = [
-      `*${it.title}*`,
-      `Grade: ${it.evLabel} | ${it.statusLabel}${it.year ? ' (' + it.year + ')' : ''}`,
-      `Journal/ID: ${it.journal} (${it.regId})`,
-      `Takeaway: ${ap.conclusion}`,
-      `Link: ${it.url}`,
-      ``,
-      `_Shared via Meditrue 360 Scientific Appraisal Desk_`
-    ].join('\n');
+    const pearl = buildCmePearlText(it);
+    navigator.clipboard.writeText(pearl).then(() => alert('Formatted CME Journal Club pearl copied.')).catch(() => alert(pearl));
+  }
+
+  function shareCmeCardByUid(uid) {
+    const it = findItemByUid(uid);
+    if (!it) return;
+    const msg = buildCmePearlText(it);
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
