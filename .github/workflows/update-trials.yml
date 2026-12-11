@@ -1,1 +1,32 @@
+name: Daily OB/GYN Trials Auto-Sync
 
+on:
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-trials:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run daily trial collector
+        run: python update_trials.py
+
+      - name: Commit updated trials-db.json
+        run: |
+          git config user.name "Meditrue360 AutoSync"
+          git config user.email "bot@meditruepharma.local"
+          git add trials-db.json
+          git diff --cached --quiet || git commit -m "Auto-update daily OB/GYN trials database"
+          git push
