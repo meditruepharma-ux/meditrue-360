@@ -215,8 +215,52 @@
       color: #991c1c;
       display: none;
     }
-    .rx-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+    .med-builder {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+    .med-builder-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 7px;
+    }
+    .med-btn-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .med-add-btn {
+      padding: 8.5px 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .med-save-btn {
+      padding: 8.5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rx-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
     .rx-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 10.5px;
       font-weight: 600;
       padding: 4px 8px;
@@ -225,6 +269,17 @@
       background: #eff6ff;
       color: var(--primary);
       cursor: pointer;
+    }
+    .rx-chip.custom-brand {
+      background: #f0fdfa;
+      border-color: #5eead4;
+      color: #0f766e;
+      font-weight: 700;
+    }
+    .rx-del {
+      font-weight: 800;
+      color: #dc2626;
+      padding-left: 3px;
     }
     .save-btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .calc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
@@ -241,7 +296,7 @@
     .lang-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
     .ltab { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
     .ltab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .diet-sheet { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 13px; font-size: 12.5px; line-height: 1.6; white-space: pre-line; color: #0f172a; }
+    .diet-sheet { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 13px; font-size: 12.5px; line-height: 1.62; white-space: pre-line; color: #0f172a; }
     .empty-state { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
     .reception-banner { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 10px 13px; border-radius: 11px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
     @media print {
@@ -513,19 +568,59 @@
       <label>Latest Ultrasound / Doppler Findings</label>
       <input type="text" id="pUsg" placeholder="e.g., 19w2d Anomaly scan normal, placenta anterior, AFI 14 cm" />
 
-      <div class="sec-title">5. Evidence-Based Rx, Supplementation &amp; Follow-Up</div>
-      <div class="rx-chips">
-        <button type="button" class="rx-chip" onclick="appendRx('L-Methylfolate + DHA + Choline 1 tab daily')">+ 5-MTHF+DHA+Choline</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Liposomal Iron + Apo-Lactoferrin 1 cap BD')">+ Iron+Lactoferrin</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Calcium + Vitamin D3 1 tab OD')">+ Calcium+D3</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Magnesium Bisglycinate + P-5-P at night')">+ Magnesium</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Low-dose Aspirin 150 mg HS (12–36 wks)')">+ Aspirin 150mg</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Micronized Progesterone luteal/pregnancy support')">+ Progesterone</button>
-        <button type="button" class="rx-chip" onclick="appendRx('Myo-Inositol 500 mg BD + insulin-sensitizing diet')">+ Myo-Inositol</button>
+      <div class="sec-title">5. Prescription (Add Medicine / Brand) &amp; Follow-Up</div>
+
+      <div class="med-builder">
+        <div class="med-builder-title">+ Add Medicine / Brand to Prescription</div>
+        <div class="grid-2">
+          <div>
+            <label>Medicine / Brand Name *</label>
+            <input type="text" id="rxMedName" placeholder="e.g., Tab. Suprafol Plus / Cap. Apoferix" style="margin-bottom:6px;" />
+          </div>
+          <div>
+            <label>Dosage / Frequency</label>
+            <select id="rxMedFreq" style="margin-bottom:6px;">
+              <option value="1-0-0 (Morning)">1-0-0 (Once Daily Morning)</option>
+              <option value="0-0-1 (At Night / HS)">0-0-1 (Once Daily Night / HS)</option>
+              <option value="0-1-0 (Afternoon)">0-1-0 (Once Daily Afternoon)</option>
+              <option value="1-0-1 (Twice Daily)">1-0-1 (Morning &amp; Night)</option>
+              <option value="1-1-1 (Thrice Daily)">1-1-1 (Thrice Daily)</option>
+              <option value="SOS (As Needed)">SOS (As Needed)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Meal / Absorption Instruction</label>
+            <select id="rxMedFood" style="margin-bottom:6px;">
+              <option value="After Food">After Food</option>
+              <option value="Before Breakfast">Before Breakfast</option>
+              <option value="With Lemon Water (Away from Tea/Milk)">With Lemon Water (Away from Tea/Milk)</option>
+              <option value="Keep 2-Hr Gap from Iron/Calcium">Keep 2-Hr Gap from Iron/Calcium</option>
+              <option value="At Bedtime">At Bedtime</option>
+            </select>
+          </div>
+          <div>
+            <label>Duration</label>
+            <select id="rxMedDays" style="margin-bottom:6px;">
+              <option value="30 Days">30 Days</option>
+              <option value="15 Days">15 Days</option>
+              <option value="60 Days">60 Days</option>
+              <option value="90 Days">90 Days</option>
+              <option value="Continue Till Next Visit">Continue Till Next Visit</option>
+            </select>
+          </div>
+        </div>
+        <div class="med-btn-row">
+          <button type="button" class="med-add-btn" onclick="addCustomMedicineToRx()">+ Add Medicine to Rx</button>
+          <button type="button" class="med-save-btn" onclick="saveCustomBrandChip()">★ Save as My Quick-Brand</button>
+        </div>
       </div>
 
-      <label>Clinical Notes, Rx &amp; Counseling Advice</label>
-      <textarea id="pNotes" rows="3" placeholder="Enter medications, dosage, diet advice, and red-flag warning signs explained..."></textarea>
+      <div class="rx-chips" id="rxQuickChips"></div>
+
+      <label>Prescription, Clinical Notes &amp; Counseling Advice</label>
+      <textarea id="pNotes" rows="4" placeholder="Use '+ Add Medicine to Rx' above or type medicines, dosage, and clinical advice directly here..."></textarea>
 
       <label>Next Follow-Up Date</label>
       <input type="date" id="pNextDate" />
@@ -546,11 +641,11 @@
   </div>
 </div>
 
-<!-- MULTILINGUAL PATIENT DIET & CARE COUNSELING MODAL -->
+<!-- MULTILINGUAL INDIAN DIET & PATIENT CARE MODAL -->
 <div class="modal-bg" id="dietModal">
   <div class="modal-box">
     <div class="modal-hdr no-print">
-      <h3>Trimester Diet &amp; Patient Care Sheet</h3>
+      <h3>Indian Trimester Diet &amp; Patient Care Sheet</h3>
       <button type="button" class="close-x" onclick="closeBg('dietModal')">✕</button>
     </div>
     <div class="modal-body">
@@ -559,13 +654,13 @@
         <button type="button" class="ltab" id="langMr" onclick="setDietLang('mr')">मराठी (Marathi)</button>
         <button type="button" class="ltab" id="langHi" onclick="setDietLang('hi')">हिंदी (Hindi)</button>
       </div>
-      <label class="no-print">Select Care / Diet Protocol</label>
+      <label class="no-print">Select Care / Indian Diet Protocol</label>
       <select id="dietTopicSelect" class="no-print" onchange="renderDietContent()">
-        <option value="tri1">1st Trimester Care, Folate &amp; Nausea Guide</option>
-        <option value="tri2">2nd Trimester Iron, Calcium &amp; Anomaly Scan Guide</option>
-        <option value="tri3">3rd Trimester Protein, Doppler &amp; Kick-Count (DFMC)</option>
-        <option value="anemia">Maternal Anemia &amp; Iron-Rich Diet Guide</option>
-        <option value="pcos">PCOS &amp; Fertility Insulin-Balance Lifestyle Guide</option>
+        <option value="tri1">1st Trimester Care &amp; Indian Diet (Weeks 1–13)</option>
+        <option value="tri2">2nd Trimester Care &amp; Indian Diet (Weeks 14–27)</option>
+        <option value="tri3">3rd Trimester Care, Indian Diet &amp; Kick-Count (Weeks 28–40)</option>
+        <option value="anemia">Maternal Anemia &amp; Hemoglobin-Boosting Indian Diet</option>
+        <option value="pcos">PCOS &amp; Fertility Low-GI Indian Lifestyle Diet</option>
       </select>
       <div class="diet-sheet" id="dietSheetPreview"></div>
       <div class="no-print" style="display:flex;gap:8px;margin-top:12px;">
@@ -788,11 +883,21 @@
   })();
 
   const STORAGE_KEY = 'm360_clinic_patients_v1';
+  const CUSTOM_RX_KEY = 'm360_custom_rx_v1';
   let patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let customRxChips = JSON.parse(localStorage.getItem(CUSTOM_RX_KEY) || '[]');
   let activeFilter = 'ALL';
   let selectedRisks = [];
   let activeDietPatient = null;
   let activeDietLang = 'en';
+
+  const DEFAULT_RX_CHIPS = [
+    'Prenatal Folate & Multivitamin — 1-0-0 • After Food',
+    'Oral Iron Therapy — 1-0-1 • With Lemon Water (Away from Tea/Milk)',
+    'Calcium + Vitamin D3 — 0-1-0 • After Lunch (2-Hr Gap from Iron)',
+    'Low-Dose Aspirin 150 mg — 0-0-1 • At Bedtime (12–36 Wks)',
+    'Progesterone Support — 0-0-1 • As Advised'
+  ];
 
   const RISK_OPTIONS = [
     'Anemia',
@@ -818,83 +923,188 @@
 
   const DIET_GUIDES = {
     tri1: {
-      en: `1ST TRIMESTER CARE & NUTRITION GUIDE (Weeks 1–13)
-• Essential Nutrients: Take prescribed active Folate (5-MTHF) daily for fetal neural tube and brain development.
-• Nausea & Acidity Control: Eat small, dry, frequent meals every 2.5 hours (roasted makhana, khakhra, coconut water, ginger-lemon water). Avoid lying down immediately after meals.
-• Hydration & Safe Foods: Drink 2.5–3 liters of water daily. Avoid papaya, pineapple, unpasteurized dairy, raw sprouts, and self-medication.
+      en: `1ST TRIMESTER CARE & INDIAN DIET GUIDE (Weeks 1–13)
+• Medicines & Supplements: Take all prenatal vitamins and prescribed medicines strictly as advised by your Doctor.
+• Daily Indian Meal Plan (Small, Frequent Meals Every 2.5 Hours):
+  - Early Morning (Before Getting Out of Bed): 2–3 plain dry crackers / khakhra + 4 soaked almonds (peeled) to prevent morning nausea.
+  - Breakfast: Moong dal chilla / poha with peanuts & peas / upma with vegetables / idli-sambar.
+  - Mid-Morning: 1 seasonal fruit (orange, sweet lime, apple, banana) or fresh coconut water / nimbu pani with ginger.
+  - Lunch: 1–2 whole-wheat phulka + thick dal (toor/moong/masoor) + green leafy sabzi (palak/methi/bhendi) + fresh curd (dahi).
+  - Evening Snack: Roasted makhana / murmura bhel / roasted chana + buttermilk (chaas).
+  - Dinner: Light dal-khichdi with 1 tsp homemade ghee + cooked vegetable + vegetable soup.
+• Food Safety & Hydration: Drink 2.5–3 liters of water daily. Avoid raw/unripe papaya, excess pineapple, unpasteurized milk, raw/undercooked eggs or meat, roadside cut fruits/chutneys, and any self-medication.
 • Red-Flag Warning Signs (Contact Clinic Immediately): Vaginal bleeding/spotting, severe lower abdominal cramps, persistent vomiting with inability to keep fluids down, or high fever.`,
       mr: `पहिला तिमाही आहार व काळजी मार्गदर्शक (१ ते १३ आठवडे)
-• आवश्यक पोषण: बाळाच्या मेंदू व पाठीच्या कण्याच्या निरोगी वाढीसाठी डॉक्टरांनी दिलेली फोलिक ॲसिड / 5-MTHF गोळी दररोज न चुकता घ्या.
-• मळमळ व ॲसिडिटीवर उपाय: एकाच वेळी भरपूर न खाता दर २.५ तासांनी थोडे-थोडे खा (भाजलेले मखाणे, खाकरा, नारळपाणी, आले-लिंबू पाणी). जेवणानंतर लगेच झोपू नका.
-• पाणी व पथ्य: दररोज २.५ ते ३ लिटर पाणी प्या. पपई, अननस, कच्चे दूध किंवा डॉक्टरांच्या सल्ल्याशिवाय कोणतीही गोळी घेणे टाळा.
+• औषधे व जीवनसत्त्वे: डॉक्टरांनी सल्ला दिल्याप्रमाणे सर्व औषधे व जीवनसत्त्वे वेळेवर आणि नियमित घ्या.
+• दैनंदिन भारतीय आहार वेळापत्रक (दर २.५ तासांनी थोडे-थोडे खा):
+  - सकाळी उठल्याबरोबर: मळमळ होऊ नये म्हणून २ खाकरा / साधे बिस्कीट + ४ भिजवलेले बदाम (साल काढून).
+  - नाश्ता: मूग डाळीचे धिरडे (चिल्ला) / शेंगदाणे व मटार घातलेले पोहे / भाज्यांचा उपमा / इडली-सांबार.
+  - सकाळी ११ वाजता: १ हंगामी फळ (संत्रे, मोसंबी, सफरचंद, केळे) किंवा नारळपाणी / आले-लिंबू सरबत.
+  - दुपारचे जेवण: १–२ गव्हाची पोळी + घट्ट वरण (तूर/मूग/मसूर डाळ) + हिरवी पालेभाजी (पालक/मेथी/भेंडी) + ताजे दही.
+  - संध्याकाळचा खाऊ: भाजलेले मखाणे / चुरमुरे / फुटाणे + ताक.
+  - रात्रीचे जेवण: १ चमचा साजूक तूप घातलेली मऊ डाळ-खिचडी + शिजवलेली फळभाजी / सूप.
+• पथ्य व पाणी: दररोज २.५ ते ३ लिटर पाणी प्या. कच्ची पपई, अननस, न उकळलेले दूध, कच्चे अंडे/मांस, उघड्यावरचे कापलेले फळ व डॉक्टरांच्या सल्ल्याशिवाय कोणतीही गोळी घेणे टाळा.
 • धोक्याची लक्षणे (तात्काळ क्लिनिकशी संपर्क साधा): योनीमार्गे रक्तस्राव, पोटात तीव्र दुखणे, पाणीही न टिकणारी उलटी किंवा तीव्र ताप.`,
-      hi: `पहली तिमाही आहार एवं देखभाल गाइड (1 से 13 सप्ताह)
-• आवश्यक पोषण: शिशु के मस्तिष्क और रीढ़ के स्वस्थ विकास के लिए डॉक्टर द्वारा दी गई फोलेट (5-MTHF) की गोली रोज़ाना नियमित लें।
-• मतली और एसिडिटी से बचाव: एक बार में अधिक न खाकर हर 2.5 घंटे में थोड़ा-थोड़ा हल्का आहार लें (भुने मखाने, खाखरा, नारियल पानी, अदरक-नींबू पानी)। भोजन के तुरंत बाद न लेटें।
-• पानी व परहेज़: रोज़ 2.5–3 लीटर पानी पिएं। पपीता, अनानास, कच्चा दूध और बिना डॉक्टर की सलाह के कोई भी दवा न लें।
+      hi: `पहली तिमाही देखभाल एवं भारतीय आहार गाइड (1 से 13 सप्ताह)
+• दवाएं और सप्लीमेंट्स: डॉक्टर द्वारा बताई गई सभी दवाएं और प्रीनेटल सप्लीमेंट्स समय पर नियमित लें।
+• दैनिक भारतीय आहार योजना (हर 2.5 घंटे में थोड़ा-थोड़ा हल्का भोजन लें):
+  - सुबह उठते ही: सुबह की मतली रोकने के लिए 2 खाखरा / सादा बिस्किट + 4 भीगे हुए बादाम (छिलका उतारकर)।
+  - नाश्ता: मूंग दाल चीला / मूंगफली व मटर वाला पोहा / सब्ज़ियों वाला उपमा / इडली-सांभर।
+  - सुबह 11 बजे: 1 मौसमी फल (संतरा, मौसंबी, सेब, केला) या नारियल पानी / अदरक-नींबू पानी।
+  - दोपहर का भोजन: 1–2 गेहूं की रोटी + गाढ़ी दाल (अरहर/मूंग/मसूर) + हरी सब्ज़ी (पालक/मेथी/भिंडी) + ताज़ा दही।
+  - शाम का नाश्ता: भुने मखाने / मुरमुरा / भुना चना + छाछ।
+  - रात का भोजन: 1 चम्मच घर का घी डाली हुई हल्की दाल-खिचड़ी + पकी हुई सब्ज़ी / सूप।
+• सावधानी और पानी: रोज़ 2.5–3 लीटर पानी पिएं। कच्चा पपीता, अधिक अनानास, बिना उबला दूध, कच्चा अंडा/मांस, बाहर के कटे फल और बिना डॉक्टर की सलाह के कोई भी दवा न लें।
 • खतरे के लक्षण (तुरंत क्लिनिक से संपर्क करें): योनि से रक्तस्राव, पेट में तेज़ दर्द, लगातार उल्टी या तेज़ बुखार।`
     },
     tri2: {
-      en: `2ND TRIMESTER CARE & NUTRITION GUIDE (Weeks 14–27)
-• Blood & Bone Building: Take prescribed Iron/Lactoferrin (with Vitamin C/lemon water, away from tea/coffee) and Calcium + Vitamin D3 (2 hours apart from Iron).
-• Protein & Healthy Fats: Include dal, sprouts, paneer, curd, nuts, seeds, and prescribed DHA + Choline for fetal neurodevelopment.
-• Key Scans & Tests: Complete Level-2 Anomaly Scan (18–20 weeks) and 75g OGTT sugar screening (24–28 weeks).
+      en: `2ND TRIMESTER CARE & INDIAN DIET GUIDE (Weeks 14–27)
+• Medicines & Supplements: Take all prescribed blood-building, bone-health, and prenatal supplements strictly as advised by your Doctor.
+• Crucial Absorption Rule: Never take tea or coffee within 1 hour before or after meals/medicines (tea/coffee blocks iron absorption). Keep at least a 2-hour gap between Iron and Calcium/milk.
+• Daily Indian Nutrient-Dense Meal Plan:
+  - Morning: 5 soaked almonds + 2 walnuts + 5 soaked black raisins (manuka).
+  - Breakfast: Paneer paratha / besan chilla / ragi (nachni) dosa / boiled eggs or sprouts chaat.
+  - Mid-Morning: 1 bowl seasonal fruit (guava, pomegranate, apple, orange) + nimbu pani.
+  - Lunch: 2 rotis (wheat or jowar) + 1 bowl thick dal or rajma/chole + green sabzi + 1 bowl curd + salad.
+  - Evening Snack: Roasted chana + 1 laddoo (til/aliv/dry-fruit) or steamed corn.
+  - Dinner: 2 phulkas + paneer/soya/dal preparation + cooked seasonal vegetable + 1 cup warm turmeric milk at bedtime (2 hours after dinner medicines).
+• Key Scans & Tests: Complete Level-2 Anomaly Scan (18–20 weeks) and 75g OGTT sugar screening (24–28 weeks) as advised by your Doctor.
 • Red-Flag Warning Signs: Sudden swelling of face/hands, severe headache, blurred vision, leaking fluid, or severe calf pain.`,
       mr: `दुसरा तिमाही आहार व काळजी मार्गदर्शक (१४ ते २७ आठवडे)
-• रक्त व हाडांची मजबुती: डॉक्टरांनी दिलेली आयर्न / लॅक्टोफेरिन गोळी लिंबूपाण्यासोबत घ्या (चहा/कॉफीसोबत घेऊ नका). कॅल्शियम व आयर्नच्या गोळीत किमान २ तासांचे अंतर ठेवा.
-• प्रथिने व मेंदू विकास: आहारात डाळी, कडधान्ये, पनीर, दही, सुकामेवा आणि बाळाच्या मेंदू विकासासाठी DHA + Choline नियमित घ्या.
-• महत्त्वाच्या तपासण्या: १८–२० आठवड्यांत ॲनॉमली सोनोग्राफी आणि २४–२८ आठवड्यांत साखरेची (OGTT) तपासणी वेळेवर करा.
+• औषधे व जीवनसत्त्वे: डॉक्टरांनी सल्ला दिल्याप्रमाणे सर्व औषधे वेळेवर आणि नियमित घ्या.
+• महत्त्वाचा नियम: जेवण किंवा औषधांच्या १ तास आधी व नंतर चहा किंवा कॉफी घेऊ नका (चहा/कॉफीमुळे शरीरात आयर्न शोषले जात नाही). आयर्न व कॅल्शियम/दुधाच्या गोळीत किमान २ तासांचे अंतर ठेवा.
+• दैनंदिन पौष्टिक भारतीय आहार:
+  - सकाळी: ५ भिजवलेले बदाम + २ अक्रोड + ५ भिजवलेले काळे मनुके.
+  - नाश्ता: पनीर पराठा / बेसन धिरडे / नाचणीचा डोसा / मोड आलेले कडधान्य किंवा उकडलेले अंडे.
+  - सकाळी ११ वाजता: १ वाटी हंगामी फळ (पेरू, डाळिंब, सफरचंद, संत्रे) + लिंबूपाणी.
+  - दुपारचे जेवण: २ पोळ्या (गहू किंवा ज्वारी) + १ वाटी घट्ट वरण किंवा राजमा/छोले + हिरवी पालेभाजी + १ वाटी दही + कोशिंबीर.
+  - संध्याकाळचा खाऊ: फुटाणे + १ तीळ/अळीव/सुकामेव्याचा लाडू किंवा उकडलेले मक्याचे दाणे.
+  - रात्रीचे जेवण: २ फुलके + पनीर/सोयाबीन/डाळीची आमटी + फळभाजी + झोपताना १ कप कोमट हळदीचे दूध (रात्रीच्या औषधांनंतर २ तासांनी).
+• महत्त्वाच्या तपासण्या: डॉक्टरांच्या सल्ल्यानुसार १८–२० आठवड्यांत ॲनॉमली सोनोग्राफी आणि २४–२८ आठवड्यांत साखरेची (OGTT) तपासणी वेळेवर करा.
 • धोक्याची लक्षणे: चेहरा किंवा हातांवर अचानक सूज, तीव्र डोकेदुखी, धूसर दिसणे किंवा पाण्यासारखा स्राव होणे.`,
-      hi: `दूसरी तिमाही आहार एवं देखभाल गाइड (14 से 27 सप्ताह)
-• रक्त और हड्डियों का विकास: डॉक्टर द्वारा दी गई आयरन / लैक्टोफेरिन गोली नींबू पानी के साथ लें (चाय/कॉफी से दूर रखें)। आयरन और कैल्शियम की गोली के बीच कम से कम 2 घंटे का अंतर रखें।
-• प्रोटीन व मस्तिष्क विकास: आहार में दालें, अंकुरित अनाज, पनीर, दही, मेवे और शिशु के मस्तिष्क विकास के लिए DHA + Choline नियमित लें।
-• ज़रूरी जांच: 18–20 सप्ताह में लेवल-2 अल्ट्रासाउंड (Anomaly Scan) और 24–28 सप्ताह में शुगर (OGTT) जांच ज़रूर कराएं।
+      hi: `दूसरी तिमाही देखभाल एवं भारतीय आहार गाइड (14 से 27 सप्ताह)
+• दवाएं और सप्लीमेंट्स: डॉक्टर द्वारा बताई गई सभी दवाएं और सप्लीमेंट्स समय पर नियमित लें।
+• ज़रूरी नियम: भोजन या दवाओं के 1 घंटे पहले और बाद में चाय या कॉफी न पिएं (चाय/कॉफी आयरन के अवशोषण को रोकती है)। आयरन और कैल्शियम/दूध के बीच कम से कम 2 घंटे का अंतर रखें।
+• दैनिक पौष्टिक भारतीय आहार योजना:
+  - सुबह: 5 भीगे बादाम + 2 अखरोट + 5 भीगे काले मुनक्के।
+  - नाश्ता: पनीर पराठा / बेसन चीला / रागी (नाचनी) डोसा / अंकुरित चाट या उबले अंडे।
+  - सुबह 11 बजे: 1 कटोरी मौसमी फल (अमरूद, अनार, सेब, संतरा) + नींबू पानी।
+  - दोपहर का भोजन: 2 रोटी (गेहूं या ज्वार) + 1 कटोरी गाढ़ी दाल या राजमा/छोले + हरी सब्ज़ी + 1 कटोरी दही + सलाद।
+  - शाम का नाश्ता: भुना चना + 1 तिल/हलीम/ड्राई-फ्रूट लड्डू या उबले भुट्टे के दाने।
+  - रात का भोजन: 2 फुल्के + पनीर/सोया/दाल की सब्ज़ी + मौसमी सब्ज़ी + सोते समय 1 कप गुनगुना हल्दी दूध (रात की दवा के 2 घंटे बाद)।
+• ज़रूरी जांच: डॉक्टर की सलाह अनुसार 18–20 सप्ताह में लेवल-2 अल्ट्रासाउंड (Anomaly Scan) और 24–28 सप्ताह में शुगर (OGTT) जांच कराएं।
 • खतरे के लक्षण: चेहरे या हाथों में अचानक सूजन, तेज़ सिरदर्द, धुंधला दिखाई देना या पानी जैसा स्राव होना।`
     },
     tri3: {
-      en: `3RD TRIMESTER CARE, DOPPLER & KICK-COUNT GUIDE (Weeks 28–40)
-• Daily Fetal Movement Count (DFMC): After meals, lie on your left side and track baby movements—you should feel at least 10 distinct movements within 2 hours (or 3–4 movements in the hour after each meal).
-• High-Protein & Magnesium Diet: Eat 65–75g protein daily (paneer, pulses, milk, nuts, seeds). Take prescribed Magnesium + B-vitamins to prevent night leg cramps and support healthy blood pressure.
-• Preparation: Complete Tdap vaccination, 32–36 week Growth & Color Doppler scan, and keep all ANC reports ready in one folder.
+      en: `3RD TRIMESTER CARE, INDIAN DIET & KICK-COUNT GUIDE (Weeks 28–40)
+• Medicines & Supplements: Continue all prescribed medicines, vitamins, and supplements strictly as advised by your Doctor.
+• Daily Fetal Movement Count (DFMC): After meals, lie on your left side and count baby movements—you should feel at least 10 distinct movements within 2 hours (or 3–4 movements in the hour after each meal). Report immediately if movements feel reduced.
+• High-Protein Indian Meal Plan (For Healthy Baby Weight & Digestion):
+  - Morning: 5 soaked almonds + 2 walnuts + 2 dates (khajoor).
+  - Breakfast: Ragi (nachni) dosa or porridge / moong chilla with paneer stuffing / oats-vegetable upma / 2 boiled eggs.
+  - Mid-Morning: Buttermilk (chaas) with roasted jeera + 1 seasonal fruit.
+  - Lunch: 2 rotis (jowar/bajra/wheat) + 1 bowl thick dal/kadhi + green sabzi (methi/palak/drumstick) + 1 bowl curd.
+  - Evening Snack: Roasted makhana / peanut-jaggery chikki (if no GDM) / sprouted moong salad.
+  - Dinner (Early & Light to Prevent Acidity): 2 phulkas + lauki/tori/bhindi sabzi + dal + jeera-ajwain warm water after dinner.
+• Preparation: Complete Tdap vaccination and 32–36 week Growth & Color Doppler scan as advised by your Doctor. Keep all ANC reports ready in one folder.
 • Red-Flag Warning Signs (Come to Hospital Immediately): Reduced baby movements, watery discharge, bleeding, regular painful contractions, or severe headache/BP rise.`,
       mr: `तिसरा तिमाही आहार, डॉप्लर व बाळाच्या हालचाली (२८ ते ४० आठवडे)
+• औषधे व जीवनसत्त्वे: डॉक्टरांनी सल्ला दिल्याप्रमाणे सर्व औषधे व जीवनसत्त्वे नियमित सुरू ठेवा.
 • बाळाच्या हालचालींची नोंद (DFMC): जेवणानंतर डाव्या कुशीवर झोपून बाळाच्या हालचाली मोजा—२ तासांत किमान १० हालचाली जाणवल्या पाहिजेत. हालचाली कमी वाटल्यास तात्काळ क्लिनिकमध्ये या.
-• प्रथिने व मॅग्नेशियम आहार: बाळाच्या योग्य वजनासाठी दररोज डाळी, पनीर, दूध, सुकामेवा घ्या. रात्री पायांचे गोळे येऊ नयेत व रक्तदाब नियंत्रित राहण्यासाठी दिलेले मॅग्नेशियम नियमित घ्या.
-• प्रसूतीपूर्व तयारी: Tdap लस, ३२–३६ आठवड्यांत ग्रोथ व डॉप्लर सोनोग्राफी पूर्ण करा आणि सर्व रिपोर्ट्सची फाईल तयार ठेवा.
-• धोक्याची लक्षणे: बाळाच्या हालचाली कमी होणे, पाणी जाणे, रक्तस्राव, पोटात कळा येणे किंवा तीव्र डोकेदुखी.`,
-      hi: `तीसरी तिमाही आहार, डॉप्लर एवं शिशु की हलचल (28 से 40 सप्ताह)
-• शिशु की हलचल की गिनती (DFMC): भोजन के बाद बाईं करवट लेटकर शिशु की हलचल पर ध्यान दें—2 घंटे में कम से कम 10 हलचल महसूस होनी चाहिए। हलचल कम लगे तो तुरंत क्लिनिक आएं।
-• प्रोटीन एवं मैग्नीशियम आहार: शिशु के सही वजन के लिए रोज़ दालें, पनीर, दूध, मेवे लें। रात में पैरों की ऐंठन रोकने और बीपी सामान्य रखने के लिए दी गई मैग्नीशियम की दवा नियमित लें।
-• डिलीवरी की तैयारी: Tdap टीका, 32–36 सप्ताह में ग्रोथ व डॉप्लर स्कैन पूरा करें और सभी रिपोर्ट्स एक फाइल में तैयार रखें।
-• खतरे के लक्षण: शिशु की हलचल कम होना, पानी छूटना, रक्तस्राव, नियमित दर्द उठना या तेज़ सिरदर्द।`
+• बाळाच्या योग्य वाढीसाठी उच्च-प्रथिने भारतीय आहार:
+  - सकाळी: ५ भिजवलेले बदाम + २ अक्रोड + २ खजूर.
+  - नाश्ता: नाचणीचा डोसा किंवा खीर / पनीर भरलेले मूग धिरडे / ओट्स-भाज्यांचा उपमा / २ उकडलेले अंडे.
+  - सकाळी ११ वाजता: भाजलेले जिरे घातलेले ताक + १ हंगामी फळ.
+  - दुपारचे जेवण: २ भाकरी किंवा पोळी (ज्वारी/बाजरी/गहू) + १ वाटी घट्ट वरण किंवा कढी + हिरवी भाजी (मेथी/पालक/शेवगा) + १ वाटी दही.
+  - संध्याकाळचा खाऊ: भाजलेले मखाणे / शेंगदाणा चिक्की (साखर नसल्यास) / मोड आलेल्या मुगाची कोशिंबीर.
+  - रात्रीचे जेवण (ॲसिडिटी टाळण्यासाठी लवकर व हलके): २ फुलके + दुधी भोपळा/दोडका/भेंडीची भाजी + वरण + जेवणानंतर कोमट जिरे-ओवा पाणी.
+• प्रसूतीपूर्व तयारी: डॉक्टरांच्या सल्ल्यानुसार Tdap लस आणि ३२–३६ आठवड्यांत ग्रोथ व डॉप्लर सोनोग्राफी पूर्ण करा. सर्व रिपोर्ट्सची फाईल तयार ठेवा.
+• धोक्याची लक्षणे (तात्काळ हॉस्पिटलमध्ये या): बाळाच्या हालचाली कमी होणे, पाणी जाणे, रक्तस्राव, पोटात नियमित कळा येणे किंवा तीव्र डोकेदुखी.`,
+      hi: `तीसरी तिमाही देखभाल, भारतीय आहार एवं शिशु की हलचल गाइड (28 से 40 सप्ताह)
+• दवाएं और सप्लीमेंट्स: डॉक्टर द्वारा बताई गई सभी दवाएं और सप्लीमेंट्स नियमित जारी रखें।
+• शिशु की हलचल की गिनती (DFMC): भोजन के बाद बाईं करवट लेटकर शिशु की हलचल गिनें—2 घंटे में कम से कम 10 हलचल महसूस होनी चाहिए। हलचल कम लगे तो तुरंत क्लिनिक आएं।
+• शिशु के सही वजन के लिए उच्च-प्रोटीन भारतीय आहार:
+  - सुबह: 5 भीगे बादाम + 2 अखरोट + 2 खजूर।
+  - नाश्ता: रागी (नाचनी) डोसा या दलिया / पनीर भरा मूंग चीला / ओट्स-सब्ज़ी उपमा / 2 उबले अंडे।
+  - सुबह 11 बजे: भुना जीरा डालकर छाछ + 1 मौसमी फल।
+  - दोपहर का भोजन: 2 रोटी (ज्वार/बाजरा/गेहूं) + 1 कटोरी गाढ़ी दाल या कढ़ी + हरी सब्ज़ी (मेथी/पालक/सहजन) + 1 कटोरी दही।
+  - शाम का नाश्ता: भुने मखाने / मूंगफली चिक्की (यदि शुगर न हो) / अंकुरित मूंग सलाद।
+  - रात का भोजन (एसिडिटी रोकने के लिए जल्दी और हल्का): 2 फुल्के + लौकी/तोरई/भिंडी की सब्ज़ी + दाल + भोजन के बाद गुनगुना जीरा-अजवाइन पानी।
+• डिलीवरी की तैयारी: डॉक्टर की सलाह अनुसार Tdap टीका और 32–36 सप्ताह में ग्रोथ व डॉप्लर स्कैन पूरा करें। सभी रिपोर्ट्स एक फाइल में तैयार रखें।
+• खतरे के लक्षण (तुरंत अस्पताल आएं): शिशु की हलचल कम होना, पानी छूटना, रक्तस्राव, नियमित दर्द उठना या तेज़ सिरदर्द।`
     },
     anemia: {
-      en: `MATERNAL ANEMIA & IRON-RICH NUTRITION GUIDE
-• Smart Iron Absorption: Take Iron / Apo-Lactoferrin capsules with Vitamin C (amla, orange, lemon water). Never take iron within 1 hour of tea, coffee, milk, or calcium tablets.
-• Iron-Dense Daily Foods: Garden cress seeds (halim/aliv laddoo), black raisins, dates, roasted chana, jaggery, bajra/nachni (ragi) bhakri, moringa (drumstick) leaves, spinach, and pomegranate.
-• Repeat Hemoglobin: Check CBC/Hb after 4 weeks of therapy to confirm rise in hemoglobin.`,
-      mr: `गर्भावस्थेतील ॲनिमिया व हिमोग्लोबिन वाढवण्यासाठी आहार
-• आयर्न शोषणाचे नियम: आयर्न / लॅक्टोफेरिन गोळी लिंबूपाणी, आवळा किंवा संत्र्यासोबत घ्या. गोळी घेतल्यानंतर १ तास चहा, कॉफी, दूध किंवा कॅल्शियम घेऊ नका.
-• हिमोग्लोबिन वाढवणारे पदार्थ: अळीवाचे (हळीम) लाडू, काळे मनुके, खजूर, फुटाणे, गूळ, नाचणी व बाजरीची भाकरी, शेवग्याच्या पाल्याची भाजी आणि डाळिंब रोजच्या आहारात ठेवा.
-• तपासणी: उपचार सुरू केल्यानंतर ४ आठवड्यांनी पुन्हा CBC/Hb तपासणी करा.`,
-      hi: `गर्भावस्था में एनीमिया एवं हीमोग्लोबिन बढ़ाने की आहार गाइड
-• आयरन अवशोषण के नियम: आयरन / लैक्टोफेरिन कैप्सूल नींबू पानी, आंवला या संतरे के साथ लें। दवा के 1 घंटे के भीतर चाय, कॉफी, दूध या कैल्शियम न लें।
-• हीमोग्लोबिन बढ़ाने वाले आहार: हलीम (अलीव) के लड्डू, काले मुनक्के, खजूर, भुना चना, गुड़, रागी (नाचनी) व बाजरे की रोटी, सहजन के पत्ते और अनार नियमित खाएं।
-• जांच: उपचार शुरू करने के 4 सप्ताह बाद दोबारा CBC/Hb की जांच कराएं।`
+      en: `MATERNAL ANEMIA & HEMOGLOBIN-BOOSTING INDIAN DIET
+• Medicines: Take all prescribed blood-building medicines strictly as advised by your Doctor.
+• Golden Rule of Iron Absorption:
+  - Pair iron-rich meals and iron medicines with Vitamin C (nimbu pani, amla, orange, guava) to double absorption.
+  - Strictly avoid tea, coffee, milk, or calcium tablets for at least 1–2 hours before and after iron intake.
+• Best Iron-Rich Indian Daily Foods:
+  - Grains & Millets: Nachni (Ragi) bhakri/dosa, Bajra roti, Rajgira (amaranth), Poha.
+  - Seeds, Nuts & Dry Fruits: Garden cress seeds (Aliv / Halim laddoo with jaggery & coconut), 6–8 soaked black raisins (manuka), 2–3 dates (khajoor), roasted chana, sesame (til).
+  - Vegetables & Pulses: Drumstick (shevga/moringa) leaves, spinach (palak), fenugreek (methi), beetroot, sprouted matki/moong, masoor dal, pomegranate (anar).
+• Follow-Up: Repeat CBC/Hb test after 4 weeks as advised by your Doctor to track hemoglobin improvement.`,
+      mr: `गर्भावस्थेतील ॲनिमिया व हिमोग्लोबिन वाढवणारा भारतीय आहार
+• औषधे: हिमोग्लोबिन वाढवण्यासाठी डॉक्टरांनी दिलेली सर्व औषधे वेळेवर आणि नियमित घ्या.
+• आयर्न शोषणाचे महत्त्वाचे नियम:
+  - आयर्नयुक्त आहार व औषधे लिंबूपाणी, आवळा, संत्रे किंवा पेरूसोबत घ्या (क जीवनसत्त्वामुळे आयर्न दुप्पट वेगाने शोषले जाते).
+  - आयर्न घेतल्यानंतर १ ते २ तास चहा, कॉफी, दूध किंवा कॅल्शियमची गोळी अजिबात घेऊ नका.
+• हिमोग्लोबिन वाढवणारे सर्वोत्तम भारतीय पदार्थ:
+  - धान्य: नाचणीची भाकरी/डोसा, बाजरीची भाकरी, राजगिरा, पोहे.
+  - बिया व सुकामेवा: अळीवाचे (हळीम) लाडू, ६–८ भिजवलेले काळे मनुके, २–३ खजूर, फुटाणे, तीळ.
+  - भाज्या व कडधान्ये: शेवग्याच्या पाल्याची भाजी, पालक, मेथी, बीट, मोड आलेली मटकी/मूग, मसूर डाळ आणि डाळिंब.
+• तपासणी: डॉक्टरांच्या सल्ल्यानुसार ४ आठवड्यांनी पुन्हा CBC/Hb तपासणी करा.`,
+      hi: `गर्भावस्था में एनीमिया एवं हीमोग्लोबिन बढ़ाने वाला भारतीय आहार
+• दवाएं: हीमोग्लोबिन बढ़ाने के लिए डॉक्टर द्वारा बताई गई सभी दवाएं समय पर नियमित लें।
+• आयरन अवशोषण के सुनहरे नियम:
+  - आयरन युक्त भोजन और दवाओं को विटामिन-सी (नींबू पानी, आंवला, संतरा, अमरूद) के साथ लें—इससे आयरन दोगुनी तेज़ी से शरीर में लगता है।
+  - आयरन लेने के 1 से 2 घंटे पहले और बाद में चाय, कॉफी, दूध या कैल्शियम की गोली बिल्कुल न लें।
+• हीमोग्लोबिन बढ़ाने वाले सर्वश्रेष्ठ भारतीय आहार:
+  - अनाज व मिलेट्स: रागी (नाचनी) रोटी/डोसा, बाजरे की रोटी, राजगिरा, पोहा।
+  - बीज व ड्राई-फ्रूट्स: हलीम (अलीव) के लड्डू, 6–8 भीगे काले मुनक्के, 2–3 खजूर, भुना चना, तिल।
+  - सब्ज़ियां व दालें: सहजन (मोरिंगा) के पत्ते, पालक, मेथी, चुकंदर, अंकुरित मोठ/मूंग, मसूर दाल और अनार।
+• जांच: डॉक्टर की सलाह अनुसार 4 सप्ताह बाद दोबारा CBC/Hb जांच कराएं।`
     },
     pcos: {
-      en: `PCOS & FERTILITY INSULIN-BALANCE LIFESTYLE GUIDE
-• Low-Glycemic Plate Rule: Fill half your plate with fiber-rich vegetables, one-quarter with protein (dal, paneer, sprouts, curd), and one-quarter with complex grains (jowar, bajra, whole wheat).
-• Cut Insulin Spikes: Strictly avoid sugary drinks, bakery maida items, deep-fried snacks, and late-night heavy dinners.
-• Daily Movement & Supplements: Walk briskly for 30–40 minutes daily, sleep 7–8 hours consistently, and take prescribed Myo-Inositol + Active Folate / CoQ10 regularly.`,
-      mr: `PCOS व वंध्यत्व निवारण जीवनशैली मार्गदर्शक
-• संतुलित आहार सूत्र: जेवणाच्या ताटात निम्मा भाग पालेभाज्या/कोशिंबीर, पाव भाग प्रथिने (डाळ, पनीर, कडधान्ये, दही) आणि पाव भाग ज्वारी/बाजरी/गव्हाची भाकरी ठेवा.
-• साखर व मैदा टाळा: गोड पेये, बेकरी पदार्थ, मैदा, तळलेले पदार्थ आणि रात्री उशिरा जेवणे टाळा.
-• व्यायाम व औषधे: दररोज ३०–४० मिनिटे वेगाने चाला, ७–८ तास शांत झोप घ्या आणि डॉक्टरांनी दिलेले Myo-Inositol व फोलिक ॲसिड नियमित घ्या.`,
-      hi: `PCOS एवं फर्टिलिटी इंसुलिन-बैलेंस जीवनशैली गाइड
-• संतुलित थाली नियम: अपनी थाली का आधा हिस्सा सब्ज़ियों/सलाद से, एक-चौथाई प्रोटीन (दाल, पनीर, अंकुरित अनाज, दही) और एक-चौथाई ज्वार/बाजरा/साबुत अनाज से भरें।
-• शुगर व मैदा से बचें: मीठे पेय, बेकरी/मैदा उत्पाद, तला हुआ भोजन और देर रात भारी भोजन बिल्कुल न करें।
-• नियमित व्यायाम व दवाएं: रोज़ 30–40 मिनट तेज़ चलें, 7–8 घंटे की नींद लें और डॉक्टर द्वारा दी गई Myo-Inositol एवं फोलेट नियमित लें।`
+      en: `PCOS & FERTILITY LOW-GI INDIAN LIFESTYLE DIET
+• Medicines: Take all prescribed hormonal, metabolic, and pre-conception medicines strictly as advised by your Doctor.
+• The Indian Low-Glycemic Plate Rule:
+  - 50% Non-Starchy Vegetables & Salad: Cucumber, tomato, palak, methi, bhindi, lauki, cabbage, broccoli.
+  - 25% Clean Protein: Whole pulses (moong, masoor, chana, rajma), paneer, tofu, sprouts, curd/buttermilk, or eggs.
+  - 25% High-Fiber Complex Grains: Jowar, bajra, ragi, oats, or unpolished/hand-pounded rice (strictly limit white rice and avoid maida).
+• Daily Indian PCOS Meal Sample:
+  - Morning: 1 tsp soaked methi (fenugreek) seeds + 5 soaked almonds + 2 walnuts.
+  - Breakfast: Besan/moong chilla with vegetables or veggie oats upma (no sugary tea/biscuits).
+  - Lunch: 1–2 jowar/bajra rotis + thick dal + green sabzi + kachumber salad + plain chaas.
+  - Evening: Roasted chana / makhana / 1 tsp roasted flaxseeds (alsi) + pumpkin seeds.
+  - Dinner (Before 8:30 PM): Light dal/paneer + sautéed vegetables + 1 roti.
+• Strictly Avoid: Sugar, jaggery sweets, bakery/maida foods, fruit juices, cold drinks, and deep-fried snacks. Walk briskly 35–40 minutes daily and sleep 7–8 hours.`,
+      mr: `PCOS व वंध्यत्व निवारण भारतीय जीवनशैली व आहार मार्गदर्शक
+• औषधे: डॉक्टरांनी सल्ला दिल्याप्रमाणे सर्व औषधे व सप्लिमेंट्स वेळेवर आणि नियमित घ्या.
+• संतुलित भारतीय थाळी सूत्र (Low-GI Plate):
+  - ५०% भाज्या व कोशिंबीर: काकडी, टोमॅटो, पालक, मेथी, भेंडी, दुधी भोपळा, कोबी.
+  - २५% प्रथिने (Protein): मूग, मसूर, हरभरा, राजमा, पनीर, मोड आलेले कडधान्य, दही/ताक किंवा अंडे.
+  - २५% फायबरयुक्त धान्य: ज्वारी, बाजरी, नाचणीची भाकरी किंवा ओट्स (पांढरा भात मर्यादित ठेवा व मैदा पूर्ण टाळा).
+• दैनंदिन भारतीय आहार नमुना:
+  - सकाळी: १ चमचा भिजवलेले मेथी दाणे + ५ भिजवलेले बदाम + २ अक्रोड.
+  - नाश्ता: भाज्या घातलेले बेसन/मूग धिरडे किंवा ओट्स उपमा (साखरेचा चहा व बिस्किटे टाळा).
+  - दुपारचे जेवण: १–२ ज्वारी/बाजरीची भाकरी + घट्ट वरण + हिरवी भाजी + कोशिंबीर + ताक.
+  - संध्याकाळ: फुटाणे / मखाणे + १ चमचा भाजलेले जवस (अळशी) व भोपळ्याच्या बिया.
+  - रात्रीचे जेवण (८:३० पूर्वी): हलके वरण/पनीर + पालेभाजी + १ भाकरी/पोळी.
+• पूर्णपणे टाळा: साखर, गोड पदार्थ, बेकरी/मैदा पदार्थ, फळांचे ज्यूस, शीतपेये व तळलेले पदार्थ. दररोज ३५–४० मिनिटे वेगाने चाला व ७–८ तास झोप घ्या.`,
+      hi: `PCOS एवं फर्टिलिटी लो-GI भारतीय जीवनशैली आहार गाइड
+• दवाएं: डॉक्टर द्वारा बताई गई सभी दवाएं और प्री-कन्सेप्शन सप्लीमेंट्स समय पर नियमित लें।
+• भारतीय लो-ग्लाइसेमिक थाली नियम:
+  - 50% हरी सब्ज़ियां व सलाद: खीरा, टमाटर, पालक, मेथी, भिंडी, लौकी, पत्तागोभी।
+  - 25% प्रोटीन: साबुत दालें (मूंग, मसूर, चना, राजमा), पनीर, टोफू, अंकुरित अनाज, दही/छाछ या अंडे।
+  - 25% हाई-फाइबर अनाज: ज्वार, बाजरा, रागी की रोटी या ओट्स (सफेद चावल सीमित रखें और मैदा बिल्कुल न खाएं)।
+• दैनिक भारतीय PCOS आहार योजना:
+  - सुबह: 1 चम्मच भीगे मेथी दाने + 5 भीगे बादाम + 2 अखरोट।
+  - नाश्ता: सब्ज़ियों वाला बेसन/मूंग चीला या वेजिटेबल ओट्स उपमा (चीनी वाली चाय व बिस्किट न लें)।
+  - दोपहर का भोजन: 1–2 ज्वार/बाजरे की रोटी + गाढ़ी दाल + हरी सब्ज़ी + सलाद + सादा छाछ।
+  - शाम: भुना चना / मखाना + 1 चम्मच भुनी अलसी और कद्दू के बीज।
+  - रात का भोजन (8:30 बजे से पहले): हल्की दाल/पनीर + हरी सब्ज़ी + 1 रोटी।
+• बिल्कुल न खाएं: चीनी, मिठाइयां, बेकरी/मैदा उत्पाद, पैकेट जूस, कोल्ड ड्रिंक्स और तला हुआ भोजन। रोज़ 35–40 मिनट तेज़ चलें और 7–8 घंटे की नींद लें।`
     }
   };
 
@@ -902,7 +1112,66 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
   }
 
+  function persistCustomRx() {
+    localStorage.setItem(CUSTOM_RX_KEY, JSON.stringify(customRxChips));
+  }
+
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function renderRxQuickChips() {
+    const box = document.getElementById('rxQuickChips');
+    if (!box) return;
+    const customHtml = customRxChips.map((item, i) => `
+      <span class="rx-chip custom-brand">
+        <span onclick="appendRx('${esc(item)}')">+ ${esc(item)}</span>
+        <span class="rx-del" title="Remove saved brand" onclick="removeCustomBrandChip(${i})">×</span>
+      </span>
+    `).join('');
+    const defHtml = DEFAULT_RX_CHIPS.map(item => `
+      <button type="button" class="rx-chip" onclick="appendRx('${esc(item)}')">+ ${esc(item.split('—')[0].trim())}</button>
+    `).join('');
+    box.innerHTML = customHtml + defHtml;
+  }
+
+  function addCustomMedicineToRx() {
+    const med = document.getElementById('rxMedName').value.trim();
+    if (!med) {
+      alert('Please type a Medicine or Brand Name first.');
+      document.getElementById('rxMedName').focus();
+      return;
+    }
+    const freq = document.getElementById('rxMedFreq').value;
+    const food = document.getElementById('rxMedFood').value;
+    const days = document.getElementById('rxMedDays').value;
+    const line = `${med} — ${freq} • ${food} (${days})`;
+    appendRx(line);
+    document.getElementById('rxMedName').value = '';
+  }
+
+  function saveCustomBrandChip() {
+    const med = document.getElementById('rxMedName').value.trim();
+    if (!med) {
+      alert('Enter a Medicine or Brand Name to save it as your Quick-Brand.');
+      document.getElementById('rxMedName').focus();
+      return;
+    }
+    const freq = document.getElementById('rxMedFreq').value;
+    const food = document.getElementById('rxMedFood').value;
+    const entry = `${med} — ${freq} • ${food}`;
+    if (!customRxChips.includes(entry)) {
+      customRxChips.unshift(entry);
+      persistCustomRx();
+      renderRxQuickChips();
+    }
+    appendRx(`${entry} (${document.getElementById('rxMedDays').value})`);
+    document.getElementById('rxMedName').value = '';
+  }
+
+  function removeCustomBrandChip(idx) {
+    customRxChips.splice(idx, 1);
+    persistCustomRx();
+    renderRxQuickChips();
+  }
 
   function getRiskList(pt) {
     if (Array.isArray(pt.risks)) return pt.risks;
@@ -925,13 +1194,13 @@
   function getGaProtocolGuidance(wks, bloodGroup) {
     let tip = '';
     if (wks < 11) {
-      tip = '1st Trim Protocol (<11w): Confirm intrauterine viability/dating, 5-MTHF/folate, baseline CBC, Blood Group/Rh, TSH, OGTT/HbA1c, Viral markers & Urine R/M.';
+      tip = '1st Trim Protocol (<11w): Confirm intrauterine viability/dating, baseline CBC, Blood Group/Rh, TSH, OGTT/HbA1c, Viral markers & Urine R/M.';
     } else if (wks < 14) {
       tip = '11–13+6w Window: Schedule NT/NB Scan + Dual Marker; screen preeclampsia risk factors for low-dose Aspirin (150 mg HS) initiation.';
     } else if (wks < 18) {
       tip = '14–17w Window: Quadruple marker (if 1st-trim screening missed); transvaginal cervical length if prior preterm birth.';
     } else if (wks < 23) {
-      tip = '18–22w Window: TIFFA / Level-2 Targeted Anomaly Scan; start elemental Iron + Calcium + DHA/Choline supplementation.';
+      tip = '18–22w Window: TIFFA / Level-2 Targeted Anomaly Scan; initiate 2nd-trimester prenatal hematinic & calcium supplementation.';
     } else if (wks < 29) {
       tip = '24–28w Window: 75g OGTT / DIPSI for GDM screening, repeat Hb/CBC; administer Anti-D (300 mcg) at 28w if Rh-negative.';
     } else if (wks < 37) {
@@ -1018,7 +1287,7 @@
     const box = document.getElementById('peAlertBox');
     if (high >= 1 || mod >= 2) {
       box.style.display = 'block';
-      box.innerHTML = `⚠ ACOG/FOGSI Indication (${esc(picked.join(', '))}): Start Low-Dose Aspirin 150 mg HS between 12–16 weeks until 36 weeks. <button type="button" style="margin-left:6px;padding:2px 7px;border-radius:5px;border:1px solid #991c1c;background:#fff;color:#991c1c;font-weight:700;cursor:pointer;" onclick="appendRx('Tab Aspirin 150 mg HS (Preeclampsia prophylaxis)')">+ Add to Rx</button>`;
+      box.innerHTML = `⚠ ACOG/FOGSI Indication (${esc(picked.join(', '))}): Start Low-Dose Aspirin 150 mg HS between 12–16 weeks until 36 weeks. <button type="button" style="margin-left:6px;padding:2px 7px;border-radius:5px;border:1px solid #991c1c;background:#fff;color:#991c1c;font-weight:700;cursor:pointer;" onclick="appendRx('Tab. Aspirin 150 mg — 0-0-1 • At Bedtime (12–36 Wks)')">+ Add to Rx</button>`;
     } else {
       box.style.display = 'none';
     }
@@ -1029,7 +1298,9 @@
     const box = document.getElementById('pNotes');
     const cur = box.value.trim();
     if (cur.includes(text)) return;
-    box.value = cur ? `${cur}\n• ${text}` : `• ${text}`;
+    const lines = cur ? cur.split('\n').filter(Boolean) : [];
+    const nextNum = lines.length + 1;
+    box.value = cur ? `${cur}\n${nextNum}. ${text}` : `1. ${text}`;
   }
 
   function toggleCategoryFields() {
@@ -1103,6 +1374,7 @@
     document.getElementById('pUsg').value = src ? (src.usg || '') : '';
     document.getElementById('pNotes').value = src ? (src.notes || '') : '';
     document.getElementById('pNextDate').value = src ? (src.nextDate || '') : '';
+    document.getElementById('rxMedName').value = '';
 
     selectedRisks = existing ? [...getRiskList(existing)] : [];
     const savedPe = existing && Array.isArray(existing.peFactors) ? existing.peFactors : [];
@@ -1111,6 +1383,7 @@
     });
 
     renderRiskChips();
+    renderRxQuickChips();
     toggleCategoryFields();
     updateBmiPreview();
     updatePregPreview();
@@ -1271,7 +1544,7 @@
         ${pt.vitals ? `<p style="margin-bottom:6px;"><strong>Current Vitals:</strong> ${pt.weightKg ? 'Wt ' + esc(pt.weightKg) + ' kg • ' : ''}${esc(pt.vitals)}</p>` : ''}
         ${pt.labs ? `<p style="margin-bottom:6px;"><strong>Lab Investigations:</strong> ${esc(pt.labs)}</p>` : ''}
         ${pt.usg ? `<p style="margin-bottom:6px;"><strong>Ultrasound / Doppler:</strong> ${esc(pt.usg)}</p>` : ''}
-        ${pt.notes ? `<p style="margin-bottom:8px;"><strong>Rx, Supplementation &amp; Clinical Advice:</strong><br>${esc(pt.notes).replace(/\n/g, '<br>')}</p>` : ''}
+        ${pt.notes ? `<p style="margin-bottom:8px;"><strong>Rx &amp; Clinical Advice:</strong><br>${esc(pt.notes).replace(/\n/g, '<br>')}</p>` : ''}
         ${pt.nextDate ? `<p style="margin-bottom:8px;"><strong>Next Follow-Up Date:</strong> ${esc(pt.nextDate)}</p>` : ''}
 
         ${visits.length ? `
@@ -1331,7 +1604,7 @@
     window.open(waBase + encodeURIComponent(lines), '_blank');
   }
 
-  // Multilingual Diet & Care Counseling
+  // Multilingual Indian Diet & Care Counseling
   function openDietModal(ptId) {
     const pt = patients.find(x => x.id === ptId);
     if (!pt) return;
