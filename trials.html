@@ -568,7 +568,7 @@
       <h1>OB/GYN &amp; IVF Clinical Evidence Desk</h1>
       <span class="open-pill">⚡ ZERO-BUFFERING ENGINE</span>
     </div>
-    <p class="hdr-sub">Instant Cached Results + Live Registry Sync • PICO A vs B • Outcomes • Guidelines • Slide &amp; .RIS Export</p>
+    <p class="hdr-sub">Instant Cached Results + Live Registry Sync • PICO A vs B • Outcomes • Visual CME Card Export</p>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -685,6 +685,24 @@
   </div>
 </div>
 
+<!-- VISUAL CME IMAGE CARD PREVIEW MODAL -->
+<div class="modal-bg" id="cmeImgModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-hdr">
+      <h3>Visual CME Evidence Card</h3>
+      <button type="button" class="close-x" onclick="closeModal('cmeImgModal')">✕ Close</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <p style="font-size:12px;color:#475569;margin-bottom:10px;">High-resolution graphic card ready to share on WhatsApp or insert into presentations.</p>
+      <img id="cmeCardPreviewImg" alt="CME Evidence Card" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;box-shadow:0 8px 24px rgba(4,29,59,0.14);margin-bottom:12px;" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="cbtn cbtn-wa" style="padding:11px;font-size:12.5px;" onclick="nativeShareCmeImage()">📲 Share Image Card</button>
+        <button type="button" class="cbtn cbtn-read" style="padding:11px;font-size:12.5px;" onclick="downloadCmeImage()">⬇ Save PNG Image</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
   const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR gestational diabetes OR maternal anemia)';
@@ -743,7 +761,7 @@
       enrollment: 'n = 1,691 women (26 RCTs)',
       locations: 'Multi-Center International',
       shortAbstract: 'Myo-inositol demonstrated non-inferior clinical pregnancy rate and ovulation rate compared to metformin while significantly reducing gastrointestinal adverse events (RR = 0.16, 95% CI: 0.08–0.32, p < 0.001) and improving HOMA-IR.',
-      fullAbstract: 'Background: Insulin resistance drives hyperandrogenism and anovulation in PCOS. Results: Across 26 randomized trials (n = 1,691), myo-inositol achieved comparable clinical pregnancy rate (OR = 1.18, 95% CI: 0.87–1.61) and ovulation rate to metformin, with markedly lower GI intolerance (RR = 0.16, p < 0.001) and significant reduction in HOMA-IR and fasting insulin. Conclusion: Myo-inositol is an effective, better-tolerated first-line insulin sensitizer for ovulation induction and metabolic control in PCOS.',
+      fullAbstract: 'Background: Insulin resistance drives hyperandrogenism and anovulation in PCOS. Results: Across 26 randomized trials (n = 1,691), myo-inositol achieved comparable clinical pregnancy rate (OR = 1.18, 95% CI: 0.87–1.61) and ovulation rate to metformin, with markedly lower GI intolerance (RR = 0.16, p < 0.001) and significant reduction in HOMA-IR and fasting insulin. Conclusion: Myo-inositol is an effective, better-tolerated insulin sensitizer for ovulation induction and metabolic control in PCOS.',
       url: 'https://europepmc.org/article/PMC/PMC10891432',
       isIndia: false
     },
@@ -830,6 +848,9 @@
   let searchEpoch = 0;
   let pendingStreams = 0;
   const fullTextCache = new Map();
+  let currentCmeBlob = null;
+  let currentCmeFilename = 'Meditrue360_CME_Card.png';
+  let currentCmeItem = null;
 
   const esc = (s) => String(s || '')
     .replace(/&/g, '&amp;')
@@ -1047,8 +1068,8 @@
 
     return {
       sampleText,
-      conclusion: conclusion || 'Open full text below for detailed clinical endpoints.',
-      statSignals: statSents.length ? statSents.join(' ') : 'Detailed statistical endpoints appear in the full text / abstract below.'
+      conclusion: conclusion || 'Open full text in Meditrue 360™ for detailed clinical endpoints.',
+      statSignals: statSents.length ? statSents.join(' ') : 'Detailed statistical endpoints reported in full study record.'
     };
   }
 
@@ -1871,7 +1892,7 @@
             <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encUid}')">Slide Bullets</button>
             <button type="button" class="cbtn" onclick="downloadRisByUid('${encUid}')">.RIS Export</button>
             <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" onclick="toggleSaveTrial('${encUid}')">${saved ? '★ Saved' : '☆ Save'}</button>
-            <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${encUid}')">CME Card</button>
+            <button type="button" class="cbtn cbtn-wa" onclick="generateCmeImageCard('${encUid}')">🖼 CME Card</button>
           </div>
         </div>
       `;
@@ -1895,23 +1916,234 @@
     ].join('\n');
   }
 
-  function buildCmePearlText(it) {
+  // ==================== VISUAL GRAPHIC CME CARD GENERATOR (1080x1350 PNG) ====================
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? current + ' ' + w : w;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = w;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function generateCmeImageCard(encodedUid) {
+    const it = findItemByUid(decodeURIComponent(encodedUid));
+    if (!it) return;
+    currentCmeItem = it;
     const ap = extractAppraisal(it);
-    return [
-      `*CLINICAL EVIDENCE BRIEF • OB/GYN & IVF*`,
-      `*Grade:* ${it.evLabel} | ${it.statusLabel}${it.year ? ' (' + it.year + ')' : ''}`,
-      ``,
-      `*${it.title}*`,
-      `_${it.journal} (${it.regId})_`,
-      `• *Cohort / Sample:* ${ap.sampleText}`,
-      `• *Statistical Signal:* ${ap.statSignals}`,
-      `• *Clinical Takeaway:* ${ap.conclusion}`,
-      ``,
-      `*Vancouver Cite:* ${it.authors}. ${it.title}. ${it.journal}. ${it.regId}.`,
-      `*Source:* ${it.url}`,
-      ``,
-      `_Appraised via Meditrue 360™ Scientific Desk • ${SUITE_URL}_`
-    ].join('\n');
+    const slug = (it.regId || 'study').replace(/[^a-zA-Z0-9_-]/g, '_');
+    currentCmeFilename = `Meditrue360_CME_${slug}.png`;
+
+    const canvas = document.createElement('canvas');
+    const W = 1080;
+    const H = 1350;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Background
+    ctx.fillStyle = '#edf3f9';
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer white card
+    drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#bae6fd';
+    ctx.stroke();
+
+    // Top Navy Header Band
+    ctx.save();
+    drawRoundedRect(ctx, 36, 36, W - 72, 210, 34);
+    ctx.clip();
+    const grad = ctx.createLinearGradient(36, 36, W - 36, 246);
+    grad.addColorStop(0, '#021022');
+    grad.addColorStop(0.55, '#072f5f');
+    grad.addColorStop(1, '#0b5d7a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(36, 36, W - 72, 210);
+    // Teal bottom border stripe
+    ctx.fillStyle = '#14b8a6';
+    ctx.fillRect(36, 236, W - 72, 10);
+    ctx.restore();
+
+    // Header Brand Title
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 48px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('Meditrue', 80, 118);
+    ctx.fillStyle = '#5eead4';
+    ctx.fillText('360™', 292, 118);
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('CLINICAL EVIDENCE BRIEF  •  OB/GYN & IVF DESK', 80, 165);
+
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(`${it.source}  •  ${it.regId}`, 80, 206);
+
+    // Evidence Grade Badge Pill
+    let y = 286;
+    const badgeText = `${it.evLabel || 'Clinical Study'}  |  ${it.statusLabel}${it.year ? ' (' + it.year + ')' : ''}`;
+    ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const bw = Math.min(W - 160, ctx.measureText(badgeText).width + 48);
+    drawRoundedRect(ctx, 80, y, bw, 52, 26);
+    ctx.fillStyle = '#fef3c7';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.stroke();
+    ctx.fillStyle = '#92400e';
+    ctx.fillText(badgeText, 104, y + 35);
+
+    // Study Title
+    y += 98;
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const titleLines = wrapCanvasLines(ctx, it.title, W - 160).slice(0, 4);
+    for (const line of titleLines) {
+      ctx.fillText(line, 80, y);
+      y += 46;
+    }
+
+    // Journal & Authors
+    y += 6;
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const metaLines = wrapCanvasLines(ctx, `${it.journal}  •  ${it.authors}`, W - 160).slice(0, 2);
+    for (const line of metaLines) {
+      ctx.fillText(line, 80, y);
+      y += 32;
+    }
+
+    // Cohort Strip Box
+    y += 14;
+    drawRoundedRect(ctx, 80, y, W - 160, 68, 16);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fill();
+    ctx.fillStyle = '#041d3b';
+    ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(`COHORT / DESIGN:  ${ap.sampleText}`, 106, y + 43);
+
+    // Statistical Signal Box
+    y += 92;
+    ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const statLines = wrapCanvasLines(ctx, ap.statSignals, W - 212).slice(0, 4);
+    const statBoxH = 66 + statLines.length * 34;
+    drawRoundedRect(ctx, 80, y, W - 160, statBoxH, 18);
+    ctx.fillStyle = '#fffbeb';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fcd34d';
+    ctx.stroke();
+
+    ctx.fillStyle = '#b45309';
+    ctx.font = '800 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('KEY STATISTICAL ENDPOINTS', 106, y + 36);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    let sy = y + 72;
+    for (const line of statLines) {
+      ctx.fillText(line, 106, sy);
+      sy += 34;
+    }
+
+    // Clinical Takeaway Box
+    y += statBoxH + 22;
+    const concLines = wrapCanvasLines(ctx, ap.conclusion, W - 212).slice(0, 4);
+    const concBoxH = 66 + concLines.length * 35;
+    drawRoundedRect(ctx, 80, y, W - 160, concBoxH, 18);
+    ctx.fillStyle = '#f0fdfa';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#14b8a6';
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f766e';
+    ctx.font = '800 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('CLINICAL TAKEAWAY', 106, y + 36);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    let cy = y + 74;
+    for (const line of concLines) {
+      ctx.fillText(line, 106, cy);
+      cy += 35;
+    }
+
+    // Footer Attribution Bar
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(80, H - 128);
+    ctx.lineTo(W - 80, H - 128);
+    ctx.stroke();
+
+    ctx.fillStyle = '#041d3b';
+    ctx.font = '800 23px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('Meditrue 360™ Scientific Evidence Desk', 80, H - 86);
+
+    ctx.fillStyle = '#0284c7';
+    ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('meditruepharma-ux.github.io/meditrue-360', 80, H - 56);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      currentCmeBlob = blob;
+      const objUrl = URL.createObjectURL(blob);
+      document.getElementById('cmeCardPreviewImg').src = objUrl;
+      document.getElementById('cmeImgModal').classList.add('open');
+    }, 'image/png');
+  }
+
+  async function nativeShareCmeImage() {
+    if (!currentCmeBlob) return;
+    const file = new File([currentCmeBlob], currentCmeFilename, { type: 'image/png' });
+    const caption = currentCmeItem
+      ? `*${currentCmeItem.title}* (${currentCmeItem.journal})\nFull study: ${currentCmeItem.url}\n\n_Shared via Meditrue 360™_`
+      : '';
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Meditrue 360™ CME Brief', text: caption });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    downloadCmeImage();
+    alert('Image saved to your phone gallery! Attach it directly in WhatsApp.');
+  }
+
+  function downloadCmeImage() {
+    if (!currentCmeBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(currentCmeBlob);
+    a.download = currentCmeFilename;
+    a.click();
   }
 
   function renderFullSectionsHtml(sections) {
@@ -1994,7 +2226,7 @@
       <div class="modal-action-grid">
         <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encodedUid}')">Slide Bullets</button>
         <button type="button" class="cbtn" onclick="downloadRisByUid('${encodedUid}')">Download .RIS</button>
-        <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${encodedUid}')">Share CME Card</button>
+        <button type="button" class="cbtn cbtn-wa" onclick="generateCmeImageCard('${encodedUid}')">🖼 CME Card</button>
         <a class="cbtn cbtn-read" href="${esc(it.url)}" target="_blank" rel="noopener">Publisher / PDF ↗</a>
       </div>
     `;
@@ -2063,13 +2295,6 @@
     const slug = (it.regId || 'study').replace(/[^a-zA-Z0-9_-]/g, '_');
     a.download = `Meditrue360_${slug}.ris`;
     a.click();
-  }
-
-  function shareCmeCardByUid(encodedUid) {
-    const it = findItemByUid(decodeURIComponent(encodedUid));
-    if (!it) return;
-    const msg = buildCmePearlText(it);
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
   renderChips();
