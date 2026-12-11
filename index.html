@@ -3,1294 +3,698 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#082f52" />
-  <title>Meditrue 360 | OB/GYN Full-Text Trials &amp; Scientific Desk</title>
+  <meta name="theme-color" content="#062850" />
+  <title>Meditrue 360 | Specialist OB/GYN &amp; IVF Clinical Suite</title>
   <style>
     :root {
-      --primary: #0f4c81;
-      --primary-dark: #082f52;
-      --accent: #0d9488;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
+      --navy-deep: #052244;
+      --navy-mid: #0a3d78;
+      --teal-glow: #0d9488;
+      --sky-accent: #0284c7;
+      --bg-page: #eef4fa;
+      --card-bg: #ffffff;
+      --ink: #0b1f3a;
+      --muted: #475569;
+      --border: #d5e3f2;
       --whatsapp: #16a34a;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.13), transparent 45%),
+        var(--bg-page);
+      color: var(--ink);
       line-height: 1.5;
-      padding-bottom: 54px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
-    .suite-bar {
-      background: #06233d;
-      color: #e0f2fe;
-      padding: 8px 14px;
-      font-size: 11.5px;
-      font-weight: 700;
+    .hero-banner {
+      position: relative;
+      background: linear-gradient(135deg, #041d3b 0%, #093970 55%, #0b5d7a 100%);
+      color: #ffffff;
+      padding: 18px 16px 34px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(4, 29, 59, 0.22);
+    }
+    .hero-wave {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .hero-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .suite-bar a { text-decoration: none; }
-    .suite-bar .back-link { color: #5eead4; }
-    .suite-bar .switch-link { color: #bae6fd; }
-    header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 14px 15px 15px;
-      box-shadow: 0 2px 12px rgba(8, 47, 82, 0.2);
-    }
-    .hdr-inner { max-width: 840px; margin: 0 auto; }
-    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
-    .hdr-top h1 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.2px; }
-    .hdr-sub { font-size: 12px; color: #bae6fd; margin-bottom: 10px; }
-    .open-pill {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(110, 231, 183, 0.45);
-      color: #a7f3d0;
-      font-size: 10px;
+    .brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .logo-svg { height: 38px; width: auto; }
+    .suite-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      color: #e0f2fe;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 9px;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
       border-radius: 99px;
       white-space: nowrap;
     }
-    .source-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
+    .hero-headline {
+      font-size: 20px;
+      font-weight: 850;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      margin-bottom: 3px;
     }
-    .source-pills::-webkit-scrollbar { display: none; }
-    .src-pill {
-      background: rgba(255, 255, 255, 0.13);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      color: #e0f2fe;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5.5px 11px;
-      border-radius: 99px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .src-pill:hover, .src-pill.active {
-      background: #14b8a6;
-      border-color: #5eead4;
-      color: #042f2e;
-    }
-    .container { max-width: 840px; margin: 11px auto 0; padding: 0 13px; }
-    .search-panel {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-    }
-    .search-row { display: flex; gap: 7px; margin-bottom: 8px; }
-    .search-input {
-      flex: 1;
-      padding: 9.5px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 13.5px;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--primary); }
-    .search-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0 15px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .filter-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .filter-left { display: flex; gap: 5px; flex-wrap: wrap; }
-    .toggle-btn {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: #334155;
-      cursor: pointer;
-    }
-    .toggle-btn.active {
-      background: #ccfbf1;
-      border-color: #0d9488;
-      color: #0f766e;
-    }
-    .expand-btn {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--primary);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px 2px;
-    }
-    .chips-wrap {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .chips-wrap::-webkit-scrollbar { display: none; }
-    .chips-wrap.expanded { flex-wrap: wrap; overflow-x: visible; }
-    .topic-chip {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5.5px 10px;
-      border-radius: 99px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--primary-dark);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .topic-chip:hover, .topic-chip.selected {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin: 0 2px 8px;
-    }
-    .trial-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-    }
-    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
-    .badge { font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 6px; }
-    .b-pmc { background: #dbeafe; color: #1d4ed8; }
-    .b-oa { background: #ede9fe; color: #6d28d9; }
-    .b-ct { background: #ccfbf1; color: #0f766e; }
-    .b-full { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .b-ongoing { background: #dcfce7; color: #15803d; }
-    .b-future { background: #fef3c7; color: #b45309; }
-    .b-lvl1a { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .b-lvl1b { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-    .b-lvl2 { background: #f1f5f9; color: #334155; }
-    .b-ind { background: #fce7f3; color: #be185d; }
-    .b-yr { background: #0f172a; color: #f8fafc; }
-    .trial-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; line-height: 1.35; }
-    .trial-meta { font-size: 11.8px; color: var(--muted); margin-bottom: 7px; }
-    .trial-abs {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      padding: 8.5px 10px;
+    .hero-sub {
       font-size: 12.5px;
-      color: #334155;
+      color: #bae6fd;
+      font-weight: 500;
+    }
+    .container {
+      width: 100%;
+      max-width: 740px;
+      margin: -18px auto 0;
+      padding: 0 14px;
+      flex: 1;
+      position: relative;
+      z-index: 3;
+    }
+    .license-card {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-left: 5px solid var(--teal-glow);
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(6, 40, 80, 0.08);
+    }
+    .license-card strong { display: block; font-size: 15.5px; font-weight: 850; color: var(--ink); }
+    .license-card span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #15803d;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+    .module-card {
+      position: relative;
+      display: block;
+      background:
+        radial-gradient(circle at 95% 88%, rgba(186, 230, 253, 0.36) 0%, transparent 58%),
+        #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 18px 17px;
+      margin-bottom: 15px;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: 0 10px 26px rgba(6, 40, 80, 0.07);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .module-card.mod-clinic { border-color: #7dd3fc; }
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--sky-accent);
+      box-shadow: 0 14px 30px rgba(6, 40, 80, 0.13);
+    }
+    .mod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mod-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+    .tag-trials { background: #ccfbf1; color: #0f766e; }
+    .tag-clinic { background: #e0f2fe; color: #0369a1; }
+    .mod-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 1px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy-mid);
+      flex-shrink: 0;
+    }
+    .mod-title { font-size: 19px; font-weight: 850; letter-spacing: -0.25px; margin-bottom: 5px; }
+    .mod-desc { font-size: 13px; color: var(--muted); margin-bottom: 13px; line-height: 1.5; }
+    .feat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
+    .fpill {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 4.5px 10px;
+      border-radius: 99px;
+    }
+    .cta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12.5px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 750;
+      color: #ffffff;
+      background: linear-gradient(90deg, #062850 0%, #0a4d94 55%, #0284c7 100%);
+      box-shadow: 0 4px 14px rgba(10, 77, 148, 0.24);
+    }
+    .cta-bar.teal-cta {
+      background: linear-gradient(90deg, #064e3b 0%, #0d9488 60%, #0284c7 100%);
+    }
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+    .trust-box {
+      background: #ffffff;
+      border: 1px solid #d5e3f2;
+      border-radius: 13px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .trust-box strong { display: block; font-size: 11.5px; color: var(--navy-deep); }
+    .trust-box span { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .panel-card {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 10px 26px rgba(6, 40, 80, 0.08);
+      margin-bottom: 16px;
+    }
+    .lock-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--navy-deep);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 99px;
       margin-bottom: 9px;
     }
-    .card-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding-top: 9px; border-top: 1px solid #e2e8f0; }
-    .cbtn {
-      padding: 8px 4px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-    }
-    .cbtn-read { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
-    .cbtn-save.saved { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    .cbtn-wa { background: var(--whatsapp); color: #fff; border-color: var(--whatsapp); }
-    .pager-box { margin-top: 6px; }
-    .load-more-btn {
-      width: 100%;
-      padding: 12.5px;
+    .panel-card h2 { font-size: 20px; font-weight: 850; margin-bottom: 4px; }
+    .sub-note { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
+    .dev-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
       border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #ffffff;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .dev-box strong { color: var(--navy-deep); font-size: 14.5px; letter-spacing: 0.5px; }
+    .review-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 15px;
       font-size: 13.5px;
+    }
+    .review-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+    .review-row:last-child { border-bottom: none; }
+    .review-row span { color: var(--muted); font-weight: 600; }
+    .decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus { border-color: var(--sky-accent); }
+    .btn {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
       font-weight: 750;
       cursor: pointer;
-    }
-    .load-more-btn:disabled { opacity: 0.6; cursor: wait; }
-    .empty-state {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 24px 16px;
       text-align: center;
-      color: var(--muted);
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
     }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); z-index: 60; overflow-y: auto; padding: 10px; }
-    .modal-bg.open { display: block; }
-    .modal-box { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 15px; overflow: hidden; }
-    .modal-hdr { background: var(--primary-dark); color: #fff; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
-    .modal-hdr h3 { font-size: 14px; }
-    .close-x { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 5px 11px; border-radius: 7px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .modal-body { padding: 16px; font-size: 13.5px; color: #1e293b; }
-    .appraisal-box {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      border-left: 4px solid #0d9488;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin: 10px 0;
-      font-size: 12.8px;
-      color: #134e4a;
-    }
-    .appraisal-box strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: #0f766e; margin-bottom: 3px; }
-    .dossier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 12px; }
-    .dossier-sec { margin-top: 12px; }
-    .dossier-sec strong { display: block; color: var(--primary-dark); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.35px; margin-bottom: 4px; }
-    .dossier-text { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 11px; line-height: 1.62; white-space: pre-line; font-size: 13px; }
-    .full-paper-sec {
-      margin-top: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+    .btn-wa { background: linear-gradient(90deg, #15803d, #16a34a); color: #ffffff; }
+    .btn-reject { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .err-msg { color: var(--danger); font-size: 12.5px; font-weight: 600; margin-top: 9px; display: none; }
+    .link-out {
+      background: #f0f9ff;
+      border: 1.5px dashed var(--sky-accent);
+      border-radius: 11px;
       padding: 12px;
-      background: #ffffff;
+      margin-top: 12px;
+      word-break: break-all;
+      font-size: 12.5px;
+      display: none;
     }
-    .full-paper-sec h4 {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin-bottom: 6px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .full-paper-sec p { font-size: 13.2px; line-height: 1.65; color: #1e293b; margin-bottom: 8px; }
-    .full-paper-sec p:last-child { margin-bottom: 0; }
-    .reader-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 9px;
-      padding: 8px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 10px;
+    .brand-footer {
+      text-align: center;
+      padding: 12px 16px 20px;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--navy-mid);
     }
   </style>
 </head>
 <body>
 
-<div class="suite-bar">
-  <a class="back-link" href="./index.html">← Meditrue 360 Home</a>
-  <a class="switch-link" href="./clinic.html">Clinic &amp; ANC Manager →</a>
-</div>
-
-<header>
-  <div class="hdr-inner">
-    <div class="hdr-top">
-      <h1>OB/GYN Full-Text Trials &amp; Scientific Desk</h1>
-      <span class="open-pill">✓ FULL-TEXT READER</span>
+<header class="hero-banner">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div class="brand-lockup">
+        <svg class="logo-svg" viewBox="0 0 250 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Meditrue 360">
+          <text x="2" y="38" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.6">Meditrue</text>
+          <ellipse cx="184" cy="28" rx="45" ry="21" transform="rotate(-11 184 28)" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="215 28"></ellipse>
+          <path d="M142 35 C154 48, 206 49, 224 31" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"></path>
+          <text x="150" y="38" fill="#5eead4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5">360</text>
+          <text x="231" y="16" fill="#bae6fd" font-family="sans-serif" font-size="8" font-weight="700">TM</text>
+        </svg>
+      </div>
+      <span class="suite-chip">OB/GYN &amp; IVF SUITE</span>
     </div>
-    <p class="hdr-sub">In-App Full Open-Access Papers • Complete Trial Protocols • CME Cards</p>
-    <div class="source-pills" id="headerSourceBar">
-      <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
-      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
-      <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing</button>
-      <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future</button>
-      <button type="button" class="src-pill" data-view="openalex" onclick="quickStream('openalex')">OpenAlex</button>
-      <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">Saved CME</button>
-    </div>
+    <div class="hero-headline">Explore • Learn • Apply</div>
+    <div class="hero-sub">Clinical Excellence. Always. — Unified Evidence Appraisal &amp; Paperless ANC Workstation</div>
   </div>
+  <svg class="hero-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,0 C400,32 800,32 1200,0 L1200,30 L0,30 Z" fill="#eef4fa"></path>
+  </svg>
 </header>
 
 <div class="container">
-  <div class="search-panel">
-    <div class="search-row">
-      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, condition, DOI, PMID, or NCT ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
-      <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
+
+  <!-- DOCTOR REGISTRATION GATE -->
+  <div id="gateView" class="panel-card" style="display:none;">
+    <span class="lock-badge">1-Click Specialist Unlock • Both Modules Included</span>
+    <h2>Physician Portal Access</h2>
+    <p class="sub-note">Register once to bind your clinic letterhead and unlock both the Full-Text Scientific Desk and OB/GYN Clinical Workstation.</p>
+
+    <div class="dev-box">
+      <span>Device Request ID:</span>
+      <strong id="devIdDisplay">DEV-000000</strong>
     </div>
 
-    <div class="filter-row">
-      <div class="filter-left">
-        <button type="button" id="btnObgyn" class="toggle-btn active" onclick="toggleFilter('obgyn')">OB/GYN Only</button>
-        <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
-        <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
+    <label for="docName">Doctor Name &amp; Qualifications *</label>
+    <input type="text" id="docName" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+
+    <label for="clinicName">Clinic / Hospital Name *</label>
+    <input type="text" id="clinicName" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+
+    <label for="regArea">MMC Reg. No. &amp; Area *</label>
+    <input type="text" id="regArea" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+
+    <button type="button" class="btn btn-wa" onclick="requestSingleApproval()">
+      Request Approval on WhatsApp
+    </button>
+
+    <div class="err-msg" id="errMsg">This unlock link belongs to a different device ID. Please open the link generated for this device.</div>
+  </div>
+
+  <!-- UNLOCKED 2-OPTION SPECIALIST WORKSPACE -->
+  <div id="suiteView" style="display:none;">
+    <div class="license-card">
+      <div>
+        <strong id="hdrClinic">Clinic Name</strong>
+        <span id="hdrDoctor">Doctor Name • Reg No.</span>
       </div>
-      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">All 12 Briefings ▾</button>
+      <span class="active-pill"><span class="pulse-dot"></span> VERIFIED</span>
     </div>
 
-    <div class="chips-wrap" id="topicChips"></div>
-  </div>
+    <!-- OPTION 1: SCIENTIFIC APPRAISAL & FULL-TEXT TRIALS -->
+    <a class="module-card" href="./trials.html">
+      <div class="mod-top">
+        <span class="mod-tag tag-trials">Module 1 • Scientific Appraisal &amp; Full Text</span>
+        <span class="mod-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </span>
+      </div>
+      <div class="mod-title">OB/GYN Full-Text Trials &amp; Scientific Desk</div>
+      <div class="mod-desc">Read complete open-access papers and trial protocols in-app—with OCEBM Level 1A/1B grading, exact DOI/PMID/NCT search, strict upcoming trials, and 1-tap CME Journal Club cards.</div>
+      <div class="feat-pills">
+        <span class="fpill">In-App PMC Full Text</span>
+        <span class="fpill">OCEBM Level 1A / 1B</span>
+        <span class="fpill">Exact DOI / PMID / NCT</span>
+        <span class="fpill">CME Journal Club Card</span>
+      </div>
+      <div class="cta-bar">
+        <span>Open Scientific Appraisal Desk</span>
+        <span>→</span>
+      </div>
+    </a>
 
-  <div class="status-bar">
-    <span id="statusText">Loading live OB/GYN &amp; IVF evidence...</span>
-    <span id="streamLabelText"></span>
-  </div>
+    <!-- OPTION 2: CLINICAL WORKSTATION & ANC MANAGER -->
+    <a class="module-card mod-clinic" href="./clinic.html">
+      <div class="mod-top">
+        <span class="mod-tag tag-clinic">Module 2 • Clinical Workstation &amp; ANC</span>
+        <span class="mod-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>
+          </svg>
+        </span>
+      </div>
+      <div class="mod-title">OB/GYN Clinical Workstation &amp; ANC Manager</div>
+      <div class="mod-desc">Paperless ANC cards locked to your letterhead—with Custom Brand Rx Builder, Marathi/Hindi/English Indian Diet Guides, Preeclampsia Screener, 4 Calculators, and 1-Tap WhatsApp Backup.</div>
+      <div class="feat-pills">
+        <span class="fpill">Custom Brand Rx Builder</span>
+        <span class="fpill">Marathi • Hindi • Eng Diet</span>
+        <span class="fpill">IVF β-hCG &amp; Bishop Calc</span>
+        <span class="fpill">Reception &amp; WA Backup</span>
+      </div>
+      <div class="cta-bar teal-cta">
+        <span>Open Clinical &amp; ANC Workstation</span>
+        <span>→</span>
+      </div>
+    </a>
 
-  <div id="resultsList">
-    <div class="empty-state">Fetching OB/GYN full-text studies, ongoing trials &amp; upcoming protocols...</div>
-  </div>
-
-  <div class="pager-box" id="pagerBox" style="display:none;">
-    <button type="button" class="load-more-btn" id="loadMoreBtn" onclick="loadNextPage()">Load More Studies &amp; Trials</button>
-  </div>
-</div>
-
-<!-- IN-APP FULL PAPER & COMPLETE TRIAL PROTOCOL READER -->
-<div class="modal-bg" id="trialModal">
-  <div class="modal-box">
-    <div class="modal-hdr">
-      <h3 id="modalSourceTitle">Full Study &amp; Protocol Reader</h3>
-      <button type="button" class="close-x" onclick="closeTrialModal()">✕ Close</button>
+    <div class="trust-strip">
+      <div class="trust-box">
+        <strong>100% Private</strong>
+        <span>On-Device Patient Data</span>
+      </div>
+      <div class="trust-box">
+        <strong>Offline Ready</strong>
+        <span>Works in Basement OPDs</span>
+      </div>
+      <div class="trust-box">
+        <strong>Zero Install</strong>
+        <span>Instant Mobile &amp; PC Web</span>
+      </div>
     </div>
-    <div class="modal-body" id="trialModalBody"></div>
   </div>
+
+  <!-- ADMIN PANEL: 1-TAP ACCEPT OR REJECT -->
+  <div id="adminView" class="panel-card" style="display:none;">
+    <span class="lock-badge">Meditrue 360 • Admin Approval</span>
+    <h2>Doctor Access Request</h2>
+    <p class="sub-note">Tap Accept to generate and send the doctor's 1-click unlock link, or Reject to decline.</p>
+
+    <div id="quickReviewBox" style="display:none;">
+      <div class="review-card">
+        <div class="review-row"><span>Device ID:</span><strong id="revDev">—</strong></div>
+        <div class="review-row"><span>Doctor:</span><strong id="revDoc">—</strong></div>
+        <div class="review-row"><span>Clinic:</span><strong id="revClinic">—</strong></div>
+        <div class="review-row"><span>MMC Reg / Area:</span><strong id="revReg">—</strong></div>
+      </div>
+
+      <div class="decision-grid">
+        <button type="button" class="btn btn-wa" onclick="acceptRequest()">✓ Accept &amp; Send Link</button>
+        <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
+      </div>
+
+      <div class="link-out" id="quickLinkOut"></div>
+    </div>
+
+    <div id="manualAdminBox" style="display:none;">
+      <label for="admDev">Doctor's Device Request ID *</label>
+      <input type="text" id="admDev" placeholder="e.g., DEV-630209" />
+
+      <label for="admDoc">Doctor Name &amp; Qualifications *</label>
+      <input type="text" id="admDoc" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+
+      <label for="admClinic">Clinic / Hospital Name *</label>
+      <input type="text" id="admClinic" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+
+      <label for="admReg">MMC Reg. No. &amp; Area *</label>
+      <input type="text" id="admReg" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+
+      <div class="decision-grid">
+        <button type="button" class="btn btn-wa" onclick="acceptManual()">✓ Accept &amp; Send Link</button>
+        <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
+      </div>
+
+      <div class="link-out" id="generatedLinkBox"></div>
+    </div>
+
+    <div style="height:1px;background:#e2e8f0;margin:16px 0;"></div>
+    <a href="./index.html" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Portal</a>
+  </div>
+
 </div>
+
+<footer class="brand-footer">
+  Meditrue 360 • Specialist Clinical Workspace by Meditrue Pharmaceuticals
+</footer>
 
 <script>
+  const ADMIN_WHATSAPP = '918149083490';
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
-  const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR gestational diabetes OR maternal anemia)';
-  const DEFAULT_CT_QUERY = 'PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy';
-  const SAVED_CME_KEY = 'm360_saved_trials_v1';
-  const PAGE_SIZE = 15;
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const OBGYN_REGEX = /\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b/i;
-
-  const TOPICS = [
-    { label: 'PCOS & Myo-Inositol', pub: 'myo-inositol PCOS ovulation insulin', ct: 'myo-inositol PCOS' },
-    { label: 'Anemia & Lactoferrin', pub: 'lactoferrin iron deficiency anemia pregnancy', ct: 'lactoferrin anemia pregnancy' },
-    { label: 'Active Folate (5-MTHF)', pub: 'methylfolate OR 5-MTHF pregnancy folate', ct: 'methylfolate pregnancy' },
-    { label: 'DHA + Choline Brain', pub: 'DHA choline pregnancy neurodevelopment', ct: 'DHA choline pregnancy' },
-    { label: 'Recurrent Pregnancy Loss', pub: 'recurrent pregnancy loss progesterone folate', ct: 'recurrent pregnancy loss' },
-    { label: 'Gestational Diabetes', pub: 'gestational diabetes mellitus myo-inositol', ct: 'gestational diabetes inositol' },
-    { label: 'Preeclampsia / PIH', pub: 'preeclampsia prevention aspirin calcium pregnancy', ct: 'preeclampsia prevention' },
-    { label: 'Magnesium in Pregnancy', pub: 'magnesium supplementation pregnancy cramps preeclampsia', ct: 'magnesium pregnancy' },
-    { label: 'IVF Luteal Support', pub: 'IVF luteal phase support progesterone', ct: 'IVF luteal support' },
-    { label: 'Endometriosis', pub: 'endometriosis fertility dienogest', ct: 'endometriosis fertility' },
-    { label: 'Preterm Birth', pub: 'preterm birth vaginal progesterone cervical', ct: 'preterm birth progesterone' },
-    { label: 'Vaginal Microbiome', pub: 'lactobacillus vaginal microbiome pregnancy fertility', ct: 'vaginal microbiome pregnancy' }
-  ];
-
-  let filters = { obgyn: true, rct: false, india: false };
-  let activeTopicObj = null;
-  let activeView = 'ALL';
-  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, label: 'OB/GYN & IVF Evidence Feed' };
-  let allResults = [];
-  let seenUids = new Set();
-  let savedTrials = JSON.parse(localStorage.getItem(SAVED_CME_KEY) || '[]');
-  let pageCursors = {
-    epmcCursor: '*',
-    epmcHasMore: true,
-    oaPage: 1,
-    oaHasMore: true,
-    ongoingToken: '',
-    ongoingHasMore: true,
-    futureToken: '',
-    futureHasMore: true
-  };
-  let searchEpoch = 0;
-  let pendingStreams = 0;
-  const fullTextCache = new Map();
-
-  const esc = (s) => String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-  function detectExactIdentifier(raw) {
-    const t = raw.trim();
-    const doiMatch = t.match(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/[^\s]+)$/i);
-    if (doiMatch) return { type: 'doi', val: doiMatch[1] };
-    const pmidMatch = t.match(/^(?:pmid:\s*)?(\d{5,9})$/i);
-    if (pmidMatch) return { type: 'pmid', val: pmidMatch[1] };
-    const nctMatch = t.match(/^(NCT\d{6,10})$/i);
-    if (nctMatch) return { type: 'nct', val: nctMatch[1].toUpperCase() };
-    return null;
-  }
-
-  function getTomorrowIso() {
-    const d = new Date(Date.now() + 86400000);
-    return d.toISOString().slice(0, 10);
-  }
-
-  function isStrictlyFutureStart(startStr) {
-    if (!startStr || startStr === 'Not listed') return false;
-    const tomorrow = getTomorrowIso();
-    const norm = startStr.length === 4 ? `${startStr}-01-01` : (startStr.length === 7 ? `${startStr}-01` : startStr.slice(0, 10));
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(norm)) return false;
-    return norm >= tomorrow;
-  }
-
-  function fetchWithTimeout(url, ms) {
-    const c = new AbortController();
-    const timer = setTimeout(() => c.abort(), ms || 9000);
-    return fetch(url, { signal: c.signal }).finally(() => clearTimeout(timer));
-  }
-
-  function cleanAbstractText(raw) {
-    if (!raw) return '';
-    return String(raw)
-      .replace(/<\/(h[1-6]|p|div|li|br)>/gi, ' ')
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function reconstructOpenAlexAbstract(inv) {
-    if (!inv || typeof inv !== 'object') return '';
-    const words = [];
-    Object.keys(inv).forEach(word => {
-      (inv[word] || []).forEach(pos => { words[pos] = word; });
-    });
-    return words.filter(Boolean).join(' ');
-  }
-
-  function classifyEvidence(title, abs, sourceKey, phaseStr) {
-    const txt = `${title || ''} ${abs || ''}`;
-    if (/meta-analysis|systematic\s+review|cochrane/i.test(txt)) {
-      return { label: 'Level 1A • Meta-Analysis', cls: 'b-lvl1a', isLevel1: true };
-    }
-    if (/randomi[sz]ed|double-blind|placebo-controlled|\brct\b/i.test(txt)) {
-      return { label: 'Level 1B • RCT', cls: 'b-lvl1b', isLevel1: true };
-    }
-    if (sourceKey === 'ctgov') {
-      const p = (phaseStr && phaseStr !== 'NA') ? phaseStr : 'Interventional Trial';
-      return { label: p, cls: 'b-lvl1b', isLevel1: true };
-    }
-    if (/cohort|prospective|retrospective|case-control|observational/i.test(txt)) {
-      return { label: 'Level 2 • Cohort', cls: 'b-lvl2', isLevel1: false };
-    }
-    return { label: 'Clinical Study', cls: 'b-lvl2', isLevel1: false };
-  }
-
-  function extractAppraisal(item) {
-    const abs = item.fullAbstract || '';
-    let sampleText = item.enrollment || 'Not specified';
-    if (sampleText === 'Published Cohort' || sampleText === 'Published Study') {
-      const nMatch = abs.match(/\b(?:n\s*=\s*|total\s+of\s+|enrolled\s+|included\s+)(\d{2,6})\s*(?:pregnant\s+women|women|patients|participants|subjects|pregnancies|couples)?/i);
-      if (nMatch) sampleText = `n = ${nMatch[1]} participants`;
-    }
-
-    let conclusion = '';
-    const concMatch = abs.match(/\b(?:Conclusions?|Interpretation|Summary)\s*[:\-]\s*([^.]+(?:\.[^.]+){0,2}\.)/i);
-    if (concMatch) {
-      conclusion = concMatch[1].trim();
-    } else {
-      const sents = abs.split(/(?<=\.)\s+/).filter(Boolean);
-      if (sents.length > 1) conclusion = sents[sents.length - 1];
-    }
-
-    const statSents = abs.split(/(?<=\.)\s+/).filter(s =>
-      /(\bp\s*[<>=]\s*0\.\d+|95%\s*ci|odds\s+ratio|relative\s+risk|\bor\s*=|\brr\s*=|statistically\s+significant)/i.test(s)
-    ).slice(0, 2);
-
-    return {
-      sampleText,
-      conclusion: conclusion || 'Open full text below for detailed clinical endpoints.',
-      statSignals: statSents.length ? statSents.join(' ') : 'Detailed statistical endpoints appear in the full text / abstract below.'
-    };
-  }
-
-  function isObgynRelevant(item) {
-    if (!filters.obgyn || item.exactMatch) return true;
-    const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
-    return OBGYN_REGEX.test(hay);
-  }
-
-  function isSavedItem(item) {
-    return savedTrials.some(s => s.uid === item.uid);
-  }
-
-  function toggleSaveTrial(encodedUid) {
-    const uid = decodeURIComponent(encodedUid);
-    const idx = savedTrials.findIndex(s => s.uid === uid);
-    if (idx !== -1) {
-      savedTrials.splice(idx, 1);
-    } else {
-      const found = allResults.find(x => x.uid === uid);
-      if (found) savedTrials.unshift(found);
-    }
-    localStorage.setItem(SAVED_CME_KEY, JSON.stringify(savedTrials));
-    renderResults();
-  }
-
-  function renderChips() {
-    document.getElementById('topicChips').innerHTML = TOPICS.map((t, i) => `
-      <button type="button" class="topic-chip ${activeTopicObj && activeTopicObj.label === t.label ? 'selected' : ''}" onclick="selectTopic(${i})">${esc(t.label)}</button>
-    `).join('');
-  }
-
-  function toggleTopicsExpand() {
-    const wrap = document.getElementById('topicChips');
-    const btn = document.getElementById('expandTopicsBtn');
-    const expanded = wrap.classList.toggle('expanded');
-    btn.textContent = expanded ? 'Compact Strip ▴' : 'All 12 Briefings ▾';
-  }
-
-  function syncPillStates() {
-    const baseLabels = {
-      ALL: 'All',
-      epmc: 'PubMed / PMC',
-      ongoing: 'Ongoing',
-      future: 'Future',
-      openalex: 'OpenAlex',
-      saved: 'Saved CME'
-    };
-    document.querySelectorAll('.src-pill').forEach(el => {
-      const v = el.dataset.view;
-      el.classList.toggle('active', v === activeView);
-      el.textContent = baseLabels[v];
-    });
-  }
-
-  function quickStream(view) {
-    activeView = view;
-    syncPillStates();
-    if (view === 'saved') {
-      document.getElementById('statusText').textContent = 'Offline Saved CME Shelf';
-      renderResults();
-      return;
-    }
-    if (!allResults.length) {
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, 'OB/GYN & IVF Evidence Feed', false);
-      return;
-    }
-    renderResults();
-  }
-
-  function selectTopic(idx) {
-    const t = TOPICS[idx];
-    if (!t) return;
-    activeTopicObj = t;
-    if (activeView === 'saved') {
-      activeView = 'ALL';
-      syncPillStates();
-    }
-    document.getElementById('qInput').value = t.ct;
-    renderChips();
-    executeSearch(t.pub, t.ct, t.label, false);
-  }
-
-  function runManualSearch() {
-    const typed = document.getElementById('qInput').value.trim();
-    if (activeView === 'saved') {
-      activeView = 'ALL';
-      syncPillStates();
-    }
-    if (!typed) {
-      activeTopicObj = null;
-      renderChips();
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, 'OB/GYN & IVF Evidence Feed', false);
-      return;
-    }
-    activeTopicObj = null;
-    renderChips();
-    executeSearch(typed, typed, `"${typed}"`, false);
-  }
-
-  function toggleFilter(key) {
-    filters[key] = !filters[key];
-    document.getElementById('btnObgyn').classList.toggle('active', filters.obgyn);
-    document.getElementById('btnRct').classList.toggle('active', filters.rct);
-    document.getElementById('btnIndia').classList.toggle('active', filters.india);
-    if (key === 'obgyn' && allResults.length) {
-      renderResults();
-      return;
-    }
-    if (activeTopicObj) {
-      executeSearch(activeTopicObj.pub, activeTopicObj.ct, activeTopicObj.label, false);
-    } else {
-      const typed = document.getElementById('qInput').value.trim();
-      executeSearch(typed || DEFAULT_PUB_QUERY, typed || DEFAULT_CT_QUERY, typed ? `"${typed}"` : 'OB/GYN & IVF Evidence Feed', false);
-    }
-  }
-
-  function loadNextPage() {
-    if (pendingStreams > 0) return;
-    executeSearch(lastQueryState.pub, lastQueryState.ct, lastQueryState.label, true);
-  }
-
-  function applyModifiers(base, isOpenAlex) {
-    const exactId = detectExactIdentifier(base);
-    if (exactId) {
-      if (exactId.type === 'doi') return isOpenAlex ? `https://doi.org/${exactId.val}` : `DOI:"${exactId.val}"`;
-      if (exactId.type === 'pmid') return isOpenAlex ? exactId.val : `EXT_ID:${exactId.val}`;
-      if (exactId.type === 'nct') return exactId.val;
-    }
-    let q = base.trim();
-    if (filters.obgyn && !OBGYN_REGEX.test(q)) {
-      q = isOpenAlex
-        ? `${q} pregnancy obstetrics gynecology fertility`
-        : `(${q}) AND (pregnancy OR obstetrics OR gynecology OR fertility OR IVF OR PCOS OR maternal)`;
-    }
-    if (filters.rct) q += ' (randomized OR "meta-analysis" OR "systematic review")';
-    if (filters.india) q += ' India';
-    return q;
-  }
-
-  async function fetchEuropePMC(q, cursor, isExact) {
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
-    const res = await fetchWithTimeout(url, 8500);
-    if (!res.ok) throw new Error('EPMC failed');
-    const data = await res.json();
-    const list = (data.resultList && data.resultList.result) || [];
-    const items = list.map((item, i) => {
-      const jInfo = item.journalInfo || {};
-      const jObj = jInfo.journal || {};
-      const year = String(item.pubYear || jInfo.yearOfPublication || (item.firstPublicationDate || '').slice(0, 4) || '');
-      const journalName = jObj.medlineAbbreviation || jObj.title || item.journalTitle || 'PubMed Indexed';
-      const titleClean = cleanAbstractText(item.title) || 'Untitled Study';
-      const fullAbs = cleanAbstractText(item.abstractText) || 'Tap Read Full Study to load full indexed record.';
-      const ev = classifyEvidence(titleClean, fullAbs, 'epmc', '');
-      const pmcid = item.pmcid || '';
-      const regId = pmcid ? `${pmcid}${item.pmid ? ' • PMID: ' + item.pmid : ''}` : (item.pmid ? `PMID: ${item.pmid}` : `EPMC-${i}`);
-      return {
-        uid: `epmc-${item.pmid || pmcid || i}-${titleClean.slice(0, 18)}`,
-        exactMatch: Boolean(isExact),
-        source: pmcid ? 'PMC Full Text' : 'PubMed',
-        sourceKey: 'epmc',
-        statusGroup: 'published',
-        statusLabel: 'Published',
-        badgeClass: 'b-pmc',
-        hasFullText: Boolean(pmcid),
-        pmcid,
-        doi: item.doi || '',
-        evLabel: ev.label,
-        evClass: ev.cls,
-        isLevel1: ev.isLevel1,
-        regId,
-        title: titleClean,
-        authors: item.authorString || 'Authors not listed',
-        journal: year ? `${journalName} (${year})` : journalName,
-        year,
-        phase: ev.label,
-        enrollment: 'Published Cohort',
-        interventions: 'Detailed in full study text below',
-        outcomes: 'Primary clinical endpoints reported in study',
-        locations: item.affiliation || 'Global / Indexed',
-        shortAbstract: fullAbs.slice(0, 220) + (fullAbs.length > 220 ? '...' : ''),
-        fullAbstract: fullAbs,
-        url: pmcid ? `https://europepmc.org/article/PMC/${pmcid}` : (item.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${item.pmid}/` : 'https://europepmc.org/'),
-        isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs} ${item.affiliation || ''}`)
-      };
-    });
-    const nextCursor = data.nextCursorMark || '';
-    const hasMore = Boolean(nextCursor && nextCursor !== cursor && items.length >= PAGE_SIZE);
-    return { items, nextCursor, hasMore };
-  }
-
-  async function fetchOpenAlex(q, pageNum, exactId) {
-    let url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=primary_topic.field.id:27&per-page=${PAGE_SIZE}&page=${pageNum || 1}`;
-    if (exactId && exactId.type === 'doi') {
-      url = `https://api.openalex.org/works?filter=doi:${encodeURIComponent('https://doi.org/' + exactId.val)}&per-page=${PAGE_SIZE}`;
-    } else if (exactId && exactId.type === 'pmid') {
-      url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}`;
-    }
-    const res = await fetchWithTimeout(url, 8500);
-    if (!res.ok) throw new Error('OpenAlex failed');
-    const data = await res.json();
-    const currentYr = new Date().getFullYear();
-    const items = (data.results || [])
-      .filter(w => exactId || !w.publication_year || w.publication_year <= currentYr)
-      .map(w => {
-        const year = w.publication_year ? String(w.publication_year) : '';
-        const jName = (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || 'OpenAlex Medicine';
-        const titleClean = w.display_name || 'Untitled Work';
-        const concepts = (w.concepts || []).slice(0, 4).map(c => c.display_name).filter(Boolean).join(', ');
-        const reconstructed = reconstructOpenAlexAbstract(w.abstract_inverted_index);
-        const fullAbs = reconstructed || (concepts ? `Clinical Focus Areas: ${concepts}. Tap Read Full Study to fetch full abstract/text via DOI.` : 'Tap Read Full Study to fetch abstract and full text via DOI.');
-        const ev = classifyEvidence(titleClean, fullAbs, 'openalex', '');
-        const cleanDoi = w.doi ? w.doi.replace('https://doi.org/', '') : '';
-        const regId = cleanDoi ? `DOI: ${cleanDoi}` : 'OpenAlex Medicine';
-        const oaPdf = (w.open_access && w.open_access.oa_url) || '';
-        return {
-          uid: `oa-${w.id || titleClean.slice(0, 24)}`,
-          exactMatch: Boolean(exactId),
-          source: 'OpenAlex',
-          sourceKey: 'openalex',
-          statusGroup: 'published',
-          statusLabel: 'Published',
-          badgeClass: 'b-oa',
-          hasFullText: Boolean(oaPdf),
-          pmcid: '',
-          doi: cleanDoi,
-          evLabel: ev.label,
-          evClass: ev.cls,
-          isLevel1: ev.isLevel1,
-          regId,
-          title: titleClean,
-          authors: (w.authorships || []).slice(0, 4).map(a => a.author && a.author.display_name).filter(Boolean).join(', ') || 'Authors not listed',
-          journal: year ? `${jName} (${year})` : jName,
-          year,
-          phase: ev.label,
-          enrollment: `Citations: ${w.cited_by_count || 0}`,
-          interventions: 'See study text below',
-          outcomes: 'See study text below',
-          locations: 'Medical Literature Index',
-          shortAbstract: fullAbs.slice(0, 220) + (fullAbs.length > 220 ? '...' : ''),
-          fullAbstract: fullAbs,
-          url: oaPdf || w.doi || (w.primary_location && w.primary_location.landing_page_url) || w.id,
-          isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs}`)
-        };
-      });
-    const total = Number((data.meta && data.meta.count) || items.length);
-    return { items, hasMore: !exactId && items.length >= PAGE_SIZE && (pageNum * PAGE_SIZE) < total };
-  }
-
-  async function fetchClinicalTrialsByStatus(q, statusList, group, token, exactId) {
-    const tomorrowIso = getTomorrowIso();
-    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}`;
-    if (exactId && exactId.type === 'nct') {
-      url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}`;
-    } else if (group === 'future') {
-      url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
-    }
-    if (token) url += `&pageToken=${encodeURIComponent(token)}`;
-    const res = await fetchWithTimeout(url, 8500);
-    if (!res.ok) throw new Error('CT.gov failed');
-    const data = await res.json();
-    const mapped = (data.studies || []).map(s => {
-      const p = s.protocolSection || {};
-      const idMod = p.identificationModule || {};
-      const stMod = p.statusModule || {};
-      const descMod = p.descriptionModule || {};
-      const desMod = p.designModule || {};
-      const armsMod = p.armsInterventionsModule || {};
-      const outMod = p.outcomesModule || {};
-      const eligMod = p.eligibilityModule || {};
-      const locMod = p.contactsLocationsModule || {};
-      const sponMod = p.sponsorCollaboratorsModule || {};
-
-      const nct = idMod.nctId || '';
-      const rawStatus = stMod.overallStatus || 'REGISTERED';
-      const niceStatus = rawStatus.replace(/_/g, ' ');
-      const phases = (desMod.phases || []).join(', ') || (desMod.studyType || 'Interventional');
-      const enroll = desMod.enrollmentInfo ? `${desMod.enrollmentInfo.count || '?'} participants (${desMod.enrollmentInfo.type || 'Est.'})` : 'Not specified';
-      const startDt = (stMod.startDateStruct && stMod.startDateStruct.date) || 'Not listed';
-      const compDt = (stMod.primaryCompletionDateStruct && stMod.primaryCompletionDateStruct.date) || 'Not listed';
-      const year = startDt.slice(0, 4).match(/^\d{4}$/) ? startDt.slice(0, 4) : '';
-      const titleClean = idMod.briefTitle || idMod.officialTitle || nct;
-      const fullSummary = [descMod.briefSummary, descMod.detailedDescription].filter(Boolean).join('\n\n') || 'Registered clinical trial protocol.';
-      const ev = classifyEvidence(titleClean, fullSummary, 'ctgov', phases);
-
-      const armDetails = (armsMod.armGroups || []).map(a => `• ${a.label} (${a.type || 'Arm'}): ${a.description || ''}`).join('\n');
-      const intDetails = (armsMod.interventions || []).map(iv => `• ${iv.type || 'Intervention'}: ${iv.name}${iv.description ? ' — ' + iv.description : ''}`).join('\n');
-      const fullArmsText = [armDetails, intDetails].filter(Boolean).join('\n\n') || 'Protocol arms listed in summary';
-
-      const primaryOutcomes = (outMod.primaryOutcomes || []).map(o => `• ${o.measure}${o.timeFrame ? ' [' + o.timeFrame + ']' : ''}${o.description ? ': ' + o.description : ''}`).join('\n');
-      const secondaryOutcomes = (outMod.secondaryOutcomes || []).slice(0, 6).map(o => `• ${o.measure}${o.timeFrame ? ' [' + o.timeFrame + ']' : ''}`).join('\n');
-      const fullOutcomesText = [
-        primaryOutcomes ? `PRIMARY OUTCOMES:\n${primaryOutcomes}` : '',
-        secondaryOutcomes ? `SECONDARY OUTCOMES:\n${secondaryOutcomes}` : ''
-      ].filter(Boolean).join('\n\n') || 'See protocol description';
-
-      const eligText = eligMod.eligibilityCriteria || 'Not specified in registry summary.';
-
-      const locs = locMod.locations || [];
-      const indiaLocs = locs.filter(l => /^india$/i.test((l.country || '').trim()));
-      const locSummary = indiaLocs.length
-        ? `India Sites (${indiaLocs.length}): ` + indiaLocs.slice(0, 4).map(l => `${l.facility || 'Site'}, ${l.city || 'India'}`).join('; ')
-        : (locs.slice(0, 4).map(l => `${l.facility ? l.facility + ', ' : ''}${l.city || ''}${l.country ? ', ' + l.country : ''}`).filter(Boolean).join('; ') || 'Global / Multi-center');
-
-      return {
-        uid: `ct-${nct}`,
-        exactMatch: Boolean(exactId),
-        source: 'ClinicalTrials.gov',
-        sourceKey: 'ctgov',
-        statusGroup: group,
-        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : `Ongoing: ${niceStatus}`,
-        badgeClass: 'b-ct',
-        hasFullText: true,
-        pmcid: '',
-        doi: '',
-        evLabel: ev.label,
-        evClass: ev.cls,
-        isLevel1: ev.isLevel1,
-        regId: nct,
-        title: titleClean,
-        authors: (sponMod.leadSponsor && sponMod.leadSponsor.name) || 'Clinical Trial Sponsor',
-        journal: `${nct} • Start: ${startDt} • Est. End: ${compDt}`,
-        startDt,
-        year: year ? `Starts ${year}` : '',
-        phase: phases,
-        enrollment: enroll,
-        interventions: fullArmsText,
-        outcomes: fullOutcomesText,
-        eligibility: eligText,
-        locations: locSummary,
-        shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 220) + '...',
-        fullAbstract: fullSummary,
-        url: `https://clinicaltrials.gov/study/${nct}`,
-        isIndia: indiaLocs.length > 0
-      };
-    });
-
-    const items = (group === 'future' && !exactId)
-      ? mapped.filter(it => isStrictlyFutureStart(it.startDt)).sort((a, b) => a.startDt.localeCompare(b.startDt))
-      : mapped;
-
-    const nextToken = data.nextPageToken || '';
-    return { items, nextToken, hasMore: !exactId && Boolean(nextToken) };
-  }
-
-  async function loadPmcFullTextXml(pmcid) {
-    if (!pmcid) return null;
-    if (fullTextCache.has(pmcid)) return fullTextCache.get(pmcid);
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/${encodeURIComponent(pmcid)}/fullTextXML`;
-    const res = await fetchWithTimeout(url, 10000);
-    if (!res.ok) return null;
-    const xmlStr = await res.text();
-    const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
-    const body = doc.querySelector('body');
-    if (!body) return null;
-    const secs = Array.from(body.querySelectorAll(':scope > sec'));
-    const parsed = [];
-    if (secs.length) {
-      secs.forEach(sec => {
-        const titleEl = sec.querySelector(':scope > title');
-        const heading = titleEl ? cleanAbstractText(titleEl.textContent) : 'Section';
-        const paras = Array.from(sec.querySelectorAll('p'))
-          .map(p => cleanAbstractText(p.textContent))
-          .filter(t => t.length > 25);
-        if (paras.length) parsed.push({ heading, paras });
-      });
-    } else {
-      const paras = Array.from(body.querySelectorAll('p'))
-        .map(p => cleanAbstractText(p.textContent))
-        .filter(t => t.length > 25);
-      if (paras.length) parsed.push({ heading: 'Full Article Text', paras });
-    }
-    if (parsed.length) {
-      fullTextCache.set(pmcid, parsed);
-      return parsed;
-    }
-    return null;
-  }
-
-  async function enrichFromDoi(doi) {
-    if (!doi) return null;
-    if (fullTextCache.has('doi:' + doi)) return fullTextCache.get('doi:' + doi);
+  (function setupPWA() {
     try {
-      const epmcRes = await fetchWithTimeout(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%22${encodeURIComponent(doi)}%22&format=json&resultType=core`, 7000);
-      if (epmcRes.ok) {
-        const d = await epmcRes.json();
-        const hit = d.resultList && d.resultList.result && d.resultList.result[0];
-        if (hit) {
-          const abs = cleanAbstractText(hit.abstractText);
-          const pmcid = hit.pmcid || '';
-          const sections = pmcid ? await loadPmcFullTextXml(pmcid) : null;
-          const out = { abstract: abs, pmcid, sections };
-          fullTextCache.set('doi:' + doi, out);
-          return out;
-        }
-      }
-      const crRes = await fetchWithTimeout(`https://api.crossref.org/works/${encodeURIComponent(doi)}`, 7000);
-      if (crRes.ok) {
-        const crData = await crRes.json();
-        const rawAbs = crData.message && crData.message.abstract;
-        if (rawAbs) {
-          const out = { abstract: cleanAbstractText(rawAbs), pmcid: '', sections: null };
-          fullTextCache.set('doi:' + doi, out);
-          return out;
-        }
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  function appendUniqueItems(newItems) {
-    if (!newItems || !newItems.length) return;
-    newItems.forEach(it => {
-      if (!seenUids.has(it.uid)) {
-        seenUids.add(it.uid);
-        allResults.push(it);
-      }
-    });
-    renderResults();
-  }
-
-  function finishStream(epoch, label) {
-    if (epoch !== searchEpoch) return;
-    pendingStreams = Math.max(0, pendingStreams - 1);
-    const btn = document.getElementById('loadMoreBtn');
-    if (pendingStreams === 0) {
-      document.getElementById('statusText').textContent = `Live: ${label}`;
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Load More Studies & Trials';
-      }
-      renderResults();
-    }
-  }
-
-  function executeSearch(pubBase, ctBase, label, isLoadMore) {
-    const epoch = ++searchEpoch;
-    lastQueryState = { pub: pubBase, ct: ctBase, label };
-
-    const exactId = detectExactIdentifier(pubBase);
-    const pubQ = applyModifiers(pubBase, false);
-    const oaQ = applyModifiers(pubBase, true);
-    const ctQ = applyModifiers(ctBase, false);
-
-    const statusEl = document.getElementById('statusText');
-    const listEl = document.getElementById('resultsList');
-    const pagerBox = document.getElementById('pagerBox');
-    const moreBtn = document.getElementById('loadMoreBtn');
-
-    if (!isLoadMore) {
-      allResults = [];
-      seenUids = new Set();
-      pageCursors = {
-        epmcCursor: '*',
-        epmcHasMore: true,
-        oaPage: 1,
-        oaHasMore: true,
-        ongoingToken: '',
-        ongoingHasMore: true,
-        futureToken: '',
-        futureHasMore: true
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#062850"/><ellipse cx="96" cy="96" rx="68" ry="34" transform="rotate(-12 96 96)" stroke="#38bdf8" stroke-width="6" fill="none"/><text x="96" y="114" font-family="sans-serif" font-size="60" font-weight="bold" fill="#ffffff" text-anchor="middle">360</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifest = {
+        name: 'Meditrue 360 — Specialist Suite',
+        short_name: 'Meditrue 360',
+        start_url: SUITE_URL,
+        display: 'standalone',
+        background_color: '#eef4fa',
+        theme_color: '#062850',
+        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
       };
-      pagerBox.style.display = 'none';
-      statusEl.textContent = `Fetching ${label}...`;
-      listEl.innerHTML = `<div class="empty-state">Loading OB/GYN full-text studies, ongoing trials &amp; upcoming protocols...</div>`;
-    } else {
-      moreBtn.disabled = true;
-      moreBtn.textContent = 'Loading More...';
-      statusEl.textContent = `Loading more ${label}...`;
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+  })();
+
+  const LICENSE_KEY = 'm360_license_v1';
+  const DEV_STORAGE_KEY = 'm360_dev_id';
+  const SALT = 'MEDITRUE360_2026_LOCK';
+
+  function getDeviceId() {
+    let id = localStorage.getItem(DEV_STORAGE_KEY);
+    if (!id || !/^DEV-\d{6}$/.test(id)) {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      id = 'DEV-' + rand;
+      localStorage.setItem(DEV_STORAGE_KEY, id);
     }
+    return id;
+  }
 
-    const runEpmc = (!exactId || exactId.type === 'doi' || exactId.type === 'pmid') && (!isLoadMore || activeView === 'ALL' || activeView === 'epmc') && pageCursors.epmcHasMore;
-    const runOa = (!exactId || exactId.type === 'doi' || exactId.type === 'pmid') && (!isLoadMore || activeView === 'ALL' || activeView === 'openalex') && pageCursors.oaHasMore;
-    const runOngoing = (!exactId || exactId.type === 'nct') && (!isLoadMore || activeView === 'ALL' || activeView === 'ongoing') && pageCursors.ongoingHasMore;
-    const runFuture = (!exactId) && (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
+  function computeSig(str) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 = ((h2 << 5) + h2) ^ c;
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase().slice(0, 12);
+  }
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runOa ? 1 : 0);
-    if (pendingStreams === 0) {
-      moreBtn.disabled = false;
-      moreBtn.textContent = 'Load More Studies & Trials';
-      renderResults();
+  function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function fromB64(b64) { return decodeURIComponent(escape(atob(b64))); }
+
+  function buildToken(devId, docName, clinicName, regArea) {
+    const cleanDev = devId.trim().toUpperCase();
+    const payload = { d: cleanDev, n: docName.trim(), c: clinicName.trim(), r: regArea.trim() };
+    const sig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r}|${SALT}`);
+    return `M360-${toB64(JSON.stringify(payload))}-${sig}`;
+  }
+
+  function parseAndVerifyToken(tokenStr, expectedDevId) {
+    try {
+      const trimmed = tokenStr.trim();
+      if (!trimmed.startsWith('M360-')) return null;
+      const lastDash = trimmed.lastIndexOf('-');
+      if (lastDash <= 5) return null;
+      const b64Part = trimmed.slice(5, lastDash);
+      const sigPart = trimmed.slice(lastDash + 1).toUpperCase();
+      const payload = JSON.parse(fromB64(b64Part));
+      if (!payload || !payload.d || !payload.n || !payload.c) return null;
+      if (payload.d.toUpperCase() !== expectedDevId.toUpperCase()) return null;
+      const expectedSig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r || ''}|${SALT}`);
+      if (sigPart !== expectedSig) return null;
+      return payload;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const devId = getDeviceId();
+  const params = new URLSearchParams(window.location.search);
+  let reqData = null;
+
+  const unlockParam = params.get('unlock');
+  if (unlockParam) {
+    const verified = parseAndVerifyToken(unlockParam, devId);
+    if (verified) {
+      localStorage.setItem(LICENSE_KEY, JSON.stringify(verified));
+      window.location.replace(SUITE_URL);
+    } else {
+      document.getElementById('devIdDisplay').textContent = devId;
+      document.getElementById('gateView').style.display = 'block';
+      document.getElementById('errMsg').style.display = 'block';
+    }
+  } else if (params.get('admin') === '1') {
+    document.getElementById('adminView').style.display = 'block';
+    const pDev = params.get('d');
+    const pDoc = params.get('n');
+    const pClinic = params.get('c');
+    const pReg = params.get('r') || '';
+
+    if (pDev && pDoc && pClinic) {
+      reqData = { d: pDev, n: pDoc, c: pClinic, r: pReg };
+      document.getElementById('revDev').textContent = pDev;
+      document.getElementById('revDoc').textContent = pDoc;
+      document.getElementById('revClinic').textContent = pClinic;
+      document.getElementById('revReg').textContent = pReg || '—';
+      document.getElementById('quickReviewBox').style.display = 'block';
+    } else {
+      document.getElementById('admDev').value = devId;
+      document.getElementById('manualAdminBox').style.display = 'block';
+    }
+  } else {
+    const savedLic = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
+    if (savedLic && savedLic.d === devId && savedLic.n && savedLic.c) {
+      showUnlockedSuite(savedLic);
+    } else {
+      document.getElementById('devIdDisplay').textContent = devId;
+      document.getElementById('gateView').style.display = 'block';
+    }
+  }
+
+  function showUnlockedSuite(lic) {
+    document.getElementById('gateView').style.display = 'none';
+    document.getElementById('suiteView').style.display = 'block';
+    document.getElementById('hdrClinic').textContent = lic.c;
+    document.getElementById('hdrDoctor').textContent = `${lic.n}${lic.r ? ' • ' + lic.r : ''}`;
+  }
+
+  function requestSingleApproval() {
+    const doc = document.getElementById('docName').value.trim();
+    const clinic = document.getElementById('clinicName').value.trim();
+    const reg = document.getElementById('regArea').value.trim();
+    if (!doc || !clinic || !reg) {
+      alert('Please fill in Doctor Name, Clinic Name, and MMC Reg. No. & Area first.');
       return;
     }
-
-    if (runEpmc) {
-      fetchEuropePMC(pubQ, pageCursors.epmcCursor, Boolean(exactId))
-        .then(res => {
-          if (epoch !== searchEpoch) return;
-          pageCursors.epmcCursor = res.nextCursor;
-          pageCursors.epmcHasMore = res.hasMore;
-          appendUniqueItems(res.items);
-        })
-        .catch(() => { pageCursors.epmcHasMore = false; })
-        .finally(() => finishStream(epoch, label));
-    }
-
-    if (runOngoing) {
-      fetchClinicalTrialsByStatus(ctQ, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', pageCursors.ongoingToken, exactId)
-        .then(res => {
-          if (epoch !== searchEpoch) return;
-          pageCursors.ongoingToken = res.nextToken;
-          pageCursors.ongoingHasMore = res.hasMore;
-          appendUniqueItems(res.items);
-        })
-        .catch(() => { pageCursors.ongoingHasMore = false; })
-        .finally(() => finishStream(epoch, label));
-    }
-
-    if (runFuture) {
-      fetchClinicalTrialsByStatus(ctQ, 'NOT_YET_RECRUITING', 'future', pageCursors.futureToken, null)
-        .then(res => {
-          if (epoch !== searchEpoch) return;
-          pageCursors.futureToken = res.nextToken;
-          pageCursors.futureHasMore = res.hasMore;
-          appendUniqueItems(res.items);
-        })
-        .catch(() => { pageCursors.futureHasMore = false; })
-        .finally(() => finishStream(epoch, label));
-    }
-
-    if (runOa) {
-      fetchOpenAlex(oaQ, pageCursors.oaPage, exactId)
-        .then(res => {
-          if (epoch !== searchEpoch) return;
-          pageCursors.oaPage += 1;
-          pageCursors.oaHasMore = res.hasMore;
-          appendUniqueItems(res.items);
-        })
-        .catch(() => { pageCursors.oaHasMore = false; })
-        .finally(() => finishStream(epoch, label));
-    }
-  }
-
-  function renderResults() {
-    const listEl = document.getElementById('resultsList');
-    const streamLabelEl = document.getElementById('streamLabelText');
-    const pagerBox = document.getElementById('pagerBox');
-    const moreBtn = document.getElementById('loadMoreBtn');
-
-    let visible = activeView === 'saved' ? [...savedTrials] : allResults.filter(isObgynRelevant);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
-
-    const viewNames = {
-      ALL: 'All Evidence',
-      epmc: 'PubMed / PMC',
-      ongoing: 'Ongoing Trials',
-      future: 'Upcoming Trials',
-      openalex: 'OpenAlex',
-      saved: 'Saved CME'
-    };
-    streamLabelEl.textContent = viewNames[activeView] || '';
-
-    if (activeView === 'ongoing') {
-      visible = visible.filter(x => x.statusGroup === 'ongoing');
-      hasMoreInStream = pageCursors.ongoingHasMore;
-    } else if (activeView === 'future') {
-      visible = visible.filter(x => x.statusGroup === 'future');
-      hasMoreInStream = pageCursors.futureHasMore;
-    } else if (activeView === 'epmc') {
-      visible = visible.filter(x => x.sourceKey === 'epmc');
-      hasMoreInStream = pageCursors.epmcHasMore;
-    } else if (activeView === 'openalex') {
-      visible = visible.filter(x => x.sourceKey === 'openalex');
-      hasMoreInStream = pageCursors.oaHasMore;
-    }
-
-    if (activeView !== 'saved' && visible.length > 0 && hasMoreInStream) {
-      pagerBox.style.display = 'block';
-      moreBtn.style.display = 'block';
-    } else {
-      pagerBox.style.display = 'none';
-    }
-
-    if (!visible.length) {
-      if (pendingStreams > 0 && activeView !== 'saved') return;
-      listEl.innerHTML = activeView === 'saved'
-        ? `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`
-        : `<div class="empty-state">No records found in this stream for the active filter. Tap <strong>All</strong> above or broaden your search.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = visible.map(it => {
-      const statusBadgeClass = it.statusGroup === 'ongoing' ? 'b-ongoing' : (it.statusGroup === 'future' ? 'b-future' : 'b-pmc');
-      const saved = isSavedItem(it);
-      const encUid = encodeURIComponent(it.uid);
-      return `
-        <div class="trial-card">
-          <div class="badges">
-            ${it.year ? `<span class="badge b-yr">${esc(it.year)}</span>` : ''}
-            <span class="badge ${it.evClass || 'b-lvl2'}">${esc(it.evLabel || 'Clinical Study')}</span>
-            <span class="badge ${it.badgeClass}">${esc(it.source)}</span>
-            ${it.hasFullText ? `<span class="badge b-full">Full Text Available</span>` : ''}
-            <span class="badge ${statusBadgeClass}">${esc(it.statusLabel)}</span>
-            ${it.isIndia ? `<span class="badge b-ind">India Cohort</span>` : ''}
-          </div>
-          <div class="trial-title">${esc(it.title)}</div>
-          <div class="trial-meta">${esc(it.journal)} • ${esc(it.authors)}</div>
-          <div class="trial-abs">${esc(it.shortAbstract)}</div>
-          <div class="card-actions">
-            <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${encUid}')">Read Full Study</button>
-            <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" onclick="toggleSaveTrial('${encUid}')">${saved ? '★ Saved' : '☆ Save'}</button>
-            <button type="button" class="cbtn" onclick="copyCitationByUid('${encUid}')">Cite</button>
-            <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${encUid}')">CME Card</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function findItemByUid(uid) {
-    return allResults.find(x => x.uid === uid) || savedTrials.find(x => x.uid === uid);
-  }
-
-  function buildCmePearlText(it) {
-    const ap = extractAppraisal(it);
-    return [
-      `*CLINICAL EVIDENCE BRIEF • OB/GYN & IVF*`,
-      `*Grade:* ${it.evLabel} | ${it.statusLabel}${it.year ? ' (' + it.year + ')' : ''}`,
+    const adminReviewLink = `${SUITE_URL}?admin=1&d=${encodeURIComponent(devId)}&n=${encodeURIComponent(doc)}&c=${encodeURIComponent(clinic)}&r=${encodeURIComponent(reg)}`;
+    const msg = [
+      `*Meditrue 360 Suite — Approval Request*`,
       ``,
-      `*${it.title}*`,
-      `_${it.journal} (${it.regId})_`,
-      `• *Cohort / Sample:* ${ap.sampleText}`,
-      `• *Statistical Signal:* ${ap.statSignals}`,
-      `• *Clinical Takeaway:* ${ap.conclusion}`,
+      `*Device ID:* ${devId}`,
+      `*Doctor:* ${doc}`,
+      `*Clinic:* ${clinic}`,
+      `*MMC Reg & Area:* ${reg}`,
       ``,
-      `*Vancouver Cite:* ${it.authors}. ${it.title}. ${it.journal}. ${it.regId}.`,
-      `*Source:* ${it.url}`,
-      ``,
-      `_Appraised via Meditrue 360 Scientific Desk • Request Clinician Access: ${SUITE_URL}_`
+      `*1-Tap Accept / Reject Link (Admin Only):*`,
+      adminReviewLink
     ].join('\n');
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  function renderFullSectionsHtml(sections) {
-    if (!sections || !sections.length) return '';
-    return `
-      <div class="reader-banner">✓ Complete Open-Access Full-Text Article Loaded In-App</div>
-      ${sections.map(sec => `
-        <div class="full-paper-sec">
-          <h4>${esc(sec.heading)}</h4>
-          ${sec.paras.map(p => `<p>${esc(p)}</p>`).join('')}
-        </div>
-      `).join('')}
-    `;
+  function dispatchUnlockLink(data, boxId) {
+    const token = buildToken(data.d, data.n, data.c, data.r);
+    const oneClickLink = `${SUITE_URL}?unlock=${encodeURIComponent(token)}`;
+    const box = document.getElementById(boxId);
+    box.innerHTML = `<strong>✓ 1-Click Unlock Link Ready:</strong><br><a href="${oneClickLink}" style="color:#062850;font-weight:700;">${oneClickLink}</a>`;
+    box.style.display = 'block';
+
+    const msg = [
+      `*Meditrue 360 — Portal Approved*`,
+      `Dear *${data.n}* (${data.c}),`,
+      ``,
+      `Tap this single link once to unlock both Scientific Appraisal Desk & Clinical Workstation:`,
+      oneClickLink
+    ].join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  async function openTrialModalByUid(encodedUid) {
-    const uid = decodeURIComponent(encodedUid);
-    const it = findItemByUid(uid);
-    if (!it) return;
-    const ap = extractAppraisal(it);
-    document.getElementById('modalSourceTitle').textContent = `${it.evLabel || 'Full Study'} • ${it.regId}`;
+  function acceptRequest() {
+    if (!reqData) return;
+    dispatchUnlockLink(reqData, 'quickLinkOut');
+  }
 
-    const isCt = it.sourceKey === 'ctgov';
-    const needsAsyncFullText = Boolean(it.pmcid || (it.sourceKey === 'openalex' && it.doi));
-
-    document.getElementById('trialModalBody').innerHTML = `
-      <div class="badges">
-        ${it.year ? `<span class="badge b-yr">${esc(it.year)}</span>` : ''}
-        <span class="badge ${it.evClass || 'b-lvl2'}">${esc(it.evLabel || 'Clinical Study')}</span>
-        <span class="badge ${it.badgeClass}">${esc(it.source)}</span>
-        <span class="badge ${it.statusGroup === 'ongoing' ? 'b-ongoing' : (it.statusGroup === 'future' ? 'b-future' : 'b-pmc')}">${esc(it.statusLabel)}</span>
-        ${it.isIndia ? `<span class="badge b-ind">India Cohort</span>` : ''}
-      </div>
-      <h2 style="font-size:16.5px;line-height:1.35;margin-bottom:6px;color:#0f172a;">${esc(it.title)}</h2>
-      <div style="font-size:12px;color:#475569;margin-bottom:8px;">${esc(it.journal)} • ${esc(it.authors)}</div>
-
-      <div class="appraisal-box">
-        <strong>Clinical Takeaway / Bottom-Line Conclusion</strong>
-        <span id="modalConclusionText">${esc(ap.conclusion)}</span>
-      </div>
-
-      <div class="dossier-grid">
-        <div><strong>Evidence Level / Phase:</strong><br>${esc(it.phase)}</div>
-        <div><strong>Population / Sample:</strong><br>${esc(ap.sampleText)}</div>
-        <div><strong>Sites / Region:</strong><br>${esc(it.locations)}</div>
-        <div><strong>Registry / Identifier:</strong><br>${esc(it.regId)}</div>
-      </div>
-
-      <div class="dossier-sec">
-        <strong>${isCt ? 'Detailed Protocol Description' : 'Structured Abstract'}</strong>
-        <div class="dossier-text" id="modalAbstractText">${esc(it.fullAbstract)}</div>
-      </div>
-
-      ${isCt ? `
-        <div class="dossier-sec">
-          <strong>Study Arms &amp; Exact Interventions</strong>
-          <div class="dossier-text">${esc(it.interventions)}</div>
-        </div>
-        <div class="dossier-sec">
-          <strong>Primary &amp; Secondary Endpoints</strong>
-          <div class="dossier-text">${esc(it.outcomes)}</div>
-        </div>
-        <div class="dossier-sec">
-          <strong>Eligibility Criteria (Inclusion &amp; Exclusion)</strong>
-          <div class="dossier-text">${esc(it.eligibility || 'See registry link')}</div>
-        </div>
-      ` : `
-        <div class="dossier-sec">
-          <strong>Statistical Signals</strong>
-          <div class="dossier-text">${esc(ap.statSignals)}</div>
-        </div>
-      `}
-
-      <div id="inAppFullPaperContainer">
-        ${needsAsyncFullText ? `<div class="reader-banner">⏳ Fetching complete full-text paper sections inside Meditrue 360...</div>` : ''}
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;">
-        <button type="button" class="cbtn cbtn-read" onclick="copyCmePearlByUid('${encodedUid}')">Copy CME Pearl</button>
-        <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${encodedUid}')">Share CME Card</button>
-        <a class="cbtn" href="${esc(it.url)}" target="_blank" rel="noopener">Publisher / PDF ↗</a>
-      </div>
-    `;
-    document.getElementById('trialModal').classList.add('open');
-
-    if (it.pmcid) {
-      const secs = await loadPmcFullTextXml(it.pmcid);
-      const box = document.getElementById('inAppFullPaperContainer');
-      if (box) {
-        box.innerHTML = secs
-          ? renderFullSectionsHtml(secs)
-          : `<div class="reader-banner" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;">Full XML text is restricted by publisher; complete abstract is shown above or tap Publisher / PDF ↗.</div>`;
-      }
-    } else if (it.sourceKey === 'openalex' && it.doi) {
-      const enriched = await enrichFromDoi(it.doi);
-      const box = document.getElementById('inAppFullPaperContainer');
-      const absEl = document.getElementById('modalAbstractText');
-      if (enriched && enriched.abstract && absEl) {
-        it.fullAbstract = enriched.abstract;
-        absEl.textContent = enriched.abstract;
-        const newAp = extractAppraisal(it);
-        const concEl = document.getElementById('modalConclusionText');
-        if (concEl) concEl.textContent = newAp.conclusion;
-      }
-      if (box) {
-        if (enriched && enriched.sections) {
-          box.innerHTML = renderFullSectionsHtml(enriched.sections);
-        } else {
-          box.innerHTML = `<div class="reader-banner" style="background:#f8fafc;border-color:#cbd5e1;color:#334155;">Publisher copyright restricts full-body XML embedding for this journal. Complete abstract is loaded above; tap Publisher / PDF ↗ for institutional access.</div>`;
-        }
-      }
+  function acceptManual() {
+    const d = document.getElementById('admDev').value.trim();
+    const n = document.getElementById('admDoc').value.trim();
+    const c = document.getElementById('admClinic').value.trim();
+    const r = document.getElementById('admReg').value.trim();
+    if (!d || !n || !c) {
+      alert('Please enter Device ID, Doctor Name, and Clinic Name.');
+      return;
     }
+    reqData = { d, n, c, r };
+    dispatchUnlockLink(reqData, 'generatedLinkBox');
   }
 
-  function closeTrialModal() {
-    document.getElementById('trialModal').classList.remove('open');
+  function rejectRequest() {
+    if (!confirm('Reject this access request?')) return;
+    const docName = reqData?.n || 'Doctor';
+    const msg = `Hello ${docName}, your Meditrue 360 access request could not be approved at this time.`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
-
-  function copyCitationByUid(encodedUid) {
-    const it = findItemByUid(decodeURIComponent(encodedUid));
-    if (!it) return;
-    const cite = `${it.authors}. ${it.title}. ${it.journal}. ${it.regId}. Available from: ${it.url}`;
-    navigator.clipboard.writeText(cite).then(() => alert('Vancouver citation copied.')).catch(() => alert(cite));
-  }
-
-  function copyCmePearlByUid(encodedUid) {
-    const it = findItemByUid(decodeURIComponent(encodedUid));
-    if (!it) return;
-    const pearl = buildCmePearlText(it);
-    navigator.clipboard.writeText(pearl).then(() => alert('Formatted CME Journal Club pearl copied.')).catch(() => alert(pearl));
-  }
-
-  function shareCmeCardByUid(encodedUid) {
-    const it = findItemByUid(decodeURIComponent(encodedUid));
-    if (!it) return;
-    const msg = buildCmePearlText(it);
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-  }
-
-  renderChips();
-  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, 'OB/GYN & IVF Evidence Feed', false);
 </script>
 </body>
 </html>
