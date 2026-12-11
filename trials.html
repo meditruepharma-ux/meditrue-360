@@ -361,7 +361,7 @@
 <div class="container">
   <div class="search-panel">
     <div class="search-row">
-      <input type="search" id="qInput" class="search-input" placeholder="Search OB/GYN molecule, condition, or NCT ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
+      <input type="search" id="qInput" class="search-input" placeholder="Search OB/GYN molecule, condition, DOI, PMID, or NCT ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
     </div>
 
@@ -403,7 +403,7 @@
 </div>
 
 <script>
-  const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
+  const SUITE_URL = '[https://meditruepharma-ux.github.io/meditrue-360/](https://meditruepharma-ux.github.io/meditrue-360/)';
   const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR gestational diabetes OR maternal anemia)';
   const DEFAULT_CT_QUERY = 'PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
@@ -447,7 +447,18 @@
   let pendingStreams = 0;
   const fullTextCache = new Map();
 
-  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // Apostrophe-safe HTML & attribute escaper
+  const esc = (s) => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  function isExactIdentifier(raw) {
+    const q = raw.trim();
+    return /^(10\.\d{4,9}\/[-._;()/:A-Z0-9]+|https?:\/\/doi\.org\/.+|(?:PMID\s*:\s*)?\d{6,9}|PMC\d+|NCT\d+)$/i.test(q);
+  }
 
   function getTomorrowIso() {
     const d = new Date(Date.now() + 86400000);
@@ -534,6 +545,7 @@
 
   function isObgynRelevant(item) {
     if (!filters.obgyn) return true;
+    if (item.exactMatch) return true;
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
     return OBGYN_REGEX.test(hay);
   }
@@ -652,7 +664,23 @@
 
   function applyModifiers(base, isOpenAlex) {
     let q = base.trim();
-    if (filters.obgyn && !OBGYN_REGEX.test(q) && !/^NCT\d+/i.test(q)) {
+    // Bypass keyword appending when user searches an exact DOI, PMID, PMCID, or NCT ID
+    if (isExactIdentifier(q)) {
+      const cleanDoi = q.replace(/^https?:\/\/doi\.org\//i, '');
+      if (/^10\.\d{4,9}\//i.test(cleanDoi)) {
+        return isOpenAlex ? cleanDoi : `DOI:"${cleanDoi}"`;
+      }
+      const pmidMatch = q.match(/^(?:PMID\s*:\s*)?(\d{6,9})$/i);
+      if (pmidMatch) {
+        return isOpenAlex ? pmidMatch[1] : `EXT_ID:${pmidMatch[1]}`;
+      }
+      if (/^PMC\d+$/i.test(q)) {
+        return isOpenAlex ? q.toUpperCase() : `PMCID:${q.toUpperCase()}`;
+      }
+      return q;
+    }
+
+    if (filters.obgyn && !OBGYN_REGEX.test(q)) {
       q = isOpenAlex
         ? `${q} pregnancy obstetrics gynecology fertility`
         : `(${q}) AND (pregnancy OR obstetrics OR gynecology OR fertility OR IVF OR PCOS OR maternal)`;
@@ -662,8 +690,8 @@
     return q;
   }
 
-  async function fetchEuropePMC(q, cursor) {
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
+  async function fetchEuropePMC(q, cursor, isExact) {
+    const url = `[https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=$](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=$){encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
     const res = await fetchWithTimeout(url, 8500);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
@@ -679,13 +707,14 @@
       const pmcid = item.pmcid || '';
       const regId = pmcid ? `${pmcid}${item.pmid ? ' • PMID: ' + item.pmid : ''}` : (item.pmid ? `PMID: ${item.pmid}` : `EPMC-${i}`);
       return {
-        uid: `epmc-${item.pmid || pmcid || i}-${titleClean.slice(0, 18)}`,
+        uid: `epmc-${item.pmid || pmcid || i}-${titleClean.slice(0, 18).replace(/[^a-zA-Z0-9]/g, '')}`,
         source: pmcid ? 'PMC Full Text' : 'PubMed',
         sourceKey: 'epmc',
         statusGroup: 'published',
         statusLabel: 'Published',
         badgeClass: 'b-pmc',
         hasFullText: Boolean(pmcid),
+        exactMatch: Boolean(isExact),
         pmcid,
         doi: item.doi || '',
         evLabel: ev.label,
@@ -703,7 +732,7 @@
         locations: item.affiliation || 'Global / Indexed',
         shortAbstract: fullAbs.slice(0, 220) + (fullAbs.length > 220 ? '...' : ''),
         fullAbstract: fullAbs,
-        url: pmcid ? `https://europepmc.org/article/PMC/${pmcid}` : (item.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${item.pmid}/` : 'https://europepmc.org/'),
+        url: pmcid ? `[https://europepmc.org/article/PMC/$](https://europepmc.org/article/PMC/$){pmcid}` : (item.pmid ? `[https://pubmed.ncbi.nlm.nih.gov/$](https://pubmed.ncbi.nlm.nih.gov/$){item.pmid}/` : '[https://europepmc.org/](https://europepmc.org/)'),
         isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs} ${item.affiliation || ''}`)
       };
     });
@@ -712,15 +741,18 @@
     return { items, nextCursor, hasMore };
   }
 
-  async function fetchOpenAlex(q, pageNum) {
-    const url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=primary_topic.field.id:27&per-page=${PAGE_SIZE}&page=${pageNum || 1}`;
+  async function fetchOpenAlex(q, pageNum, isExact) {
+    const cleanDoi = q.replace(/^https?:\/\/doi\.org\//i, '');
+    const url = /^10\.\d{4,9}\//i.test(cleanDoi)
+      ? `[https://api.openalex.org/works?filter=doi:$](https://api.openalex.org/works?filter=doi:$){encodeURIComponent(cleanDoi)}&per-page=${PAGE_SIZE}`
+      : `[https://api.openalex.org/works?search=$](https://api.openalex.org/works?search=$){encodeURIComponent(q)}&filter=primary_topic.field.id:27&per-page=${PAGE_SIZE}&page=${pageNum || 1}`;
     const res = await fetchWithTimeout(url, 8500);
     if (!res.ok) throw new Error('OpenAlex failed');
     const data = await res.json();
     const currentYr = new Date().getFullYear();
     const items = (data.results || [])
       .filter(w => !w.publication_year || w.publication_year <= currentYr)
-      .map(w => {
+      .map((w, idx) => {
         const year = w.publication_year ? String(w.publication_year) : '';
         const jName = (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || 'OpenAlex Medicine';
         const titleClean = w.display_name || 'Untitled Work';
@@ -728,19 +760,21 @@
         const reconstructed = reconstructOpenAlexAbstract(w.abstract_inverted_index);
         const fullAbs = reconstructed || (concepts ? `Clinical Focus Areas: ${concepts}. Tap Read Full Study to fetch full abstract/text via DOI.` : 'Tap Read Full Study to fetch abstract and full text via DOI.');
         const ev = classifyEvidence(titleClean, fullAbs, 'openalex', '');
-        const cleanDoi = w.doi ? w.doi.replace('https://doi.org/', '') : '';
-        const regId = cleanDoi ? `DOI: ${cleanDoi}` : 'OpenAlex Medicine';
+        const itemDoi = w.doi ? w.doi.replace('[https://doi.org/](https://doi.org/)', '') : '';
+        const regId = itemDoi ? `DOI: ${itemDoi}` : 'OpenAlex Medicine';
         const oaPdf = (w.open_access && w.open_access.oa_url) || '';
+        const safeId = String(w.id || idx).replace(/[^a-zA-Z0-9]/g, '').slice(-14);
         return {
-          uid: `oa-${w.id || titleClean.slice(0, 24)}`,
+          uid: `oa-${safeId}`,
           source: 'OpenAlex',
           sourceKey: 'openalex',
           statusGroup: 'published',
           statusLabel: 'Published',
           badgeClass: 'b-oa',
           hasFullText: Boolean(oaPdf),
+          exactMatch: Boolean(isExact),
           pmcid: '',
-          doi: cleanDoi,
+          doi: itemDoi,
           evLabel: ev.label,
           evClass: ev.cls,
           isLevel1: ev.isLevel1,
@@ -764,9 +798,9 @@
     return { items, hasMore: items.length >= PAGE_SIZE && (pageNum * PAGE_SIZE) < total };
   }
 
-  async function fetchClinicalTrialsByStatus(q, statusList, group, token) {
+  async function fetchClinicalTrialsByStatus(q, statusList, group, token, isExact) {
     const tomorrowIso = getTomorrowIso();
-    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}`;
+    let url = `[https://clinicaltrials.gov/api/v2/studies?query.term=$](https://clinicaltrials.gov/api/v2/studies?query.term=$){encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}`;
     if (group === 'future') {
       url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
     }
@@ -825,6 +859,7 @@
         statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : `Ongoing: ${niceStatus}`,
         badgeClass: 'b-ct',
         hasFullText: true,
+        exactMatch: Boolean(isExact),
         pmcid: '',
         doi: '',
         evLabel: ev.label,
@@ -844,7 +879,7 @@
         locations: locSummary,
         shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 220) + '...',
         fullAbstract: fullSummary,
-        url: `https://clinicaltrials.gov/study/${nct}`,
+        url: `[https://clinicaltrials.gov/study/$](https://clinicaltrials.gov/study/$){nct}`,
         isIndia: indiaLocs.length > 0
       };
     });
@@ -860,7 +895,7 @@
   async function loadPmcFullTextXml(pmcid) {
     if (!pmcid) return null;
     if (fullTextCache.has(pmcid)) return fullTextCache.get(pmcid);
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/${encodeURIComponent(pmcid)}/fullTextXML`;
+    const url = `[https://www.ebi.ac.uk/europepmc/webservices/rest/$](https://www.ebi.ac.uk/europepmc/webservices/rest/$){encodeURIComponent(pmcid)}/fullTextXML`;
     const res = await fetchWithTimeout(url, 10000);
     if (!res.ok) return null;
     const xmlStr = await res.text();
@@ -895,7 +930,7 @@
     if (!doi) return null;
     if (fullTextCache.has('doi:' + doi)) return fullTextCache.get('doi:' + doi);
     try {
-      const epmcRes = await fetchWithTimeout(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%22${encodeURIComponent(doi)}%22&format=json&resultType=core`, 7000);
+      const epmcRes = await fetchWithTimeout(`[https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%22$](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%22$){encodeURIComponent(doi)}%22&format=json&resultType=core`, 7000);
       if (epmcRes.ok) {
         const d = await epmcRes.json();
         const hit = d.resultList && d.resultList.result && d.resultList.result[0];
@@ -908,7 +943,7 @@
           return out;
         }
       }
-      const crRes = await fetchWithTimeout(`https://api.crossref.org/works/${encodeURIComponent(doi)}`, 7000);
+      const crRes = await fetchWithTimeout(`[https://api.crossref.org/works/$](https://api.crossref.org/works/$){encodeURIComponent(doi)}`, 7000);
       if (crRes.ok) {
         const crData = await crRes.json();
         const rawAbs = crData.message && crData.message.abstract;
@@ -951,6 +986,7 @@
     const epoch = ++searchEpoch;
     lastQueryState = { pub: pubBase, ct: ctBase, label };
 
+    const isExact = isExactIdentifier(pubBase);
     const pubQ = applyModifiers(pubBase, false);
     const oaQ = applyModifiers(pubBase, true);
     const ctQ = applyModifiers(ctBase, false);
@@ -996,7 +1032,7 @@
     }
 
     if (runEpmc) {
-      fetchEuropePMC(pubQ, pageCursors.epmcCursor)
+      fetchEuropePMC(pubQ, pageCursors.epmcCursor, isExact)
         .then(res => {
           if (epoch !== searchEpoch) return;
           pageCursors.epmcCursor = res.nextCursor;
@@ -1008,7 +1044,7 @@
     }
 
     if (runOngoing) {
-      fetchClinicalTrialsByStatus(ctQ, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', pageCursors.ongoingToken)
+      fetchClinicalTrialsByStatus(ctQ, 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', pageCursors.ongoingToken, isExact)
         .then(res => {
           if (epoch !== searchEpoch) return;
           pageCursors.ongoingToken = res.nextToken;
@@ -1020,7 +1056,7 @@
     }
 
     if (runFuture) {
-      fetchClinicalTrialsByStatus(ctQ, 'NOT_YET_RECRUITING', 'future', pageCursors.futureToken)
+      fetchClinicalTrialsByStatus(ctQ, 'NOT_YET_RECRUITING', 'future', pageCursors.futureToken, isExact)
         .then(res => {
           if (epoch !== searchEpoch) return;
           pageCursors.futureToken = res.nextToken;
@@ -1032,7 +1068,7 @@
     }
 
     if (runOa) {
-      fetchOpenAlex(oaQ, pageCursors.oaPage)
+      fetchOpenAlex(oaQ, pageCursors.oaPage, isExact)
         .then(res => {
           if (epoch !== searchEpoch) return;
           pageCursors.oaPage += 1;
@@ -1095,6 +1131,7 @@
     listEl.innerHTML = visible.map(it => {
       const statusBadgeClass = it.statusGroup === 'ongoing' ? 'b-ongoing' : (it.statusGroup === 'future' ? 'b-future' : 'b-pmc');
       const saved = isSavedItem(it);
+      const safeUid = esc(it.uid);
       return `
         <div class="trial-card">
           <div class="badges">
@@ -1109,10 +1146,10 @@
           <div class="trial-meta">${esc(it.journal)} • ${esc(it.authors)}</div>
           <div class="trial-abs">${esc(it.shortAbstract)}</div>
           <div class="card-actions">
-            <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${esc(it.uid)}')">Read Full Study</button>
-            <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" onclick="toggleSaveTrial('${esc(it.uid)}')">${saved ? '★ Saved' : '☆ Save'}</button>
-            <button type="button" class="cbtn" onclick="copyCitationByUid('${esc(it.uid)}')">Cite</button>
-            <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${esc(it.uid)}')">CME Card</button>
+            <button type="button" class="cbtn cbtn-read" data-uid="${safeUid}" onclick="openTrialModalByUid(this.dataset.uid)">Read Full Study</button>
+            <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" data-uid="${safeUid}" onclick="toggleSaveTrial(this.dataset.uid)">${saved ? '★ Saved' : '☆ Save'}</button>
+            <button type="button" class="cbtn" data-uid="${safeUid}" onclick="copyCitationByUid(this.dataset.uid)">Cite</button>
+            <button type="button" class="cbtn cbtn-wa" data-uid="${safeUid}" onclick="shareCmeCardByUid(this.dataset.uid)">CME Card</button>
           </div>
         </div>
       `;
@@ -1159,6 +1196,7 @@
     const it = findItemByUid(uid);
     if (!it) return;
     const ap = extractAppraisal(it);
+    const safeUid = esc(it.uid);
     document.getElementById('modalSourceTitle').textContent = `${it.evLabel || 'Full Study'} • ${it.regId}`;
 
     const isCt = it.sourceKey === 'ctgov';
@@ -1217,8 +1255,8 @@
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;">
-        <button type="button" class="cbtn cbtn-read" onclick="copyCmePearlByUid('${esc(it.uid)}')">Copy CME Pearl</button>
-        <button type="button" class="cbtn cbtn-wa" onclick="shareCmeCardByUid('${esc(it.uid)}')">Share CME Card</button>
+        <button type="button" class="cbtn cbtn-read" data-uid="${safeUid}" onclick="copyCmePearlByUid(this.dataset.uid)">Copy CME Pearl</button>
+        <button type="button" class="cbtn cbtn-wa" data-uid="${safeUid}" onclick="shareCmeCardByUid(this.dataset.uid)">Share CME Card</button>
         <a class="cbtn" href="${esc(it.url)}" target="_blank" rel="noopener">Publisher / PDF ↗</a>
       </div>
     `;
@@ -1275,7 +1313,7 @@
     const it = findItemByUid(uid);
     if (!it) return;
     const msg = buildCmePearlText(it);
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    window.open('[https://wa.me/?text=](https://wa.me/?text=)' + encodeURIComponent(msg), '_blank');
   }
 
   renderChips();
