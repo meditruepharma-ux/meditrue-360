@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#062850" />
-  <title>Meditrue 360 | Specialist OB/GYN &amp; IVF Clinical Suite</title>
+  <meta name="theme-color" content="#041d3b" />
+  <title>Meditrue 360™ | Specialist OB/GYN, IVF &amp; Reproductive Medicine Suite</title>
   <style>
     :root {
-      --navy-deep: #052244;
+      --navy-deep: #041d3b;
       --navy-mid: #0a3d78;
-      --teal-glow: #0d9488;
-      --sky-accent: #0284c7;
-      --bg-page: #eef4fa;
+      --teal: #0d9488;
+      --sky: #0284c7;
+      --bg: #eef4fa;
       --ink: #0b1f3a;
       --muted: #475569;
       --border: #d5e3f2;
@@ -20,9 +20,9 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.14), transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.13), transparent 45%),
-        var(--bg-page);
+        radial-gradient(circle at 10% 15%, rgba(14, 165, 233, 0.14), transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(13, 148, 136, 0.14), transparent 44%),
+        var(--bg);
       color: var(--ink);
       line-height: 1.5;
       min-height: 100vh;
@@ -30,13 +30,13 @@
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
     }
-    .hero-banner {
+    .hero {
       position: relative;
-      background: linear-gradient(135deg, #041d3b 0%, #093970 55%, #0b5d7a 100%);
-      color: #ffffff;
-      padding: 18px 16px 34px;
+      background: linear-gradient(135deg, #03152b 0%, #072f5f 55%, #0b5d7a 100%);
+      color: #fff;
+      padding: 18px 16px 36px;
       overflow: hidden;
-      box-shadow: 0 6px 24px rgba(4, 29, 59, 0.22);
+      box-shadow: 0 8px 28px rgba(4, 29, 59, 0.24);
     }
     .hero-wave {
       position: absolute;
@@ -46,46 +46,27 @@
       height: 22px;
       pointer-events: none;
     }
-    .hero-inner {
-      position: relative;
-      z-index: 2;
-      max-width: 740px;
-      margin: 0 auto;
-    }
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .hero-inner { max-width: 780px; margin: 0 auto; position: relative; z-index: 2; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .logo-svg { height: 38px; width: auto; }
+    .badge-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .suite-chip {
       background: rgba(16, 185, 129, 0.22);
       border: 1px solid rgba(110, 231, 183, 0.45);
       color: #a7f3d0;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.4px;
       padding: 4px 10px;
       border-radius: 99px;
       white-space: nowrap;
     }
-    .hero-headline {
-      font-size: 20px;
-      font-weight: 850;
-      letter-spacing: -0.3px;
-      color: #ffffff;
-      margin-bottom: 3px;
-    }
-    .hero-sub {
-      font-size: 12.5px;
-      color: #bae6fd;
-      font-weight: 500;
-    }
+    .hero-headline { font-size: 21px; font-weight: 850; letter-spacing: -0.3px; margin-bottom: 3px; }
+    .hero-sub { font-size: 12.5px; color: #bae6fd; font-weight: 500; }
+
     .container {
       width: 100%;
-      max-width: 740px;
+      max-width: 780px;
       margin: -18px auto 0;
       padding: 0 14px;
       flex: 1;
@@ -93,12 +74,12 @@
       z-index: 3;
     }
     .clinic-strip {
-      background: #ffffff;
+      background: #fff;
       border: 1.5px solid #bae6fd;
-      border-left: 5px solid var(--teal-glow);
+      border-left: 5px solid var(--teal);
       border-radius: 18px;
       padding: 13px 16px;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -113,158 +94,88 @@
       color: #0369a1;
       font-size: 11px;
       font-weight: 800;
-      padding: 6px 11px;
+      padding: 7px 12px;
       border-radius: 99px;
       cursor: pointer;
       white-space: nowrap;
     }
+
     .module-card {
       position: relative;
       display: block;
       background:
-        radial-gradient(circle at 95% 88%, rgba(186, 230, 253, 0.36) 0%, transparent 58%),
+        radial-gradient(circle at 95% 88%, rgba(186, 230, 253, 0.34) 0%, transparent 58%),
         #ffffff;
       border: 1.5px solid var(--border);
       border-radius: 22px;
-      padding: 18px 18px 17px;
-      margin-bottom: 15px;
+      padding: 18px;
+      margin-bottom: 14px;
       text-decoration: none;
       color: var(--ink);
       box-shadow: 0 10px 26px rgba(6, 40, 80, 0.07);
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .module-card.mod-clinic { border-color: #7dd3fc; }
+    .module-card.mod-diet { border-color: #99f6e4; }
     .module-card:hover {
       transform: translateY(-2px);
-      border-color: var(--sky-accent);
+      border-color: var(--sky);
       box-shadow: 0 14px 30px rgba(6, 40, 80, 0.13);
     }
-    .mod-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .mod-tag {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.45px;
-      text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 99px;
-    }
-    .tag-trials { background: #ccfbf1; color: #0f766e; }
+    .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .mod-tag { font-size: 10.5px; font-weight: 800; letter-spacing: 0.45px; text-transform: uppercase; padding: 5px 11px; border-radius: 99px; }
+    .tag-trials { background: #dbeafe; color: #1d4ed8; }
     .tag-clinic { background: #e0f2fe; color: #0369a1; }
+    .tag-diet { background: #ccfbf1; color: #0f766e; }
     .mod-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 42px; height: 42px; border-radius: 13px;
       background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
       border: 1px solid #bae6fd;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--navy-mid);
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--navy-mid); flex-shrink: 0;
     }
-    .mod-title { font-size: 19px; font-weight: 850; letter-spacing: -0.25px; margin-bottom: 5px; }
-    .mod-desc { font-size: 13px; color: var(--muted); margin-bottom: 13px; line-height: 1.5; }
-    .feat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
+    .mod-title { font-size: 18.5px; font-weight: 850; letter-spacing: -0.25px; margin-bottom: 5px; }
+    .mod-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .feat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .fpill {
-      font-size: 11px;
-      font-weight: 700;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      color: #1e293b;
-      padding: 4.5px 10px;
-      border-radius: 99px;
+      font-size: 11px; font-weight: 700; background: #f8fafc;
+      border: 1px solid #cbd5e1; color: #1e293b;
+      padding: 4px 10px; border-radius: 99px;
     }
     .cta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12.5px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 750;
-      color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 750;
+      color: #fff;
       background: linear-gradient(90deg, #062850 0%, #0a4d94 55%, #0284c7 100%);
-      box-shadow: 0 4px 14px rgba(10, 77, 148, 0.24);
+      box-shadow: 0 4px 14px rgba(10, 77, 148, 0.22);
     }
-    .cta-bar.teal-cta {
-      background: linear-gradient(90deg, #064e3b 0%, #0d9488 60%, #0284c7 100%);
-    }
-    .trust-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 4px;
-      margin-bottom: 14px;
-    }
-    .trust-box {
-      background: #ffffff;
-      border: 1px solid #d5e3f2;
-      border-radius: 13px;
-      padding: 9px 8px;
-      text-align: center;
-    }
+    .cta-bar.teal-cta { background: linear-gradient(90deg, #064e3b 0%, #0d9488 60%, #0284c7 100%); }
+    .cta-bar.indigo-cta { background: linear-gradient(90deg, #1e1b4b 0%, #3730a3 55%, #0284c7 100%); }
+
+    .trust-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
+    .trust-box { background: #fff; border: 1px solid #d5e3f2; border-radius: 13px; padding: 9px 8px; text-align: center; }
     .trust-box strong { display: block; font-size: 11.5px; color: var(--navy-deep); }
     .trust-box span { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
-    .brand-footer {
-      text-align: center;
-      padding: 12px 16px 20px;
-      font-size: 11px;
-      font-weight: 650;
-      color: var(--navy-mid);
-    }
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 34, 68, 0.72);
-      z-index: 60;
-      padding: 14px;
-      overflow-y: auto;
-    }
+
+    .brand-footer { text-align: center; padding: 12px 16px 22px; font-size: 11px; font-weight: 650; color: var(--navy-mid); }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(5, 34, 68, 0.75); z-index: 60; padding: 14px; overflow-y: auto; }
     .modal-bg.open { display: flex; align-items: center; justify-content: center; }
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(4, 29, 59, 0.28);
-    }
+    .modal-card { width: 100%; max-width: 460px; background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 18px 40px rgba(4, 29, 59, 0.28); }
     .modal-card h3 { font-size: 16.5px; font-weight: 850; margin-bottom: 4px; }
     .modal-card p { font-size: 12px; color: var(--muted); margin-bottom: 13px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input {
-      width: 100%;
-      padding: 10px 11px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 13.5px;
-      margin-bottom: 11px;
-      outline: none;
-    }
-    input:focus { border-color: var(--sky-accent); }
+    input { width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; margin-bottom: 11px; outline: none; }
+    input:focus { border-color: var(--sky); }
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-    .mbtn {
-      padding: 11px;
-      border-radius: 10px;
-      border: none;
-      font-size: 13px;
-      font-weight: 750;
-      cursor: pointer;
-    }
-    .mbtn-save { background: var(--navy-mid); color: #ffffff; }
+    .mbtn { padding: 11px; border-radius: 10px; border: none; font-size: 13px; font-weight: 750; cursor: pointer; }
+    .mbtn-save { background: var(--navy-mid); color: #fff; }
     .mbtn-cancel { background: #f1f5f9; color: #334155; }
   </style>
 </head>
 <body>
 
-<header class="hero-banner">
+<header class="hero">
   <div class="hero-inner">
     <div class="hero-top">
       <svg class="logo-svg" viewBox="0 0 250 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Meditrue 360">
@@ -274,10 +185,12 @@
         <text x="150" y="38" fill="#5eead4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5">360</text>
         <text x="231" y="16" fill="#bae6fd" font-family="sans-serif" font-size="8" font-weight="700">TM</text>
       </svg>
-      <span class="suite-chip">✓ OPEN ACCESS</span>
+      <div class="badge-group">
+        <span class="suite-chip">✓ ZERO LOGIN • INSTANT</span>
+      </div>
     </div>
     <div class="hero-headline">Explore • Learn • Apply</div>
-    <div class="hero-sub">Complimentary OB/GYN &amp; IVF Clinical Evidence Desk &amp; Workstation — No Login Required</div>
+    <div class="hero-sub">Specialist OB/GYN, IVF &amp; Infertility Clinical Evidence Desk, Workstation &amp; Clinical Nutrition Portal</div>
   </div>
   <svg class="hero-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,0 C400,32 800,32 1200,0 L1200,30 L0,30 Z" fill="#eef4fa"></path>
@@ -286,94 +199,113 @@
 
 <div class="container">
 
-  <!-- OPTIONAL CLINIC LETTERHEAD BAR -->
   <div class="clinic-strip">
     <div>
-      <strong id="hdrClinic">OB/GYN &amp; IVF Specialist Workspace</strong>
-      <span id="hdrDoctor">Tap Personalize to add your Clinic Name &amp; Reg. No. on printouts</span>
+      <strong id="hdrClinic">OB/GYN, IVF &amp; Fertility Specialist Suite</strong>
+      <span id="hdrDoctor">Tap Personalize to print your Clinic Name &amp; Reg. No. on Rx &amp; Diet Charts</span>
     </div>
     <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Personalize</button>
   </div>
 
-  <!-- MODULE 1: PUBLIC EVIDENCE DESK (LOGIN-FREE) -->
   <a class="module-card" href="./trials.html">
     <div class="mod-top">
-      <span class="mod-tag tag-trials">Module 1 • Public Evidence Desk</span>
+      <span class="mod-tag tag-trials">Module 1 • Live + Cached Evidence Desk</span>
       <span class="mod-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
         </svg>
       </span>
     </div>
-    <div class="mod-title">OB/GYN Multi-Registry Trials &amp; Scientific Desk</div>
-    <div class="mod-desc">Instant search across PubMed/PMC, ClinicalTrials.gov, OpenAlex, daily-synced ISRCTN &amp; Semantic Scholar, plus 1-tap CTRI India &amp; WHO ICTRP cross-check.</div>
+    <div class="mod-title">Multi-Registry OB/GYN &amp; IVF Trials Desk</div>
+    <div class="mod-desc">Instant zero-buffering search across PubMed/PMC, ClinicalTrials.gov, OpenAlex, daily-synced ISRCTN &amp; Semantic Scholar, plus CTRI India &amp; WHO ICTRP cross-check.</div>
     <div class="feat-pills">
-      <span class="fpill">In-App PMC Full Text</span>
-      <span class="fpill">OCEBM Level 1A / 1B</span>
-      <span class="fpill">CTRI &amp; WHO Cross-Check</span>
-      <span class="fpill">CME Journal Club Card</span>
+      <span class="fpill">⚔ PICO A vs B Compare</span>
+      <span class="fpill">ACOG / ESHRE / FOGSI</span>
+      <span class="fpill">Highlighted LBR / p-Values</span>
+      <span class="fpill">Slide &amp; .RIS Export</span>
     </div>
     <div class="cta-bar">
-      <span>Open Public Evidence Desk</span>
+      <span>Open Multi-Registry Evidence Desk</span>
       <span>→</span>
     </div>
   </a>
 
-  <!-- MODULE 2: OB/GYN CALCULATORS, INDIAN DIET SHEETS & OPD TOOLS -->
   <a class="module-card mod-clinic" href="./clinic.html">
     <div class="mod-top">
-      <span class="mod-tag tag-clinic">Module 2 • Clinical Tools &amp; Diet Guides</span>
+      <span class="mod-tag tag-clinic">Module 2 • OB/GYN, IVF &amp; Fertility Workstation</span>
       <span class="mod-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>
         </svg>
       </span>
     </div>
-    <div class="mod-title">OB/GYN Calculators, Diet Guides &amp; OPD Manager</div>
-    <div class="mod-desc">USG/EDD, IVF β-hCG &amp; FET, Bishop Score, and Ganzoni Iron calculators, Marathi/Hindi/English Indian trimester diet sheets, Preeclampsia screener, and Custom Rx builder.</div>
+    <div class="mod-title">IVF, Infertility &amp; Obstetric Clinical Calculators + Rx</div>
+    <div class="mod-desc">Complete specialist toolkit: IVF Ovarian Reserve (AMH/AFC), β-hCG Doubling &amp; FET Progesterone Window, Semen WHO 6th Ed., USG/EDD, Bishop Score, Ganzoni Iron, Preeclampsia/GDM screeners &amp; Custom Rx builder.</div>
     <div class="feat-pills">
-      <span class="fpill">4 OB/GYN &amp; IVF Calcs</span>
-      <span class="fpill">Marathi • Hindi • Eng Diet</span>
-      <span class="fpill">Custom Brand Rx Builder</span>
-      <span class="fpill">WhatsApp &amp; Print Ready</span>
+      <span class="fpill">IVF &amp; FET Calculators</span>
+      <span class="fpill">WHO 6th Semen &amp; AMH</span>
+      <span class="fpill">USG/EDD &amp; Ganzoni Iron</span>
+      <span class="fpill">Custom Letterhead Rx</span>
+    </div>
+    <div class="cta-bar indigo-cta">
+      <span>Open OB/GYN &amp; IVF Clinical Workstation</span>
+      <span>→</span>
+    </div>
+  </a>
+
+  <a class="module-card mod-diet" href="./clinic.html#nutrition">
+    <div class="mod-top">
+      <span class="mod-tag tag-diet">Module 3 • Clinical Dietetics &amp; Patient Portal</span>
+      <span class="mod-icon" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
+        </svg>
+      </span>
+    </div>
+    <div class="mod-title">Month-by-Month Dietician Charts &amp; Patient Education</div>
+    <div class="mod-desc">ICMR-NIN 2024 &amp; FIGO-aligned Indian clinical nutrition plans customized for every pregnancy month (Month 1 to Month 9), PCOS/Insulin Resistance, IVF Preparation, GDM &amp; Pregnancy Anemia—in English, Marathi &amp; Hindi.</div>
+    <div class="feat-pills">
+      <span class="fpill">Month 1 to Month 9 Plans</span>
+      <span class="fpill">PCOS • IVF • GDM • Anemia</span>
+      <span class="fpill">Exact Kcal, Protein &amp; Micros</span>
+      <span class="fpill">English • मराठी • हिंदी</span>
     </div>
     <div class="cta-bar teal-cta">
-      <span>Open Clinical Tools &amp; Workstation</span>
+      <span>Open Dietician Charts &amp; Patient Education</span>
       <span>→</span>
     </div>
   </a>
 
   <div class="trust-strip">
     <div class="trust-box">
-      <strong>Zero Login</strong>
-      <span>Instant QR Access</span>
+      <strong>Zero Buffering</strong>
+      <span>Instant Cached Results</span>
     </div>
     <div class="trust-box">
       <strong>Offline Ready</strong>
       <span>Works in Basement OPDs</span>
     </div>
     <div class="trust-box">
-      <strong>100% Private</strong>
+      <strong>Private</strong>
       <span>Data Stays on Device</span>
     </div>
   </div>
 
 </div>
 
-<!-- OPTIONAL LETTERHEAD CUSTOMIZATION MODAL -->
 <div class="modal-bg" id="profileModal">
   <div class="modal-card">
     <h3>Personalize Your Clinic Letterhead</h3>
-    <p>Optional — saved privately on this device to appear on printed diet sheets and digital OPD cards.</p>
+    <p>Saved privately on your device to appear automatically on printed Rx and patient diet charts.</p>
 
     <label for="mDocName">Doctor Name &amp; Qualifications</label>
-    <input type="text" id="mDocName" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+    <input type="text" id="mDocName" placeholder="e.g., Dr. Sneha Wani, MD (OB/GYN), Fellowship in IVF" />
 
-    <label for="mClinicName">Clinic / Hospital Name</label>
-    <input type="text" id="mClinicName" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+    <label for="mClinicName">Clinic / IVF Center / Hospital Name</label>
+    <input type="text" id="mClinicName" placeholder="e.g., Wani Fertility &amp; Maternity Clinic" />
 
-    <label for="mRegArea">MMC Reg. No. &amp; Area</label>
-    <input type="text" id="mRegArea" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+    <label for="mRegArea">MMC Reg. No. &amp; City</label>
+    <input type="text" id="mRegArea" placeholder="e.g., Reg: MMC-54321 | Pune" />
 
     <div class="modal-btns">
       <button type="button" class="mbtn mbtn-cancel" onclick="closeProfileModal()">Cancel</button>
@@ -383,7 +315,7 @@
 </div>
 
 <footer class="brand-footer">
-  Meditrue 360 • Complimentary Clinical Initiative by Meditrue Pharmaceuticals, Pune
+  Meditrue 360™ • Complimentary Clinical &amp; Scientific Initiative by Meditrue Pharmaceuticals, Pune
 </footer>
 
 <script>
@@ -405,7 +337,7 @@
       lic = {
         d: devId,
         n: 'Consultant OB/GYN & IVF Specialist',
-        c: 'OB/GYN & IVF Clinical Workstation',
+        c: 'OB/GYN, IVF & Fertility Clinical Workstation',
         r: ''
       };
       localStorage.setItem(LIC_KEY, JSON.stringify(lic));
@@ -414,10 +346,10 @@
   }
 
   function renderHeader(lic) {
-    document.getElementById('hdrClinic').textContent = lic.c || 'OB/GYN & IVF Specialist Workspace';
+    document.getElementById('hdrClinic').textContent = lic.c || 'OB/GYN, IVF & Fertility Specialist Suite';
     document.getElementById('hdrDoctor').textContent = lic.n
       ? `${lic.n}${lic.r ? ' • ' + lic.r : ''}`
-      : 'Tap Personalize to add your Clinic Name & Reg. No.';
+      : 'Tap Personalize to print your Clinic Name & Reg. No.';
   }
 
   const activeLic = ensureLocalSession();
@@ -426,7 +358,7 @@
   function openProfileModal() {
     const lic = ensureLocalSession();
     document.getElementById('mDocName').value = lic.n === 'Consultant OB/GYN & IVF Specialist' ? '' : (lic.n || '');
-    document.getElementById('mClinicName').value = lic.c === 'OB/GYN & IVF Clinical Workstation' ? '' : (lic.c || '');
+    document.getElementById('mClinicName').value = lic.c === 'OB/GYN, IVF & Fertility Clinical Workstation' ? '' : (lic.c || '');
     document.getElementById('mRegArea').value = lic.r || '';
     document.getElementById('profileModal').classList.add('open');
   }
@@ -438,7 +370,7 @@
   function saveProfile() {
     const lic = ensureLocalSession();
     lic.n = document.getElementById('mDocName').value.trim() || 'Consultant OB/GYN & IVF Specialist';
-    lic.c = document.getElementById('mClinicName').value.trim() || 'OB/GYN & IVF Clinical Workstation';
+    lic.c = document.getElementById('mClinicName').value.trim() || 'OB/GYN, IVF & Fertility Clinical Workstation';
     lic.r = document.getElementById('mRegArea').value.trim();
     localStorage.setItem(LIC_KEY, JSON.stringify(lic));
     renderHeader(lic);
