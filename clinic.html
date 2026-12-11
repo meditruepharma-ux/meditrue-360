@@ -3,27 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#082f52" />
   <title>Meditrue 360 | OB/GYN Clinical Workstation &amp; ANC Manager</title>
-  <script>
-    (function enforceFreshSession() {
-      try {
-        if (!sessionStorage.getItem('m360_fresh_clinic')) {
-          sessionStorage.setItem('m360_fresh_clinic', '1');
-          const u = new URL(window.location.href);
-          u.searchParams.set('v', Date.now());
-          window.location.replace(u.toString());
-        }
-      } catch (e) {}
-    })();
-    function goFresh(path) {
-      window.location.href = path + '?v=' + Date.now();
-      return false;
-    }
-  </script>
   <style>
     :root {
       --primary: #0f4c81;
@@ -98,7 +79,6 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
     .filter-strip::-webkit-scrollbar { display: none; }
@@ -230,32 +210,9 @@
       letter-spacing: 0.4px;
       margin-bottom: 7px;
     }
-    .med-btn-row {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 7px;
-      margin-top: 2px;
-    }
-    .med-add-btn {
-      padding: 8.5px 10px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 750;
-      cursor: pointer;
-    }
-    .med-save-btn {
-      padding: 8.5px 10px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--primary-dark);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .med-btn-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 7px; margin-top: 2px; }
+    .med-add-btn { padding: 8.5px 10px; border-radius: 8px; border: none; background: var(--accent); color: #fff; font-size: 12px; font-weight: 750; cursor: pointer; }
+    .med-save-btn { padding: 8.5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--primary-dark); font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .rx-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
     .rx-chip {
       display: inline-flex;
@@ -270,17 +227,8 @@
       color: var(--primary);
       cursor: pointer;
     }
-    .rx-chip.custom-brand {
-      background: #f0fdfa;
-      border-color: #5eead4;
-      color: #0f766e;
-      font-weight: 700;
-    }
-    .rx-del {
-      font-weight: 800;
-      color: #dc2626;
-      padding-left: 3px;
-    }
+    .rx-chip.custom-brand { background: #f0fdfa; border-color: #5eead4; color: #0f766e; font-weight: 700; }
+    .rx-del { font-weight: 800; color: #dc2626; padding-left: 3px; }
     .save-btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .calc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
     .ctab { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
@@ -309,8 +257,8 @@
 <body>
 
 <div class="suite-bar" id="topSuiteBar">
-  <a class="back-link" href="./index.html" onclick="return goFresh('./index.html')">← Meditrue 360 Home</a>
-  <a class="switch-link" href="./trials.html" onclick="return goFresh('./trials.html')">Scientific Appraisal →</a>
+  <a class="back-link" href="./index.html">← Meditrue 360 Home</a>
+  <a class="switch-link" href="./trials.html">Scientific Appraisal →</a>
 </div>
 
 <header>
@@ -356,7 +304,7 @@
   <div id="patientsList"></div>
 </div>
 
-<!-- RECEPTIONIST / JUNIOR DOCTOR QUICK-INTAKE VIEW (NO PATIENT DB EXPOSED) -->
+<!-- RECEPTIONIST / JUNIOR DOCTOR QUICK-INTAKE VIEW -->
 <div class="container" id="receptionOnlyView" style="display:none;">
   <div class="reception-banner">
     Front-Desk &amp; Junior Doctor Vitals Intake Mode — Record patient vitals below and send a 1-tap handoff link directly to the consultant's WhatsApp.
@@ -837,9 +785,10 @@
       <button type="button" class="close-x" onclick="closeBg('backupModal')">✕</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:#334155;margin-bottom:12px;">All patient records stay privately stored on this device. Export an Excel-ready CSV register anytime or save a full JSON backup file before changing phones.</p>
+      <p style="font-size:13px;color:#334155;margin-bottom:12px;">All patient records stay privately stored on this device. Send a backup file straight to your own WhatsApp ("Message Yourself") before changing phones, or download an Excel register.</p>
+      <button type="button" class="save-btn" style="background:#16a34a;margin-bottom:9px;" onclick="shareBackupWhatsApp()">📲 Send Backup File to My WhatsApp</button>
       <button type="button" class="save-btn" style="background:#0d9488;margin-bottom:9px;" onclick="exportExcelCsv()">📊 Download Excel / CSV Register</button>
-      <button type="button" class="save-btn" style="margin-bottom:12px;" onclick="exportJsonBackup()">💾 Download Full Clinic Backup (.json)</button>
+      <button type="button" class="save-btn" style="margin-bottom:12px;" onclick="exportJsonBackup()">💾 Download Backup File (.json)</button>
       <div style="border-top:1px solid #e2e8f0;padding-top:11px;">
         <label>Restore From Backup File (.json)</label>
         <input type="file" accept=".json,application/json" onchange="restoreJsonBackup(event)" />
@@ -853,6 +802,10 @@
   const CLINIC_URL = SUITE_URL + 'clinic.html';
   const urlParams = new URLSearchParams(window.location.search);
   const isReceptionMode = urlParams.get('mode') === 'reception';
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 
   let activeLicense = null;
   let receptionClinicMeta = {
@@ -874,7 +827,7 @@
     const devId = localStorage.getItem('m360_dev_id');
     const lic = JSON.parse(localStorage.getItem('m360_license_v1') || 'null');
     if (!lic || !devId || lic.d !== devId) {
-      window.location.replace('./index.html?v=' + Date.now());
+      window.location.replace('./index.html');
       return;
     }
     activeLicense = lic;
@@ -1116,21 +1069,34 @@
     localStorage.setItem(CUSTOM_RX_KEY, JSON.stringify(customRxChips));
   }
 
-  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const esc = (s) => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
   function renderRxQuickChips() {
     const box = document.getElementById('rxQuickChips');
     if (!box) return;
     const customHtml = customRxChips.map((item, i) => `
       <span class="rx-chip custom-brand">
-        <span onclick="appendRx('${esc(item)}')">+ ${esc(item)}</span>
+        <span onclick="appendCustomChip(${i})">+ ${esc(item)}</span>
         <span class="rx-del" title="Remove saved brand" onclick="removeCustomBrandChip(${i})">×</span>
       </span>
     `).join('');
-    const defHtml = DEFAULT_RX_CHIPS.map(item => `
-      <button type="button" class="rx-chip" onclick="appendRx('${esc(item)}')">+ ${esc(item.split('—')[0].trim())}</button>
+    const defHtml = DEFAULT_RX_CHIPS.map((item, i) => `
+      <button type="button" class="rx-chip" onclick="appendDefaultChip(${i})">+ ${esc(item.split('—')[0].trim())}</button>
     `).join('');
     box.innerHTML = customHtml + defHtml;
+  }
+
+  function appendCustomChip(idx) {
+    if (customRxChips[idx]) appendRx(customRxChips[idx]);
+  }
+
+  function appendDefaultChip(idx) {
+    if (DEFAULT_RX_CHIPS[idx]) appendRx(DEFAULT_RX_CHIPS[idx]);
   }
 
   function addCustomMedicineToRx() {
@@ -1260,13 +1226,15 @@
   }
 
   function renderRiskChips() {
-    document.getElementById('riskChipsBox').innerHTML = RISK_OPTIONS.map(r => {
+    document.getElementById('riskChipsBox').innerHTML = RISK_OPTIONS.map((r, i) => {
       const active = selectedRisks.includes(r);
-      return `<button type="button" class="r-chk ${active ? 'selected' : ''}" onclick="toggleRiskChip('${esc(r)}')">${active ? '⚠ ' : '+ '}${esc(r)}</button>`;
+      return `<button type="button" class="r-chk ${active ? 'selected' : ''}" onclick="toggleRiskChipIdx(${i})">${active ? '⚠ ' : '+ '}${esc(r)}</button>`;
     }).join('');
   }
 
-  function toggleRiskChip(r) {
+  function toggleRiskChipIdx(idx) {
+    const r = RISK_OPTIONS[idx];
+    if (!r) return;
     if (selectedRisks.includes(r)) selectedRisks = selectedRisks.filter(x => x !== r);
     else selectedRisks.push(r);
     renderRiskChips();
@@ -1347,7 +1315,8 @@
     renderPatients();
   }
 
-  function openPatientModal(ptId, intakeData) {
+  function openPatientModal(encodedPtId, intakeData) {
+    const ptId = encodedPtId ? decodeURIComponent(encodedPtId) : '';
     const existing = ptId ? patients.find(x => x.id === ptId) : null;
     const src = existing || intakeData || null;
     document.getElementById('editPtId').value = existing ? existing.id : '';
@@ -1494,8 +1463,8 @@
     renderPatients();
   }
 
-  function toggleMilestone(ptId, mId) {
-    const pt = patients.find(x => x.id === ptId);
+  function toggleMilestone(encodedPtId, mId) {
+    const pt = patients.find(x => x.id === decodeURIComponent(encodedPtId));
     if (!pt) return;
     pt.doneMilestones = pt.doneMilestones || [];
     if (pt.doneMilestones.includes(mId)) pt.doneMilestones = pt.doneMilestones.filter(x => x !== mId);
@@ -1504,15 +1473,16 @@
     renderPatients();
   }
 
-  function deletePatient(ptId) {
+  function deletePatient(encodedPtId) {
     if (!confirm('Remove this patient record from this device?')) return;
+    const ptId = decodeURIComponent(encodedPtId);
     patients = patients.filter(x => x.id !== ptId);
     persistPatients();
     renderPatients();
   }
 
-  function viewDigitalCard(ptId) {
-    const pt = patients.find(x => x.id === ptId);
+  function viewDigitalCard(encodedPtId) {
+    const pt = patients.find(x => x.id === decodeURIComponent(encodedPtId));
     if (!pt) return;
     const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
     const bmi = calcBmiInfo(pt.heightCm, pt.weightKg);
@@ -1566,16 +1536,24 @@
 
       <div class="no-print" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px;">
         <button type="button" class="save-btn" onclick="window.print()">Print / PDF</button>
-        <button type="button" class="save-btn" style="background:#d97706;" onclick="closeBg('cardModal');openDietModal('${esc(pt.id)}')">Diet Guide</button>
-        <button type="button" class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp</button>
+        <button type="button" class="save-btn" style="background:#d97706;" onclick="closeBg('cardModal');openDietModal('${encodedPtId}')">Diet Guide</button>
+        <button type="button" class="save-btn" style="background:#16a34a;" onclick="sharePatientWA('${encodedPtId}')">WhatsApp</button>
       </div>
     `;
     document.getElementById('cardPreviewBody').innerHTML = html;
     document.getElementById('cardModal').classList.add('open');
   }
 
-  function sharePatientWA(ptId) {
-    const pt = patients.find(x => x.id === ptId);
+  function openWhatsAppToPhone(phoneStr, text) {
+    const cleanPhone = (phoneStr || '').replace(/\D/g, '');
+    const waBase = cleanPhone.length >= 10
+      ? `https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=`
+      : `https://wa.me/?text=`;
+    window.open(waBase + encodeURIComponent(text), '_blank');
+  }
+
+  function sharePatientWA(encodedPtId) {
+    const pt = patients.find(x => x.id === decodeURIComponent(encodedPtId));
     if (!pt) return;
     const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
     const risks = getRiskList(pt);
@@ -1596,17 +1574,27 @@
       ``,
       `_Digital ANC Card via Meditrue 360 • Clinician Access: ${SUITE_URL}_`
     ].filter(Boolean).join('\n');
+    openWhatsAppToPhone(pt.phone, lines);
+  }
 
-    const cleanPhone = (pt.phone || '').replace(/\D/g, '');
-    const waBase = cleanPhone.length >= 10
-      ? `https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=`
-      : `https://wa.me/?text=`;
-    window.open(waBase + encodeURIComponent(lines), '_blank');
+  function sendFollowUpReminder(encodedPtId) {
+    const pt = patients.find(x => x.id === decodeURIComponent(encodedPtId));
+    if (!pt) return;
+    const preg = pt.type === 'ANC' ? calcPregnancy(pt.lmp, pt.manualEdd) : null;
+    const msg = [
+      `*Follow-Up Reminder — ${activeLicense?.c || 'OB/GYN Clinic'}*`,
+      `Dear *${pt.name}*,`,
+      ``,
+      `Your scheduled ${pt.type === 'ANC' ? 'Antenatal Checkup' : 'Consultation'} with *${activeLicense?.n || 'your Doctor'}* is due (${pt.nextDate}).`,
+      preg ? `Current Gestational Age: *${preg.ga}*` : '',
+      `Please bring your previous reports and medicines during your visit.`
+    ].filter(Boolean).join('\n');
+    openWhatsAppToPhone(pt.phone, msg);
   }
 
   // Multilingual Indian Diet & Care Counseling
-  function openDietModal(ptId) {
-    const pt = patients.find(x => x.id === ptId);
+  function openDietModal(encodedPtId) {
+    const pt = patients.find(x => x.id === decodeURIComponent(encodedPtId));
     if (!pt) return;
     activeDietPatient = pt;
     const sel = document.getElementById('dietTopicSelect');
@@ -1644,11 +1632,7 @@
 
   function sendDietWhatsApp() {
     const text = document.getElementById('dietSheetPreview').textContent;
-    const cleanPhone = (activeDietPatient?.phone || '').replace(/\D/g, '');
-    const waBase = cleanPhone.length >= 10
-      ? `https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=`
-      : `https://wa.me/?text=`;
-    window.open(waBase + encodeURIComponent(text), '_blank');
+    openWhatsAppToPhone(activeDietPatient?.phone, text);
   }
 
   // Reception / Junior Doctor Intake Handoff
@@ -1718,6 +1702,29 @@
     document.getElementById('backupModal').classList.add('open');
   }
 
+  function buildBackupBlob() {
+    const payload = { exportedAt: new Date().toISOString(), clinic: activeLicense?.c || '', patients };
+    const filename = `Meditrue360_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([JSON.stringify(payload, null, 2)], filename, { type: 'application/json' });
+    return { file, filename };
+  }
+
+  async function shareBackupWhatsApp() {
+    const { file } = buildBackupBlob();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'Meditrue 360 Clinic Backup',
+          text: `Meditrue 360 Backup (${patients.length} patients) — Save in your WhatsApp chat.`
+        });
+        return;
+      } catch (e) {}
+    }
+    exportJsonBackup();
+    alert('Backup file downloaded to your Downloads folder. Attach it in your WhatsApp ("Message Yourself") chat to keep it safe.');
+  }
+
   function exportExcelCsv() {
     if (!patients.length) { alert('No patient records to export yet.'); return; }
     const headers = ['Patient Name', 'Age', 'Spouse', 'Mobile', 'Category', 'Blood Group', 'Height (cm)', 'Weight (kg)', 'Obstetric Score', 'LMP', 'Current GA', 'EDD', 'High-Risk Flags', 'PE Aspirin 150mg', 'Vitals', 'Labs', 'USG', 'Rx & Notes', 'Next Follow-Up'];
@@ -1740,11 +1747,10 @@
   }
 
   function exportJsonBackup() {
-    const payload = { exportedAt: new Date().toISOString(), clinic: activeLicense?.c || '', patients };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const { file, filename } = buildBackupBlob();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Meditrue360_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.href = URL.createObjectURL(file);
+    a.download = filename;
     a.click();
   }
 
@@ -1912,6 +1918,8 @@
       const done = pt.doneMilestones || [];
       const risks = getRiskList(pt);
       const autoAlerts = detectClinicalAlerts(pt);
+      const due = isFollowUpDue(pt.nextDate);
+      const encId = encodeURIComponent(pt.id);
       return `
         <div class="pt-card">
           <div class="pt-top">
@@ -1930,7 +1938,8 @@
             ${pt.peIndicated ? `<span class="badge b-asa">Aspirin 150mg</span>` : ''}
             ${risks.map(r => `<span class="badge b-risk">⚠ ${esc(r)}</span>`).join('')}
             ${autoAlerts.map(a => `<span class="badge b-risk">⚡ ${esc(a)}</span>`).join('')}
-            ${pt.nextDate ? `<span class="badge ${isFollowUpDue(pt.nextDate) ? 'b-risk' : 'b-type'}">Next: ${esc(pt.nextDate)}</span>` : ''}
+            ${pt.nextDate ? `<span class="badge ${due ? 'b-risk' : 'b-type'}">Next: ${esc(pt.nextDate)}</span>` : ''}
+            ${due ? `<button type="button" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid #16a34a;background:#dcfce7;color:#15803d;cursor:pointer;" onclick="sendFollowUpReminder('${encId}')">🔔 Send Reminder</button>` : ''}
           </div>
 
           ${preg ? `<div class="ga-guidance">${esc(getGaProtocolGuidance(preg.wks, pt.bloodGroup))}</div>` : ''}
@@ -1948,17 +1957,17 @@
             <div class="milestones">
               ${MILESTONES.map(m => {
                 const isDone = done.includes(m.id);
-                return `<button type="button" class="m-chip ${isDone ? 'done' : ''}" onclick="toggleMilestone('${esc(pt.id)}', '${m.id}')">${isDone ? '✓ ' : ''}${esc(m.label)}</button>`;
+                return `<button type="button" class="m-chip ${isDone ? 'done' : ''}" onclick="toggleMilestone('${encId}', '${m.id}')">${isDone ? '✓ ' : ''}${esc(m.label)}</button>`;
               }).join('')}
             </div>
           ` : ''}
 
           <div class="pt-actions">
-            <button type="button" class="pbtn pbtn-edit" onclick="openPatientModal('${esc(pt.id)}')">Edit / Visit</button>
-            <button type="button" class="pbtn pbtn-card" onclick="viewDigitalCard('${esc(pt.id)}')">ANC Card</button>
-            <button type="button" class="pbtn pbtn-diet" onclick="openDietModal('${esc(pt.id)}')">Diet Guide</button>
-            <button type="button" class="pbtn pbtn-wa" onclick="sharePatientWA('${esc(pt.id)}')">WhatsApp</button>
-            <button type="button" class="pbtn pbtn-del" onclick="deletePatient('${esc(pt.id)}')">Delete</button>
+            <button type="button" class="pbtn pbtn-edit" onclick="openPatientModal('${encId}')">Edit / Visit</button>
+            <button type="button" class="pbtn pbtn-card" onclick="viewDigitalCard('${encId}')">ANC Card</button>
+            <button type="button" class="pbtn pbtn-diet" onclick="openDietModal('${encId}')">Diet Guide</button>
+            <button type="button" class="pbtn pbtn-wa" onclick="sharePatientWA('${encId}')">WhatsApp</button>
+            <button type="button" class="pbtn pbtn-del" onclick="deletePatient('${encId}')">Delete</button>
           </div>
         </div>
       `;
@@ -1972,7 +1981,7 @@
       try {
         const decoded = JSON.parse(decodeURIComponent(escape(atob(intakeParam))));
         if (decoded && decoded.name) {
-          openPatientModal(null, decoded);
+          openPatientModal('', decoded);
         }
       } catch (e) {}
     }
