@@ -314,9 +314,10 @@
 
 <div class="container">
 
-  <!-- TAB 1: IVF & INFERTILITY CALCULATORS -->
+  <!-- ==================== TAB 1: IVF & INFERTILITY CALCULATORS ==================== -->
   <div class="panel active" id="panel-ivf">
 
+    <!-- 1. POSEIDON Ovarian Reserve Stratifier -->
     <div class="card">
       <div class="card-title">POSEIDON Ovarian Reserve Stratifier (Alviggi / Humaidan Criteria)</div>
       <div class="card-sub">Classifies Age, Serum AMH (ng/mL), and Bilateral AFC against published POSEIDON thresholds</div>
@@ -338,6 +339,44 @@
       <div class="result-box" id="resOvarian"></div>
     </div>
 
+    <!-- 2. Gardner Blastocyst Morphology Decoder -->
+    <div class="card">
+      <div class="card-title">Gardner Blastocyst Morphology Grading Decoder</div>
+      <div class="card-sub">Translates Expansion (1–6), Inner Cell Mass (A–C), and Trophectoderm (A–C) into standard embryology tiers</div>
+      <div class="grid-3">
+        <div>
+          <label for="blExp">Expansion Stage (1–6)</label>
+          <select id="blExp">
+            <option value="1">1 — Early blastocyst (&lt; 50% volume)</option>
+            <option value="2">2 — Blastocyst (≥ 50% volume)</option>
+            <option value="3">3 — Full blastocyst</option>
+            <option value="4" selected>4 — Expanded blastocyst</option>
+            <option value="5">5 — Hatching blastocyst</option>
+            <option value="6">6 — Fully hatched blastocyst</option>
+          </select>
+        </div>
+        <div>
+          <label for="blIcm">Inner Cell Mass (ICM)</label>
+          <select id="blIcm">
+            <option value="A" selected>Grade A — Tightly packed, many cells</option>
+            <option value="B">Grade B — Loosely grouped, several cells</option>
+            <option value="C">Grade C — Very few cells</option>
+          </select>
+        </div>
+        <div>
+          <label for="blTe">Trophectoderm (TE)</label>
+          <select id="blTe">
+            <option value="A" selected>Grade A — Many cohesive cells</option>
+            <option value="B">Grade B — Few cells forming loose epithelium</option>
+            <option value="C">Grade C — Very few large cells</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="decodeBlastocyst()">Decode Gardner Grade</button>
+      <div class="result-box" id="resBlast"></div>
+    </div>
+
+    <!-- 3. Serial Beta-hCG Doubling Time & 48-Hr Rise -->
     <div class="card">
       <div class="card-title">Serial β-hCG Doubling Time &amp; 48-Hr Rise Calculator</div>
       <div class="card-sub">Computes exact percentage rise per 48 hours and doubling time in hours between two serum samples</div>
@@ -359,6 +398,7 @@
       <div class="result-box" id="resHcg"></div>
     </div>
 
+    <!-- 4. FET Window & Post-IVF EDD -->
     <div class="card">
       <div class="card-title">FET Window &amp; Post-IVF EDD Calculator</div>
       <div class="card-sub">Calculates embryo transfer day (P+3 / P+5), Day-14 serum β-hCG date, and exact post-ET EDD</div>
@@ -379,6 +419,7 @@
       <div class="result-box" id="resFet"></div>
     </div>
 
+    <!-- 5. WHO 6th Edition Semen Parameters & TMSC -->
     <div class="card">
       <div class="card-title">WHO 6th Edition (2021) Semen Parameters &amp; TMSC Calculator</div>
       <div class="card-sub">Computes Total Sperm Count, Total Motile Sperm Count (TMSC), and WHO 5th-percentile reference flags</div>
@@ -404,28 +445,82 @@
       <div class="result-box" id="resSemen"></div>
     </div>
 
+    <!-- 6. PCOS / Fertility Metabolic Index (HOMA-IR + Asian-Indian BMI) -->
+    <div class="card">
+      <div class="card-title">HOMA-IR &amp; Asian-Indian BMI Metabolic Calculator</div>
+      <div class="card-sub">Computes HOMA-IR [Fasting Glucose × Fasting Insulin ÷ 405] &amp; Indian Consensus BMI Tier</div>
+      <div class="grid-2">
+        <div>
+          <label for="metFbg">Fasting Plasma Glucose (mg/dL)</label>
+          <input type="number" id="metFbg" step="0.1" placeholder="e.g., 92" />
+        </div>
+        <div>
+          <label for="metFins">Fasting Serum Insulin (µIU/mL)</label>
+          <input type="number" id="metFins" step="0.1" placeholder="e.g., 14.5" />
+        </div>
+        <div>
+          <label for="metWt">Weight (kg) [Optional]</label>
+          <input type="number" id="metWt" step="0.1" placeholder="e.g., 64" />
+        </div>
+        <div>
+          <label for="metHt">Height (cm) [Optional]</label>
+          <input type="number" id="metHt" step="0.1" placeholder="e.g., 158" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="calcMetabolicIndex()">Calculate HOMA-IR &amp; BMI</button>
+      <div class="result-box" id="resMetabolic"></div>
+    </div>
+
   </div>
 
-  <!-- TAB 2: OBSTETRIC & ANC CALCULATORS -->
+  <!-- ==================== TAB 2: OBSTETRIC & ANC CALCULATORS ==================== -->
   <div class="panel" id="panel-obgyn">
 
+    <!-- 1. Gestational Age, EDD & CRL Discrepancy Cross-Check -->
     <div class="card">
-      <div class="card-title">Gestational Age, EDD &amp; ANC Scan Window Calculator</div>
-      <div class="card-sub">Computes cycle-corrected EDD, current GA, NT scan, TIFFA anomaly scan, and 75g OGTT windows</div>
-      <div class="grid-2">
+      <div class="card-title">Gestational Age, EDD &amp; CRL Dating Cross-Check</div>
+      <div class="card-sub">Computes cycle-corrected EDD, ANC scan windows, and optional 1st-Trimester CRL (mm) discrepancy</div>
+      <div class="grid-3">
         <div>
           <label for="lmpDate">Last Menstrual Period (LMP)</label>
           <input type="date" id="lmpDate" />
         </div>
         <div>
-          <label for="cycleLen">Average Cycle Length (Days)</label>
+          <label for="cycleLen">Cycle Length (Days)</label>
           <input type="number" id="cycleLen" value="28" min="21" max="45" />
+        </div>
+        <div>
+          <label for="crlMm">1st-Tri USG CRL (mm) [Optional]</label>
+          <input type="number" id="crlMm" step="0.1" placeholder="e.g., 58" />
         </div>
       </div>
       <button type="button" class="btn btn-primary" onclick="calcEddGa()">Calculate GA, EDD &amp; Scan Windows</button>
       <div class="result-box" id="resEdd"></div>
     </div>
 
+    <!-- 2. IADPSG / DIPSI 75g OGTT Threshold Interpreter -->
+    <div class="card">
+      <div class="card-title">IADPSG / WHO 75g OGTT Threshold Interpreter</div>
+      <div class="card-sub">Checks Fasting, 1-Hr, and 2-Hr plasma glucose (mg/dL) against IADPSG (92 / 180 / 153) &amp; DIPSI (≥ 140) cutoffs</div>
+      <div class="grid-3">
+        <div>
+          <label for="ogttF">Fasting (mg/dL) [Cutoff ≥ 92]</label>
+          <input type="number" id="ogttF" step="0.1" placeholder="e.g., 88" />
+        </div>
+        <div>
+          <label for="ogtt1">1-Hour (mg/dL) [Cutoff ≥ 180]</label>
+          <input type="number" id="ogtt1" step="0.1" placeholder="e.g., 165" />
+        </div>
+        <div>
+          <label for="ogtt2">2-Hour (mg/dL) [IADPSG ≥ 153 / DIPSI ≥ 140]</label>
+          <input type="number" id="ogtt2" step="0.1" placeholder="e.g., 146" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="evalOgtt()">Check 75g OGTT Thresholds</button>
+      <div class="result-box" id="resOgtt"></div>
+    </div>
+
+    <!-- 3. Ganzoni Iron Deficit -->
     <div class="card">
       <div class="card-title">Ganzoni Formula — Cumulative Iron Deficit Calculator</div>
       <div class="card-sub">Formula: Body Weight (kg) × [Target Hb − Actual Hb] × 2.4 + Depot Iron (500 mg)</div>
@@ -447,6 +542,7 @@
       <div class="result-box" id="resGanzoni"></div>
     </div>
 
+    <!-- 4. Modified Bishop Score -->
     <div class="card">
       <div class="card-title">Modified Bishop Cervical Score Calculator</div>
       <div class="card-sub">Standard 5-parameter pre-induction cervical scoring (0–13 scale)</div>
@@ -499,6 +595,7 @@
       <div class="result-box" id="resBishop"></div>
     </div>
 
+    <!-- 5. ACOG / NICE Preeclampsia Risk Tally -->
     <div class="card">
       <div class="card-title">ACOG / NICE Preeclampsia Risk Factor Tally</div>
       <div class="card-sub">Tallies high-risk and moderate-risk factors per ACOG Practice Bulletin &amp; NICE NG133</div>
@@ -526,7 +623,7 @@
 
   </div>
 
-  <!-- TAB 3: CLINICAL DIETETICS & PATIENT EDUCATION PORTAL -->
+  <!-- ==================== TAB 3: CLINICAL DIETETICS & PATIENT EDUCATION PORTAL ==================== -->
   <div class="panel" id="panel-nutrition">
     <div class="diet-header-banner">
       <h2>Clinical Dietetics &amp; Patient Education Portal</h2>
@@ -586,10 +683,9 @@
     </div>
   </div>
 
-  <!-- TAB 4: ANC PATIENT SCAN ROADMAP & CUSTOM LETTERHEAD RX PAD -->
+  <!-- ==================== TAB 4: ANC SCAN ROADMAP & CUSTOM RX PAD ==================== -->
   <div class="panel" id="panel-rx">
 
-    <!-- Printable Patient ANC Milestone & Scan Card -->
     <div class="card">
       <div class="card-title">Patient ANC Scan &amp; Milestone Card Generator</div>
       <div class="card-sub">Generates a personalized pregnancy scan &amp; checkup calendar for the patient with your clinic letterhead</div>
@@ -620,7 +716,6 @@
       </div>
     </div>
 
-    <!-- Custom Letterhead Digital Rx Pad -->
     <div class="card">
       <div class="card-title">Custom Letterhead Digital Prescription (Rx) Pad</div>
       <div class="card-sub">Type your own prescription with your personalized clinic letterhead — print or share via WhatsApp</div>
@@ -729,13 +824,12 @@
     if (target) target.classList.add('active');
   }
 
-  // Handle direct hash navigation (#nutrition or #rx from Home 2x2 Grid)
   const initHash = window.location.hash.replace('#', '');
   if (['ivf', 'obgyn', 'nutrition', 'rx'].includes(initHash)) {
     switchMainTab(initHash);
   }
 
-  // ==================== PURE CALCULATION & REFERENCE FUNCTIONS ====================
+  // ==================== IVF & INFERTILITY CALCULATORS ====================
   function calcOvarianReserve() {
     const age = parseFloat(document.getElementById('ivfAge').value);
     const amh = parseFloat(document.getElementById('ivfAmh').value);
@@ -771,6 +865,34 @@
     box.innerHTML = `
       <strong>Biomarker Tier:</strong> ${reserveTier}<br>
       <strong>POSEIDON Classification:</strong> ${poseidonStratum}
+    `;
+  }
+
+  function decodeBlastocyst() {
+    const exp = parseInt(document.getElementById('blExp').value, 10);
+    const icm = document.getElementById('blIcm').value;
+    const te = document.getElementById('blTe').value;
+    const code = `${exp}${icm}${te}`;
+    const box = document.getElementById('resBlast');
+
+    let tier = '';
+    let warn = false;
+    if (exp >= 3 && icm === 'A' && te === 'A') {
+      tier = 'Top-Quality Expanded/Full Blastocyst (AA Grade)';
+    } else if (exp >= 3 && (icm === 'A' || icm === 'B') && (te === 'A' || te === 'B')) {
+      tier = 'Good-Quality Blastocyst (AB / BA / BB Grade)';
+    } else if (exp < 3) {
+      warn = true;
+      tier = 'Early Blastocyst (Expansion 1–2; ICM/TE grading typically finalized at Expansion ≥ 3)';
+    } else {
+      warn = true;
+      tier = 'Fair / Poor-Morphology Blastocyst (Contains Grade C ICM or Trophectoderm)';
+    }
+
+    box.className = 'result-box show' + (warn ? ' warn-box' : '');
+    box.innerHTML = `
+      <strong>Gardner Score:</strong> ${code} (Expansion ${exp}, ICM ${icm}, Trophectoderm ${te})<br>
+      <strong>Embryology Morphology Tier:</strong> ${tier}
     `;
   }
 
@@ -866,9 +988,37 @@
     `;
   }
 
+  function calcMetabolicIndex() {
+    const fbg = parseFloat(document.getElementById('metFbg').value);
+    const fins = parseFloat(document.getElementById('metFins').value);
+    const wt = parseFloat(document.getElementById('metWt').value);
+    const ht = parseFloat(document.getElementById('metHt').value);
+    const box = document.getElementById('resMetabolic');
+    if (!fbg || !fins) {
+      alert('Enter Fasting Glucose and Fasting Insulin.');
+      return;
+    }
+    const homa = (fbg * fins) / 405;
+    let homaNote = homa >= 2.5 ? '≥ 2.5 (Elevated insulin resistance index)' : (homa >= 2.0 ? '2.0–2.49 (Borderline insulin resistance index)' : '< 2.0 (Normal insulin sensitivity index)');
+    let bmiLine = '';
+    if (wt > 0 && ht > 0) {
+      const hm = ht / 100;
+      const bmi = wt / (hm * hm);
+      let bmiCat = bmi < 18.5 ? 'Underweight (< 18.5)' : (bmi < 23 ? 'Normal Asian-Indian BMI (18.5–22.9)' : (bmi < 25 ? 'Overweight Asian-Indian BMI (23.0–24.9)' : 'Obese Asian-Indian BMI (≥ 25.0)'));
+      bmiLine = `<br><strong>BMI:</strong> ${bmi.toFixed(1)} kg/m² — ${bmiCat}`;
+    }
+
+    box.className = 'result-box show' + (homa >= 2.5 ? ' warn-box' : '');
+    box.innerHTML = `
+      <strong>HOMA-IR Score:</strong> ${homa.toFixed(2)} — ${homaNote}${bmiLine}
+    `;
+  }
+
+  // ==================== OBSTETRIC & ANC CALCULATORS ====================
   function calcEddGa() {
     const lmpStr = document.getElementById('lmpDate').value;
     const cyc = parseInt(document.getElementById('cycleLen').value, 10) || 28;
+    const crl = parseFloat(document.getElementById('crlMm').value);
     const box = document.getElementById('resEdd');
     if (!lmpStr) {
       alert('Please select LMP date.');
@@ -890,13 +1040,48 @@
     const gdmStart = new Date(corrLmp.getTime() + 168 * 86400000);
 
     const fmt = (d) => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    let crlLine = '';
+    if (!isNaN(crl) && crl >= 10 && crl <= 84) {
+      // Robinson-Fleming approximate GA in days from CRL (mm)
+      const crlDays = Math.round(8.052 * Math.sqrt(crl * 1.037) + 23.73);
+      const cw = Math.floor(crlDays / 7);
+      const cd = crlDays % 7;
+      const diff = Math.abs(diffDays - crlDays);
+      const acogThreshold = crlDays <= 62 ? 5 : 7; // <= 8+6 wks: >5 days; 9+0 to 13+6 wks: >7 days
+      crlLine = `<br><strong>CRL (${crl} mm) Equivalent GA:</strong> ${cw}W+${cd}D (Discrepancy vs LMP: ${diff} days; ACOG redating threshold is &gt; ${acogThreshold} days)`;
+    }
+
     box.className = 'result-box show';
     box.innerHTML = `
       <strong>Calculated Gestational Age:</strong> ${diffDays >= 0 ? `${gaW} Weeks + ${gaD} Days` : 'Pre-LMP date'}<br>
-      <strong>Cycle-Adjusted EDD:</strong> ${fmt(edd)}<br>
+      <strong>Cycle-Adjusted EDD:</strong> ${fmt(edd)}${crlLine}<br>
       <strong>11–13+6 Wks Window (NT Scan):</strong> ${fmt(ntStart)} to ${fmt(ntEnd)}<br>
       <strong>18–20 Wks Window (TIFFA / Anomaly Scan):</strong> ${fmt(anomStart)} to ${fmt(anomEnd)}<br>
       <strong>24–28 Wks Window (75g OGTT):</strong> From ${fmt(gdmStart)}
+    `;
+  }
+
+  function evalOgtt() {
+    const f = parseFloat(document.getElementById('ogttF').value);
+    const h1 = parseFloat(document.getElementById('ogtt1').value);
+    const h2 = parseFloat(document.getElementById('ogtt2').value);
+    const box = document.getElementById('resOgtt');
+    if (isNaN(f) && isNaN(h1) && isNaN(h2)) {
+      alert('Enter at least one plasma glucose value.');
+      return;
+    }
+    const iadpsgFlags = [];
+    if (!isNaN(f) && f >= 92) iadpsgFlags.push(`Fasting ${f} ≥ 92 mg/dL`);
+    if (!isNaN(h1) && h1 >= 180) iadpsgFlags.push(`1-Hr ${h1} ≥ 180 mg/dL`);
+    if (!isNaN(h2) && h2 >= 153) iadpsgFlags.push(`2-Hr ${h2} ≥ 153 mg/dL`);
+
+    const dipsiFlag = !isNaN(h2) && h2 >= 140 ? `2-Hr ${h2} ≥ 140 mg/dL (Meets DIPSI cutoff)` : '2-Hr < 140 mg/dL (Below DIPSI cutoff)';
+    const anyPos = iadpsgFlags.length > 0 || (!isNaN(h2) && h2 >= 140);
+
+    box.className = 'result-box show' + (anyPos ? ' warn-box' : '');
+    box.innerHTML = `
+      <strong>IADPSG / WHO 2013 Criteria (92 / 180 / 153):</strong> ${iadpsgFlags.length ? iadpsgFlags.join('; ') : 'All entered values below IADPSG cutoffs'}<br>
+      <strong>DIPSI 2-Hour Criteria (≥ 140 mg/dL):</strong> ${isNaN(h2) ? '2-Hr value not entered' : dipsiFlag}
     `;
   }
 
