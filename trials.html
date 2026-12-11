@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#082f52" />
-  <title>Meditrue 360 | OB/GYN Full-Text Trials &amp; Scientific Desk</title>
+  <title>Meditrue 360 | OB/GYN Multi-Registry Trials &amp; Scientific Desk</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -48,7 +48,7 @@
     .hdr-inner { max-width: 840px; margin: 0 auto; }
     .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
     .hdr-top h1 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.2px; }
-    .hdr-sub { font-size: 12px; color: #bae6fd; margin-bottom: 10px; }
+    .hdr-sub { font-size: 11.5px; color: #bae6fd; margin-bottom: 10px; }
     .open-pill {
       background: rgba(16, 185, 129, 0.22);
       border: 1px solid rgba(110, 231, 183, 0.45);
@@ -112,6 +112,32 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .registry-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .reg-xbtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6.5px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+      text-decoration: none;
+    }
+    .reg-xbtn.who {
+      border-color: #bae6fd;
+      background: #f0f9ff;
+      color: #075985;
     }
     .filter-row {
       display: flex;
@@ -193,7 +219,9 @@
     .badge { font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 6px; }
     .b-pmc { background: #dbeafe; color: #1d4ed8; }
     .b-oa { background: #ede9fe; color: #6d28d9; }
+    .b-s2 { background: #e0e7ff; color: #3730a3; }
     .b-ct { background: #ccfbf1; color: #0f766e; }
+    .b-isrctn { background: #fae8ff; color: #86198f; }
     .b-full { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .b-ongoing { background: #dcfce7; color: #15803d; }
     .b-future { background: #fef3c7; color: #b45309; }
@@ -204,6 +232,16 @@
     .b-yr { background: #0f172a; color: #f8fafc; }
     .trial-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; line-height: 1.35; }
     .trial-meta { font-size: 11.8px; color: var(--muted); margin-bottom: 7px; }
+    .tldr-strip {
+      background: #f0fdfa;
+      border-left: 3px solid #0d9488;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #115e59;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
     .trial-abs {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -314,15 +352,17 @@
 <header>
   <div class="hdr-inner">
     <div class="hdr-top">
-      <h1>OB/GYN Full-Text Trials &amp; Scientific Desk</h1>
-      <span class="open-pill">✓ FULL-TEXT READER</span>
+      <h1>OB/GYN Multi-Registry Trials &amp; Desk</h1>
+      <span class="open-pill">✓ 6 LIVE STREAMS</span>
     </div>
-    <p class="hdr-sub">In-App Full Open-Access Papers • Complete Trial Protocols • CME Cards</p>
+    <p class="hdr-sub">PubMed/PMC • ClinicalTrials.gov • ISRCTN • OpenAlex • Semantic Scholar • CTRI Cross-Check</p>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing</button>
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future</button>
+      <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
+      <button type="button" class="src-pill" data-view="s2" onclick="quickStream('s2')">Semantic Scholar</button>
       <button type="button" class="src-pill" data-view="openalex" onclick="quickStream('openalex')">OpenAlex</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">Saved CME</button>
     </div>
@@ -332,8 +372,13 @@
 <div class="container">
   <div class="search-panel">
     <div class="search-row">
-      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, condition, DOI, PMID, or NCT ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
+      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, condition, DOI, PMID, NCT, or ISRCTN..." onkeydown="if(event.key==='Enter') runManualSearch()" />
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
+    </div>
+
+    <div class="registry-bar">
+      <button type="button" class="reg-xbtn" onclick="openCtriCrossCheck()">🇮🇳 Verify on CTRI India ↗</button>
+      <a class="reg-xbtn who" href="https://trialsearch.who.int/" target="_blank" rel="noopener">🌐 Search WHO ICTRP ↗</a>
     </div>
 
     <div class="filter-row">
@@ -349,12 +394,12 @@
   </div>
 
   <div class="status-bar">
-    <span id="statusText">Loading live OB/GYN &amp; IVF evidence...</span>
+    <span id="statusText">Loading live multi-registry OB/GYN &amp; IVF evidence...</span>
     <span id="streamLabelText"></span>
   </div>
 
   <div id="resultsList">
-    <div class="empty-state">Fetching OB/GYN full-text studies, ongoing trials &amp; upcoming protocols...</div>
+    <div class="empty-state">Fetching studies and trials across PubMed/PMC, ClinicalTrials.gov, ISRCTN, OpenAlex &amp; Semantic Scholar...</div>
   </div>
 
   <div class="pager-box" id="pagerBox" style="display:none;">
@@ -377,8 +422,9 @@
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
   const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR gestational diabetes OR maternal anemia)';
   const DEFAULT_CT_QUERY = 'PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy';
+  const DEFAULT_PLAIN_QUERY = 'pregnancy PCOS IVF preeclampsia';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
-  const PAGE_SIZE = 15;
+  const PAGE_SIZE = 12;
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -387,24 +433,24 @@
   const OBGYN_REGEX = /\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b/i;
 
   const TOPICS = [
-    { label: 'PCOS & Myo-Inositol', pub: 'myo-inositol PCOS ovulation insulin', ct: 'myo-inositol PCOS' },
-    { label: 'Anemia & Lactoferrin', pub: 'lactoferrin iron deficiency anemia pregnancy', ct: 'lactoferrin anemia pregnancy' },
-    { label: 'Active Folate (5-MTHF)', pub: 'methylfolate OR 5-MTHF pregnancy folate', ct: 'methylfolate pregnancy' },
-    { label: 'DHA + Choline Brain', pub: 'DHA choline pregnancy neurodevelopment', ct: 'DHA choline pregnancy' },
-    { label: 'Recurrent Pregnancy Loss', pub: 'recurrent pregnancy loss progesterone folate', ct: 'recurrent pregnancy loss' },
-    { label: 'Gestational Diabetes', pub: 'gestational diabetes mellitus myo-inositol', ct: 'gestational diabetes inositol' },
-    { label: 'Preeclampsia / PIH', pub: 'preeclampsia prevention aspirin calcium pregnancy', ct: 'preeclampsia prevention' },
-    { label: 'Magnesium in Pregnancy', pub: 'magnesium supplementation pregnancy cramps preeclampsia', ct: 'magnesium pregnancy' },
-    { label: 'IVF Luteal Support', pub: 'IVF luteal phase support progesterone', ct: 'IVF luteal support' },
-    { label: 'Endometriosis', pub: 'endometriosis fertility dienogest', ct: 'endometriosis fertility' },
-    { label: 'Preterm Birth', pub: 'preterm birth vaginal progesterone cervical', ct: 'preterm birth progesterone' },
-    { label: 'Vaginal Microbiome', pub: 'lactobacillus vaginal microbiome pregnancy fertility', ct: 'vaginal microbiome pregnancy' }
+    { label: 'PCOS & Myo-Inositol', pub: 'myo-inositol PCOS ovulation insulin', ct: 'myo-inositol PCOS', plain: 'myo inositol PCOS ovulation' },
+    { label: 'Anemia & Lactoferrin', pub: 'lactoferrin iron deficiency anemia pregnancy', ct: 'lactoferrin anemia pregnancy', plain: 'lactoferrin iron anemia pregnancy' },
+    { label: 'Active Folate (5-MTHF)', pub: 'methylfolate OR 5-MTHF pregnancy folate', ct: 'methylfolate pregnancy', plain: 'methylfolate pregnancy folate' },
+    { label: 'DHA + Choline Brain', pub: 'DHA choline pregnancy neurodevelopment', ct: 'DHA choline pregnancy', plain: 'DHA choline pregnancy' },
+    { label: 'Recurrent Pregnancy Loss', pub: 'recurrent pregnancy loss progesterone folate', ct: 'recurrent pregnancy loss', plain: 'recurrent pregnancy loss progesterone' },
+    { label: 'Gestational Diabetes', pub: 'gestational diabetes mellitus myo-inositol', ct: 'gestational diabetes inositol', plain: 'gestational diabetes myo inositol' },
+    { label: 'Preeclampsia / PIH', pub: 'preeclampsia prevention aspirin calcium pregnancy', ct: 'preeclampsia prevention', plain: 'preeclampsia prevention aspirin' },
+    { label: 'Magnesium in Pregnancy', pub: 'magnesium supplementation pregnancy cramps preeclampsia', ct: 'magnesium pregnancy', plain: 'magnesium pregnancy preeclampsia' },
+    { label: 'IVF Luteal Support', pub: 'IVF luteal phase support progesterone', ct: 'IVF luteal support', plain: 'IVF luteal phase progesterone' },
+    { label: 'Endometriosis', pub: 'endometriosis fertility dienogest', ct: 'endometriosis fertility', plain: 'endometriosis fertility' },
+    { label: 'Preterm Birth', pub: 'preterm birth vaginal progesterone cervical', ct: 'preterm birth progesterone', plain: 'preterm birth progesterone' },
+    { label: 'Vaginal Microbiome', pub: 'lactobacillus vaginal microbiome pregnancy fertility', ct: 'vaginal microbiome pregnancy', plain: 'lactobacillus vaginal microbiome pregnancy' }
   ];
 
   let filters = { obgyn: true, rct: false, india: false };
   let activeTopicObj = null;
   let activeView = 'ALL';
-  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, label: 'OB/GYN & IVF Evidence Feed' };
+  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'OB/GYN & IVF Multi-Registry Feed' };
   let allResults = [];
   let seenUids = new Set();
   let savedTrials = JSON.parse(localStorage.getItem(SAVED_CME_KEY) || '[]');
@@ -416,7 +462,10 @@
     ongoingToken: '',
     ongoingHasMore: true,
     futureToken: '',
-    futureHasMore: true
+    futureHasMore: true,
+    s2Offset: 0,
+    s2HasMore: true,
+    isrctnDone: false
   };
   let searchEpoch = 0;
   let pendingStreams = 0;
@@ -437,7 +486,18 @@
     if (pmidMatch) return { type: 'pmid', val: pmidMatch[1] };
     const nctMatch = t.match(/^(NCT\d{6,10})$/i);
     if (nctMatch) return { type: 'nct', val: nctMatch[1].toUpperCase() };
+    const isrMatch = t.match(/^(ISRCTN\d{5,10})$/i);
+    if (isrMatch) return { type: 'isrctn', val: isrMatch[1].toUpperCase() };
     return null;
+  }
+
+  function openCtriCrossCheck() {
+    const term = document.getElementById('qInput').value.trim() || (activeTopicObj ? activeTopicObj.ct : 'pregnancy PCOS IVF');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(term).catch(() => {});
+    }
+    alert(`Search term "${term}" copied to clipboard.\n\nOpening CTRI India (ICMR) — paste it into the Keyword box on the CTRI search page.`);
+    window.open('https://ctri.nic.in/Clinicaltrials/advancesearchmain.php', '_blank', 'noopener');
   }
 
   function getTomorrowIso() {
@@ -485,8 +545,8 @@
     if (/randomi[sz]ed|double-blind|placebo-controlled|\brct\b/i.test(txt)) {
       return { label: 'Level 1B • RCT', cls: 'b-lvl1b', isLevel1: true };
     }
-    if (sourceKey === 'ctgov') {
-      const p = (phaseStr && phaseStr !== 'NA') ? phaseStr : 'Interventional Trial';
+    if (sourceKey === 'ctgov' || sourceKey === 'isrctn') {
+      const p = (phaseStr && phaseStr !== 'NA') ? phaseStr : 'Registered Trial';
       return { label: p, cls: 'b-lvl1b', isLevel1: true };
     }
     if (/cohort|prospective|retrospective|case-control|observational/i.test(txt)) {
@@ -503,13 +563,15 @@
       if (nMatch) sampleText = `n = ${nMatch[1]} participants`;
     }
 
-    let conclusion = '';
-    const concMatch = abs.match(/\b(?:Conclusions?|Interpretation|Summary)\s*[:\-]\s*([^.]+(?:\.[^.]+){0,2}\.)/i);
-    if (concMatch) {
-      conclusion = concMatch[1].trim();
-    } else {
-      const sents = abs.split(/(?<=\.)\s+/).filter(Boolean);
-      if (sents.length > 1) conclusion = sents[sents.length - 1];
+    let conclusion = item.tldr || '';
+    if (!conclusion) {
+      const concMatch = abs.match(/\b(?:Conclusions?|Interpretation|Summary)\s*[:\-]\s*([^.]+(?:\.[^.]+){0,2}\.)/i);
+      if (concMatch) {
+        conclusion = concMatch[1].trim();
+      } else {
+        const sents = abs.split(/(?<=\.)\s+/).filter(Boolean);
+        if (sents.length > 1) conclusion = sents[sents.length - 1];
+      }
     }
 
     const statSents = abs.split(/(?<=\.)\s+/).filter(s =>
@@ -565,6 +627,8 @@
       epmc: 'PubMed / PMC',
       ongoing: 'Ongoing',
       future: 'Future',
+      isrctn: 'ISRCTN',
+      s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
       saved: 'Saved CME'
     };
@@ -584,7 +648,7 @@
       return;
     }
     if (!allResults.length) {
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, 'OB/GYN & IVF Evidence Feed', false);
+      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'OB/GYN & IVF Multi-Registry Feed', false);
       return;
     }
     renderResults();
@@ -600,7 +664,7 @@
     }
     document.getElementById('qInput').value = t.ct;
     renderChips();
-    executeSearch(t.pub, t.ct, t.label, false);
+    executeSearch(t.pub, t.ct, t.plain, t.label, false);
   }
 
   function runManualSearch() {
@@ -612,12 +676,13 @@
     if (!typed) {
       activeTopicObj = null;
       renderChips();
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, 'OB/GYN & IVF Evidence Feed', false);
+      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'OB/GYN & IVF Multi-Registry Feed', false);
       return;
     }
     activeTopicObj = null;
     renderChips();
-    executeSearch(typed, typed, `"${typed}"`, false);
+    const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim();
+    executeSearch(typed, typed, plainClean, `"${typed}"`, false);
   }
 
   function toggleFilter(key) {
@@ -630,28 +695,36 @@
       return;
     }
     if (activeTopicObj) {
-      executeSearch(activeTopicObj.pub, activeTopicObj.ct, activeTopicObj.label, false);
+      executeSearch(activeTopicObj.pub, activeTopicObj.ct, activeTopicObj.plain, activeTopicObj.label, false);
     } else {
       const typed = document.getElementById('qInput').value.trim();
-      executeSearch(typed || DEFAULT_PUB_QUERY, typed || DEFAULT_CT_QUERY, typed ? `"${typed}"` : 'OB/GYN & IVF Evidence Feed', false);
+      const plainClean = typed ? typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim() : DEFAULT_PLAIN_QUERY;
+      executeSearch(typed || DEFAULT_PUB_QUERY, typed || DEFAULT_CT_QUERY, plainClean, typed ? `"${typed}"` : 'OB/GYN & IVF Multi-Registry Feed', false);
     }
   }
 
   function loadNextPage() {
     if (pendingStreams > 0) return;
-    executeSearch(lastQueryState.pub, lastQueryState.ct, lastQueryState.label, true);
+    executeSearch(lastQueryState.pub, lastQueryState.ct, lastQueryState.plain, lastQueryState.label, true);
   }
 
-  function applyModifiers(base, isOpenAlex) {
+  function applyModifiers(base, mode) {
     const exactId = detectExactIdentifier(base);
     if (exactId) {
-      if (exactId.type === 'doi') return isOpenAlex ? `https://doi.org/${exactId.val}` : `DOI:"${exactId.val}"`;
-      if (exactId.type === 'pmid') return isOpenAlex ? exactId.val : `EXT_ID:${exactId.val}`;
-      if (exactId.type === 'nct') return exactId.val;
+      if (exactId.type === 'doi') return mode === 'oa' ? `https://doi.org/${exactId.val}` : `DOI:"${exactId.val}"`;
+      if (exactId.type === 'pmid') return mode === 'epmc' ? `EXT_ID:${exactId.val}` : exactId.val;
+      return exactId.val;
     }
     let q = base.trim();
+    if (mode === 's2' || mode === 'isrctn') {
+      q = q.replace(/[-()"]/g, ' ').replace(/\b(OR|AND)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      if (filters.obgyn && !OBGYN_REGEX.test(q)) q += ' pregnancy gynecology';
+      if (filters.rct) q += ' randomized';
+      if (filters.india) q += ' India';
+      return q;
+    }
     if (filters.obgyn && !OBGYN_REGEX.test(q)) {
-      q = isOpenAlex
+      q = mode === 'oa'
         ? `${q} pregnancy obstetrics gynecology fertility`
         : `(${q}) AND (pregnancy OR obstetrics OR gynecology OR fertility OR IVF OR PCOS OR maternal)`;
     }
@@ -687,6 +760,7 @@
         hasFullText: Boolean(pmcid),
         pmcid,
         doi: item.doi || '',
+        tldr: '',
         evLabel: ev.label,
         evClass: ev.cls,
         isLevel1: ev.isLevel1,
@@ -709,6 +783,133 @@
     const nextCursor = data.nextCursorMark || '';
     const hasMore = Boolean(nextCursor && nextCursor !== cursor && items.length >= PAGE_SIZE);
     return { items, nextCursor, hasMore };
+  }
+
+  async function fetchSemanticScholar(q, offset) {
+    const fields = 'title,abstract,year,authors,venue,citationCount,openAccessPdf,externalIds,tldr';
+    const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(q)}&offset=${offset || 0}&limit=${PAGE_SIZE}&fields=${fields}`;
+    const res = await fetchWithTimeout(url, 8500);
+    if (!res.ok) throw new Error('S2 failed');
+    const data = await res.json();
+    const list = data.data || [];
+    const items = list.map((p, i) => {
+      const year = p.year ? String(p.year) : '';
+      const venue = p.venue || 'Semantic Scholar Indexed';
+      const titleClean = cleanAbstractText(p.title) || 'Untitled Study';
+      const tldrText = (p.tldr && p.tldr.text) ? cleanAbstractText(p.tldr.text) : '';
+      const fullAbs = cleanAbstractText(p.abstract) || tldrText || 'Tap Read Full Study to fetch abstract via DOI.';
+      const ev = classifyEvidence(titleClean, fullAbs, 's2', '');
+      const ext = p.externalIds || {};
+      const doi = ext.DOI || '';
+      const regId = doi ? `DOI: ${doi}` : (ext.PubMed ? `PMID: ${ext.PubMed}` : `S2-${i}`);
+      const oaUrl = (p.openAccessPdf && p.openAccessPdf.url) || '';
+      return {
+        uid: `s2-${p.paperId || i}`,
+        exactMatch: false,
+        source: 'Semantic Scholar',
+        sourceKey: 's2',
+        statusGroup: 'published',
+        statusLabel: 'Published',
+        badgeClass: 'b-s2',
+        hasFullText: Boolean(oaUrl),
+        pmcid: ext.PubMedCentral ? `PMC${ext.PubMedCentral}` : '',
+        doi,
+        tldr: tldrText,
+        evLabel: ev.label,
+        evClass: ev.cls,
+        isLevel1: ev.isLevel1,
+        regId,
+        title: titleClean,
+        authors: (p.authors || []).slice(0, 4).map(a => a.name).filter(Boolean).join(', ') || 'Authors not listed',
+        journal: year ? `${venue} (${year})` : venue,
+        year,
+        phase: ev.label,
+        enrollment: `Citations: ${p.citationCount || 0}`,
+        interventions: 'See study abstract below',
+        outcomes: 'See study abstract below',
+        locations: 'Global Biomedical Index',
+        shortAbstract: fullAbs.slice(0, 220) + (fullAbs.length > 220 ? '...' : ''),
+        fullAbstract: fullAbs,
+        url: oaUrl || (doi ? `https://doi.org/${doi}` : `https://www.semanticscholar.org/paper/${p.paperId}`),
+        isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs}`)
+      };
+    });
+    const nextOffset = (offset || 0) + list.length;
+    return { items, nextOffset, hasMore: Boolean(data.next && list.length >= PAGE_SIZE) };
+  }
+
+  async function fetchISRCTN(q) {
+    const url = `https://www.isrctn.com/api/query/format/who?q=${encodeURIComponent(q)}&limit=${PAGE_SIZE}`;
+    const res = await fetchWithTimeout(url, 8500);
+    if (!res.ok) throw new Error('ISRCTN failed');
+    const xmlText = await res.text();
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    const trials = Array.from(doc.querySelectorAll('Trial, trial'));
+    const items = trials.map((tr, i) => {
+      const getTag = (names) => {
+        for (const n of names) {
+          const el = tr.querySelector(n);
+          if (el && el.textContent && el.textContent.trim()) return cleanAbstractText(el.textContent);
+        }
+        return '';
+      };
+      const trialId = getTag(['TrialID', 'isrctn', 'Main_ID']) || `ISRCTN-${i}`;
+      const titleClean = getTag(['Public_title', 'Scientific_title', 'title']) || trialId;
+      const statusRaw = getTag(['Recruitment_status', 'recruitmentStatus']) || 'Registered';
+      const startDt = getTag(['Date_enrollement', 'overallStartDate', 'Registration_date']) || 'Not listed';
+      const year = (startDt.match(/\b(20\d{2})\b/) || ['', ''])[1];
+      const sponsor = getTag(['Primary_sponsor', 'sponsor']) || 'ISRCTN Sponsor';
+      const cond = getTag(['Condition', 'condition']) || '';
+      const interv = getTag(['Intervention', 'intervention']) || 'Protocol intervention details in summary';
+      const primOut = getTag(['Primary_outcome', 'primaryOutcome']) || 'See registry record';
+      const secOut = getTag(['Secondary_outcome', 'secondaryOutcome']) || '';
+      const incl = getTag(['Inclusion_Criteria', 'inclusionCriteria']) || '';
+      const excl = getTag(['Exclusion_Criteria', 'exclusionCriteria']) || '';
+      const countries = getTag(['Countries', 'countries']) || 'UK / International';
+      const targetSample = getTag(['Target_size', 'targetEnrollment']) || 'Not specified';
+      const isOngoing = /recruit|ongoing|active/i.test(statusRaw);
+      const isFuture = !isOngoing && isStrictlyFutureStart(startDt);
+      const ev = classifyEvidence(titleClean, `${cond} ${interv}`, 'isrctn', getTag(['Phase', 'phase']));
+
+      const fullSummary = [
+        cond ? `Condition: ${cond}` : '',
+        interv ? `Interventions:\n${interv}` : ''
+      ].filter(Boolean).join('\n\n') || 'Registered ISRCTN clinical trial protocol.';
+
+      return {
+        uid: `isrctn-${trialId}`,
+        exactMatch: false,
+        source: 'ISRCTN Registry',
+        sourceKey: 'isrctn',
+        statusGroup: isFuture ? 'future' : (isOngoing ? 'ongoing' : 'published'),
+        statusLabel: `ISRCTN: ${statusRaw}`,
+        badgeClass: 'b-isrctn',
+        hasFullText: true,
+        pmcid: '',
+        doi: '',
+        tldr: '',
+        evLabel: ev.label,
+        evClass: ev.cls,
+        isLevel1: ev.isLevel1,
+        regId: trialId,
+        title: titleClean,
+        authors: sponsor,
+        journal: `${trialId} • Date: ${startDt}`,
+        startDt,
+        year: year ? `Year ${year}` : '',
+        phase: ev.label,
+        enrollment: `Target: ${targetSample}`,
+        interventions: interv,
+        outcomes: [primOut ? `PRIMARY OUTCOMES:\n${primOut}` : '', secOut ? `SECONDARY OUTCOMES:\n${secOut}` : ''].filter(Boolean).join('\n\n') || 'See registry',
+        eligibility: [incl ? `INCLUSION:\n${incl}` : '', excl ? `EXCLUSION:\n${excl}` : ''].filter(Boolean).join('\n\n') || 'See ISRCTN registry link',
+        locations: countries,
+        shortAbstract: `${cond ? cond + ' — ' : ''}${interv}`.slice(0, 220) + '...',
+        fullAbstract: fullSummary,
+        url: `https://www.isrctn.com/${encodeURIComponent(trialId)}`,
+        isIndia: /\bindia\b|\bindian\b/i.test(`${countries} ${sponsor} ${titleClean}`)
+      };
+    });
+    return { items };
   }
 
   async function fetchOpenAlex(q, pageNum, exactId) {
@@ -746,6 +947,7 @@
           hasFullText: Boolean(oaPdf),
           pmcid: '',
           doi: cleanDoi,
+          tldr: '',
           evLabel: ev.label,
           evClass: ev.cls,
           isLevel1: ev.isLevel1,
@@ -835,6 +1037,7 @@
         hasFullText: true,
         pmcid: '',
         doi: '',
+        tldr: '',
         evLabel: ev.label,
         evClass: ev.cls,
         isLevel1: ev.isLevel1,
@@ -955,14 +1158,16 @@
     }
   }
 
-  function executeSearch(pubBase, ctBase, label, isLoadMore) {
+  function executeSearch(pubBase, ctBase, plainBase, label, isLoadMore) {
     const epoch = ++searchEpoch;
-    lastQueryState = { pub: pubBase, ct: ctBase, label };
+    lastQueryState = { pub: pubBase, ct: ctBase, plain: plainBase, label };
 
     const exactId = detectExactIdentifier(pubBase);
-    const pubQ = applyModifiers(pubBase, false);
-    const oaQ = applyModifiers(pubBase, true);
-    const ctQ = applyModifiers(ctBase, false);
+    const pubQ = applyModifiers(pubBase, 'epmc');
+    const oaQ = applyModifiers(pubBase, 'oa');
+    const ctQ = applyModifiers(ctBase, 'ct');
+    const s2Q = applyModifiers(plainBase, 's2');
+    const isrQ = applyModifiers(plainBase, 'isrctn');
 
     const statusEl = document.getElementById('statusText');
     const listEl = document.getElementById('resultsList');
@@ -980,11 +1185,14 @@
         ongoingToken: '',
         ongoingHasMore: true,
         futureToken: '',
-        futureHasMore: true
+        futureHasMore: true,
+        s2Offset: 0,
+        s2HasMore: true,
+        isrctnDone: false
       };
       pagerBox.style.display = 'none';
       statusEl.textContent = `Fetching ${label}...`;
-      listEl.innerHTML = `<div class="empty-state">Loading OB/GYN full-text studies, ongoing trials &amp; upcoming protocols...</div>`;
+      listEl.innerHTML = `<div class="empty-state">Searching PubMed/PMC, ClinicalTrials.gov, ISRCTN, OpenAlex &amp; Semantic Scholar...</div>`;
     } else {
       moreBtn.disabled = true;
       moreBtn.textContent = 'Loading More...';
@@ -993,10 +1201,12 @@
 
     const runEpmc = (!exactId || exactId.type === 'doi' || exactId.type === 'pmid') && (!isLoadMore || activeView === 'ALL' || activeView === 'epmc') && pageCursors.epmcHasMore;
     const runOa = (!exactId || exactId.type === 'doi' || exactId.type === 'pmid') && (!isLoadMore || activeView === 'ALL' || activeView === 'openalex') && pageCursors.oaHasMore;
+    const runS2 = (!exactId) && (!isLoadMore || activeView === 'ALL' || activeView === 's2') && pageCursors.s2HasMore;
     const runOngoing = (!exactId || exactId.type === 'nct') && (!isLoadMore || activeView === 'ALL' || activeView === 'ongoing') && pageCursors.ongoingHasMore;
     const runFuture = (!exactId) && (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
+    const runIsrctn = (!exactId || exactId.type === 'isrctn') && !isLoadMore && !pageCursors.isrctnDone;
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runOa ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runOa ? 1 : 0) + (runS2 ? 1 : 0) + (runIsrctn ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -1040,6 +1250,29 @@
         .finally(() => finishStream(epoch, label));
     }
 
+    if (runIsrctn) {
+      pageCursors.isrctnDone = true;
+      fetchISRCTN(isrQ)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => {})
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (runS2) {
+      fetchSemanticScholar(s2Q, pageCursors.s2Offset)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.s2Offset = res.nextOffset;
+          pageCursors.s2HasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.s2HasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
+
     if (runOa) {
       fetchOpenAlex(oaQ, pageCursors.oaPage, exactId)
         .then(res => {
@@ -1060,13 +1293,15 @@
     const moreBtn = document.getElementById('loadMoreBtn');
 
     let visible = activeView === 'saved' ? [...savedTrials] : allResults.filter(isObgynRelevant);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
+    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.s2HasMore;
 
     const viewNames = {
-      ALL: 'All Evidence',
+      ALL: 'All Registries',
       epmc: 'PubMed / PMC',
       ongoing: 'Ongoing Trials',
       future: 'Upcoming Trials',
+      isrctn: 'ISRCTN Registry',
+      s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
       saved: 'Saved CME'
     };
@@ -1081,6 +1316,12 @@
     } else if (activeView === 'epmc') {
       visible = visible.filter(x => x.sourceKey === 'epmc');
       hasMoreInStream = pageCursors.epmcHasMore;
+    } else if (activeView === 'isrctn') {
+      visible = visible.filter(x => x.sourceKey === 'isrctn');
+      hasMoreInStream = false;
+    } else if (activeView === 's2') {
+      visible = visible.filter(x => x.sourceKey === 's2');
+      hasMoreInStream = pageCursors.s2HasMore;
     } else if (activeView === 'openalex') {
       visible = visible.filter(x => x.sourceKey === 'openalex');
       hasMoreInStream = pageCursors.oaHasMore;
@@ -1097,7 +1338,7 @@
       if (pendingStreams > 0 && activeView !== 'saved') return;
       listEl.innerHTML = activeView === 'saved'
         ? `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`
-        : `<div class="empty-state">No records found in this stream for the active filter. Tap <strong>All</strong> above or broaden your search.</div>`;
+        : `<div class="empty-state">No records found in this stream for the active filter. Tap <strong>All</strong> above or use <strong>Verify on CTRI India</strong>.</div>`;
       return;
     }
 
@@ -1117,6 +1358,7 @@
           </div>
           <div class="trial-title">${esc(it.title)}</div>
           <div class="trial-meta">${esc(it.journal)} • ${esc(it.authors)}</div>
+          ${it.tldr ? `<div class="tldr-strip">Clinical TL;DR: ${esc(it.tldr)}</div>` : ''}
           <div class="trial-abs">${esc(it.shortAbstract)}</div>
           <div class="card-actions">
             <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${encUid}')">Read Full Study</button>
@@ -1172,8 +1414,8 @@
     const ap = extractAppraisal(it);
     document.getElementById('modalSourceTitle').textContent = `${it.evLabel || 'Full Study'} • ${it.regId}`;
 
-    const isCt = it.sourceKey === 'ctgov';
-    const needsAsyncFullText = Boolean(it.pmcid || (it.sourceKey === 'openalex' && it.doi));
+    const isTrial = it.sourceKey === 'ctgov' || it.sourceKey === 'isrctn';
+    const needsAsyncFullText = Boolean(it.pmcid || ((it.sourceKey === 'openalex' || it.sourceKey === 's2') && it.doi));
 
     document.getElementById('trialModalBody').innerHTML = `
       <div class="badges">
@@ -1199,11 +1441,11 @@
       </div>
 
       <div class="dossier-sec">
-        <strong>${isCt ? 'Detailed Protocol Description' : 'Structured Abstract'}</strong>
+        <strong>${isTrial ? 'Detailed Protocol Description' : 'Structured Abstract'}</strong>
         <div class="dossier-text" id="modalAbstractText">${esc(it.fullAbstract)}</div>
       </div>
 
-      ${isCt ? `
+      ${isTrial ? `
         <div class="dossier-sec">
           <strong>Study Arms &amp; Exact Interventions</strong>
           <div class="dossier-text">${esc(it.interventions)}</div>
@@ -1243,7 +1485,7 @@
           ? renderFullSectionsHtml(secs)
           : `<div class="reader-banner" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;">Full XML text is restricted by publisher; complete abstract is shown above or tap Publisher / PDF ↗.</div>`;
       }
-    } else if (it.sourceKey === 'openalex' && it.doi) {
+    } else if ((it.sourceKey === 'openalex' || it.sourceKey === 's2') && it.doi) {
       const enriched = await enrichFromDoi(it.doi);
       const box = document.getElementById('inAppFullPaperContainer');
       const absEl = document.getElementById('modalAbstractText');
@@ -1290,7 +1532,7 @@
   }
 
   renderChips();
-  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, 'OB/GYN & IVF Evidence Feed', false);
+  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'OB/GYN & IVF Multi-Registry Feed', false);
 </script>
 </body>
 </html>
