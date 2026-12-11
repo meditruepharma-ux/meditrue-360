@@ -304,10 +304,10 @@
       <button type="button" class="hdr-btn" onclick="editHeaderInline()">✎ Letterhead</button>
     </div>
     <div class="main-tabs">
-      <button type="button" class="mtab active" data-tab="ivf" onclick="switchMainTab('ivf')">🧬 IVF &amp; Infertility</button>
-      <button type="button" class="mtab" data-tab="obgyn" onclick="switchMainTab('obgyn')">🤰 OB/GYN &amp; ANC</button>
-      <button type="button" class="mtab" data-tab="nutrition" onclick="switchMainTab('nutrition')">🥗 Dietician Portal</button>
-      <button type="button" class="mtab" data-tab="rx" onclick="switchMainTab('rx')">📋 Rx &amp; Screeners</button>
+      <button type="button" class="mtab active" data-tab="ivf" onclick="switchMainTab('ivf')">1 • IVF &amp; Fertility</button>
+      <button type="button" class="mtab" data-tab="obgyn" onclick="switchMainTab('obgyn')">2 • OB/GYN &amp; ANC</button>
+      <button type="button" class="mtab" data-tab="nutrition" onclick="switchMainTab('nutrition')">3 • Diet Portal</button>
+      <button type="button" class="mtab" data-tab="rx" onclick="switchMainTab('rx')">4 • ANC Card &amp; Rx</button>
     </div>
   </div>
 </header>
@@ -499,6 +499,31 @@
       <div class="result-box" id="resBishop"></div>
     </div>
 
+    <div class="card">
+      <div class="card-title">ACOG / NICE Preeclampsia Risk Factor Tally</div>
+      <div class="card-sub">Tallies high-risk and moderate-risk factors per ACOG Practice Bulletin &amp; NICE NG133</div>
+      <div class="grid-2">
+        <div>
+          <strong style="font-size:11.5px;color:#991b1b;display:block;margin-bottom:5px;">HIGH-RISK FACTORS (≥ 1 meets high-risk criteria)</strong>
+          <label class="chk-row"><input type="checkbox" class="pe-hi" /> History of Preeclampsia in prior pregnancy</label>
+          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Multifetal gestation (Twins / Triplets)</label>
+          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Chronic Hypertension</label>
+          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Pregestational Diabetes (Type 1 or Type 2)</label>
+          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Chronic Kidney Disease or Autoimmune (SLE/APS)</label>
+        </div>
+        <div>
+          <strong style="font-size:11.5px;color:#92400e;display:block;margin-bottom:5px;">MODERATE-RISK FACTORS (≥ 2 meet multi-factor criteria)</strong>
+          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Nulliparity (First pregnancy)</label>
+          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Pre-pregnancy BMI &gt; 30 kg/m²</label>
+          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Maternal Age ≥ 35 years</label>
+          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Family history of preeclampsia (Mother/Sister)</label>
+          <label class="chk-row"><input type="checkbox" class="pe-mod" /> IVF conception or &gt; 10-year pregnancy interval</label>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="evalPreeclampsia()">Check Risk Factor Tally</button>
+      <div class="result-box" id="resPe"></div>
+    </div>
+
   </div>
 
   <!-- TAB 3: CLINICAL DIETETICS & PATIENT EDUCATION PORTAL -->
@@ -561,34 +586,41 @@
     </div>
   </div>
 
-  <!-- TAB 4: CLINICAL SCREENERS & CUSTOM RX BUILDER -->
+  <!-- TAB 4: ANC PATIENT SCAN ROADMAP & CUSTOM LETTERHEAD RX PAD -->
   <div class="panel" id="panel-rx">
 
+    <!-- Printable Patient ANC Milestone & Scan Card -->
     <div class="card">
-      <div class="card-title">ACOG / NICE Preeclampsia Risk Factor Tally</div>
-      <div class="card-sub">Tallies high-risk and moderate-risk factors per ACOG Practice Bulletin &amp; NICE NG133</div>
-      <div class="grid-2">
+      <div class="card-title">Patient ANC Scan &amp; Milestone Card Generator</div>
+      <div class="card-sub">Generates a personalized pregnancy scan &amp; checkup calendar for the patient with your clinic letterhead</div>
+      <div class="grid-3">
         <div>
-          <strong style="font-size:11.5px;color:#991b1b;display:block;margin-bottom:5px;">HIGH-RISK FACTORS (≥ 1 meets high-risk criteria)</strong>
-          <label class="chk-row"><input type="checkbox" class="pe-hi" /> History of Preeclampsia in prior pregnancy</label>
-          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Multifetal gestation (Twins / Triplets)</label>
-          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Chronic Hypertension</label>
-          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Pregestational Diabetes (Type 1 or Type 2)</label>
-          <label class="chk-row"><input type="checkbox" class="pe-hi" /> Chronic Kidney Disease or Autoimmune (SLE/APS)</label>
+          <label for="ancPatName">Patient Name</label>
+          <input type="text" id="ancPatName" placeholder="e.g., Mrs. Sneha Patil" />
         </div>
         <div>
-          <strong style="font-size:11.5px;color:#92400e;display:block;margin-bottom:5px;">MODERATE-RISK FACTORS (≥ 2 meet multi-factor criteria)</strong>
-          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Nulliparity (First pregnancy)</label>
-          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Pre-pregnancy BMI &gt; 30 kg/m²</label>
-          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Maternal Age ≥ 35 years</label>
-          <label class="chk-row"><input type="checkbox" class="pe-mod" /> Family history of preeclampsia (Mother/Sister)</label>
-          <label class="chk-row"><input type="checkbox" class="pe-mod" /> IVF conception or &gt; 10-year pregnancy interval</label>
+          <label for="ancLmp">Last Menstrual Period (LMP)</label>
+          <input type="date" id="ancLmp" />
+        </div>
+        <div>
+          <label for="ancBlood">Blood Group / Rh Status</label>
+          <select id="ancBlood">
+            <option value="Rh Positive">Rh Positive</option>
+            <option value="Rh Negative">Rh Negative (Includes 28-Wk Anti-D note)</option>
+          </select>
         </div>
       </div>
-      <button type="button" class="btn btn-primary" onclick="evalPreeclampsia()">Check Risk Factor Tally</button>
-      <div class="result-box" id="resPe"></div>
+      <button type="button" class="btn btn-primary" onclick="buildAncRoadmap()">Generate Patient ANC Calendar</button>
+
+      <div id="ancRoadmapArea" style="display:none;margin-top:12px;"></div>
+      <div class="action-bar-3" id="ancRoadmapBtns" style="display:none;">
+        <button type="button" class="btn btn-primary" onclick="printCurrentSheet('anc')">🖨 Print ANC Calendar</button>
+        <button type="button" class="btn btn-wa" onclick="shareAncWhatsApp()">📲 Send on WhatsApp</button>
+        <button type="button" class="btn btn-out" onclick="copyAncText()">📋 Copy Schedule</button>
+      </div>
     </div>
 
+    <!-- Custom Letterhead Digital Rx Pad -->
     <div class="card">
       <div class="card-title">Custom Letterhead Digital Prescription (Rx) Pad</div>
       <div class="card-sub">Type your own prescription with your personalized clinic letterhead — print or share via WhatsApp</div>
@@ -652,6 +684,7 @@
   let dietLang = 'en';
   let dietType = 'veg';
   let rxItems = [];
+  let lastAncText = '';
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -696,8 +729,10 @@
     if (target) target.classList.add('active');
   }
 
-  if (window.location.hash === '#nutrition') {
-    switchMainTab('nutrition');
+  // Handle direct hash navigation (#nutrition or #rx from Home 2x2 Grid)
+  const initHash = window.location.hash.replace('#', '');
+  if (['ivf', 'obgyn', 'nutrition', 'rx'].includes(initHash)) {
+    switchMainTab(initHash);
   }
 
   // ==================== PURE CALCULATION & REFERENCE FUNCTIONS ====================
@@ -896,16 +931,90 @@
     `;
   }
 
-  // ==================== PURE FOOD-BASED DIETETICS PORTAL (ZERO MEDICATION / SUPPLEMENT MENTIONS) ====================
+  function evalPreeclampsia() {
+    const hiCount = document.querySelectorAll('.pe-hi:checked').length;
+    const modCount = document.querySelectorAll('.pe-mod:checked').length;
+    const box = document.getElementById('resPe');
+    const met = hiCount >= 1 || modCount >= 2;
+    box.className = 'result-box show' + (met ? ' warn-box' : '');
+    box.innerHTML = `
+      <strong>Risk Factor Tally:</strong> ${hiCount} High-Risk &amp; ${modCount} Moderate-Risk factor(s) checked.<br>
+      <strong>ACOG / NICE NG133 Reference:</strong> ${met ? 'Meets multi-factor high/moderate risk threshold (≥ 1 high-risk or ≥ 2 moderate-risk factors).' : 'Below multi-factor risk threshold (< 1 high-risk and < 2 moderate-risk factors).'}
+    `;
+  }
+
+  // ==================== PATIENT ANC SCAN & MILESTONE ROADMAP ====================
+  function buildAncRoadmap() {
+    const pat = document.getElementById('ancPatName').value.trim() || 'Patient';
+    const lmpStr = document.getElementById('ancLmp').value;
+    const rh = document.getElementById('ancBlood').value;
+    if (!lmpStr) {
+      alert('Please select LMP date.');
+      return;
+    }
+    const lmp = new Date(lmpStr + 'T00:00:00');
+    const addDays = (d) => new Date(lmp.getTime() + d * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const eddStr = addDays(280);
+
+    const rows = [
+      ['6–8 Weeks', `${addDays(42)} – ${addDays(56)}`, 'Early Dating & Viability TVS + Baseline ANC Blood Panel'],
+      ['11–13+6 Weeks', `${addDays(77)} – ${addDays(97)}`, 'NT / NB Scan + First-Trimester Dual Marker Screen'],
+      ['18–20 Weeks', `${addDays(126)} – ${addDays(140)}`, 'Targeted Anomaly Scan (TIFFA / Level-2 USG)'],
+      ['24–28 Weeks', `${addDays(168)} – ${addDays(196)}`, `75g OGTT (GDM Screen), Repeat CBC & ${rh === 'Rh Negative' ? 'Anti-D Immunoglobulin (28 Wks)' : 'Tdap Vaccination'}`],
+      ['32–34 Weeks', `${addDays(224)} – ${addDays(238)}`, 'Fetal Growth & Color Doppler Scan + Daily Kick Count Tracking'],
+      ['36–40 Weeks', `${addDays(252)} – ${addDays(280)}`, `Weekly Term Checkup & BPP / NST (Expected Due Date: ${eddStr})`]
+    ];
+
+    document.getElementById('ancRoadmapArea').style.display = 'block';
+    document.getElementById('ancRoadmapBtns').style.display = 'grid';
+    document.getElementById('ancRoadmapArea').innerHTML = `
+      <div style="margin-bottom:8px;font-size:13px;">
+        <strong>Antenatal Scan &amp; Checkup Calendar for ${pat}</strong> • <strong>EDD:</strong> ${eddStr} (${rh})
+      </div>
+      <table class="meal-table">
+        <thead>
+          <tr><th>Gestation</th><td><strong>Calendar Window &amp; Scheduled Checkup</strong></td></tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `<tr><th>${r[0]}<br><span style="font-weight:500;font-size:11px;color:#475569;">${r[1]}</span></th><td>${r[2]}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+
+    const h = getHeaderInfo();
+    lastAncText = [
+      `*${h.clinic}*`,
+      `${h.doctor}${h.reg ? ' • ' + h.reg : ''}`,
+      ``,
+      `*Antenatal Scan & Checkup Calendar*`,
+      `*Patient:* ${pat} | *EDD:* ${eddStr} (${rh})`,
+      ``,
+      ...rows.map(r => `• *${r[0]} (${r[1]}):* ${r[2]}`),
+      ``,
+      `_Generated via Meditrue 360™_`
+    ].join('\n');
+  }
+
+  function shareAncWhatsApp() {
+    if (!lastAncText) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(lastAncText), '_blank');
+  }
+
+  function copyAncText() {
+    if (!lastAncText) return;
+    navigator.clipboard.writeText(lastAncText).then(() => alert('ANC calendar copied.')).catch(() => alert(lastAncText));
+  }
+
+  // ==================== PURE FOOD-BASED DIETETICS PORTAL ====================
   const DIET_DATA = {
     m1: {
       title_en: 'Month 1 Pregnancy Diet Chart (Weeks 1–4)',
       title_mr: 'गर्भधारणा महिना १ आहार तक्ता (आठवडा १ ते ४)',
       title_hi: 'गर्भावस्था माह १ आहार चार्ट (सप्ताह १ से ४)',
       kcal: '1,950 Kcal', protein: '55 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'ICMR-NIN 2024 Dietary Reference: First-trimester daily energy matches baseline (+0 Kcal), focusing on natural folate-rich green leafy vegetables, pulses, nuts, and whole grains to support early embryonic growth.',
-      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: पहिल्या तिमाहीत अतिरिक्त कॅलरीजची गरज नसते; नैसर्गिक फॉलिक ॲसिड व पोषणासाठी पालेभाज्या, कडधान्ये, सुकामेवा व पूर्ण धान्यांचा समावेश असावा.',
-      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: पहली तिमाही में अतिरिक्त कैलोरी की आवश्यकता नहीं होती; प्राकृतिक पोषण के लिए हरी पत्तेदार सब्जियां, दालें, सूखे मेवे और साबुत अनाज शामिल करें।',
+      sci_en: 'ICMR-NIN 2024 Dietary Reference: First-trimester daily energy matches baseline (+0 Kcal), focusing on natural folate-rich green leafy vegetables, pulses, nuts, and whole grains.',
+      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: पहिल्या तिमाहीत अतिरिक्त कॅलरीजची गरज नसते; पालेभाज्या, कडधान्ये, सुकामेवा व पूर्ण धान्यांचा समावेश असावा.',
+      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: पहली तिमाही में अतिरिक्त कैलोरी की आवश्यकता नहीं होती; हरी पत्तेदार सब्जियां, दालें, सूखे मेवे और साबुत अनाज शामिल करें।',
       meals_en: [
         ['Early Morning (7 AM)', 'Warm water + 5 soaked almonds + 2 walnuts + 1 fig (anjeer)'],
         ['Breakfast (8:30 AM)', '2 Moong dal chillas with mint chutney OR 1 bowl vegetable poha with peanuts + 1 cup curd'],
@@ -930,7 +1039,7 @@
         ['शाम का नाश्ता (५ बजे)', 'भुने मखाने (१ कप) या अंकुरित मूंग चाट + अदरक-नींबू पानी'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + लौकी/मेथी की सब्जी + १ कटोरी दाल + सोते समय १ गिलास गुनगुना दूध']
       ],
-      nonveg_note: 'Non-Veg Option: 1 boiled egg at breakfast OR 100 g well-cooked fish/chicken at lunch 3x/week (avoid raw/undercooked meat & high-mercury fish).',
+      nonveg_note: 'Non-Veg Option: 1 boiled egg at breakfast OR 100 g well-cooked fish/chicken at lunch 3x/week.',
       do_list: 'Spinach, methi, broccoli, soaked nuts, citrus fruits, 2.5–3 L water daily.',
       dont_list: 'Unripe papaya, alcohol, tobacco, unpasteurized milk, raw/undercooked meat.'
     },
@@ -943,7 +1052,7 @@
       sci_mr: 'आहार मार्गदर्शक: एकाच वेळी पोटभर न जेवता दर २-३ तासांनी थोडा कोरडा आहार, केळे, आले व नारळ पाणी घेतल्यास सकाळची मळमळ कमी राहते.',
       sci_hi: 'आहार दिशानिर्देश: एक साथ भारी भोजन के बजाय हर २-३ घंटे में हल्का सूखा आहार, केला, अदरक और नारियल पानी लेने से सुबह की मिचली नियंत्रित रहती है।',
       meals_en: [
-        ['Before Getting Out of Bed', '2 plain salted crackers / khakhra + 3 soaked almonds (prevents empty-stomach nausea)'],
+        ['Before Getting Out of Bed', '2 plain salted crackers / khakhra + 3 soaked almonds'],
         ['Breakfast (8:30 AM)', 'Idli (2–3) with coconut chutney OR vegetable upma + ginger-cardamom tea (low sugar)'],
         ['Mid-Morning (11 AM)', 'Coconut water + 1 banana'],
         ['Lunch (1:30 PM)', '2 soft phulkas + moong dal khichdi with 1 tsp cow ghee + curd raita'],
@@ -1500,18 +1609,7 @@
     navigator.clipboard.writeText(txt).then(() => alert('Diet chart copied.')).catch(() => alert(txt));
   }
 
-  function evalPreeclampsia() {
-    const hiCount = document.querySelectorAll('.pe-hi:checked').length;
-    const modCount = document.querySelectorAll('.pe-mod:checked').length;
-    const box = document.getElementById('resPe');
-    const met = hiCount >= 1 || modCount >= 2;
-    box.className = 'result-box show' + (met ? ' warn-box' : '');
-    box.innerHTML = `
-      <strong>Risk Factor Tally:</strong> ${hiCount} High-Risk &amp; ${modCount} Moderate-Risk factor(s) checked.<br>
-      <strong>ACOG / NICE NG133 Reference:</strong> ${met ? 'Meets multi-factor high/moderate risk threshold (≥ 1 high-risk or ≥ 2 moderate-risk factors).' : 'Below multi-factor risk threshold (< 1 high-risk and < 2 moderate-risk factors).'}
-    `;
-  }
-
+  // ==================== CUSTOM LETTERHEAD RX PAD ====================
   function addRxItem() {
     const med = document.getElementById('rxMed').value.trim();
     const dose = document.getElementById('rxDose').value;
@@ -1581,6 +1679,8 @@
 
     if (mode === 'diet') {
       bodyHtml = document.getElementById('dietRenderArea').innerHTML;
+    } else if (mode === 'anc') {
+      bodyHtml = document.getElementById('ancRoadmapArea').innerHTML;
     } else {
       if (!rxItems.length) {
         alert('Add at least one item before printing Rx.');
@@ -1644,4 +1744,3 @@
 </script>
 </body>
 </html>
-
