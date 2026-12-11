@@ -61,14 +61,16 @@ def fetch_isrctn_topic(topic_label, query):
         url = f"https://www.isrctn.com/api/query/format/who?q={urllib.parse.quote(query + ' pregnancy gynecology')}&limit=10"
         xml_data = get_xml(url)
         root = ET.fromstring(xml_data)
-        for i, tr in enumerate(root.findall(".//Trial") + root.findall(".//trial")):
+        for tr in root.findall(".//Trial") + root.findall(".//trial"):
             def tag(names):
                 for n in names:
                     el = tr.find(f".//{n}")
                     if el is not None and el.text and el.text.strip():
                         return clean_text(el.text)
                 return ""
-            tid = tag(["TrialID", "isrctn", "Main_ID"]) or f"ISRCTN-{i}"
+            tid = tag(["TrialID", "isrctn", "Main_ID"])
+            if not tid or tid.upper() == "ISRCTN-0":
+                continue
             title = tag(["Public_title", "Scientific_title", "title"]) or tid
             status = tag(["Recruitment_status", "recruitmentStatus"]) or "Registered"
             start_dt = tag(["Date_enrollement", "overallStartDate", "Registration_date"]) or "Not listed"
