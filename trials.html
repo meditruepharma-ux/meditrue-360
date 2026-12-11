@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#041d3b" />
-  <title>Meditrue 360™ | Zero-Buffering OB/GYN &amp; IVF Clinical Evidence Desk</title>
+  <title>Meditrue 360™ | Smart OB/GYN &amp; IVF Clinical Evidence Desk</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -566,9 +566,9 @@
   <div class="hdr-inner">
     <div class="hdr-top">
       <h1>OB/GYN &amp; IVF Clinical Evidence Desk</h1>
-      <span class="open-pill">⚡ ZERO-BUFFERING ENGINE</span>
+      <span class="open-pill">🧠 SMART EVIDENCE ENGINE</span>
     </div>
-    <p class="hdr-sub">Instant Cached Results + Live Registry Sync • PICO A vs B • Outcomes • Visual CME Card Export</p>
+    <p class="hdr-sub">Synonym-Expanded Multi-Registry Search • PICO A vs B • Outcomes • Visual CME Card Export</p>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -589,11 +589,11 @@
         <button type="button" id="modeStdBtn" class="mode-tab active" onclick="setSearchMode('std')">Standard Search</button>
         <button type="button" id="modePicoBtn" class="mode-tab" onclick="setSearchMode('pico')">⚔ Compare A vs B (PICO)</button>
       </div>
-      <span style="font-size:10.5px;color:#64748b;font-weight:700;">Instant Cache + Live APIs</span>
+      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Auto-Expands Clinical Synonyms</span>
     </div>
 
     <div class="search-row" id="stdSearchRow">
-      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, condition, DOI, PMID, NCT, or ISRCTN..." onkeydown="if(event.key==='Enter') runManualSearch()" />
+      <input type="search" id="qInput" class="search-input" placeholder="Search molecule, IVF, PCOS, RIF, DOI, PMID, NCT..." onkeydown="if(event.key==='Enter') runManualSearch()" />
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
     </div>
 
@@ -685,7 +685,6 @@
   </div>
 </div>
 
-<!-- VISUAL CME IMAGE CARD PREVIEW MODAL -->
 <div class="modal-bg" id="cmeImgModal">
   <div class="modal-box" style="max-width:520px;">
     <div class="modal-hdr">
@@ -705,20 +704,53 @@
 
 <script>
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
-  const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR gestational diabetes OR maternal anemia)';
-  const DEFAULT_CT_QUERY = 'PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy';
-  const DEFAULT_PLAIN_QUERY = 'pregnancy PCOS IVF preeclampsia';
+  const DEFAULT_PUB_QUERY = '(PCOS OR IVF OR preeclampsia OR "gestational diabetes" OR "maternal anemia" OR endometriosis OR "recurrent pregnancy loss")';
+  const DEFAULT_CT_QUERY = 'PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy OR endometriosis';
+  const DEFAULT_PLAIN_QUERY = 'pregnancy PCOS IVF preeclampsia endometriosis';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
-  const CACHE_PREFIX = 'm360_qcache_v2_';
-  const PAGE_SIZE = 12;
+  const CACHE_PREFIX = 'm360_qcache_v3_';
+  const PAGE_SIZE = 30;
+  const CURRENT_MAX_YEAR = new Date().getFullYear();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const OBGYN_REGEX = /\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b/i;
+  // Tightened core OB/GYN & Reproductive Medicine regex (excludes oncology chemoradiation noise)
+  const OBGYN_REGEX = /\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b/i;
+
+  const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|prostate\s+cancer|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
   const GUIDELINE_REGEX = /\b(guideline\w*|consensus|practice\s+bulletin|committee\s+opinion|position\s+statement|acog|eshre|rcog|fogsi|figo|asrm|who\s+recommendation\w*|nice\s+guideline)\b/i;
+
+  // Smart OB/GYN & IVF Clinical Synonym Expansion Map
+  const CLINICAL_SYNONYMS = [
+    { rx: /\bpcos\b/i, ep: '(PCOS OR "polycystic ovary syndrome")', ct: 'PCOS polycystic ovary syndrome' },
+    { rx: /\bmyo[- ]?inositol\b/i, ep: '("myo-inositol" OR myoinositol OR inositol)', ct: 'myo-inositol inositol' },
+    { rx: /\b5[- ]?mthf|methylfolate|l[- ]?methylfolate\b/i, ep: '("5-MTHF" OR methylfolate OR "5-methyltetrahydrofolate" OR levomefolate)', ct: 'methylfolate 5-MTHF folic acid' },
+    { rx: /\blactoferrin\b/i, ep: '(lactoferrin OR apolactoferrin)', ct: 'lactoferrin' },
+    { rx: /\brif\b|recurrent\s+implantation/i, ep: '("recurrent implantation failure" OR "implantation failure" OR RIF)', ct: 'recurrent implantation failure' },
+    { rx: /\brpl\b|recurrent\s+(pregnancy\s+loss|miscarriage)/i, ep: '("recurrent pregnancy loss" OR "recurrent miscarriage" OR "habitual abortion")', ct: 'recurrent pregnancy loss miscarriage' },
+    { rx: /\bgdm\b|gestational\s+diabetes/i, ep: '("gestational diabetes" OR GDM)', ct: 'gestational diabetes' },
+    { rx: /\bpih\b|preeclampsia/i, ep: '(preeclampsia OR "pregnancy-induced hypertension" OR "gestational hypertension")', ct: 'preeclampsia gestational hypertension' },
+    { rx: /\bivf\b|in\s+vitro/i, ep: '(IVF OR "in vitro fertilization" OR ICSI OR ART)', ct: 'IVF ICSI assisted reproduction' },
+    { rx: /\bthin\s+endometrium|endometrial\s+receptivity/i, ep: '("thin endometrium" OR "endometrial thickness" OR "endometrial receptivity")', ct: 'thin endometrium endometrial thickness' },
+    { rx: /\bamh\b|poor\s+responder|diminished\s+ovarian/i, ep: '(AMH OR "anti-mullerian hormone" OR "diminished ovarian reserve" OR POSEIDON)', ct: 'diminished ovarian reserve AMH POSEIDON' },
+    { rx: /\bohs+s\b|hyperstimulation/i, ep: '(OHSS OR "ovarian hyperstimulation syndrome")', ct: 'ovarian hyperstimulation syndrome' },
+    { rx: /\bdha\b|omega[- ]?3/i, ep: '(DHA OR "docosahexaenoic acid" OR "omega-3")', ct: 'DHA omega-3 pregnancy' },
+    { rx: /\bmagnesium\b/i, ep: '(magnesium OR "magnesium bisglycinate" OR "magnesium sulfate")', ct: 'magnesium pregnancy' },
+    { rx: /\bdydrogesterone\b/i, ep: '(dydrogesterone OR retroprogesterone)', ct: 'dydrogesterone' }
+  ];
+
+  function expandClinicalSynonyms(rawQuery, target) {
+    let q = rawQuery.trim();
+    CLINICAL_SYNONYMS.forEach(entry => {
+      if (entry.rx.test(q)) {
+        q = target === 'epmc' ? `${q} OR ${entry.ep}` : `${q} ${entry.ct}`;
+      }
+    });
+    return q;
+  }
 
   const TOPICS = [
     { label: 'PCOS & Myo-Inositol', pub: 'myo-inositol PCOS ovulation insulin', ct: 'myo-inositol PCOS', plain: 'myo inositol PCOS ovulation' },
@@ -761,7 +793,7 @@
       enrollment: 'n = 1,691 women (26 RCTs)',
       locations: 'Multi-Center International',
       shortAbstract: 'Myo-inositol demonstrated non-inferior clinical pregnancy rate and ovulation rate compared to metformin while significantly reducing gastrointestinal adverse events (RR = 0.16, 95% CI: 0.08–0.32, p < 0.001) and improving HOMA-IR.',
-      fullAbstract: 'Background: Insulin resistance drives hyperandrogenism and anovulation in PCOS. Results: Across 26 randomized trials (n = 1,691), myo-inositol achieved comparable clinical pregnancy rate (OR = 1.18, 95% CI: 0.87–1.61) and ovulation rate to metformin, with markedly lower GI intolerance (RR = 0.16, p < 0.001) and significant reduction in HOMA-IR and fasting insulin. Conclusion: Myo-inositol is an effective, better-tolerated insulin sensitizer for ovulation induction and metabolic control in PCOS.',
+      fullAbstract: 'Background: Insulin resistance drives hyperandrogenism and anovulation in PCOS. Results: Across 26 randomized trials (n = 1,691), myo-inositol achieved comparable clinical pregnancy rate (OR = 1.18, 95% CI: 0.87–1.61) and ovulation rate to metformin, with markedly lower GI intolerance (RR = 0.16, p < 0.001) and significant reduction in HOMA-IR and fasting insulin. Conclusion: Myo-inositol is an effective, better-tolerated first-line insulin sensitizer for ovulation induction and metabolic control in PCOS.',
       url: 'https://europepmc.org/article/PMC/PMC10891432',
       isIndia: false
     },
@@ -931,7 +963,7 @@
   function writeQueryCache(pubBase, items) {
     try {
       if (!items || !items.length) return;
-      const compact = items.slice(0, 30);
+      const compact = items.slice(0, 50);
       localStorage.setItem(getQueryCacheKey(pubBase), JSON.stringify({ ts: Date.now(), items: compact }));
     } catch (e) {
       Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREFIX)).slice(0, 4).forEach(k => localStorage.removeItem(k));
@@ -967,7 +999,9 @@
     }
     activeTopicObj = null;
     renderChips();
-    const pubQ = `(${a}) AND (${b})${cond ? ` AND (${cond})` : ''}`;
+    const expA = expandClinicalSynonyms(a, 'epmc');
+    const expB = expandClinicalSynonyms(b, 'epmc');
+    const pubQ = `(${expA}) AND (${expB})${cond ? ` AND (${expandClinicalSynonyms(cond, 'epmc')})` : ''}`;
     const ctQ = `${a} ${b} ${cond}`.trim();
     const plainQ = `${a} ${b} ${cond}`.replace(/[-()"]/g, ' ').replace(/\b(OR|AND)\b/g, ' ').replace(/\s+/g, ' ').trim();
     const label = `${a} vs ${b}${cond ? ' (' + cond + ')' : ''}`;
@@ -1000,7 +1034,7 @@
 
   function fetchWithTimeout(url, ms) {
     const c = new AbortController();
-    const timer = setTimeout(() => c.abort(), ms || 8000);
+    const timer = setTimeout(() => c.abort(), ms || 9000);
     return fetch(url, { signal: c.signal }).finally(() => clearTimeout(timer));
   }
 
@@ -1075,17 +1109,17 @@
 
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
+    const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
     if (filters.obgyn && !item.exactMatch) {
-      const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
+      if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
       if (!OBGYN_REGEX.test(hay)) return false;
     }
     if (filters.guidelines) {
-      const gHay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''}`;
-      if (!item.isGuideline && !GUIDELINE_REGEX.test(gHay)) return false;
+      if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
     if (filters.recency !== 'all') {
       const yr = extractYearNum(item);
-      const minYr = new Date().getFullYear() - parseInt(filters.recency, 10);
+      const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
       if (yr && yr < minYr) return false;
     }
     if (filters.phaseSponsor === 'p34') {
@@ -1295,10 +1329,10 @@
       if (exactId.type === 'pmid') return mode === 'epmc' ? `EXT_ID:${exactId.val}` : exactId.val;
       return exactId.val;
     }
-    let q = base.trim();
+    let q = mode === 'epmc' ? expandClinicalSynonyms(base, 'epmc') : expandClinicalSynonyms(base, 'ct');
     if (filters.obgyn && !OBGYN_REGEX.test(q)) {
       q = mode === 'oa'
-        ? `${q} pregnancy obstetrics gynecology fertility`
+        ? `${q} pregnancy obstetrics gynecology fertility IVF PCOS`
         : `(${q}) AND (pregnancy OR obstetrics OR gynecology OR fertility OR IVF OR PCOS OR maternal)`;
     }
     if (filters.guidelines) {
@@ -1306,12 +1340,12 @@
         ? ' guideline consensus ACOG ESHRE RCOG FOGSI'
         : ' AND (guideline OR consensus OR ACOG OR ESHRE OR RCOG OR FOGSI OR "practice bulletin")';
     } else if (filters.rct) {
-      q += ' (randomized OR "meta-analysis" OR "systematic review")';
+      q += ' AND (randomized OR "meta-analysis" OR "systematic review")';
     }
     if (filters.india) q += ' India';
-    if (filters.recency !== 'all' && mode === 'epmc') {
-      const minYr = new Date().getFullYear() - parseInt(filters.recency, 10);
-      q += ` AND (PUB_YEAR:[${minYr} TO 2030])`;
+    if (mode === 'epmc') {
+      const minYr = filters.recency !== 'all' ? (CURRENT_MAX_YEAR - parseInt(filters.recency, 10)) : 2015;
+      q += ` AND (PUB_YEAR:[${minYr} TO ${CURRENT_MAX_YEAR}])`;
     }
     return q;
   }
@@ -1343,7 +1377,7 @@
     const tokens = plainBase.toLowerCase()
       .replace(/[^a-z0-9\s-]/g, ' ')
       .split(/\s+/)
-      .filter(w => w.length >= 3 && !['and', 'with', 'for', 'the', 'pregnancy', 'pcos', 'ivf', 'preeclampsia', 'anemia'].includes(w));
+      .filter(w => w.length >= 3 && !['and', 'with', 'for', 'the', 'pregnancy', 'pcos', 'ivf', 'preeclampsia', 'anemia', 'endometriosis'].includes(w));
 
     const filtered = list.filter(it => {
       if (filters.rct && !it.isLevel1) return false;
@@ -1352,19 +1386,22 @@
       const hay = `${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`.toLowerCase();
       return tokens.some(tok => hay.includes(tok));
     });
-    return { items: filtered.slice(0, 40) };
+    return { items: filtered.slice(0, 80) };
   }
 
   async function fetchEuropePMC(q, cursor, isExact) {
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
-    const res = await fetchWithTimeout(url, 8000);
+    // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core`;
+    const res = await fetchWithTimeout(url, 9000);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
     const list = (data.resultList && data.resultList.result) || [];
     const items = list.map((item, i) => {
       const jInfo = item.journalInfo || {};
       const jObj = jInfo.journal || {};
-      const year = String(item.pubYear || jInfo.yearOfPublication || (item.firstPublicationDate || '').slice(0, 4) || '');
+      let yrNum = parseInt(item.pubYear || jInfo.yearOfPublication || (item.firstPublicationDate || '').slice(0, 4) || '0', 10);
+      if (yrNum > CURRENT_MAX_YEAR) yrNum = CURRENT_MAX_YEAR;
+      const year = yrNum > 1950 ? String(yrNum) : '';
       const journalName = jObj.medlineAbbreviation || jObj.title || item.journalTitle || 'PubMed Indexed';
       const titleClean = cleanAbstractText(item.title) || 'Untitled Study';
       const fullAbs = cleanAbstractText(item.abstractText) || 'Tap Read Full Study to load full indexed record.';
@@ -1411,9 +1448,9 @@
   }
 
   async function fetchOpenAlex(q, pageNum, exactId) {
-    let filterStr = 'primary_topic.field.id:27';
+    let filterStr = `primary_topic.field.id:27,publication_year:<=${CURRENT_MAX_YEAR}`;
     if (filters.recency !== 'all' && !exactId) {
-      const minYr = new Date().getFullYear() - parseInt(filters.recency, 10);
+      const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
       filterStr += `,publication_year:>=${minYr}`;
     }
     let url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=${encodeURIComponent(filterStr)}&per-page=${PAGE_SIZE}&page=${pageNum || 1}`;
@@ -1422,12 +1459,11 @@
     } else if (exactId && exactId.type === 'pmid') {
       url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}`;
     }
-    const res = await fetchWithTimeout(url, 8000);
+    const res = await fetchWithTimeout(url, 9000);
     if (!res.ok) throw new Error('OpenAlex failed');
     const data = await res.json();
-    const currentYr = new Date().getFullYear();
     const items = (data.results || [])
-      .filter(w => exactId || !w.publication_year || w.publication_year <= currentYr)
+      .filter(w => exactId || !w.publication_year || w.publication_year <= CURRENT_MAX_YEAR)
       .map(w => {
         const year = w.publication_year ? String(w.publication_year) : '';
         const jName = (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || 'OpenAlex Medicine';
@@ -1487,7 +1523,7 @@
       url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
     }
     if (token) url += `&pageToken=${encodeURIComponent(token)}`;
-    const res = await fetchWithTimeout(url, 8000);
+    const res = await fetchWithTimeout(url, 9000);
     if (!res.ok) throw new Error('CT.gov failed');
     const data = await res.json();
     const mapped = (data.studies || []).map(s => {
@@ -1644,6 +1680,24 @@
     return null;
   }
 
+  function rankByEvidenceAndRecency(items) {
+    return items.sort((a, b) => {
+      const score = (it) => {
+        let s = 0;
+        if (it.isGuideline) s += 40;
+        if (it.evLabel && it.evLabel.includes('1A')) s += 30;
+        else if (it.evLabel && it.evLabel.includes('1B')) s += 20;
+        else if (it.sourceKey === 'ctgov' || it.sourceKey === 'isrctn') s += 15;
+        if (it.isIndia) s += 8;
+        const yr = extractYearNum(it);
+        if (yr >= 2024 && yr <= CURRENT_MAX_YEAR) s += 10;
+        else if (yr >= 2021) s += 5;
+        return s;
+      };
+      return score(b) - score(a);
+    });
+  }
+
   function appendUniqueItems(newItems) {
     if (!newItems || !newItems.length) return;
     newItems.forEach(it => {
@@ -1652,6 +1706,7 @@
         allResults.push(it);
       }
     });
+    allResults = rankByEvidenceAndRecency(allResults);
     renderResults();
   }
 
@@ -1697,7 +1752,7 @@
         allResults = [...INSTANT_SEED_STUDIES];
         seenUids = new Set(INSTANT_SEED_STUDIES.map(x => x.uid));
         renderResults();
-        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Fetching latest live trials &amp; papers...`;
+        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Fetching live trials &amp; papers across registries...`;
       } else {
         allResults = [];
         seenUids = new Set();
@@ -1916,7 +1971,6 @@
     ].join('\n');
   }
 
-  // ==================== VISUAL GRAPHIC CME CARD GENERATOR (1080x1350 PNG) ====================
   function wrapCanvasLines(ctx, text, maxWidth) {
     const words = String(text || '').split(/\s+/);
     const lines = [];
@@ -1963,11 +2017,9 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Background
     ctx.fillStyle = '#edf3f9';
     ctx.fillRect(0, 0, W, H);
 
-    // Outer white card
     drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 34);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
@@ -1975,7 +2027,6 @@
     ctx.strokeStyle = '#bae6fd';
     ctx.stroke();
 
-    // Top Navy Header Band
     ctx.save();
     drawRoundedRect(ctx, 36, 36, W - 72, 210, 34);
     ctx.clip();
@@ -1985,12 +2036,10 @@
     grad.addColorStop(1, '#0b5d7a');
     ctx.fillStyle = grad;
     ctx.fillRect(36, 36, W - 72, 210);
-    // Teal bottom border stripe
     ctx.fillStyle = '#14b8a6';
     ctx.fillRect(36, 236, W - 72, 10);
     ctx.restore();
 
-    // Header Brand Title
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 48px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('Meditrue', 80, 118);
@@ -2005,7 +2054,6 @@
     ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText(`${it.source}  •  ${it.regId}`, 80, 206);
 
-    // Evidence Grade Badge Pill
     let y = 286;
     const badgeText = `${it.evLabel || 'Clinical Study'}  |  ${it.statusLabel}${it.year ? ' (' + it.year + ')' : ''}`;
     ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -2019,7 +2067,6 @@
     ctx.fillStyle = '#92400e';
     ctx.fillText(badgeText, 104, y + 35);
 
-    // Study Title
     y += 98;
     ctx.fillStyle = '#0f172a';
     ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -2029,7 +2076,6 @@
       y += 46;
     }
 
-    // Journal & Authors
     y += 6;
     ctx.fillStyle = '#475569';
     ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -2039,7 +2085,6 @@
       y += 32;
     }
 
-    // Cohort Strip Box
     y += 14;
     drawRoundedRect(ctx, 80, y, W - 160, 68, 16);
     ctx.fillStyle = '#f1f5f9';
@@ -2048,7 +2093,6 @@
     ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText(`COHORT / DESIGN:  ${ap.sampleText}`, 106, y + 43);
 
-    // Statistical Signal Box
     y += 92;
     ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const statLines = wrapCanvasLines(ctx, ap.statSignals, W - 212).slice(0, 4);
@@ -2072,7 +2116,6 @@
       sy += 34;
     }
 
-    // Clinical Takeaway Box
     y += statBoxH + 22;
     const concLines = wrapCanvasLines(ctx, ap.conclusion, W - 212).slice(0, 4);
     const concBoxH = 66 + concLines.length * 35;
@@ -2095,7 +2138,6 @@
       cy += 35;
     }
 
-    // Footer Attribution Bar
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 2;
     ctx.beginPath();
