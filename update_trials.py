@@ -1,1 +1,294 @@
+import json
+import urllib.request
+import urllib.parse
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+import re
 
+OBGYN_REGEX = re.compile(
+    r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
+    re.I
+)
+
+TOPICS = [
+    ("PCOS & Myo-Inositol", "myo-inositol PCOS ovulation insulin", "myo-inositol PCOS"),
+    ("Anemia & Lactoferrin", "lactoferrin iron deficiency anemia pregnancy", "lactoferrin anemia pregnancy"),
+    ("Active Folate (5-MTHF)", "methylfolate OR 5-MTHF pregnancy folate", "methylfolate pregnancy"),
+    ("DHA + Choline Brain", "DHA choline pregnancy neurodevelopment", "DHA choline pregnancy"),
+    ("Recurrent Pregnancy Loss", "recurrent pregnancy loss progesterone folate", "recurrent pregnancy loss"),
+    ("Gestational Diabetes", "gestational diabetes mellitus myo-inositol", "gestational diabetes inositol"),
+    ("Preeclampsia / PIH", "preeclampsia prevention aspirin calcium pregnancy", "preeclampsia prevention"),
+    ("Magnesium in Pregnancy", "magnesium supplementation pregnancy cramps preeclampsia", "magnesium pregnancy"),
+    ("IVF Luteal Support", "IVF luteal phase support progesterone", "IVF luteal support"),
+    ("Endometriosis", "endometriosis fertility dienogest", "endometriosis fertility"),
+    ("Preterm Birth", "preterm birth vaginal progesterone cervical", "preterm birth progesterone"),
+    ("Vaginal Microbiome", "lactobacillus vaginal microbiome pregnancy fertility", "vaginal microbiome pregnancy"),
+]
+
+def clean_text(raw):
+    if not raw:
+        return ""
+    s = re.sub(r'</(h[1-6]|p|div|li|br)>', ' ', str(raw), flags=re.I)
+    s = re.sub(r'<[^>]*>', ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+def classify_evidence(title, abs_txt, source_key, phase_str=""):
+    txt = f"{title} {abs_txt}"
+    if re.search(r'meta-analysis|systematic\s+review|cochrane', txt, re.I):
+        return ("Level 1A • Meta-Analysis", "b-lvl1a", True)
+    if re.search(r'randomi[sz]ed|double-blind|placebo-controlled|\brct\b', txt, re.I):
+        return ("Level 1B • RCT", "b-lvl1b", True)
+    if source_key in ("ctgov", "isrctn"):
+        p = phase_str if (phase_str and phase_str != "NA") else "Registered Trial"
+        return (p, "b-lvl1b", True)
+    if re.search(r'cohort|prospective|retrospective|case-control|observational', txt, re.I):
+        return ("Level 2 • Cohort", "b-lvl2", False)
+    return ("Clinical Study", "b-lvl2", False)
+
+def get_json(url, timeout=15):
+    req = urllib.request.Request(url, headers={"User-Agent": "Meditrue360-Bot/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+def get_xml(url, timeout=15):
+    req = urllib.request.Request(url, headers={"User-Agent": "Meditrue360-Bot/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+def fetch_isrctn_topic(topic_label, query):
+    results = []
+    try:
+        url = f"https://www.isrctn.com/api/query/format/who?q={urllib.parse.quote(query + ' pregnancy gynecology')}&limit=10"
+        xml_data = get_xml(url)
+        root = ET.fromstring(xml_data)
+        for i, tr in enumerate(root.findall(".//Trial") + root.findall(".//trial")):
+            def tag(names):
+                for n in names:
+                    el = tr.find(f".//{n}")
+                    if el is not None and el.text and el.text.strip():
+                        return clean_text(el.text)
+                return ""
+            tid = tag(["TrialID", "isrctn", "Main_ID"]) or f"ISRCTN-{i}"
+            title = tag(["Public_title", "Scientific_title", "title"]) or tid
+            status = tag(["Recruitment_status", "recruitmentStatus"]) or "Registered"
+            start_dt = tag(["Date_enrollement", "overallStartDate", "Registration_date"]) or "Not listed"
+            yr_m = re.search(r'\b(20\d{2})\b', start_dt)
+            yr = yr_m.group(1) if yr_m else ""
+            sponsor = tag(["Primary_sponsor", "sponsor"]) or "ISRCTN Sponsor"
+            cond = tag(["Condition", "condition"])
+            interv = tag(["Intervention", "intervention"]) or "See protocol details"
+            prim = tag(["Primary_outcome", "primaryOutcome"]) or "See registry"
+            sec = tag(["Secondary_outcome", "secondaryOutcome"])
+            incl = tag(["Inclusion_Criteria", "inclusionCriteria"])
+            excl = tag(["Exclusion_Criteria", "exclusionCriteria"])
+            countries = tag(["Countries", "countries"]) or "UK / International"
+            target = tag(["Target_size", "targetEnrollment"]) or "Not specified"
+            hay = f"{title} {cond} {interv}"
+            if not OBGYN_REGEX.search(hay):
+                continue
+            is_ongoing = bool(re.search(r'recruit|ongoing|active', status, re.I))
+            ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "isrctn", tag(["Phase", "phase"]))
+            full_abs = "\n\n".join([x for x in [f"Condition: {cond}" if cond else "", f"Interventions:\n{interv}" if interv else ""] if x])
+            results.append({
+                "uid": f"isrctn-{tid}",
+                "topic": topic_label,
+                "source": "ISRCTN Registry",
+                "sourceKey": "isrctn",
+                "statusGroup": "ongoing" if is_ongoing else "published",
+                "statusLabel": f"ISRCTN: {status}",
+                "badgeClass": "b-isrctn",
+                "hasFullText": True,
+                "pmcid": "",
+                "doi": "",
+                "tldr": "",
+                "evLabel": ev_lbl,
+                "evClass": ev_cls,
+                "isLevel1": is_l1,
+                "regId": tid,
+                "title": title,
+                "authors": sponsor,
+                "journal": f"{tid} • Date: {start_dt}",
+                "startDt": start_dt,
+                "year": f"Year {yr}" if yr else "",
+                "phase": ev_lbl,
+                "enrollment": f"Target: {target}",
+                "interventions": interv,
+                "outcomes": "\n\n".join([x for x in [f"PRIMARY OUTCOMES:\n{prim}" if prim else "", f"SECONDARY OUTCOMES:\n{sec}" if sec else ""] if x]),
+                "eligibility": "\n\n".join([x for x in [f"INCLUSION:\n{incl}" if incl else "", f"EXCLUSION:\n{excl}" if excl else ""] if x]) or "See ISRCTN registry link",
+                "locations": countries,
+                "shortAbstract": f"{cond + ' — ' if cond else ''}{interv}"[:220] + "...",
+                "fullAbstract": full_abs,
+                "url": f"https://www.isrctn.com/{urllib.parse.quote(tid)}",
+                "isIndia": bool(re.search(r'\bindia\b|\bindian\b', f"{countries} {sponsor} {title}", re.I))
+            })
+    except Exception as e:
+        print("ISRCTN skip:", topic_label, e)
+    return results
+
+def fetch_s2_topic(topic_label, query):
+    results = []
+    try:
+        fields = "title,abstract,year,authors,venue,citationCount,openAccessPdf,externalIds,tldr"
+        url = f"https://api.semanticscholar.org/graph/v1/paper/search?query={urllib.parse.quote(query + ' pregnancy gynecology')}&limit=10&fields={fields}"
+        data = get_json(url)
+        for i, p in enumerate(data.get("data") or []):
+            title = clean_text(p.get("title"))
+            if not title:
+                continue
+            tldr_obj = p.get("tldr") or {}
+            tldr = clean_text(tldr_obj.get("text"))
+            abs_txt = clean_text(p.get("abstract")) or tldr or "Open full record via DOI."
+            if not OBGYN_REGEX.search(f"{title} {abs_txt}"):
+                continue
+            yr = str(p.get("year") or "")
+            venue = p.get("venue") or "Semantic Scholar Indexed"
+            ext = p.get("externalIds") or {}
+            doi = ext.get("DOI") or ""
+            pmcid = f"PMC{ext['PubMedCentral']}" if ext.get("PubMedCentral") else ""
+            reg_id = f"DOI: {doi}" if doi else (f"PMID: {ext['PubMed']}" if ext.get("PubMed") else f"S2-{i}")
+            oa_url = (p.get("openAccessPdf") or {}).get("url") or ""
+            ev_lbl, ev_cls, is_l1 = classify_evidence(title, abs_txt, "s2")
+            authors = ", ".join([a.get("name") for a in (p.get("authors") or [])[:4] if a.get("name")]) or "Authors not listed"
+            results.append({
+                "uid": f"s2-{p.get('paperId') or i}",
+                "topic": topic_label,
+                "source": "Semantic Scholar",
+                "sourceKey": "s2",
+                "statusGroup": "published",
+                "statusLabel": "Published",
+                "badgeClass": "b-s2",
+                "hasFullText": bool(oa_url or pmcid),
+                "pmcid": pmcid,
+                "doi": doi,
+                "tldr": tldr,
+                "evLabel": ev_lbl,
+                "evClass": ev_cls,
+                "isLevel1": is_l1,
+                "regId": reg_id,
+                "title": title,
+                "authors": authors,
+                "journal": f"{venue} ({yr})" if yr else venue,
+                "startDt": "",
+                "year": yr,
+                "phase": ev_lbl,
+                "enrollment": f"Citations: {p.get('citationCount') or 0}",
+                "interventions": "See study abstract below",
+                "outcomes": "See study abstract below",
+                "locations": "Global Biomedical Index",
+                "shortAbstract": abs_txt[:220] + ("..." if len(abs_txt) > 220 else ""),
+                "fullAbstract": abs_txt,
+                "url": oa_url or (f"https://doi.org/{doi}" if doi else f"https://www.semanticscholar.org/paper/{p.get('paperId')}"),
+                "isIndia": bool(re.search(r'\bindia\b|\bindian\b', f"{title} {abs_txt}", re.I))
+            })
+    except Exception as e:
+        print("S2 skip:", topic_label, e)
+    return results
+
+def fetch_ctgov_india_and_future():
+    results = []
+    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+    queries = [
+        ("India OB/GYN Trials", "pregnancy OR PCOS OR IVF OR preeclampsia OR anemia", "RECRUITING,ACTIVE_NOT_RECRUITING,NOT_YET_RECRUITING", "India", ""),
+        ("Upcoming OB/GYN Trials", "PCOS OR IVF OR preeclampsia OR gestational diabetes OR anemia pregnancy", "NOT_YET_RECRUITING", "", f"AREA[StartDate]RANGE[{tomorrow},MAX]")
+    ]
+    for label, q, st, country, adv in queries:
+        try:
+            url = f"https://clinicaltrials.gov/api/v2/studies?query.term={urllib.parse.quote(q)}&filter.overallStatus={urllib.parse.quote(st)}&pageSize=20"
+            if country:
+                url += f"&query.locn={urllib.parse.quote(country)}"
+            if adv:
+                url += f"&filter.advanced={urllib.parse.quote(adv)}"
+            data = get_json(url)
+            for s in data.get("studies") or []:
+                p = s.get("protocolSection") or {}
+                id_m = p.get("identificationModule") or {}
+                st_m = p.get("statusModule") or {}
+                desc_m = p.get("descriptionModule") or {}
+                des_m = p.get("designModule") or {}
+                arms_m = p.get("armsInterventionsModule") or {}
+                out_m = p.get("outcomesModule") or {}
+                elig_m = p.get("eligibilityModule") or {}
+                loc_m = p.get("contactsLocationsModule") or {}
+                spon_m = p.get("sponsorCollaboratorsModule") or {}
+
+                nct = id_m.get("nctId") or ""
+                title = id_m.get("briefTitle") or id_m.get("officialTitle") or nct
+                full_sum = "\n\n".join([x for x in [desc_m.get("briefSummary"), desc_m.get("detailedDescription")] if x]) or "Registered clinical trial."
+                if not OBGYN_REGEX.search(f"{title} {full_sum}"):
+                    continue
+                raw_st = st_m.get("overallStatus") or "REGISTERED"
+                nice_st = raw_st.replace("_", " ")
+                start_dt = (st_m.get("startDateStruct") or {}).get("date") or "Not listed"
+                comp_dt = (st_m.get("primaryCompletionDateStruct") or {}).get("date") or "Not listed"
+                is_fut = raw_st == "NOT_YET_RECRUITING" and len(start_dt) >= 7 and start_dt >= tomorrow[:len(start_dt)]
+                phases = ", ".join(des_m.get("phases") or []) or (des_m.get("studyType") or "Interventional")
+                enr = des_m.get("enrollmentInfo") or {}
+                enroll_str = f"{enr.get('count', '?')} participants ({enr.get('type', 'Est.')})" if enr else "Not specified"
+                ev_lbl, ev_cls, is_l1 = classify_evidence(title, full_sum, "ctgov", phases)
+                locs = loc_m.get("locations") or []
+                ind_locs = [l for l in locs if (l.get("country") or "").strip().lower() == "india"]
+                loc_str = f"India Sites ({len(ind_locs)}): " + "; ".join([f"{l.get('facility','Site')}, {l.get('city','India')}" for l in ind_locs[:4]]) if ind_locs else ("; ".join([f"{l.get('city','')}, {l.get('country','')}" for l in locs[:4]]) or "Global")
+                yr = start_dt[:4] if re.match(r'^\d{4}', start_dt) else ""
+                results.append({
+                    "uid": f"ct-{nct}",
+                    "topic": label,
+                    "source": "ClinicalTrials.gov",
+                    "sourceKey": "ctgov",
+                    "statusGroup": "future" if is_fut else "ongoing",
+                    "statusLabel": f"Upcoming: {nice_st}" if is_fut else f"Ongoing: {nice_st}",
+                    "badgeClass": "b-ct",
+                    "hasFullText": True,
+                    "pmcid": "",
+                    "doi": "",
+                    "tldr": "",
+                    "evLabel": ev_lbl,
+                    "evClass": ev_cls,
+                    "isLevel1": is_l1,
+                    "regId": nct,
+                    "title": title,
+                    "authors": (spon_m.get("leadSponsor") or {}).get("name") or "Clinical Trial Sponsor",
+                    "journal": f"{nct} • Start: {start_dt} • Est. End: {comp_dt}",
+                    "startDt": start_dt,
+                    "year": f"Starts {yr}" if yr else "",
+                    "phase": phases,
+                    "enrollment": enroll_str,
+                    "interventions": "\n".join([f"• {iv.get('type','Intervention')}: {iv.get('name','')}" for iv in (arms_m.get("interventions") or [])]) or "See summary",
+                    "outcomes": "\n".join([f"• {o.get('measure','')} [{o.get('timeFrame','')}]" for o in (out_m.get("primaryOutcomes") or [])]) or "See summary",
+                    "eligibility": elig_m.get("eligibilityCriteria") or "See registry link",
+                    "locations": loc_str,
+                    "shortAbstract": full_sum[:220] + "...",
+                    "fullAbstract": full_sum,
+                    "url": f"https://clinicaltrials.gov/study/{nct}",
+                    "isIndia": len(ind_locs) > 0
+                })
+        except Exception as e:
+            print("CT.gov skip:", label, e)
+    return results
+
+def main():
+    seen = set()
+    all_items = []
+
+    def add_batch(items):
+        for it in items:
+            if it["uid"] not in seen:
+                seen.add(it["uid"])
+                all_items.append(it)
+
+    add_batch(fetch_ctgov_india_and_future())
+    for label, pub_q, ct_q in TOPICS:
+        add_batch(fetch_isrctn_topic(label, ct_q))
+        add_batch(fetch_s2_topic(label, ct_q))
+
+    ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p IST")
+    out = {
+        "updatedAt": ist_now,
+        "count": len(all_items),
+        "items": all_items
+    }
+    with open("trials-db.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+    print(f"Generated trials-db.json with {len(all_items)} records at {ist_now}")
+
+if __name__ == "__main__":
+    main()
