@@ -360,11 +360,11 @@
     </div>
 
     <div class="card">
-      <div class="card-title">FET Progesterone Exposure &amp; Post-IVF EDD Calculator</div>
-      <div class="card-sub">Calculates embryo transfer day (P+3 / P+5), serum β-hCG test date, and exact post-ET EDD</div>
+      <div class="card-title">FET Window &amp; Post-IVF EDD Calculator</div>
+      <div class="card-sub">Calculates embryo transfer day (P+3 / P+5), Day-14 serum β-hCG date, and exact post-ET EDD</div>
       <div class="grid-2">
         <div>
-          <label for="fetP4Date">Progesterone Start Date (P+0)</label>
+          <label for="fetP4Date">Luteal / Progesterone Start Date (P+0)</label>
           <input type="date" id="fetP4Date" />
         </div>
         <div>
@@ -443,7 +443,7 @@
           <input type="number" id="gzTgtHb" step="0.1" value="11.5" />
         </div>
       </div>
-      <button type="button" class="btn btn-primary" onclick="calcGanzoni()">Calculate Elemental Iron Deficit</button>
+      <button type="button" class="btn btn-primary" onclick="calcGanzoni()">Calculate Cumulative Deficit</button>
       <div class="result-box" id="resGanzoni"></div>
     </div>
 
@@ -505,7 +505,7 @@
   <div class="panel" id="panel-nutrition">
     <div class="diet-header-banner">
       <h2>Clinical Dietetics &amp; Patient Education Portal</h2>
-      <p>ICMR-NIN 2024 &amp; FIGO-Aligned Indian Meal Charts • Month 1–9 Pregnancy, PCOS, IVF, GDM &amp; Anemia</p>
+      <p>ICMR-NIN 2024 Food-Based Indian Meal Charts • Month 1–9 Pregnancy, PCOS, Pre-Conception, GDM &amp; Anemia</p>
     </div>
 
     <div class="card">
@@ -523,25 +523,25 @@
 
       <div class="grid-2">
         <div>
-          <label for="dietStageSel">Select Pregnancy Month or Clinical Condition</label>
+          <label for="dietStageSel">Select Pregnancy Month or Condition</label>
           <select id="dietStageSel" onchange="renderDietChart()">
             <optgroup label="Month-by-Month Pregnancy (ICMR-NIN 2024)">
-              <option value="m1">Month 1 (Weeks 1–4): Neural Tube &amp; Implantation Focus</option>
-              <option value="m2">Month 2 (Weeks 5–8): Nausea / Hyperemesis &amp; Organogenesis</option>
-              <option value="m3">Month 3 (Weeks 9–12): Placental Vascularization &amp; B6/Folate</option>
-              <option value="m4">Month 4 (Weeks 13–16): +350 Kcal Ramp-Up &amp; Bone Matrix</option>
-              <option value="m5">Month 5 (Weeks 17–20): Hemodilution Prevention &amp; Iron/Lactoferrin</option>
-              <option value="m6">Month 6 (Weeks 21–24): Fetal Neurogenesis (DHA + Choline)</option>
-              <option value="m7">Month 7 (Weeks 25–28): Insulin Sensitivity &amp; Leg Cramp Control</option>
-              <option value="m8">Month 8 (Weeks 29–32): Rapid Fetal Adipose &amp; Lung Maturation</option>
-              <option value="m9">Month 9 (Weeks 33–40): Small Frequent Meals, Gut Motility &amp; Labor Prep</option>
+              <option value="m1">Month 1 (Weeks 1–4): Early Pregnancy Balanced Diet</option>
+              <option value="m2">Month 2 (Weeks 5–8): Nausea / Morning Sickness Diet</option>
+              <option value="m3">Month 3 (Weeks 9–12): First Trimester Completion Diet</option>
+              <option value="m4">Month 4 (Weeks 13–16): Second Trimester (+350 Kcal) Diet</option>
+              <option value="m5">Month 5 (Weeks 17–20): Iron-Rich Indian Meal Plan</option>
+              <option value="m6">Month 6 (Weeks 21–24): Omega-3 &amp; Choline Food Plan</option>
+              <option value="m7">Month 7 (Weeks 25–28): Low-GI Complex Grain Plan</option>
+              <option value="m8">Month 8 (Weeks 29–32): High-Protein Third Trimester Plan</option>
+              <option value="m9">Month 9 (Weeks 33–40): Light, High-Fiber Term Diet</option>
             </optgroup>
-            <optgroup label="Specialized OB/GYN &amp; Fertility Nutrition">
-              <option value="pcos">PCOS &amp; Insulin Resistance (Low-GI, High-Protein Indian Plan)</option>
-              <option value="ivf">IVF / Pre-Conception Oocyte &amp; Endometrial Receptivity Diet</option>
-              <option value="gdm">Gestational Diabetes Mellitus (GDM) — Medical Nutrition Therapy</option>
-              <option value="anemia">Pregnancy Iron Deficiency Anemia — Heme/Non-Heme &amp; Hepcidin Plan</option>
-              <option value="lactation">Postpartum &amp; Lactation (+600 Kcal Galactagogue &amp; Recovery Plan)</option>
+            <optgroup label="Specialized Condition Meal Charts">
+              <option value="pcos">PCOS — Low-GI, High-Protein Indian Meal Plan</option>
+              <option value="ivf">Pre-Conception / Fertility Balanced Indian Diet</option>
+              <option value="gdm">Gestational Diabetes (GDM) — Controlled Carbohydrate Diet</option>
+              <option value="anemia">Iron-Rich Dietary Plan for Low Hemoglobin</option>
+              <option value="lactation">Postpartum &amp; Lactation (+600 Kcal) Diet</option>
             </optgroup>
           </select>
         </div>
@@ -565,8 +565,8 @@
   <div class="panel" id="panel-rx">
 
     <div class="card">
-      <div class="card-title">ACOG / NICE Preeclampsia Risk Factor Checklist</div>
-      <div class="card-sub">Tallies high-risk and moderate-risk criteria per ACOG Practice Bulletin &amp; NICE NG133</div>
+      <div class="card-title">ACOG / NICE Preeclampsia Risk Factor Tally</div>
+      <div class="card-sub">Tallies high-risk and moderate-risk factors per ACOG Practice Bulletin &amp; NICE NG133</div>
       <div class="grid-2">
         <div>
           <strong style="font-size:11.5px;color:#991b1b;display:block;margin-bottom:5px;">HIGH-RISK FACTORS (≥ 1 meets high-risk criteria)</strong>
@@ -577,7 +577,7 @@
           <label class="chk-row"><input type="checkbox" class="pe-hi" /> Chronic Kidney Disease or Autoimmune (SLE/APS)</label>
         </div>
         <div>
-          <strong style="font-size:11.5px;color:#92400e;display:block;margin-bottom:5px;">MODERATE-RISK FACTORS (≥ 2 meet prophylaxis criteria)</strong>
+          <strong style="font-size:11.5px;color:#92400e;display:block;margin-bottom:5px;">MODERATE-RISK FACTORS (≥ 2 meet multi-factor criteria)</strong>
           <label class="chk-row"><input type="checkbox" class="pe-mod" /> Nulliparity (First pregnancy)</label>
           <label class="chk-row"><input type="checkbox" class="pe-mod" /> Pre-pregnancy BMI &gt; 30 kg/m²</label>
           <label class="chk-row"><input type="checkbox" class="pe-mod" /> Maternal Age ≥ 35 years</label>
@@ -590,8 +590,8 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Custom Letterhead Digital Prescription (Rx) Builder</div>
-      <div class="card-sub">Build prescriptions with your personalized clinic letterhead — print or share via WhatsApp</div>
+      <div class="card-title">Custom Letterhead Digital Prescription (Rx) Pad</div>
+      <div class="card-sub">Type your own prescription with your personalized clinic letterhead — print or share via WhatsApp</div>
       <div class="grid-3">
         <div>
           <label for="rxPat">Patient Name &amp; Age</label>
@@ -602,15 +602,15 @@
           <input type="text" id="rxDx" placeholder="e.g., G1P0 • 14 Wks ANC" />
         </div>
         <div>
-          <label for="rxNotes">Clinical Advice / Follow-Up</label>
-          <input type="text" id="rxNotes" placeholder="e.g., Review after 4 weeks with CBC" />
+          <label for="rxNotes">Advice / Follow-Up</label>
+          <input type="text" id="rxNotes" placeholder="e.g., Review after 4 weeks" />
         </div>
       </div>
 
       <div class="grid-3">
         <div>
-          <label for="rxMed">Medicine / Formulation Name</label>
-          <input type="text" id="rxMed" placeholder="e.g., Tab. Myo-Inositol 500 mg" />
+          <label for="rxMed">Medicine Name</label>
+          <input type="text" id="rxMed" placeholder="Enter medicine name" />
         </div>
         <div>
           <label for="rxDose">Dosage &amp; Timing</label>
@@ -620,7 +620,7 @@
             <option value="0 - 0 - 1 (At Bedtime)">0 - 0 - 1 (At Bedtime)</option>
             <option value="0 - 1 - 0 (After Lunch)">0 - 1 - 0 (After Lunch)</option>
             <option value="1 - 1 - 1 (Three Times Daily)">1 - 1 - 1 (Three Times Daily)</option>
-            <option value="1 - 0 - 0 (Empty Stomach)">1 - 0 - 0 (Empty Stomach)</option>
+            <option value="1 - 0 - 0 (Before Breakfast)">1 - 0 - 0 (Before Breakfast)</option>
           </select>
         </div>
         <div>
@@ -700,7 +700,7 @@
     switchMainTab('nutrition');
   }
 
-  // ==================== PURE CALCULATION & GUIDELINE REFERENCE FUNCTIONS ====================
+  // ==================== PURE CALCULATION & REFERENCE FUNCTIONS ====================
   function calcOvarianReserve() {
     const age = parseFloat(document.getElementById('ivfAge').value);
     const amh = parseFloat(document.getElementById('ivfAmh').value);
@@ -713,34 +713,29 @@
 
     let reserveTier = '';
     let poseidonStratum = '';
-    let guidelineRef = '';
     let warn = false;
 
     if (amh < 1.2 || afc < 5) {
       warn = true;
-      reserveTier = 'Low Ovarian Reserve Biomarkers (AMH < 1.2 ng/mL or AFC < 5)';
+      reserveTier = 'AMH < 1.2 ng/mL or AFC < 5 (Low reserve biomarker threshold)';
       poseidonStratum = age < 35
-        ? 'POSEIDON Group 3 (Age < 35 yrs + low reserve biomarkers)'
-        : 'POSEIDON Group 4 (Age ≥ 35 yrs + low reserve biomarkers)';
-      guidelineRef = 'POSEIDON / ESHRE Benchmark: Expected poor ovarian response (< 4 oocytes) to standard stimulation.';
+        ? 'POSEIDON Group 3 (Age < 35 yrs + AMH < 1.2 ng/mL or AFC < 5)'
+        : 'POSEIDON Group 4 (Age ≥ 35 yrs + AMH < 1.2 ng/mL or AFC < 5)';
     } else if (amh > 3.5 || afc > 16) {
       warn = true;
-      reserveTier = 'High Ovarian Reserve Biomarkers (AMH > 3.5 ng/mL or AFC > 16)';
-      poseidonStratum = 'Non-POSEIDON (High-responder profile)';
-      guidelineRef = 'ESHRE COS Benchmark: Elevated follicular response profile (> 15 oocytes); heightened OHSS risk threshold.';
+      reserveTier = 'AMH > 3.5 ng/mL or AFC > 16 (High reserve biomarker threshold)';
+      poseidonStratum = 'Non-POSEIDON (High reserve tier)';
     } else {
-      reserveTier = 'Normal Ovarian Reserve Biomarkers (AMH ≥ 1.2 ng/mL & AFC ≥ 5)';
+      reserveTier = 'AMH ≥ 1.2 ng/mL & AFC ≥ 5 (Normal reserve biomarker range)';
       poseidonStratum = age < 35
-        ? 'Non-POSEIDON (Classified as POSEIDON Group 1 only if retrieval is < 4 or 4–9 oocytes)'
-        : 'Non-POSEIDON (Classified as POSEIDON Group 2 only if retrieval is < 4 or 4–9 oocytes)';
-      guidelineRef = 'POSEIDON / ESHRE Benchmark: Expected normo-responder profile (10–15 oocytes).';
+        ? 'Non-POSEIDON (POSEIDON Group 1 applies only if retrieved oocytes are < 4 or 4–9)'
+        : 'Non-POSEIDON (POSEIDON Group 2 applies only if retrieved oocytes are < 4 or 4–9)';
     }
 
     box.className = 'result-box show' + (warn ? ' warn-box' : '');
     box.innerHTML = `
-      <strong>Biomarker Category:</strong> ${reserveTier}<br>
-      <strong>POSEIDON Group:</strong> ${poseidonStratum}<br>
-      <strong>Published Reference:</strong> ${guidelineRef}
+      <strong>Biomarker Tier:</strong> ${reserveTier}<br>
+      <strong>POSEIDON Classification:</strong> ${poseidonStratum}
     `;
   }
 
@@ -763,22 +758,22 @@
     let warn = false;
     if (h2 < h1) {
       warn = true;
-      refNote = `Declining trend (${pctChange.toFixed(1)}% over ${hrs} hrs).`;
+      refNote = `Declining serum level (${pctChange.toFixed(1)}% over ${hrs} hrs).`;
     } else if (pct48 >= 53) {
-      refNote = 'ACOG / Barnhart Reference: Meets standard ≥ 53% 48-hour rise threshold for viable early intrauterine gestation.';
+      refNote = 'ACOG / Barnhart Reference: ≥ 53% 48-hour rise (standard viable IUP benchmark).';
     } else if (pct48 >= 35) {
       warn = true;
-      refNote = 'ACOG / Barnhart Reference: Falls within the 35%–52% 48-hour rise range (minimal expected rise threshold is 35%–53% depending on initial level).';
+      refNote = 'ACOG / Barnhart Reference: 35%–52% 48-hour rise (within minimal expected rise range of 35%–53%).';
     } else {
       warn = true;
-      refNote = 'ACOG / Barnhart Reference: Below the 35% minimal 48-hour rise threshold associated with viable intrauterine gestation.';
+      refNote = 'ACOG / Barnhart Reference: < 35% 48-hour rise (below minimal expected rise threshold).';
     }
 
     box.className = 'result-box show' + (warn ? ' warn-box' : '');
     box.innerHTML = `
       <strong>Measured Change:</strong> ${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(1)}% over ${hrs} hrs<br>
       <strong>Normalized 48-Hour Rate:</strong> ${pct48 >= 0 ? '+' : ''}${pct48.toFixed(1)}% (${doublingHrs === Infinity ? 'Declining' : 'Doubling time: ' + doublingHrs.toFixed(1) + ' hrs'})<br>
-      <strong>Published Threshold:</strong> ${refNote}
+      <strong>Reference Benchmark:</strong> ${refNote}
     `;
   }
 
@@ -787,7 +782,7 @@
     const stage = parseInt(document.getElementById('fetStage').value, 10);
     const box = document.getElementById('resFet');
     if (!p4Str) {
-      alert('Select Progesterone Start Date (P+0).');
+      alert('Select Start Date (P+0).');
       return;
     }
     const p0 = new Date(p4Str + 'T00:00:00');
@@ -799,7 +794,7 @@
     box.className = 'result-box show';
     box.innerHTML = `
       <strong>Transfer Date (P+${stage}):</strong> ${fmt(etDate)}<br>
-      <strong>Equivalent 14-Day Post-Ovulation Date:</strong> ${fmt(betaDate)} (${stage === 5 ? 'ET + 9 days' : 'ET + 11 days'})<br>
+      <strong>Day-14 Post-Ovulation Equivalent:</strong> ${fmt(betaDate)} (${stage === 5 ? 'ET + 9 days' : 'ET + 11 days'})<br>
       <strong>Calculated EDD (266 − ${stage} days post-ET):</strong> ${fmt(eddDate)}
     `;
   }
@@ -885,8 +880,8 @@
     box.className = 'result-box show';
     box.innerHTML = `
       <strong>Hemoglobin Iron Deficit:</strong> ${hbDeficit} mg<br>
-      <strong>Maternal Iron Stores Component:</strong> ${stores} mg<br>
-      <strong>Cumulative Elemental Iron Deficit:</strong> ${totalDeficit} mg
+      <strong>Depot Iron Component:</strong> ${stores} mg<br>
+      <strong>Cumulative Calculated Deficit:</strong> ${totalDeficit} mg
     `;
   }
 
@@ -897,32 +892,32 @@
     box.className = 'result-box show' + (fav ? '' : ' warn-box');
     box.innerHTML = `
       <strong>Modified Bishop Score:</strong> ${score} / 13<br>
-      <strong>Standard Reference Tier:</strong> ${fav ? 'Score ≥ 8 (Favorable cervical score)' : (score >= 6 ? 'Score 6–7 (Intermediate cervical score)' : 'Score ≤ 5 (Unfavorable cervical score)')}
+      <strong>Score Tier:</strong> ${fav ? 'Score ≥ 8 (Favorable cervical score)' : (score >= 6 ? 'Score 6–7 (Intermediate cervical score)' : 'Score ≤ 5 (Unfavorable cervical score)')}
     `;
   }
 
-  // ==================== CLINICAL DIETETICS & PATIENT EDUCATION PORTAL ====================
+  // ==================== PURE FOOD-BASED DIETETICS PORTAL (ZERO MEDICATION / SUPPLEMENT MENTIONS) ====================
   const DIET_DATA = {
     m1: {
       title_en: 'Month 1 Pregnancy Diet Chart (Weeks 1–4)',
       title_mr: 'गर्भधारणा महिना १ आहार तक्ता (आठवडा १ ते ४)',
       title_hi: 'गर्भावस्था माह १ आहार चार्ट (सप्ताह १ से ४)',
       kcal: '1,950 Kcal', protein: '55 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'ICMR-NIN 2024 Reference: First-trimester energy requirement equals baseline (+0 Kcal), while Folate (570 mcg DFE), Choline (450 mg), Vitamin B12, and Iodine support early neural tube closure (completed by Day 28) and cellular methylation.',
-      sci_mr: 'ICMR-NIN 2024 संदर्भ: पहिल्या तिमाहीत अतिरिक्त कॅलरीजची गरज नसते, परंतु बाळाच्या न्यूरल ट्यूबच्या विकासासाठी फोलेट (५७० mcg DFE), कोलीन, व्हिटॅमिन B12 आणि आयोडीन अत्यंत आवश्यक असतात.',
-      sci_hi: 'ICMR-NIN 2024 संदर्भ: पहली तिमाही में अतिरिक्त कैलोरी की आवश्यकता नहीं होती, लेकिन शिशु की न्यूरल ट्यूब के विकास के लिए फोलेट (५७० mcg DFE), कोलीन, विटामिन B12 और आयोडीन अनिवार्य हैं।',
+      sci_en: 'ICMR-NIN 2024 Dietary Reference: First-trimester daily energy matches baseline (+0 Kcal), focusing on natural folate-rich green leafy vegetables, pulses, nuts, and whole grains to support early embryonic growth.',
+      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: पहिल्या तिमाहीत अतिरिक्त कॅलरीजची गरज नसते; नैसर्गिक फॉलिक ॲसिड व पोषणासाठी पालेभाज्या, कडधान्ये, सुकामेवा व पूर्ण धान्यांचा समावेश असावा.',
+      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: पहली तिमाही में अतिरिक्त कैलोरी की आवश्यकता नहीं होती; प्राकृतिक पोषण के लिए हरी पत्तेदार सब्जियां, दालें, सूखे मेवे और साबुत अनाज शामिल करें।',
       meals_en: [
         ['Early Morning (7 AM)', 'Warm water + 5 soaked almonds + 2 walnuts + 1 fig (anjeer)'],
         ['Breakfast (8:30 AM)', '2 Moong dal chillas with mint chutney OR 1 bowl vegetable poha with peanuts + 1 cup curd'],
-        ['Mid-Morning (11 AM)', '1 seasonal fruit (orange / guava / pomegranate) for Vitamin C & folate synergy'],
-        ['Lunch (1:30 PM)', '2 multigrain/jowar rotis + 1 bowl thick dal/palak paneer + 1/2 cup brown/parboiled rice + cucumber salad'],
-        ['Evening Snack (5 PM)', 'Roasted makhana (1 cup) or sprouted moong chaat + ginger-lemon infusion'],
-        ['Dinner (8 PM)', '2 phulkas + lightly sautéed methi/lauki sabzi + 1 bowl dal + 1 glass warm turmeric milk at bedtime']
+        ['Mid-Morning (11 AM)', '1 seasonal fruit (orange / guava / pomegranate)'],
+        ['Lunch (1:30 PM)', '2 multigrain/jowar rotis + 1 bowl thick dal/palak paneer + 1/2 cup rice + cucumber salad'],
+        ['Evening Snack (5 PM)', 'Roasted makhana (1 cup) or sprouted moong chaat + ginger-lemon water'],
+        ['Dinner (8 PM)', '2 phulkas + lightly sautéed methi/lauki sabzi + 1 bowl dal + 1 glass warm turmeric milk']
       ],
       meals_mr: [
         ['सकाळी उठल्यावर (७ वा.)', 'कोमट पाणी + भिजवलेले ५ बदाम + २ अक्रोड + १ अंजीर'],
         ['नाश्ता (८:३० वा.)', '२ मूग डाळ धिरडे / हिरवी चटणी किंवा शेंगदाणे घातलेले पोहे + १ वाटी ताजे दही'],
-        ['सकाळी ११ वा.', '१ फळ (संत्रे / पेरू / डाळिंब) — फॉलिक ॲसिड व व्हिटॅमिन C साठी'],
+        ['सकाळी ११ वा.', '१ हंगामी फळ (संत्रे / पेरू / डाळिंब)'],
         ['दुपारचे जेवण (१:३० वा.)', '२ ज्वारी/मल्टीग्रेन भाकरी + १ वाटी घट्ट वरण किंवा पालक पनीर + अर्धी वाटी भात + काकडी कोशिंबीर'],
         ['संध्याकाळी ५ वा.', 'भाजलेले मखाने (१ कप) किंवा मोड आलेल्या मुगाची उसळ + आले-लिंबू पाणी'],
         ['रात्रीचे जेवण (८ वा.)', '२ पोळ्या + मेथी/दुधी भाजी + १ वाटी वरण + झोपताना १ कप कोमट दूध']
@@ -930,13 +925,13 @@
       meals_hi: [
         ['सुबह उठने पर (७ बजे)', 'गुनगुना पानी + ५ भीगे बादाम + २ अखरोट + १ अंजीर'],
         ['नाश्ता (८:३० बजे)', '२ मूंग दाल चीला हरी चटनी के साथ या वेजिटेबल पोहा + १ कटोरी ताज़ा दही'],
-        ['सुबह ११ बजे', '१ मौसमी फल (संतरा / अमरूद / अनार) — फोलेट और विटामिन C के लिए'],
+        ['सुबह ११ बजे', '१ मौसमी फल (संतरा / अमरूद / अनार)'],
         ['दोपहर का भोजन (१:३० बजे)', '२ मल्टीग्रेन/ज्वार रोटी + १ कटोरी गाढ़ी दाल या पालक पनीर + आधा कटोरी चावल + खीरा सलाद'],
         ['शाम का नाश्ता (५ बजे)', 'भुने मखाने (१ कप) या अंकुरित मूंग चाट + अदरक-नींबू पानी'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + लौकी/मेथी की सब्जी + १ कटोरी दाल + सोते समय १ गिलास गुनगुना दूध']
       ],
-      nonveg_note: 'Non-Veg Option: Add 1 boiled egg at breakfast OR 100 g well-cooked fish/chicken at lunch 3x/week (avoid raw/undercooked meat & high-mercury fish).',
-      do_list: 'Folate-rich greens (spinach, methi, broccoli), soaked nuts, citrus fruits, 2.5–3 L water.',
+      nonveg_note: 'Non-Veg Option: 1 boiled egg at breakfast OR 100 g well-cooked fish/chicken at lunch 3x/week (avoid raw/undercooked meat & high-mercury fish).',
+      do_list: 'Spinach, methi, broccoli, soaked nuts, citrus fruits, 2.5–3 L water daily.',
       dont_list: 'Unripe papaya, alcohol, tobacco, unpasteurized milk, raw/undercooked meat.'
     },
     m2: {
@@ -944,29 +939,29 @@
       title_mr: 'गर्भधारणा महिना २ आहार तक्ता (आठवडा ५ ते ८ • मळमळ नियंत्रण)',
       title_hi: 'गर्भावस्था माह २ आहार चार्ट (सप्ताह ५ से ८ • जी मिचलाना नियंत्रण)',
       kcal: '1,950 Kcal', protein: '55 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'Nutritional Physiology: Rising β-hCG slows gastric motility. Dividing intake into 6–7 small, dry, low-fat meals with Vitamin B6-rich foods (banana, nuts, whole grains) and ginger helps maintain hydration and prevent starvation ketosis.',
-      sci_mr: 'पोषणशास्त्र आधार: वाढत्या β-hCG हार्मोन्समुळे सकाळी मळमळ व उलटीचा त्रास होतो. एकाच वेळी पोटभर न जेवता दर २-३ तासांनी थोडा कोरडा आहार व व्हिटॅमिन B6 घेतल्यास मळमळ कमी होते.',
-      sci_hi: 'पोषण आधार: बढ़ते β-hCG हार्मोन के कारण सुबह जी मिचलाना और उल्टी होती है। एक साथ भारी भोजन के बजाय हर २-३ घंटे में हल्का सूखा आहार और विटामिन B6 लेने से उल्टी नियंत्रित रहती है।',
+      sci_en: 'Dietary Guidance: Splitting daily food intake into 6–7 small, dry, low-fat meals with banana, ginger, and coconut water helps settle morning nausea and maintain hydration.',
+      sci_mr: 'आहार मार्गदर्शक: एकाच वेळी पोटभर न जेवता दर २-३ तासांनी थोडा कोरडा आहार, केळे, आले व नारळ पाणी घेतल्यास सकाळची मळमळ कमी राहते.',
+      sci_hi: 'आहार दिशानिर्देश: एक साथ भारी भोजन के बजाय हर २-३ घंटे में हल्का सूखा आहार, केला, अदरक और नारियल पानी लेने से सुबह की मिचली नियंत्रित रहती है।',
       meals_en: [
         ['Before Getting Out of Bed', '2 plain salted crackers / khakhra + 3 soaked almonds (prevents empty-stomach nausea)'],
         ['Breakfast (8:30 AM)', 'Idli (2–3) with coconut chutney OR vegetable upma + ginger-cardamom tea (low sugar)'],
-        ['Mid-Morning (11 AM)', 'Coconut water + 1 banana (rich in Vitamin B6 & potassium)'],
+        ['Mid-Morning (11 AM)', 'Coconut water + 1 banana'],
         ['Lunch (1:30 PM)', '2 soft phulkas + moong dal khichdi with 1 tsp cow ghee + curd raita'],
-        ['Evening Snack (5 PM)', 'Roasted chana + sweet lime (mosambi) juice without straining fiber'],
+        ['Evening Snack (5 PM)', 'Roasted chana + sweet lime (mosambi) juice'],
         ['Dinner (8 PM)', 'Vegetable daliya / soft roti + bottle gourd (lauki) sabzi + warm milk with 2 soaked dates']
       ],
       meals_mr: [
-        ['अंथरुणातून उठण्यापूर्वी', '२ साधे खाकरा किंवा बिस्किटे + भिजवलेले ३ बदाम (रिकाम्या पोटी होणारी मळमळ थांबते)'],
+        ['अंथरुणातून उठण्यापूर्वी', '२ साधे खाकरा किंवा बिस्किटे + भिजवलेले ३ बदाम'],
         ['नाश्ता (८:३० वा.)', '२-३ इडली व चटणी किंवा रवा उपमा + आले-वेलची चहा (कमी साखर)'],
-        ['सकाळी ११ वा.', 'नारळ पाणी + १ केळे (व्हिटॅमिन B6 व पोटॅशियमसाठी)'],
+        ['सकाळी ११ वा.', 'नारळ पाणी + १ केळे'],
         ['दुपारचे जेवण (१:३० वा.)', '२ मऊ पोळ्या किंवा मूग डाळीची खिचडी व १ चमचा तूप + दही कोशिंबीर'],
         ['संध्याकाळी ५ वा.', 'भाजलेले फुटाणे + मोसंबी ज्यूस'],
         ['रात्रीचे जेवण (८ वा.)', 'लापशी / मऊ पोळी + दुधी भोपळ्याची भाजी + झोपताना कोमट दूध व २ भिजवलेले खजूर']
       ],
       meals_hi: [
-        ['बिस्तर से उठने से पहले', '२ सादे खाखरा या बिस्किट + ३ भीगे बादाम (खाली पेट की मिचली रोकने के लिए)'],
+        ['बिस्तर से उठने से पहले', '२ सादे खाखरा या बिस्किट + ३ भीगे बादाम'],
         ['नाश्ता (८:३० बजे)', '२-३ इडली चटनी के साथ या वेजिटेबल उपमा + अदरक-इलायची की चाय'],
-        ['सुबह ११ बजे', 'नारियल पानी + १ केला (विटामिन B6 और पोटेशियम के लिए)'],
+        ['सुबह ११ बजे', 'नारियल पानी + १ केला'],
         ['दोपहर का भोजन (१:३० बजे)', '२ नरम फुल्के या मूंग दाल खिचड़ी १ चम्मच घी के साथ + दही रायता'],
         ['शाम का नाश्ता (५ बजे)', 'भुने चने + मौसमी का जूस'],
         ['रात का भोजन (८ बजे)', 'दलिया या नरम रोटी + लौकी की सब्जी + सोते समय दूध और २ भीगे खजूर']
@@ -976,13 +971,13 @@
       dont_list: 'Oily/deep-fried food, heavy spicy gravies, lying flat immediately after meals, long fasting gaps.'
     },
     m3: {
-      title_en: 'Month 3 Pregnancy Diet Chart (Weeks 9–12 • Placental Transition)',
-      title_mr: 'गर्भधारणा महिना ३ आहार तक्ता (आठवडा ९ ते १२ • नाळ विकास)',
-      title_hi: 'गर्भावस्था माह ३ आहार चार्ट (सप्ताह ९ से १२ • प्लेसेंटा विकास)',
+      title_en: 'Month 3 Pregnancy Diet Chart (Weeks 9–12 • First Trimester Completion)',
+      title_mr: 'गर्भधारणा महिना ३ आहार तक्ता (आठवडा ९ ते १२)',
+      title_hi: 'गर्भावस्था माह ३ आहार चार्ट (सप्ताह ९ से १२)',
       kcal: '2,000 Kcal', protein: '58 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'Nutritional Physiology: Spiral artery remodeling and early placental vascularization peak between Weeks 9–12. Antioxidant polyphenols, L-Arginine precursors (nuts/seeds), Vitamin D3, and B-complex vitamins support uteroplacental perfusion.',
-      sci_mr: 'पोषणशास्त्र आधार: ९ ते १२ आठवड्यांत नाळेच्या रक्तवाहिन्यांचा विकास होतो. अँटिऑक्सिडंट्स, सुकामेवा (L-Arginine), व्हिटॅमिन D3 आणि B-कॉम्प्लेक्स जीवनसत्त्वे गर्भाशयाचा रक्तप्रवाह सुधारतात.',
-      sci_hi: 'पोषण आधार: ९ से १२ सप्ताह के बीच प्लेसेंटा की रक्त वाहिकाओं का विकास होता है। एंटीऑक्सीडेंट, सूखे मेवे, विटामिन D3 और B-कॉम्प्लेक्स गर्भाशय के रक्त प्रवाह को बेहतर बनाते हैं।',
+      sci_en: 'Dietary Guidance: Emphasizes antioxidant-rich fruits, soaked pumpkin and sunflower seeds, nuts, pulses, and fresh greens alongside morning sunlight exposure.',
+      sci_mr: 'आहार मार्गदर्शक: अँटिऑक्सिडंटयुक्त फळे, भिजवलेल्या भोपळ्याच्या व सूर्यफुलाच्या बिया, सुकामेवा, कडधान्ये आणि हिरव्या पालेभाज्यांचा आहारात समावेश करावा.',
+      sci_hi: 'आहार दिशानिर्देश: एंटीऑक्सीडेंट युक्त फल, भीगे कद्दू और सूरजमुखी के बीज, सूखे मेवे, दालें और हरी पत्तेदार सब्जियों को भोजन में शामिल करें।',
       meals_en: [
         ['Early Morning (7 AM)', '5 soaked almonds + 2 walnuts + 1 tbsp soaked pumpkin & sunflower seeds'],
         ['Breakfast (8:30 AM)', '2 paneer/methi parathas (less oil) + 1 bowl curd + 1 fruit'],
@@ -1008,17 +1003,17 @@
         ['रात का भोजन (८ बजे)', '२ फुल्के + मिक्स वेज सब्जी + १ कटोरी दाल + सोते समय १ गिलास दूध']
       ],
       nonveg_note: 'Non-Veg Option: 2 egg whites + 1 whole egg omelette with spinach at breakfast, or 100 g home-cooked chicken/fish curry at lunch.',
-      do_list: 'Pumpkin seeds, walnuts, pomegranate, colorful vegetables, morning sunlight (15 mins for Vit D).',
+      do_list: 'Pumpkin seeds, walnuts, pomegranate, colorful vegetables, morning sunlight (15 mins).',
       dont_list: 'Excess caffeine (> 1 cup tea/coffee), packaged salty snacks, artificial sweeteners.'
     },
     m4: {
-      title_en: 'Month 4 Pregnancy Diet Chart (Weeks 13–16 • +350 Kcal & Calcium)',
-      title_mr: 'गर्भधारणा महिना ४ आहार तक्ता (आठवडा १३ ते १६ • +३५० कॅलरीज व कॅल्शियम)',
-      title_hi: 'गर्भावस्था माह ४ आहार चार्ट (सप्ताह १३ से १६ • +३५० कैलोरी और कैल्शियम)',
+      title_en: 'Month 4 Pregnancy Diet Chart (Weeks 13–16 • +350 Kcal & Calcium Foods)',
+      title_mr: 'गर्भधारणा महिना ४ आहार तक्ता (आठवडा १३ ते १६ • +३५० कॅलरीज)',
+      title_hi: 'गर्भावस्था माह ४ आहार चार्ट (सप्ताह १३ से १६ • +३५० कैलोरी)',
       kcal: '2,300 Kcal', protein: '64.5 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'ICMR-NIN 2024 Reference: Adds +350 Kcal/day and +9.5 g/day protein in the 2nd trimester. Fetal skeletal ossification requires 1,000 mg elemental Calcium + Vitamin D3 + Magnesium, spaced ≥ 2 hours apart from iron supplements.',
-      sci_mr: 'ICMR-NIN 2024 संदर्भ: दुसऱ्या तिमाहीपासून दररोज +३५० कॅलरीज व जास्त प्रथिनांची गरज असते. बाळाच्या हाडांच्या मजबुतीसाठी १००० mg कॅल्शियम व व्हिटॅमिन D3 आवश्यक आहे (कॅल्शियम व लोह गोळ्यांमध्ये किमान २ तासांचे अंतर ठेवावे).',
-      sci_hi: 'ICMR-NIN 2024 संदर्भ: दूसरी तिमाही से प्रतिदिन +३५० अतिरिक्त कैलोरी और अधिक प्रोटीन की आवश्यकता होती है। शिशु की हड्डियों के विकास के लिए १००० mg कैल्शियम और विटामिन D3 अनिवार्य है (आयरन और कैल्शियम की गोली में २ घंटे का अंतर रखें)।',
+      sci_en: 'ICMR-NIN 2024 Dietary Reference: Adds +350 Kcal/day and +9.5 g/day protein starting in the 2nd trimester, incorporating calcium-rich Indian foods like ragi (nachni), sesame (til), curd, and paneer.',
+      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: दुसऱ्या तिमाहीपासून दररोज +३५० कॅलरीज व जास्त प्रथिनांची गरज असते. त्यासाठी नाचणी, तीळ, दही आणि पनीर यांचा आहारात समावेश करावा.',
+      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: दूसरी तिमाही से प्रतिदिन +३५० अतिरिक्त कैलोरी और अधिक प्रोटीन की आवश्यकता होती है। इसके लिए रागी, तिल, दही और पनीर शामिल करें।',
       meals_en: [
         ['Early Morning (7 AM)', '1 glass milk + 5 soaked almonds + 2 walnuts + 2 soaked figs'],
         ['Breakfast (8:30 AM)', '2 Ragi (Nachni) dosas or uttapam with sambar + 1 bowl curd'],
@@ -1032,7 +1027,7 @@
         ['नाश्ता (८:३० वा.)', '२ नाचणीचे डोसे किंवा उत्तप्पा व सांबार + १ वाटी दही'],
         ['सकाळी ११ वा.', '१ वाटी हंगामी फळे + शेंगदाणा-गूळ चिक्की'],
         ['दुपारचे जेवण (१:३० वा.)', '२ भाकरी/पोळ्या + १ वाटी वरण + पनीर भुर्जी (८० ग्रॅम) + भात + कोशिंबीर'],
-        ['संध्याकाळी ५ वा.', '१ वाटी मोड आलेली मटकी/मूग + १ छोटा तीळ लाडू (कॅल्शियमसाठी)'],
+        ['संध्याकाळी ५ वा.', '१ वाटी मोड आलेली मटकी/मूग + १ छोटा तीळ लाडू'],
         ['रात्रीचे जेवण (८ वा.)', '२ पोळ्या + पालक/मेथी भाजी + १ वाटी वरण + ताक']
       ],
       meals_hi: [
@@ -1040,21 +1035,21 @@
         ['नाश्ता (८:३० बजे)', '२ रागी (मड़ुआ) डोसा या उत्तपम सांभर के साथ + १ कटोरी दही'],
         ['सुबह ११ बजे', '१ कटोरी मौसमी फल + मूंगफली-गुड़ की चिक्की'],
         ['दोपहर का भोजन (१:३० बजे)', '२ रोटी + १ कटोरी दाल + पनीर/टोफू भुर्जी (८० ग्राम) + चावल + सलाद'],
-        ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग + १ छोटा तिल का लड्डू (कैल्शियम के लिए)'],
+        ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग + १ छोटा तिल का लड्डू'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + पालक/मेथी की सब्जी + १ कटोरी गाढ़ी दाल + छाछ']
       ],
       nonveg_note: 'Non-Veg Option: Replace paneer bhurji at lunch with 120 g grilled chicken breast or 2 whole eggs.',
       do_list: 'Ragi (nachni), sesame seeds, paneer, curd, soy/tofu, drumstick (shevga) pods & leaves.',
-      dont_list: 'Taking calcium and iron tablets together, carbonated soft drinks.'
+      dont_list: 'Carbonated soft drinks, excessive bakery items, packaged salty snacks.'
     },
     m5: {
-      title_en: 'Month 5 Pregnancy Diet Chart (Weeks 17–20 • Hemodilution & Iron)',
-      title_mr: 'गर्भधारणा महिना ५ आहार तक्ता (आठवडा १७ ते २० • रक्तवाढ व लोह)',
-      title_hi: 'गर्भावस्था माह ५ आहार चार्ट (सप्ताह १७ से २० • हीमोग्लोबिन और आयरन)',
+      title_en: 'Month 5 Pregnancy Diet Chart (Weeks 17–20 • Iron-Rich Indian Meal Plan)',
+      title_mr: 'गर्भधारणा महिना ५ आहार तक्ता (आठवडा १७ ते २० • लोहयुक्त आहार)',
+      title_hi: 'गर्भावस्था माह ५ आहार चार्ट (सप्ताह १७ से २० • आयरन युक्त आहार)',
       kcal: '2,300 Kcal', protein: '64.5 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'Nutritional Physiology: Maternal plasma volume expands rapidly in Month 5, unmasking physiological hemodilution. Pairing non-heme iron foods with ascorbic acid (amla, lemon, guava) enhances DMT1 uptake, while spacing tea/coffee by ≥ 1 hour prevents tannin chelation.',
-      sci_mr: 'पोषणशास्त्र आधार: ५ व्या महिन्यात रक्ताचे प्रमाण वेगाने वाढल्याने हिमोग्लोबिन कमी होण्याचा धोका असतो. लोहयुक्त अन्नासोबत लिंबू, आवळा किंवा पेरू (व्हिटॅमिन C) घेतल्यास लोह शोषण वाढते.',
-      sci_hi: 'पोषण आधार: ५वें माह में रक्त की मात्रा तेजी से बढ़ने से हीमोग्लोबिन कम हो सकता है। आयरन युक्त आहार के साथ नींबू, आंवला या अमरूद (विटामिन C) लेने से आयरन का अवशोषण बढ़ जाता है।',
+      sci_en: 'Dietary Guidance: Pairs iron-dense Indian foods (bajra, black chana, black raisins, halim seeds, green leafy vegetables) with Vitamin C-rich lemon, amla, and guava while spacing tea/coffee away from meals.',
+      sci_mr: 'आहार मार्गदर्शक: बाजरी, काळे चणे, काळे मनुके, अळीव आणि पालेभाज्यांसोबत लिंबू, आवळा किंवा पेरू घ्यावा; जेवणासोबत चहा व कॉफी टाळावी.',
+      sci_hi: 'आहार दिशानिर्देश: बाजरा, काले चने, काली किशमिश, हलीम और हरी सब्जियों के साथ नींबू, आंवला या अमरूद लें; भोजन के साथ चाय-कॉफी न लें।',
       meals_en: [
         ['Early Morning (7 AM)', '5 soaked black raisins (manuka) + 5 almonds + 2 dates (khajoor)'],
         ['Breakfast (8:30 AM)', '2 besan-spinach chillas + 1 guava / orange + 1 cup curd'],
@@ -1079,28 +1074,28 @@
         ['शाम का नाश्ता (५ बजे)', 'भुने चने और मुरमुरा भेल नींबू-टमाटर के साथ (चाय/कॉफी न लें)'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + सोयाबीन/राजमा करी + १ कटोरी दाल + २ घंटे बाद दूध']
       ],
-      nonveg_note: 'Non-Veg Option: Heme iron from 2 egg yolks/week or 100 g lean mutton/chicken or fish supports ferritin stores.',
-      do_list: 'Black raisins, garden cress seeds (halim/aliv) kheer, bajra, black chana, lemon on every meal.',
-      dont_list: 'Tea or coffee within 60 minutes before or after meals (tannins inhibit non-heme iron absorption).'
+      nonveg_note: 'Non-Veg Option: 2 egg yolks/week or 100 g lean mutton/chicken or fish at lunch.',
+      do_list: 'Black raisins, garden cress seeds (halim/aliv) kheer, bajra, black chana, lemon on meals.',
+      dont_list: 'Tea or coffee within 60 minutes before or after meals.'
     },
     m6: {
-      title_en: 'Month 6 Pregnancy Diet Chart (Weeks 21–24 • Fetal Brain DHA + Choline)',
-      title_mr: 'गर्भधारणा महिना ६ आहार तक्ता (आठवडा २१ ते २४ • बाळाचा मेंदू विकास)',
-      title_hi: 'गर्भावस्था माह ६ आहार चार्ट (सप्ताह २१ से २४ • शिशु मस्तिष्क विकास)',
+      title_en: 'Month 6 Pregnancy Diet Chart (Weeks 21–24 • Omega-3 & Choline Food Plan)',
+      title_mr: 'गर्भधारणा महिना ६ आहार तक्ता (आठवडा २१ ते २४)',
+      title_hi: 'गर्भावस्था माह ६ आहार चार्ट (सप्ताह २१ से २४)',
       kcal: '2,300 Kcal', protein: '64.5 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'FIGO / ICMR Reference: Fetal cortical synaptogenesis and retinal photoreceptor assembly accelerate in Month 6. DHA (200–300 mg/day), Choline (450 mg/day), and Iodine (250 mcg/day) support neural membrane synthesis.',
-      sci_mr: 'FIGO / ICMR संदर्भ: ६ व्या महिन्यात बाळाच्या मेंदूतील नसा व डोळ्यांचा विकास वेगाने होतो. यासाठी DHA (ओमेगा-३), कोलीन (४५० mg) आणि आयोडीन अत्यंत महत्त्वाचे आहेत.',
-      sci_hi: 'FIGO / ICMR संदर्भ: ६वें माह में शिशु के मस्तिष्क और आंखों की नसों का तेज़ी से विकास होता है। इसके लिए DHA (ओमेगा-३), कोलीन (४५० mg) और आयोडीन अत्यंत आवश्यक हैं।',
+      sci_en: 'Dietary Guidance: Incorporates plant Omega-3 sources (walnuts, roasted flaxseed/javas, chia seeds), soy/paneer, iodized salt, and balanced pulses.',
+      sci_mr: 'आहार मार्गदर्शक: अक्रोड, भाजलेले जवस, चिया बिया, सोयाबीन/पनीर, आयोडीनयुक्त मीठ आणि कडधान्ये यांचा नियमित वापर करावा.',
+      sci_hi: 'आहार दिशानिर्देश: अखरोट, भुनी अलसी, चिया बीज, सोयाबीन/पनीर, आयोडीन युक्त नमक और दालों को नियमित रूप से शामिल करें।',
       meals_en: [
-        ['Early Morning (7 AM)', '4 soaked walnuts (plant ALA omega-3) + 5 almonds + 1 tbsp flaxseeds (javas)'],
+        ['Early Morning (7 AM)', '4 soaked walnuts + 5 almonds + 1 tbsp roasted flaxseeds (javas)'],
         ['Breakfast (8:30 AM)', '2 oats-vegetable cheelas + 1 glass soya/cow milk + 1 banana'],
-        ['Mid-Morning (11 AM)', '1 bowl mixed berries / apple + 1 cup buttermilk'],
+        ['Mid-Morning (11 AM)', '1 bowl mixed fruits / apple + 1 cup buttermilk'],
         ['Lunch (1:30 PM)', '2 multigrain rotis + 1 bowl dal + 100 g paneer/tofu + broccoli/bhindi sabzi + rice'],
         ['Evening Snack (5 PM)', '1 bowl boiled peanuts & chana chaat + 1 small til-flaxseed laddu'],
         ['Dinner (8 PM)', '2 phulkas + moong/masoor dal + pumpkin/spinach sabzi + 1 glass warm milk']
       ],
       meals_mr: [
-        ['सकाळी उठल्यावर (७ वा.)', 'भिजवलेले ४ अक्रोड (ओमेगा-३ साठी) + ५ बदाम + १ चमचा जवस पूड'],
+        ['सकाळी उठल्यावर (७ वा.)', 'भिजवलेले ४ अक्रोड + ५ बदाम + १ चमचा जवस पूड'],
         ['नाश्ता (८:३० वा.)', '२ ओट्स-भाज्यांचे धिरडे + १ कप दूध + १ केळे'],
         ['सकाळी ११ वा.', 'सफरचंद / हंगामी फळे + १ ग्लास ताक'],
         ['दुपारचे जेवण (१:३० वा.)', '२ मल्टीग्रेन भाकरी + १ वाटी वरण + १०० ग्रॅम पनीर/टोफू + ब्रोकोली/भेंडी भाजी + भात'],
@@ -1108,35 +1103,35 @@
         ['रात्रीचे जेवण (८ वा.)', '२ पोळ्या + मूग/मसूर आमटी + भोपळा/पालक भाजी + झोपताना १ कप दूध']
       ],
       meals_hi: [
-        ['सुबह उठने पर (७ बजे)', '४ भीगे अखरोट (ओमेगा-३ के लिए) + ५ बादाम + १ चम्मच अलसी पाउडर'],
+        ['सुबह उठने पर (७ बजे)', '४ भीगे अखरोट + ५ बादाम + १ चम्मच अलसी पाउडर'],
         ['नाश्ता (८:३० बजे)', '२ ओट्स-वेजिटेबल चीला + १ गिलास दूध + १ केला'],
         ['सुबह ११ बजे', 'सेब / मौसमी फल + १ गिलास छाछ'],
         ['दोपहर का भोजन (१:३० बजे)', '२ मल्टीग्रेन रोटी + १ कटोरी दाल + १०० ग्राम पनीर/टोफू + ब्रोकली/भिंडी सब्जी + चावल'],
         ['शाम का नाश्ता (५ बजे)', 'उबली मूंगफली-चना चाट + १ छोटा तिल-अलसी लड्डू'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + मूंग/मसूर दाल + कद्दू/पालक सब्जी + सोते समय १ गिलास दूध']
       ],
-      nonveg_note: 'Non-Veg Option: 2 whole eggs daily (each yolk provides ~145 mg Choline) + 120 g low-mercury Indian fish (rohu, pomfret, sardine) twice weekly for direct DHA.',
-      do_list: 'Walnuts, roasted flaxseed (javas), chia seeds, soy/tofu, iodized salt, eggs/low-mercury fish.',
-      dont_list: 'Deep-fried trans fats (compete with essential fatty acid incorporation).'
+      nonveg_note: 'Non-Veg Option: 2 whole eggs daily + 120 g low-mercury Indian fish (rohu, pomfret, sardine) twice weekly.',
+      do_list: 'Walnuts, roasted flaxseed (javas), chia seeds, soy/tofu, iodized salt.',
+      dont_list: 'Deep-fried trans fats, bakery shortening, excess sugar.'
     },
     m7: {
-      title_en: 'Month 7 Pregnancy Diet Chart (Weeks 25–28 • Insulin & Cramp Guard)',
-      title_mr: 'गर्भधारणा महिना ७ आहार तक्ता (आठवडा २५ ते २८ • शुगर व गोळे नियंत्रण)',
-      title_hi: 'गर्भावस्था माह ७ आहार चार्ट (सप्ताह २५ से २८ • शुगर और ऐंठन बचाव)',
+      title_en: 'Month 7 Pregnancy Diet Chart (Weeks 25–28 • Low-GI Complex Grain Plan)',
+      title_mr: 'गर्भधारणा महिना ७ आहार तक्ता (आठवडा २५ ते २८ • लो-GI आहार)',
+      title_hi: 'गर्भावस्था माह ७ आहार चार्ट (सप्ताह २५ से २८ • लो-GI आहार)',
       kcal: '2,300 Kcal', protein: '72 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'ICMR-NIN 2024 Reference: Third-trimester protein requirement rises to +22 g/day (72 g total). Low-GI millets (Jowar, Bajra, Ragi) and Magnesium-rich seeds help counter placental insulin resistance and nocturnal calf cramps.',
-      sci_mr: 'ICMR-NIN 2024 संदर्भ: तिसऱ्या तिमाहीत दररोज ७२ ग्रॅम प्रथिनांची गरज असते. लो-GI धान्ये (ज्वारी, बाजरी, नाचणी) आणि मॅग्नेशियमयुक्त बिया रक्तातील साखर व पायातील गोळे नियंत्रित ठेवण्यास मदत करतात.',
-      sci_hi: 'ICMR-NIN 2024 संदर्भ: तीसरी तिमाही में प्रतिदिन ७२ ग्राम प्रोटीन की आवश्यकता होती है। लो-GI अनाज (ज्वार, बाजरा, रागी) और मैग्नीशियम युक्त बीज शुगर व पैरों की ऐंठन को नियंत्रित रखने में मदद करते हैं।',
+      sci_en: 'ICMR-NIN 2024 Dietary Reference: Third-trimester protein target rises to 72 g/day (+22 g/day), pairing high-fiber millets (jowar, bajra) and nuts/seeds with eating salad and dal before grains.',
+      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: तिसऱ्या तिमाहीत दररोज ७२ ग्रॅम प्रथिनांची गरज असते. ज्वारी, बाजरी, कडधान्ये आणि जेवणाआधी कोशिंबीर घेतल्यास रक्तातील साखर संतुलित राहते.',
+      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: तीसरी तिमाही में प्रतिदिन ७२ ग्राम प्रोटीन की आवश्यकता होती है। ज्वार, बाजरा, दालें और रोटी से पहले सलाद खाने से शुगर संतुलित रहती है।',
       meals_en: [
-        ['Early Morning (7 AM)', '5 soaked almonds + 2 walnuts + 1 tbsp soaked chia/pumpkin seeds (Magnesium)'],
+        ['Early Morning (7 AM)', '5 soaked almonds + 2 walnuts + 1 tbsp soaked chia/pumpkin seeds'],
         ['Breakfast (8:30 AM)', '2 Moong-methi cheelas OR vegetable daliya + 1 bowl curd (avoid white bread/maida)'],
-        ['Mid-Morning (11 AM)', '1 whole guava / apple / pear (low glycemic index) + 10 roasted almonds'],
+        ['Mid-Morning (11 AM)', '1 whole guava / apple / pear + 10 roasted almonds'],
         ['Lunch (1:30 PM)', '2 Jowar/Bajra rotis + 1 bowl thick dal/rajma + 1 bowl green sabzi + big salad BEFORE roti'],
         ['Evening Snack (5 PM)', '1 cup sprouted moong/matki + roasted makhana + buttermilk'],
         ['Dinner (8 PM)', '2 phulkas + paneer/soya sabzi + 1 bowl dal + 1 glass warm milk (unsweetened)']
       ],
       meals_mr: [
-        ['सकाळी उठल्यावर (७ वा.)', 'भिजवलेले ५ बदाम + २ अक्रोड + १ चमचा भोपळ्याच्या बिया (पायातील गोळ्यांसाठी मॅग्नेशियम)'],
+        ['सकाळी उठल्यावर (७ वा.)', 'भिजवलेले ५ बदाम + २ अक्रोड + १ चमचा भोपळ्याच्या बिया'],
         ['नाश्ता (८:३० वा.)', '२ मूग-मेथी धिरडे किंवा भाज्यांची लापशी + १ वाटी दही (मैदा व साखर टाळा)'],
         ['सकाळी ११ वा.', '१ पेरू / सफरचंद / नाशपाती + १० भाजलेले बदाम'],
         ['दुपारचे जेवण (१:३० वा.)', '२ ज्वारी/बाजरी भाकरी + १ वाटी घट्ट वरण/राजमा + पालेभाजी + जेवणाआधी १ वाटी कोशिंबीर'],
@@ -1144,25 +1139,25 @@
         ['रात्रीचे जेवण (८ वा.)', '२ पोळ्या + पनीर/सोयाबीन भाजी + १ वाटी वरण + झोपताना बिनसाखरेचे कोमट दूध']
       ],
       meals_hi: [
-        ['सुबह उठने पर (७ बजे)', '५ भीगे बादाम + २ अखरोट + १ चम्मच कद्दू के बीज (पैरों की ऐंठन रोकने हेतु मैग्नीशियम)'],
+        ['सुबह उठने पर (७ बजे)', '५ भीगे बादाम + २ अखरोट + १ चम्मच कद्दू के बीज'],
         ['नाश्ता (८:३० बजे)', '२ मूंग-मेथी चीला या वेजिटेबल दलिया + १ कटोरी दही (मैदा व चीनी न लें)'],
         ['सुबह ११ बजे', '१ अमरूद / सेब / नाशपाती + १० भुने बादाम'],
         ['दोपहर का भोजन (१:३० बजे)', '२ ज्वार/बाजरा रोटी + १ कटोरी गाढ़ी दाल/राजमा + हरी सब्जी + रोटी से पहले सलाद'],
         ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग + भुने मखाने + छाछ'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + पनीर/सोया सब्जी + १ कटोरी दाल + सोते समय बिना चीनी का दूध']
       ],
-      nonveg_note: 'Non-Veg Option: 2 boiled eggs at breakfast + 120 g grilled fish or chicken curry at lunch for low-GI high protein.',
-      do_list: 'Eat salad/protein FIRST before rice/roti (blunts post-meal glucose rise), pumpkin seeds, jowar, sprouts.',
+      nonveg_note: 'Non-Veg Option: 2 boiled eggs at breakfast + 120 g grilled fish or chicken curry at lunch.',
+      do_list: 'Eat salad/protein first before rice/roti, pumpkin seeds, jowar, sprouts.',
       dont_list: 'Fruit juices, white rice in large portions, sweets, bakery biscuits, sugary tea.'
     },
     m8: {
-      title_en: 'Month 8 Pregnancy Diet Chart (Weeks 29–32 • Fetal Weight & Lung Growth)',
-      title_mr: 'गर्भधारणा महिना ८ आहार तक्ता (आठवडा २९ ते ३२ • बाळाचे वजन व फुफ्फुस वाढ)',
-      title_hi: 'गर्भावस्था माह ८ आहार चार्ट (सप्ताह २९ से ३२ • शिशु वजन और फेफड़ों का विकास)',
+      title_en: 'Month 8 Pregnancy Diet Chart (Weeks 29–32 • High-Protein Third Trimester Plan)',
+      title_mr: 'गर्भधारणा महिना ८ आहार तक्ता (आठवडा २९ ते ३२)',
+      title_hi: 'गर्भावस्था माह ८ आहार चार्ट (सप्ताह २९ से ३२)',
       kcal: '2,300 Kcal', protein: '72 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'ICMR-NIN 2024 Reference: Fetal adipose accretion and hepatic iron/glycogen storage accelerate in Months 8–9. High biological-value proteins (72 g/day), Zinc, and beta-carotene support optimal fetal weight gain.',
-      sci_mr: 'ICMR-NIN 2024 संदर्भ: ८ व्या व ९ व्या महिन्यात बाळाचे वजन झपाट्याने वाढते. बाळाचे वजन योग्य राहण्यासाठी दररोज ७२ ग्रॅम प्रथिने, झिंक आणि बीटा-कॅरोटीन आवश्यक असते.',
-      sci_hi: 'ICMR-NIN 2024 संदर्भ: ८वें और ९वें माह में शिशु का वजन तेज़ी से बढ़ता है। शिशु के सही वजन के लिए प्रतिदिन ७२ ग्राम प्रोटीन, जिंक और बीटा-कैरोटीन अनिवार्य है।',
+      sci_en: 'ICMR-NIN 2024 Dietary Reference: Maintains 72 g/day protein alongside beta-carotene-rich vegetables (carrots, pumpkin, greens) and healthy fats.',
+      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: दररोज ७२ ग्रॅम प्रथिने, गाजर, भोपळा, पालेभाज्या आणि सुकामेवा यांचा संतुलित आहार घ्यावा.',
+      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: प्रतिदिन ७२ ग्राम प्रोटीन, गाजर, कद्दू, हरी सब्जियां और सूखे मेवों का संतुलित आहार लें।',
       meals_en: [
         ['Early Morning (7 AM)', '1 glass milk + 5 soaked almonds + 2 walnuts + 2 soaked figs'],
         ['Breakfast (8:30 AM)', '2 Paneer/Soya stuffed parathas + 1 bowl curd + 1 fruit'],
@@ -1187,18 +1182,18 @@
         ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित अनाज + १ छोटा ड्राई-फ्रूट/तिल लड्डू'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + पालक/मेथी की सब्जी + १ कटोरी दाल + सोते समय चुटकी भर जायफल वाला दूध']
       ],
-      nonveg_note: 'Non-Veg Option: 2 eggs daily + 120–150 g chicken/fish at lunch or dinner supports 72+ g daily protein.',
+      nonveg_note: 'Non-Veg Option: 2 eggs daily + 120–150 g chicken/fish at lunch or dinner.',
       do_list: 'Paneer, tofu, soy, pulses, carrots, pumpkin, nuts, 2 tsp pure cow ghee daily.',
-      dont_list: 'Skipping dinner, excessive salt (worsens pedal edema), fried street food.'
+      dont_list: 'Skipping dinner, excessive salt, fried street food.'
     },
     m9: {
-      title_en: 'Month 9 Pregnancy Diet Chart (Weeks 33–40 • Gut Motility & Labor Prep)',
-      title_mr: 'गर्भधारणा महिना ९ आहार तक्ता (आठवडा ३३ ते ४० • पचन व प्रसूती तयारी)',
-      title_hi: 'गर्भावस्था माह ९ आहार चार्ट (सप्ताह ३३ से ४० • पाचन और प्रसव तैयारी)',
+      title_en: 'Month 9 Pregnancy Diet Chart (Weeks 33–40 • Light, High-Fiber Term Diet)',
+      title_mr: 'गर्भधारणा महिना ९ आहार तक्ता (आठवडा ३३ ते ४०)',
+      title_hi: 'गर्भावस्था माह ९ आहार चार्ट (सप्ताह ३३ से ४०)',
       kcal: '2,300 Kcal', protein: '72 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'Nutritional Physiology: Fundal pressure reduces gastric capacity and slows colonic transit in Month 9. Soluble-fiber meals (oats, prunes, curd probiotics) and early light dinners help prevent reflux and constipation.',
-      sci_mr: 'पोषणशास्त्र आधार: ९ व्या महिन्यात पोटाचा आकार वाढल्याने छातीत जळजळ व बद्धकोष्ठतेचा त्रास होऊ शकतो. त्यासाठी थोड्या-थोड्या वेळाने पचायला हलका, फायबरयुक्त व प्रोबायोटिक आहार घ्यावा.',
-      sci_hi: 'पोषण आधार: ९वें माह में पेट का आकार बढ़ने से सीने में जलन और कब्ज हो सकती है। इसके लिए थोड़ी-थोड़ी देर में सुपाच्य, फाइबर युक्त और प्रोबायोटिक आहार लें।',
+      sci_en: 'Dietary Guidance: Emphasizes easily digestible, high-fiber meals (oats, soaked raisins/prunes, probiotic curd) and an early dinner at least 2 hours before sleep to minimize acidity and constipation.',
+      sci_mr: 'आहार मार्गदर्शक: पचायला हलका, फायबरयुक्त आहार (ओट्स, भिजवलेले मनुके, ताजे दही) घ्यावा आणि रात्री झोपण्यापूर्वी किमान २ तास आधी हलके जेवण करावे.',
+      sci_hi: 'आहार दिशानिर्देश: सुपाच्य, फाइबर युक्त आहार (ओट्स, भीगी किशमिश, ताज़ा दही) लें और सोने से कम से कम २ घंटे पहले हल्का भोजन करें।',
       meals_en: [
         ['Early Morning (7 AM)', '1 glass lukewarm water + 4 soaked prunes/black raisins + 5 almonds + 2 walnuts'],
         ['Breakfast (8:30 AM)', '1 bowl vegetable oats/daliya + 1 bowl probiotic curd + 1 fruit'],
@@ -1225,16 +1220,16 @@
       ],
       nonveg_note: 'Non-Veg Option: Lightly spiced chicken/fish stew or 2 boiled eggs at lunch; keep dinner light and early.',
       do_list: 'Early dinner (2 hrs before sleep), probiotic curd, high fiber, 3 L fluids.',
-      dont_list: 'Late heavy spicy dinners, lying down right after eating, straining during bowel movements.'
+      dont_list: 'Late heavy spicy dinners, lying down right after eating.'
     },
     pcos: {
-      title_en: 'PCOS & Insulin Resistance Clinical Nutrition Plan',
-      title_mr: 'PCOS व इन्सुलिन रेझिस्टन्स क्लिनिकल आहार तक्ता',
-      title_hi: 'PCOS और इंसुलिन रेजिस्टेंस क्लिनिकल आहार चार्ट',
+      title_en: 'PCOS — Low-GI, High-Protein Indian Meal Plan',
+      title_mr: 'PCOS साठी लो-GI व उच्च प्रथिने आहार तक्ता',
+      title_hi: 'PCOS के लिए लो-GI और हाई-प्रोटीन आहार चार्ट',
       kcal: '1,650 Kcal', protein: '75 g/day', folate: '400 mcg DFE', iron: '29 mg/day',
-      sci_en: 'International PCOS Guideline Reference: Low-glycemic-load complex grains (Jowar, Bajra, Ragi), 75+ g/day protein, and anti-inflammatory Omega-3s reduce postprandial insulin excursions and support metabolic & ovulatory function.',
-      sci_mr: 'आंतरराष्ट्रीय PCOS मार्गदर्शक संदर्भ: कमी ग्लायसेमिक इंडेक्स असलेले ज्वारी, बाजरी, नाचणी, जास्त प्रथिने आणि ओमेगा-३ आहारामुळे इन्सुलिन पातळी संतुलित राहते.',
-      sci_hi: 'अंतरराष्ट्रीय PCOS दिशानिर्देश संदर्भ: लो-ग्लाइसेमिक अनाज (ज्वार, बाजरा, रागी), ७५+ ग्राम प्रोटीन और ओमेगा-३ युक्त आहार इंसुलिन स्तर को संतुलित रखने में मदद करता है।',
+      sci_en: 'Dietary Guidance: Prioritizes low-glycemic Indian millets (jowar, bajra, ragi), high daily protein (75 g/day), fiber-first meal sequencing, and regular post-meal walking.',
+      sci_mr: 'आहार मार्गदर्शक: ज्वारी, बाजरी, नाचणी, जास्त प्रथिने (७५ ग्रॅम/दिवस), जेवणाआधी कोशिंबीर आणि जेवणानंतर ३० मिनिटे चालणे यांचा समावेश करावा.',
+      sci_hi: 'आहार दिशानिर्देश: ज्वार, बाजरा, रागी, उच्च प्रोटीन (७५ ग्राम/दिन), भोजन से पहले सलाद और भोजन के बाद ३० मिनट टहलना शामिल करें।',
       meals_en: [
         ['Early Morning (7 AM)', '1 glass cinnamon-fenugreek (methi seed) soaked water + 5 soaked almonds + 2 walnuts'],
         ['Breakfast (8:30 AM)', '2 Moong dal / Besan-paneer chillas + mint chutney (NO poha/upma/white bread)'],
@@ -1259,22 +1254,22 @@
         ['शाम का नाश्ता (५ बजे)', '१ कटोरी भुने चने + अंकुरित मूंग चाट + छाछ'],
         ['रात का भोजन (८ बजे)', '१ मल्टीग्रेन रोटी + हरी सब्जी + १ कटोरी दाल (रात में सफेद चावल न खाएं)']
       ],
-      nonveg_note: 'Non-Veg Option: 2–3 egg whites + 1 whole egg at breakfast; 120 g grilled chicken/fish at lunch & dinner instead of roti/rice.',
-      do_list: 'Jowar, bajra, ragi, flaxseeds, methi seeds, cinnamon, spearmint tea, 30 mins brisk walk post-meals.',
+      nonveg_note: 'Non-Veg Option: 2–3 egg whites + 1 whole egg at breakfast; 120 g grilled chicken/fish at lunch & dinner.',
+      do_list: 'Jowar, bajra, ragi, flaxseeds, methi seeds, cinnamon, spearmint tea, 30 mins brisk walk.',
       dont_list: 'Sugar, excess jaggery, maida, white rice at night, fruit juices, packaged biscuits/bakery.'
     },
     ivf: {
-      title_en: 'IVF / Pre-Conception Oocyte & Endometrial Receptivity Diet',
-      title_mr: 'IVF पूर्व स्त्रीबीज गुणवत्ता व गर्भाशय अस्तर आहार तक्ता',
-      title_hi: 'IVF और गर्भधारण पूर्व अंडाणु व एंडोमेट्रियम पोषण चार्ट',
+      title_en: 'Pre-Conception / Fertility Balanced Indian Diet',
+      title_mr: 'गर्भधारणा पूर्व संतुलित भारतीय आहार तक्ता',
+      title_hi: 'गर्भधारण पूर्व संतुलित भारतीय आहार चार्ट',
       kcal: '1,950 Kcal', protein: '75 g/day', folate: '570 mcg DFE', iron: '29 mg/day',
-      sci_en: 'ESHRE / ASRM Nutrition Reference: Folliculogenesis spans ~90 days. A Mediterranean-style anti-inflammatory dietary pattern rich in plant/lean proteins (75 g/day), antioxidant polyphenols, 5-MTHF, Vitamin E, and Omega-3s reduces oxidative stress in follicular fluid.',
-      sci_mr: 'ESHRE / ASRM पोषण संदर्भ: स्त्रीबीज परिपक्व होण्यासाठी ~९० दिवस लागतात. अँटिऑक्सिडंट्स, ७५ ग्रॅम प्रथिने, ओमेगा-३ आणि व्हिटॅमिन E युक्त आहार ऑक्सिडेटिव्ह ताण कमी करण्यास मदत करतो.',
-      sci_hi: 'ESHRE / ASRM पोषण संदर्भ: अंडाणु के परिपक्व होने में ~९० दिन लगते हैं। एंटीऑक्सीडेंट, ७५ ग्राम प्रोटीन, ओमेगा-३ और विटामिन E युक्त आहार ऑक्सीडेटिव तनाव कम करने में मदद करता है।',
+      sci_en: 'Dietary Guidance: Mediterranean-Indian whole-food pattern emphasizing plant and lean proteins (75 g/day), nuts, seeds, pomegranate, leafy vegetables, and cold-pressed oils.',
+      sci_mr: 'आहार मार्गदर्शक: प्रथिने (७५ ग्रॅम/दिवस), सुकामेवा, बिया, डाळिंब, हिरव्या पालेभाज्या आणि घरगुती पोषक अन्नाचा समावेश असलेला संतुलित आहार.',
+      sci_hi: 'आहार दिशानिर्देश: प्रोटीन (७५ ग्राम/दिन), सूखे मेवे, बीज, अनार, हरी पत्तेदार सब्जियां और संतुलित घर के भोजन पर आधारित आहार।',
       meals_en: [
         ['Early Morning (7 AM)', '6 soaked almonds + 3 walnuts + 1 tbsp pumpkin & sunflower seeds + 1 glass water'],
-        ['Breakfast (8:30 AM)', '2 Moong-paneer chillas OR oats-chia bowl with berries/pomegranate + 1 cup curd'],
-        ['Mid-Morning (11 AM)', '1 bowl pomegranate + 1 orange (antioxidant & nitric oxide support)'],
+        ['Breakfast (8:30 AM)', '2 Moong-paneer chillas OR oats-chia bowl with pomegranate + 1 cup curd'],
+        ['Mid-Morning (11 AM)', '1 bowl pomegranate + 1 orange'],
         ['Lunch (1:30 PM)', '2 multigrain rotis + 1 bowl rajma/dal + 100 g paneer/tofu + broccoli/spinach sabzi + salad'],
         ['Evening Snack (5 PM)', '1 bowl sprouted moong/matki + roasted makhana + beetroot-carrot juice'],
         ['Dinner (8 PM)', '2 phulkas + soya/lentil curry + sautéed green vegetables + 1 glass warm turmeric milk']
@@ -1295,18 +1290,18 @@
         ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग + भुने मखाने + चुकंदर-गाजर जूस'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + सोयाबीन/दाल करी + हरी सब्जियां + सोते समय हल्दी वाला दूध']
       ],
-      nonveg_note: 'Non-Veg Option: 2 whole eggs daily + 120 g low-mercury fatty fish (sardine/mackerel/salmon) or chicken breast 3–4x/week.',
+      nonveg_note: 'Non-Veg Option: 2 whole eggs daily + 120 g low-mercury fish or chicken breast 3–4x/week.',
       do_list: 'Pomegranate, beetroot, walnuts, pumpkin seeds, olive/mustard oil, 75+ g protein, 3 L water.',
       dont_list: 'Trans fats, refined sugar, tobacco/passive smoke, >1 cup coffee/day, microwaving in plastic.'
     },
     gdm: {
-      title_en: 'Gestational Diabetes Mellitus (GDM) — Medical Nutrition Therapy',
-      title_mr: 'गर्भधारणेतील मधुमेह (GDM) वैद्यकीय आहार तक्ता',
-      title_hi: 'गर्भकालीन मधुमेह (GDM) मेडिकल न्यूट्रिशन चार्ट',
+      title_en: 'Gestational Diabetes (GDM) — Controlled Carbohydrate Diet',
+      title_mr: 'गर्भधारणेतील मधुमेह (GDM) आहार तक्ता',
+      title_hi: 'गर्भकालीन मधुमेह (GDM) आहार चार्ट',
       kcal: '2,100 Kcal', protein: '75 g/day', folate: '570 mcg DFE', iron: '27 mg/day',
-      sci_en: 'DIPSI & ACOG MNT Reference: Distributes complex low-GI carbohydrates across 3 moderate meals + 3 protein-anchored snacks to target Fasting BG < 95 mg/dL and 2-hr Postprandial BG < 120 mg/dL without maternal ketonuria.',
-      sci_mr: 'DIPSI व ACOG संदर्भ: रक्तातील साखर उपाशीपोटी < ९५ व जेवणानंतर २ तासांनी < १२० ठेवण्यासाठी दिवसातून ३ मुख्य जेवण व ३ प्रथिनयुक्त छोटे नाश्ते घ्यावेत.',
-      sci_hi: 'DIPSI और ACOG संदर्भ: फास्टिंग शुगर < ९५ और भोजन के २ घंटे बाद < १२० रखने के लिए दिन में ३ मुख्य भोजन और ३ प्रोटीन युक्त हल्के स्नैक्स लें।',
+      sci_en: 'DIPSI & ACOG Dietary Reference: Distributes complex low-GI carbohydrates across 3 moderate meals and 3 protein-paired snacks, including a bedtime milk-nut snack.',
+      sci_mr: 'DIPSI व ACOG संदर्भ: दिवसातून ३ मुख्य जेवण व ३ प्रथिनयुक्त छोटे नाश्ते आणि रात्री झोपताना बिनसाखरेचे दूध व बदाम घ्यावेत.',
+      sci_hi: 'DIPSI और ACOG संदर्भ: दिन में ३ मुख्य भोजन, ३ प्रोटीन युक्त हल्के स्नैक्स और रात में सोते समय बिना चीनी दूध व बादाम लें।',
       meals_en: [
         ['Early Morning (7 AM)', '1 tsp soaked methi seeds + 5 almonds + 2 walnuts (NO biscuits/rusk)'],
         ['Breakfast (8:30 AM)', '2 Moong-besan chillas with paneer stuffing + 1 cup curd (no sugar/poha/juice)'],
@@ -1328,7 +1323,7 @@
         ['नाश्ता (८:३० बजे)', '२ मूंग-बेसन पनीर चीला + १ कटोरी दही (चीनी, पोहा व जूस बंद करें)'],
         ['सुबह ११ बजे', '१ छोटा अमरूद या सेब + १० भुने बादाम'],
         ['दोपहर का भोजन (१:३० बजे)', 'पहले १ बड़ी कटोरी सलाद + डेढ़ ज्वार/बाजरा रोटी + १ कटोरी गाढ़ी दाल + १०० ग्राम पनीर + हरी सब्जी'],
-        ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग/चना + भुने मखाने + बिना नमक/चीनी छाछ'],
+        ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग/चना + भुने मखाने + छाछ'],
         ['रात का भोजन (८ बजे) व सोते समय', 'डेढ़ मल्टीग्रेन रोटी + दाल + हरी सब्जी | रात १० बजे: १ गिलास बिना चीनी दूध + ४ बादाम']
       ],
       nonveg_note: 'Non-Veg Option: 2 boiled eggs at breakfast; 120 g grilled chicken/fish at lunch & dinner with 1 roti.',
@@ -1336,13 +1331,13 @@
       dont_list: 'Sugar, honey, jaggery, mangoes/bananas/grapes, fruit juices, white rice, maida, potatoes.'
     },
     anemia: {
-      title_en: 'Pregnancy Iron Deficiency Anemia — Clinical Nutrition Protocol',
-      title_mr: 'गर्भधारणेतील रक्तक्षय (Anemia) सुधारणा आहार तक्ता',
-      title_hi: 'गर्भावस्था एनीमिया (हीमोग्लोबिन सुधार) आहार चार्ट',
+      title_en: 'Iron-Rich Dietary Plan for Low Hemoglobin',
+      title_mr: 'रक्तक्षय (Anemia) सुधारणा आहार तक्ता',
+      title_hi: 'हीमोग्लोबिन सुधार हेतु आयरन युक्त आहार चार्ट',
       kcal: '2,300 Kcal', protein: '70 g/day', folate: '570 mcg DFE', iron: '35+ mg/day',
-      sci_en: 'Nutritional Physiology: Non-heme iron uptake via duodenal DMT1 is enhanced by ascorbic acid (amla, lemon, guava) and inhibited by polyphenols/tannins in tea/coffee or concurrent calcium.',
-      sci_mr: 'पोषणशास्त्र आधार: लोहयुक्त पदार्थांसोबत आवळा, लिंबू व पेरू (व्हिटॅमिन C) घेतल्यास लोह शोषण वाढते, तसेच चहा, कॉफी व कॅल्शियम गोळ्यांमध्ये किमान २ तासांचे अंतर ठेवावे.',
-      sci_hi: 'पोषण आधार: आयरन युक्त आहार के साथ आंवला, नींबू और अमरूद (विटामिन C) लेने से आयरन का अवशोषण बढ़ता है, और चाय, कॉफी व कैल्शियम की गोली से २ घंटे का अंतर रखें।',
+      sci_en: 'Dietary Guidance: Combines iron-rich Indian foods (halim/aliv seeds, black raisins, bajra, black chana, drumstick leaves) with Vitamin C (amla, lemon, guava) and avoids tea/coffee near meals.',
+      sci_mr: 'आहार मार्गदर्शक: अळीव, काळे मनुके, बाजरी, काळे चणे, शेवग्याची पाने यांसोबत आवळा, लिंबू व पेरू घ्यावा आणि जेवणाजवळ चहा-कॉफी टाळावी.',
+      sci_hi: 'आहार दिशानिर्देश: हलीम, काली किशमिश, बाजरा, काले चने, सहजन के पत्तों के साथ आंवला, नींबू और अमरूद लें तथा भोजन के आसपास चाय-कॉफी न लें।',
       meals_en: [
         ['Early Morning (7 AM)', '6 soaked black raisins (manuka) + 3 dates + 5 almonds + 1 tbsp soaked garden cress (halim/aliv) seeds'],
         ['Breakfast (8:30 AM)', '2 Ragi/Bajra-methi rotis or chillas + 1 whole guava / orange'],
@@ -1367,18 +1362,18 @@
         ['शाम का नाश्ता (५ बजे)', 'भुने काले चने व नींबू-टमाटर चाट (चाय/कॉफी न लें)'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + सोयाबीन/दाल + हरी सब्जी + २ घंटे बाद (रात १० बजे) दूध']
       ],
-      nonveg_note: 'Non-Veg Option: 2 eggs + 120 g chicken/fish 4x/week provides heme iron unaffected by phytates.',
-      do_list: 'Halim (aliv) seeds, black raisins, bajra, black chana, drumstick leaves, lemon/amla with every iron meal.',
-      dont_list: 'Tea, coffee, cocoa, or milk/calcium supplements within 2 hours of iron-rich meals or iron tablets.'
+      nonveg_note: 'Non-Veg Option: 2 eggs + 120 g chicken/fish 4x/week.',
+      do_list: 'Halim (aliv) seeds, black raisins, bajra, black chana, drumstick leaves, lemon/amla.',
+      dont_list: 'Tea, coffee, or cocoa within 2 hours of meals.'
     },
     lactation: {
-      title_en: 'Postpartum & Lactation Clinical Nutrition (+600 Kcal Plan)',
+      title_en: 'Postpartum & Lactation (+600 Kcal) Diet',
       title_mr: 'प्रसूतीपश्चात व स्तनपान माता आहार तक्ता (+६०० कॅलरीज)',
       title_hi: 'प्रसवोत्तर एवं स्तनपान मातृ आहार चार्ट (+६०० कैलोरी)',
       kcal: '2,500 Kcal', protein: '75 g/day', folate: '330 mcg DFE', iron: '23 mg/day',
-      sci_en: 'ICMR-NIN 2024 Reference: Exclusive lactation (0–6 months) requires +600 Kcal/day, +19 g/day protein, 1,200 mg Calcium, and ~3.5 L fluids alongside traditional Indian galactagogue foods.',
-      sci_mr: 'ICMR-NIN 2024 संदर्भ: स्तनपान करणाऱ्या मातेला दररोज +६०० कॅलरीज, जास्त प्रथिने, १२०० mg कॅल्शियम व ३.५ लिटर पाण्याची गरज असते.',
-      sci_hi: 'ICMR-NIN 2024 संदर्भ: स्तनपान कराने वाली माता को प्रतिदिन +६०० अतिरिक्त कैलोरी, अधिक प्रोटीन, १२०० mg कैल्शियम और ३.५ लीटर तरल पदार्थों की आवश्यकता होती है।',
+      sci_en: 'ICMR-NIN 2024 Dietary Reference: Exclusive lactation (0–6 months) requires +600 Kcal/day, +19 g/day protein, 1,200 mg Calcium, and ~3.5 L fluids.',
+      sci_mr: 'ICMR-NIN 2024 आहार संदर्भ: स्तनपान करणाऱ्या मातेला दररोज +६०० कॅलरीज, जास्त प्रथिने, १२०० mg कॅल्शियम व ३.५ लिटर पाण्याची गरज असते.',
+      sci_hi: 'ICMR-NIN 2024 आहार संदर्भ: स्तनपान कराने वाली माता को प्रतिदिन +६०० अतिरिक्त कैलोरी, अधिक प्रोटीन, १२०० mg कैल्शियम और ३.५ लीटर तरल पदार्थों की आवश्यकता होती है।',
       meals_en: [
         ['Early Morning (7 AM)', '1 glass milk + 1 Dink / Aliv (garden cress) laddu + 5 soaked almonds + 2 walnuts'],
         ['Breakfast (8:30 AM)', '2 Ragi/Oats dosas or stuffed paneer paratha + 1 bowl curd'],
@@ -1403,7 +1398,7 @@
         ['शाम का नाश्ता (५ बजे)', '१ कटोरी अंकुरित मूंग + १ मेथी लड्डू या दलिया'],
         ['रात का भोजन (८ बजे)', '२ फुल्के + मूंग/मसूर दाल + लौकी/गाजर सब्जी + सोते समय १ गिलास दूध']
       ],
-      nonveg_note: 'Non-Veg Option: Chicken/mutton broth soup, 2 eggs daily, and low-mercury fish support postpartum recovery & milk protein.',
+      nonveg_note: 'Non-Veg Option: Chicken/mutton broth soup, 2 eggs daily, and low-mercury fish.',
       do_list: '3.5 L water/fluids, garlic, jeera, methi, aliv/dink laddu, ragi, paneer/eggs.',
       dont_list: 'Crash dieting within 6 months postpartum, alcohol, excess caffeine.'
     }
@@ -1431,9 +1426,9 @@
     const meals = d['meals_' + dietLang] || d.meals_en;
 
     const lblSlot = dietLang === 'mr' ? 'वेळ' : (dietLang === 'hi' ? 'समय' : 'Meal Timing');
-    const lblPlan = dietLang === 'mr' ? 'आहार तपशील (भारतीय प्रमाणबद्ध आहार)' : (dietLang === 'hi' ? 'आहार विवरण (भारतीय संतुलित आहार)' : 'Indian Clinical Meal Plan');
-    const lblSci = dietLang === 'mr' ? 'वैद्यकीय व पोषणशास्त्र आधार (ICMR-NIN / FIGO)' : (dietLang === 'hi' ? 'चिकित्सीय एवं पोषण आधार (ICMR-NIN / FIGO)' : 'Published Guideline Reference (ICMR-NIN 2024 / FIGO)');
-    const lblDo = dietLang === 'mr' ? '✓ आवर्जून घ्यावे:' : (dietLang === 'hi' ? '✓ ज़रूर शामिल करें:' : '✓ Clinical Priorities:');
+    const lblPlan = dietLang === 'mr' ? 'आहार तपशील' : (dietLang === 'hi' ? 'आहार विवरण' : 'Indian Meal Plan');
+    const lblSci = dietLang === 'mr' ? 'पोषणशास्त्र संदर्भ (ICMR-NIN 2024)' : (dietLang === 'hi' ? 'पोषण संदर्भ (ICMR-NIN 2024)' : 'Dietary Reference (ICMR-NIN 2024)');
+    const lblDo = dietLang === 'mr' ? '✓ आवर्जून घ्यावे:' : (dietLang === 'hi' ? '✓ ज़रूर शामिल करें:' : '✓ Include:');
     const lblDont = dietLang === 'mr' ? '✕ टाळावे:' : (dietLang === 'hi' ? '✕ परहेज करें:' : '✕ Avoid / Limit:');
 
     document.getElementById('dietRenderArea').innerHTML = `
@@ -1445,8 +1440,8 @@
       <div class="macro-grid">
         <div class="macro-tile"><span>Daily Energy</span><strong>${d.kcal}</strong></div>
         <div class="macro-tile"><span>Target Protein</span><strong>${d.protein}</strong></div>
-        <div class="macro-tile"><span>Folate / DFE</span><strong>${d.folate}</strong></div>
-        <div class="macro-tile"><span>Elemental Iron</span><strong>${d.iron}</strong></div>
+        <div class="macro-tile"><span>Dietary Folate</span><strong>${d.folate}</strong></div>
+        <div class="macro-tile"><span>Dietary Iron</span><strong>${d.iron}</strong></div>
       </div>
 
       <div class="sci-rationale">
@@ -1484,7 +1479,7 @@
       ``,
       `*${title}*`,
       pat ? `*Patient:* ${pat}` : '',
-      `*Targets:* ${d.kcal} | Protein: ${d.protein} | Iron: ${d.iron}`,
+      `*Targets:* ${d.kcal} | Protein: ${d.protein}`,
       ``,
       ...meals.map(m => `• *${m[0]}:* ${m[1]}`),
       dietType === 'nonveg' ? `• *Non-Veg:* ${d.nonveg_note}` : '',
@@ -1492,7 +1487,7 @@
       `✓ *Include:* ${d.do_list}`,
       `✕ *Avoid:* ${d.dont_list}`,
       ``,
-      `_Clinical Nutrition Handout • Meditrue 360™_`
+      `_Patient Nutrition Handout • Meditrue 360™_`
     ].filter(Boolean).join('\n');
   }
 
@@ -1502,18 +1497,19 @@
 
   function copyDietText() {
     const txt = buildDietPlainText();
-    navigator.clipboard.writeText(txt).then(() => alert('Clinical diet chart copied.')).catch(() => alert(txt));
+    navigator.clipboard.writeText(txt).then(() => alert('Diet chart copied.')).catch(() => alert(txt));
   }
 
   function evalPreeclampsia() {
     const hiCount = document.querySelectorAll('.pe-hi:checked').length;
     const modCount = document.querySelectorAll('.pe-mod:checked').length;
     const box = document.getElementById('resPe');
-    const indicated = hiCount >= 1 || modCount >= 2;
-    box.className = 'result-box show' + (indicated ? ' warn-box' : '');
-    box.innerHTML = indicated
-      ? `<strong>Risk Factor Tally:</strong> ${hiCount} High-Risk &amp; ${modCount} Moderate-Risk factor(s) checked.<br><strong>ACOG / NICE NG133 Criteria:</strong> Meets threshold (≥ 1 high-risk or ≥ 2 moderate-risk factors) where guidelines recommend low-dose aspirin (81–150 mg daily) initiated before 16 weeks.`
-      : `<strong>Risk Factor Tally:</strong> ${hiCount} High-Risk &amp; ${modCount} Moderate-Risk factor(s) checked.<br><strong>ACOG / NICE NG133 Criteria:</strong> Does not meet multi-factor aspirin prophylaxis threshold.`;
+    const met = hiCount >= 1 || modCount >= 2;
+    box.className = 'result-box show' + (met ? ' warn-box' : '');
+    box.innerHTML = `
+      <strong>Risk Factor Tally:</strong> ${hiCount} High-Risk &amp; ${modCount} Moderate-Risk factor(s) checked.<br>
+      <strong>ACOG / NICE NG133 Reference:</strong> ${met ? 'Meets multi-factor high/moderate risk threshold (≥ 1 high-risk or ≥ 2 moderate-risk factors).' : 'Below multi-factor risk threshold (< 1 high-risk and < 2 moderate-risk factors).'}
+    `;
   }
 
   function addRxItem() {
@@ -1521,7 +1517,7 @@
     const dose = document.getElementById('rxDose').value;
     const dur = document.getElementById('rxDur').value.trim() || '30 Days';
     if (!med) {
-      alert('Enter medicine or formulation name.');
+      alert('Enter medicine name.');
       return;
     }
     rxItems.push({ med, dose, dur });
@@ -1542,7 +1538,7 @@
   function renderRxList() {
     const area = document.getElementById('rxListArea');
     if (!rxItems.length) {
-      area.innerHTML = `<div style="font-size:12px;color:#64748b;padding:6px 2px;">No medicines added yet. Add items above to build the prescription.</div>`;
+      area.innerHTML = `<div style="font-size:12px;color:#64748b;padding:6px 2px;">No items added yet.</div>`;
       return;
     }
     area.innerHTML = rxItems.map((it, i) => `
@@ -1555,7 +1551,7 @@
 
   function shareRxWhatsApp() {
     if (!rxItems.length) {
-      alert('Add at least one medicine first.');
+      alert('Add at least one item first.');
       return;
     }
     const h = getHeaderInfo();
@@ -1572,7 +1568,7 @@
       `*Rx:*`,
       ...rxItems.map((it, i) => `${i + 1}. *${it.med}* — ${it.dose} (${it.dur})`),
       notes ? `\n*Advice:* ${notes}` : '',
-      `\n_Generated via Meditrue 360™ Clinical Workstation_`
+      `\n_Generated via Meditrue 360™_`
     ].filter(Boolean).join('\n');
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
@@ -1587,7 +1583,7 @@
       bodyHtml = document.getElementById('dietRenderArea').innerHTML;
     } else {
       if (!rxItems.length) {
-        alert('Add at least one medicine before printing Rx.');
+        alert('Add at least one item before printing Rx.');
         return;
       }
       const pat = document.getElementById('rxPat').value.trim() || '______________________';
@@ -1604,7 +1600,7 @@
           <thead>
             <tr style="background:#f1f5f9;">
               <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">#</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Medicine / Formulation</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Medicine Name</th>
               <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Dosage &amp; Timing</th>
               <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Duration</th>
             </tr>
@@ -1620,7 +1616,7 @@
             `).join('')}
           </tbody>
         </table>
-        ${notes ? `<div style="margin-top:12px;"><strong>Clinical Advice / Follow-Up:</strong> ${notes}</div>` : ''}
+        ${notes ? `<div style="margin-top:12px;"><strong>Advice / Follow-Up:</strong> ${notes}</div>` : ''}
       `;
     }
 
@@ -1648,3 +1644,4 @@
 </script>
 </body>
 </html>
+
