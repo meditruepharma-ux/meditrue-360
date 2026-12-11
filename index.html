@@ -12,12 +12,9 @@
       --teal-glow: #0d9488;
       --sky-accent: #0284c7;
       --bg-page: #eef4fa;
-      --card-bg: #ffffff;
       --ink: #0b1f3a;
       --muted: #475569;
       --border: #d5e3f2;
-      --whatsapp: #16a34a;
-      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -62,12 +59,11 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .brand-lockup { display: flex; align-items: center; gap: 10px; }
     .logo-svg { height: 38px; width: auto; }
     .suite-chip {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(186, 230, 253, 0.35);
-      color: #e0f2fe;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
       font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
@@ -96,7 +92,7 @@
       position: relative;
       z-index: 3;
     }
-    .license-card {
+    .clinic-strip {
       background: #ffffff;
       border: 1.5px solid #bae6fd;
       border-left: 5px solid var(--teal-glow);
@@ -109,26 +105,18 @@
       gap: 10px;
       box-shadow: 0 8px 22px rgba(6, 40, 80, 0.08);
     }
-    .license-card strong { display: block; font-size: 15.5px; font-weight: 850; color: var(--ink); }
-    .license-card span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .active-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #ecfdf5;
-      border: 1px solid #86efac;
-      color: #15803d;
-      font-size: 10.5px;
+    .clinic-strip strong { display: block; font-size: 15px; font-weight: 850; color: var(--ink); }
+    .clinic-strip span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .edit-hdr-btn {
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 11px;
       font-weight: 800;
-      padding: 5px 11px;
+      padding: 6px 11px;
       border-radius: 99px;
+      cursor: pointer;
       white-space: nowrap;
-    }
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #16a34a;
     }
     .module-card {
       position: relative;
@@ -223,91 +211,6 @@
     }
     .trust-box strong { display: block; font-size: 11.5px; color: var(--navy-deep); }
     .trust-box span { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
-    .panel-card {
-      background: #ffffff;
-      border: 1.5px solid #bae6fd;
-      border-radius: 22px;
-      padding: 22px 18px;
-      box-shadow: 0 10px 26px rgba(6, 40, 80, 0.08);
-      margin-bottom: 16px;
-    }
-    .lock-badge {
-      display: inline-block;
-      background: #e0f2fe;
-      color: var(--navy-deep);
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 99px;
-      margin-bottom: 9px;
-    }
-    .panel-card h2 { font-size: 20px; font-weight: 850; margin-bottom: 4px; }
-    .sub-note { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
-    .dev-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-    .dev-box strong { color: var(--navy-deep); font-size: 14.5px; letter-spacing: 0.5px; }
-    .review-card {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 15px;
-      font-size: 13.5px;
-    }
-    .review-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
-    .review-row:last-child { border-bottom: none; }
-    .review-row span { color: var(--muted); font-weight: 600; }
-    .decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 11px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    input:focus { border-color: var(--sky-accent); }
-    .btn {
-      width: 100%;
-      padding: 13px 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 750;
-      cursor: pointer;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-    }
-    .btn-wa { background: linear-gradient(90deg, #15803d, #16a34a); color: #ffffff; }
-    .btn-reject { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
-    .err-msg { color: var(--danger); font-size: 12.5px; font-weight: 600; margin-top: 9px; display: none; }
-    .link-out {
-      background: #f0f9ff;
-      border: 1.5px dashed var(--sky-accent);
-      border-radius: 11px;
-      padding: 12px;
-      margin-top: 12px;
-      word-break: break-all;
-      font-size: 12.5px;
-      display: none;
-    }
     .brand-footer {
       text-align: center;
       padding: 12px 16px 20px;
@@ -315,6 +218,48 @@
       font-weight: 650;
       color: var(--navy-mid);
     }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 34, 68, 0.72);
+      z-index: 60;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; align-items: center; justify-content: center; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(4, 29, 59, 0.28);
+    }
+    .modal-card h3 { font-size: 16.5px; font-weight: 850; margin-bottom: 4px; }
+    .modal-card p { font-size: 12px; color: var(--muted); margin-bottom: 13px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      margin-bottom: 11px;
+      outline: none;
+    }
+    input:focus { border-color: var(--sky-accent); }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .mbtn {
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .mbtn-save { background: var(--navy-mid); color: #ffffff; }
+    .mbtn-cancel { background: #f1f5f9; color: #334155; }
   </style>
 </head>
 <body>
@@ -322,19 +267,17 @@
 <header class="hero-banner">
   <div class="hero-inner">
     <div class="hero-top">
-      <div class="brand-lockup">
-        <svg class="logo-svg" viewBox="0 0 250 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Meditrue 360">
-          <text x="2" y="38" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.6">Meditrue</text>
-          <ellipse cx="184" cy="28" rx="45" ry="21" transform="rotate(-11 184 28)" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="215 28"></ellipse>
-          <path d="M142 35 C154 48, 206 49, 224 31" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"></path>
-          <text x="150" y="38" fill="#5eead4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5">360</text>
-          <text x="231" y="16" fill="#bae6fd" font-family="sans-serif" font-size="8" font-weight="700">TM</text>
-        </svg>
-      </div>
-      <span class="suite-chip">OB/GYN &amp; IVF SUITE</span>
+      <svg class="logo-svg" viewBox="0 0 250 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Meditrue 360">
+        <text x="2" y="38" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.6">Meditrue</text>
+        <ellipse cx="184" cy="28" rx="45" ry="21" transform="rotate(-11 184 28)" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="215 28"></ellipse>
+        <path d="M142 35 C154 48, 206 49, 224 31" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"></path>
+        <text x="150" y="38" fill="#5eead4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5">360</text>
+        <text x="231" y="16" fill="#bae6fd" font-family="sans-serif" font-size="8" font-weight="700">TM</text>
+      </svg>
+      <span class="suite-chip">✓ OPEN ACCESS</span>
     </div>
     <div class="hero-headline">Explore • Learn • Apply</div>
-    <div class="hero-sub">Clinical Excellence. Always. — Unified Evidence Appraisal &amp; Paperless ANC Workstation</div>
+    <div class="hero-sub">Complimentary OB/GYN &amp; IVF Clinical Evidence Desk &amp; Workstation — No Login Required</div>
   </div>
   <svg class="hero-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,0 C400,32 800,32 1200,0 L1200,30 L0,30 Z" fill="#eef4fa"></path>
@@ -343,357 +286,163 @@
 
 <div class="container">
 
-  <!-- DOCTOR REGISTRATION GATE -->
-  <div id="gateView" class="panel-card" style="display:none;">
-    <span class="lock-badge">1-Click Specialist Unlock • Both Modules Included</span>
-    <h2>Physician Portal Access</h2>
-    <p class="sub-note">Register once to bind your clinic letterhead and unlock both the Full-Text Scientific Desk and OB/GYN Clinical Workstation.</p>
-
-    <div class="dev-box">
-      <span>Device Request ID:</span>
-      <strong id="devIdDisplay">DEV-000000</strong>
+  <!-- OPTIONAL CLINIC LETTERHEAD BAR -->
+  <div class="clinic-strip">
+    <div>
+      <strong id="hdrClinic">OB/GYN &amp; IVF Specialist Workspace</strong>
+      <span id="hdrDoctor">Tap Personalize to add your Clinic Name &amp; Reg. No. on printouts</span>
     </div>
-
-    <label for="docName">Doctor Name &amp; Qualifications *</label>
-    <input type="text" id="docName" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
-
-    <label for="clinicName">Clinic / Hospital Name *</label>
-    <input type="text" id="clinicName" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
-
-    <label for="regArea">MMC Reg. No. &amp; Area *</label>
-    <input type="text" id="regArea" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
-
-    <button type="button" class="btn btn-wa" onclick="requestSingleApproval()">
-      Request Approval on WhatsApp
-    </button>
-
-    <div class="err-msg" id="errMsg">This unlock link belongs to a different device ID. Please open the link generated for this device.</div>
+    <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Personalize</button>
   </div>
 
-  <!-- UNLOCKED 2-OPTION SPECIALIST WORKSPACE -->
-  <div id="suiteView" style="display:none;">
-    <div class="license-card">
-      <div>
-        <strong id="hdrClinic">Clinic Name</strong>
-        <span id="hdrDoctor">Doctor Name • Reg No.</span>
-      </div>
-      <span class="active-pill"><span class="pulse-dot"></span> VERIFIED</span>
+  <!-- MODULE 1: PUBLIC EVIDENCE DESK (LOGIN-FREE) -->
+  <a class="module-card" href="./trials.html">
+    <div class="mod-top">
+      <span class="mod-tag tag-trials">Module 1 • Public Evidence Desk</span>
+      <span class="mod-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </span>
     </div>
-
-    <!-- OPTION 1: SCIENTIFIC APPRAISAL & FULL-TEXT TRIALS -->
-    <a class="module-card" href="./trials.html">
-      <div class="mod-top">
-        <span class="mod-tag tag-trials">Module 1 • Scientific Appraisal &amp; Full Text</span>
-        <span class="mod-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-          </svg>
-        </span>
-      </div>
-      <div class="mod-title">OB/GYN Full-Text Trials &amp; Scientific Desk</div>
-      <div class="mod-desc">Read complete open-access papers and trial protocols in-app—with OCEBM Level 1A/1B grading, exact DOI/PMID/NCT search, strict upcoming trials, and 1-tap CME Journal Club cards.</div>
-      <div class="feat-pills">
-        <span class="fpill">In-App PMC Full Text</span>
-        <span class="fpill">OCEBM Level 1A / 1B</span>
-        <span class="fpill">Exact DOI / PMID / NCT</span>
-        <span class="fpill">CME Journal Club Card</span>
-      </div>
-      <div class="cta-bar">
-        <span>Open Scientific Appraisal Desk</span>
-        <span>→</span>
-      </div>
-    </a>
-
-    <!-- OPTION 2: CLINICAL WORKSTATION & ANC MANAGER -->
-    <a class="module-card mod-clinic" href="./clinic.html">
-      <div class="mod-top">
-        <span class="mod-tag tag-clinic">Module 2 • Clinical Workstation &amp; ANC</span>
-        <span class="mod-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>
-          </svg>
-        </span>
-      </div>
-      <div class="mod-title">OB/GYN Clinical Workstation &amp; ANC Manager</div>
-      <div class="mod-desc">Paperless ANC cards locked to your letterhead—with Custom Brand Rx Builder, Marathi/Hindi/English Indian Diet Guides, Preeclampsia Screener, 4 Calculators, and 1-Tap WhatsApp Backup.</div>
-      <div class="feat-pills">
-        <span class="fpill">Custom Brand Rx Builder</span>
-        <span class="fpill">Marathi • Hindi • Eng Diet</span>
-        <span class="fpill">IVF β-hCG &amp; Bishop Calc</span>
-        <span class="fpill">Reception &amp; WA Backup</span>
-      </div>
-      <div class="cta-bar teal-cta">
-        <span>Open Clinical &amp; ANC Workstation</span>
-        <span>→</span>
-      </div>
-    </a>
-
-    <div class="trust-strip">
-      <div class="trust-box">
-        <strong>100% Private</strong>
-        <span>On-Device Patient Data</span>
-      </div>
-      <div class="trust-box">
-        <strong>Offline Ready</strong>
-        <span>Works in Basement OPDs</span>
-      </div>
-      <div class="trust-box">
-        <strong>Zero Install</strong>
-        <span>Instant Mobile &amp; PC Web</span>
-      </div>
+    <div class="mod-title">OB/GYN Multi-Registry Trials &amp; Scientific Desk</div>
+    <div class="mod-desc">Instant search across PubMed/PMC, ClinicalTrials.gov, OpenAlex, daily-synced ISRCTN &amp; Semantic Scholar, plus 1-tap CTRI India &amp; WHO ICTRP cross-check.</div>
+    <div class="feat-pills">
+      <span class="fpill">In-App PMC Full Text</span>
+      <span class="fpill">OCEBM Level 1A / 1B</span>
+      <span class="fpill">CTRI &amp; WHO Cross-Check</span>
+      <span class="fpill">CME Journal Club Card</span>
     </div>
-  </div>
-
-  <!-- ADMIN PANEL: 1-TAP ACCEPT OR REJECT -->
-  <div id="adminView" class="panel-card" style="display:none;">
-    <span class="lock-badge">Meditrue 360 • Admin Approval</span>
-    <h2>Doctor Access Request</h2>
-    <p class="sub-note">Tap Accept to generate and send the doctor's 1-click unlock link, or Reject to decline.</p>
-
-    <div id="quickReviewBox" style="display:none;">
-      <div class="review-card">
-        <div class="review-row"><span>Device ID:</span><strong id="revDev">—</strong></div>
-        <div class="review-row"><span>Doctor:</span><strong id="revDoc">—</strong></div>
-        <div class="review-row"><span>Clinic:</span><strong id="revClinic">—</strong></div>
-        <div class="review-row"><span>MMC Reg / Area:</span><strong id="revReg">—</strong></div>
-      </div>
-
-      <div class="decision-grid">
-        <button type="button" class="btn btn-wa" onclick="acceptRequest()">✓ Accept &amp; Send Link</button>
-        <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
-      </div>
-
-      <div class="link-out" id="quickLinkOut"></div>
+    <div class="cta-bar">
+      <span>Open Public Evidence Desk</span>
+      <span>→</span>
     </div>
+  </a>
 
-    <div id="manualAdminBox" style="display:none;">
-      <label for="admDev">Doctor's Device Request ID *</label>
-      <input type="text" id="admDev" placeholder="e.g., DEV-630209" />
-
-      <label for="admDoc">Doctor Name &amp; Qualifications *</label>
-      <input type="text" id="admDoc" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
-
-      <label for="admClinic">Clinic / Hospital Name *</label>
-      <input type="text" id="admClinic" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
-
-      <label for="admReg">MMC Reg. No. &amp; Area *</label>
-      <input type="text" id="admReg" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
-
-      <div class="decision-grid">
-        <button type="button" class="btn btn-wa" onclick="acceptManual()">✓ Accept &amp; Send Link</button>
-        <button type="button" class="btn btn-reject" onclick="rejectRequest()">✕ Reject</button>
-      </div>
-
-      <div class="link-out" id="generatedLinkBox"></div>
+  <!-- MODULE 2: OB/GYN CALCULATORS, INDIAN DIET SHEETS & OPD TOOLS -->
+  <a class="module-card mod-clinic" href="./clinic.html">
+    <div class="mod-top">
+      <span class="mod-tag tag-clinic">Module 2 • Clinical Tools &amp; Diet Guides</span>
+      <span class="mod-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>
+        </svg>
+      </span>
     </div>
+    <div class="mod-title">OB/GYN Calculators, Diet Guides &amp; OPD Manager</div>
+    <div class="mod-desc">USG/EDD, IVF β-hCG &amp; FET, Bishop Score, and Ganzoni Iron calculators, Marathi/Hindi/English Indian trimester diet sheets, Preeclampsia screener, and Custom Rx builder.</div>
+    <div class="feat-pills">
+      <span class="fpill">4 OB/GYN &amp; IVF Calcs</span>
+      <span class="fpill">Marathi • Hindi • Eng Diet</span>
+      <span class="fpill">Custom Brand Rx Builder</span>
+      <span class="fpill">WhatsApp &amp; Print Ready</span>
+    </div>
+    <div class="cta-bar teal-cta">
+      <span>Open Clinical Tools &amp; Workstation</span>
+      <span>→</span>
+    </div>
+  </a>
 
-    <div style="height:1px;background:#e2e8f0;margin:16px 0;"></div>
-    <a href="./index.html" class="btn" style="background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;">← Back to Portal</a>
+  <div class="trust-strip">
+    <div class="trust-box">
+      <strong>Zero Login</strong>
+      <span>Instant QR Access</span>
+    </div>
+    <div class="trust-box">
+      <strong>Offline Ready</strong>
+      <span>Works in Basement OPDs</span>
+    </div>
+    <div class="trust-box">
+      <strong>100% Private</strong>
+      <span>Data Stays on Device</span>
+    </div>
   </div>
 
 </div>
 
+<!-- OPTIONAL LETTERHEAD CUSTOMIZATION MODAL -->
+<div class="modal-bg" id="profileModal">
+  <div class="modal-card">
+    <h3>Personalize Your Clinic Letterhead</h3>
+    <p>Optional — saved privately on this device to appear on printed diet sheets and digital OPD cards.</p>
+
+    <label for="mDocName">Doctor Name &amp; Qualifications</label>
+    <input type="text" id="mDocName" placeholder="e.g., Dr. Sneha Wani, MBBS, DGO" />
+
+    <label for="mClinicName">Clinic / Hospital Name</label>
+    <input type="text" id="mClinicName" placeholder="e.g., Wani Maternity &amp; Gynec Clinic" />
+
+    <label for="mRegArea">MMC Reg. No. &amp; Area</label>
+    <input type="text" id="mRegArea" placeholder="e.g., Reg: MMC-54321 | Wakad, Pune" />
+
+    <div class="modal-btns">
+      <button type="button" class="mbtn mbtn-cancel" onclick="closeProfileModal()">Cancel</button>
+      <button type="button" class="mbtn mbtn-save" onclick="saveProfile()">Save Letterhead</button>
+    </div>
+  </div>
+</div>
+
 <footer class="brand-footer">
-  Meditrue 360 • Specialist Clinical Workspace by Meditrue Pharmaceuticals
+  Meditrue 360 • Complimentary Clinical Initiative by Meditrue Pharmaceuticals, Pune
 </footer>
 
 <script>
-  const ADMIN_WHATSAPP = '918149083490';
-  const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
-
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  (function setupPWA() {
-    try {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#062850"/><ellipse cx="96" cy="96" rx="68" ry="34" transform="rotate(-12 96 96)" stroke="#38bdf8" stroke-width="6" fill="none"/><text x="96" y="114" font-family="sans-serif" font-size="60" font-weight="bold" fill="#ffffff" text-anchor="middle">360</text></svg>`;
-      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
-      const manifest = {
-        name: 'Meditrue 360 — Specialist Suite',
-        short_name: 'Meditrue 360',
-        start_url: SUITE_URL,
-        display: 'standalone',
-        background_color: '#eef4fa',
-        theme_color: '#062850',
-        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+  const DEV_KEY = 'm360_dev_id';
+  const LIC_KEY = 'm360_license_v1';
+
+  function ensureLocalSession() {
+    let devId = localStorage.getItem(DEV_KEY);
+    if (!devId) {
+      devId = 'DEV-' + Math.floor(100000 + Math.random() * 900000);
+      localStorage.setItem(DEV_KEY, devId);
+    }
+    let lic = JSON.parse(localStorage.getItem(LIC_KEY) || 'null');
+    if (!lic || lic.d !== devId) {
+      lic = {
+        d: devId,
+        n: 'Consultant OB/GYN & IVF Specialist',
+        c: 'OB/GYN & IVF Clinical Workstation',
+        r: ''
       };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    } catch (e) {}
-  })();
-
-  const LICENSE_KEY = 'm360_license_v1';
-  const DEV_STORAGE_KEY = 'm360_dev_id';
-  const SALT = 'MEDITRUE360_2026_LOCK';
-
-  function getDeviceId() {
-    let id = localStorage.getItem(DEV_STORAGE_KEY);
-    if (!id || !/^DEV-\d{6}$/.test(id)) {
-      const rand = Math.floor(100000 + Math.random() * 900000);
-      id = 'DEV-' + rand;
-      localStorage.setItem(DEV_STORAGE_KEY, id);
+      localStorage.setItem(LIC_KEY, JSON.stringify(lic));
     }
-    return id;
+    return lic;
   }
 
-  function computeSig(str) {
-    let h1 = 0x811c9dc5;
-    let h2 = 0x01000193;
-    for (let i = 0; i < str.length; i++) {
-      const c = str.charCodeAt(i);
-      h1 ^= c;
-      h1 = Math.imul(h1, 0x01000193);
-      h2 = ((h2 << 5) + h2) ^ c;
-    }
-    return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase().slice(0, 12);
+  function renderHeader(lic) {
+    document.getElementById('hdrClinic').textContent = lic.c || 'OB/GYN & IVF Specialist Workspace';
+    document.getElementById('hdrDoctor').textContent = lic.n
+      ? `${lic.n}${lic.r ? ' • ' + lic.r : ''}`
+      : 'Tap Personalize to add your Clinic Name & Reg. No.';
   }
 
-  function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
-  function fromB64(b64) { return decodeURIComponent(escape(atob(b64))); }
+  const activeLic = ensureLocalSession();
+  renderHeader(activeLic);
 
-  function buildToken(devId, docName, clinicName, regArea) {
-    const cleanDev = devId.trim().toUpperCase();
-    const payload = { d: cleanDev, n: docName.trim(), c: clinicName.trim(), r: regArea.trim() };
-    const sig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r}|${SALT}`);
-    return `M360-${toB64(JSON.stringify(payload))}-${sig}`;
+  function openProfileModal() {
+    const lic = ensureLocalSession();
+    document.getElementById('mDocName').value = lic.n === 'Consultant OB/GYN & IVF Specialist' ? '' : (lic.n || '');
+    document.getElementById('mClinicName').value = lic.c === 'OB/GYN & IVF Clinical Workstation' ? '' : (lic.c || '');
+    document.getElementById('mRegArea').value = lic.r || '';
+    document.getElementById('profileModal').classList.add('open');
   }
 
-  function parseAndVerifyToken(tokenStr, expectedDevId) {
-    try {
-      const trimmed = tokenStr.trim();
-      if (!trimmed.startsWith('M360-')) return null;
-      const lastDash = trimmed.lastIndexOf('-');
-      if (lastDash <= 5) return null;
-      const b64Part = trimmed.slice(5, lastDash);
-      const sigPart = trimmed.slice(lastDash + 1).toUpperCase();
-      const payload = JSON.parse(fromB64(b64Part));
-      if (!payload || !payload.d || !payload.n || !payload.c) return null;
-      if (payload.d.toUpperCase() !== expectedDevId.toUpperCase()) return null;
-      const expectedSig = computeSig(`${payload.d}|${payload.n}|${payload.c}|${payload.r || ''}|${SALT}`);
-      if (sigPart !== expectedSig) return null;
-      return payload;
-    } catch (e) {
-      return null;
-    }
+  function closeProfileModal() {
+    document.getElementById('profileModal').classList.remove('open');
   }
 
-  const devId = getDeviceId();
-  const params = new URLSearchParams(window.location.search);
-  let reqData = null;
-
-  const unlockParam = params.get('unlock');
-  if (unlockParam) {
-    const verified = parseAndVerifyToken(unlockParam, devId);
-    if (verified) {
-      localStorage.setItem(LICENSE_KEY, JSON.stringify(verified));
-      window.location.replace(SUITE_URL);
-    } else {
-      document.getElementById('devIdDisplay').textContent = devId;
-      document.getElementById('gateView').style.display = 'block';
-      document.getElementById('errMsg').style.display = 'block';
-    }
-  } else if (params.get('admin') === '1') {
-    document.getElementById('adminView').style.display = 'block';
-    const pDev = params.get('d');
-    const pDoc = params.get('n');
-    const pClinic = params.get('c');
-    const pReg = params.get('r') || '';
-
-    if (pDev && pDoc && pClinic) {
-      reqData = { d: pDev, n: pDoc, c: pClinic, r: pReg };
-      document.getElementById('revDev').textContent = pDev;
-      document.getElementById('revDoc').textContent = pDoc;
-      document.getElementById('revClinic').textContent = pClinic;
-      document.getElementById('revReg').textContent = pReg || '—';
-      document.getElementById('quickReviewBox').style.display = 'block';
-    } else {
-      document.getElementById('admDev').value = devId;
-      document.getElementById('manualAdminBox').style.display = 'block';
-    }
-  } else {
-    const savedLic = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
-    if (savedLic && savedLic.d === devId && savedLic.n && savedLic.c) {
-      showUnlockedSuite(savedLic);
-    } else {
-      document.getElementById('devIdDisplay').textContent = devId;
-      document.getElementById('gateView').style.display = 'block';
-    }
-  }
-
-  function showUnlockedSuite(lic) {
-    document.getElementById('gateView').style.display = 'none';
-    document.getElementById('suiteView').style.display = 'block';
-    document.getElementById('hdrClinic').textContent = lic.c;
-    document.getElementById('hdrDoctor').textContent = `${lic.n}${lic.r ? ' • ' + lic.r : ''}`;
-  }
-
-  function requestSingleApproval() {
-    const doc = document.getElementById('docName').value.trim();
-    const clinic = document.getElementById('clinicName').value.trim();
-    const reg = document.getElementById('regArea').value.trim();
-    if (!doc || !clinic || !reg) {
-      alert('Please fill in Doctor Name, Clinic Name, and MMC Reg. No. & Area first.');
-      return;
-    }
-    const adminReviewLink = `${SUITE_URL}?admin=1&d=${encodeURIComponent(devId)}&n=${encodeURIComponent(doc)}&c=${encodeURIComponent(clinic)}&r=${encodeURIComponent(reg)}`;
-    const msg = [
-      `*Meditrue 360 Suite — Approval Request*`,
-      ``,
-      `*Device ID:* ${devId}`,
-      `*Doctor:* ${doc}`,
-      `*Clinic:* ${clinic}`,
-      `*MMC Reg & Area:* ${reg}`,
-      ``,
-      `*1-Tap Accept / Reject Link (Admin Only):*`,
-      adminReviewLink
-    ].join('\n');
-    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-
-  function dispatchUnlockLink(data, boxId) {
-    const token = buildToken(data.d, data.n, data.c, data.r);
-    const oneClickLink = `${SUITE_URL}?unlock=${encodeURIComponent(token)}`;
-    const box = document.getElementById(boxId);
-    box.innerHTML = `<strong>✓ 1-Click Unlock Link Ready:</strong><br><a href="${oneClickLink}" style="color:#062850;font-weight:700;">${oneClickLink}</a>`;
-    box.style.display = 'block';
-
-    const msg = [
-      `*Meditrue 360 — Portal Approved*`,
-      `Dear *${data.n}* (${data.c}),`,
-      ``,
-      `Tap this single link once to unlock both Scientific Appraisal Desk & Clinical Workstation:`,
-      oneClickLink
-    ].join('\n');
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-
-  function acceptRequest() {
-    if (!reqData) return;
-    dispatchUnlockLink(reqData, 'quickLinkOut');
-  }
-
-  function acceptManual() {
-    const d = document.getElementById('admDev').value.trim();
-    const n = document.getElementById('admDoc').value.trim();
-    const c = document.getElementById('admClinic').value.trim();
-    const r = document.getElementById('admReg').value.trim();
-    if (!d || !n || !c) {
-      alert('Please enter Device ID, Doctor Name, and Clinic Name.');
-      return;
-    }
-    reqData = { d, n, c, r };
-    dispatchUnlockLink(reqData, 'generatedLinkBox');
-  }
-
-  function rejectRequest() {
-    if (!confirm('Reject this access request?')) return;
-    const docName = reqData?.n || 'Doctor';
-    const msg = `Hello ${docName}, your Meditrue 360 access request could not be approved at this time.`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  function saveProfile() {
+    const lic = ensureLocalSession();
+    lic.n = document.getElementById('mDocName').value.trim() || 'Consultant OB/GYN & IVF Specialist';
+    lic.c = document.getElementById('mClinicName').value.trim() || 'OB/GYN & IVF Clinical Workstation';
+    lic.r = document.getElementById('mRegArea').value.trim();
+    localStorage.setItem(LIC_KEY, JSON.stringify(lic));
+    renderHeader(lic);
+    closeProfileModal();
   }
 </script>
 </body>
