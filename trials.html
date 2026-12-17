@@ -1119,13 +1119,14 @@
     if (GUIDELINE_REGEX.test(title || '')) {
       return { label: 'Guideline / Consensus', cls: 'b-guide', isLevel1: true, isGuideline: true };
     }
-    if (/meta-analysis|systematic\s+review|cochrane/i.test(txt)) {
+    const isRegistryRecord = ['ctgov','isrctn','anzctr','ctis'].includes(sourceKey);
+    if (!isRegistryRecord && /meta-analysis|systematic\s+review|cochrane/i.test(txt)) {
       return { label: 'Level 1A • Meta-Analysis', cls: 'b-lvl1a', isLevel1: true, isGuideline: false };
     }
     if (/randomi[sz]ed|random allocation|double-blind|placebo-controlled|\brct\b/i.test(txt)) {
       return { label: 'Level 1B • RCT', cls: 'b-lvl1b', isLevel1: true, isGuideline: false };
     }
-    if (['ctgov','isrctn','anzctr','ctis'].includes(sourceKey)) {
+    if (isRegistryRecord) {
       const detail = /observational/i.test(txt) ? ' • Observational' : (/phase\s*(1|2|3|4|i|ii|iii|iv)/i.test(phaseStr || '') ? ' • ' + String(phaseStr).trim() : '');
       return { label: 'Registered Trial' + detail, cls: 'b-meth', isLevel1: false, isGuideline: false };
     }
