@@ -1205,6 +1205,7 @@
             <tr><th>Evidence Grade</th>${cols.map(c => `<td><strong>${esc(c.it.evLabel || 'Clinical Study')}</strong><br>${esc(c.meth.join(' • ') || 'Standard design')}</td>`).join('')}</tr>
             <tr><th>Sample / Cohort</th>${cols.map(c => `<td>${esc(c.ap.sampleText)}</td>`).join('')}</tr>
             <tr><th>Sponsor / Region</th>${cols.map(c => `<td>${esc(c.it.sponsorType || 'Unclassified')}<br>${esc(c.it.locations)}</td>`).join('')}</tr>
+            <tr><th>Registry Results Posted</th>${cols.map(c => `<td>${c.it.hasRegistryResults ? 'Yes' : 'Not confirmed / not available'}${c.it.registryResults ? '<br>' + highlightEndpoints(c.it.registryResults) : ''}</td>`).join('')}</tr>
             <tr><th>Statistical Signal</th>${cols.map(c => `<td>${highlightEndpoints(c.ap.statSignals)}</td>`).join('')}</tr>
             <tr><th>Clinical Takeaway</th>${cols.map(c => `<td>${highlightEndpoints(c.ap.conclusion)}</td>`).join('')}</tr>
           </tbody>
