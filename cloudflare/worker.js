@@ -1,24 +1,22 @@
-// ReproLens Cloudflare Worker — free-tier Workers AI endpoint.
-// Bind Workers AI as "AI" in Cloudflare. Set ALLOWED_ORIGIN to the exact GitHub Pages origin.
-// Model below is listed by Cloudflare among models available on Workers Free.
-const MODEL = "@cf/zai-org/glm-4.7-flash";
+// ReproLens Cloudflare Worker — secure proxy to Groq API.
+// Configure GROQ_API_KEY as a Cloudflare secret and ALLOWED_ORIGIN as a variable.
+const MODEL = "openai/gpt-oss-120b";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_EVIDENCE = 8;
 
 function json(data, status=200, origin="") {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "content-type":"application/json; charset=utf-8",
-      "cache-control":"no-store",
-      "access-control-allow-origin":origin,
-      "access-control-allow-methods":"POST, OPTIONS",
-      "access-control-allow-headers":"Content-Type",
-      "vary":"Origin",
-      "x-content-type-options":"nosniff"
-    }
-  });
+  return new Response(JSON.stringify(data), { status, headers: {
+    "content-type":"application/json; charset=utf-8",
+    "cache-control":"no-store",
+    "access-control-allow-origin":origin,
+    "access-control-allow-methods":"POST, OPTIONS",
+    "access-control-allow-headers":"Content-Type",
+    "vary":"Origin",
+    "x-content-type-options":"nosniff"
+  }});
 }
 const clean=(v,n=2500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").slice(0,n);
+
 export default {
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
@@ -32,7 +30,7 @@ export default {
    }
    if(request.method!=="POST") return json({error:"POST requests only."},405,origin);
    if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
-   if(!env.AI) return json({error:"Cloudflare Workers AI binding is not configured yet."},503,origin);
+   if(!env.GROQ_API_KEY) return json({error:"Groq API key is not configured in the secure Worker settings."},503,origin);
    let body;
    try { body=await request.json(); } catch { return json({error:"Invalid request body."},400,origin); }
    const question=clean(body.question,1200).trim();
@@ -61,21 +59,31 @@ export default {
      "State that this is a rapid synthesis, not a systematic review, GRADE assessment or substitute for reading full papers."
    ].join(" ");
    try {
-     const result=await env.AI.run(MODEL,{
-       messages:[
-         {role:"system",content:system},
-         {role:"user",content:"Clinical question:\n"+question+"\n\nRetrieved study records:\n"+evidence}
-       ],
-       max_tokens:1100,
-       temperature:0.2
+     const upstream=await fetch(GROQ_URL,{
+       method:"POST",
+       headers:{"authorization":"Bearer "+env.GROQ_API_KEY,"content-type":"application/json"},
+       body:JSON.stringify({
+         model:MODEL,
+         messages:[
+           {role:"system",content:system},
+           {role:"user",content:"Clinical question:\n"+question+"\n\nRetrieved study records:\n"+evidence}
+         ],
+         max_tokens:1100,
+         temperature:0.2
+       })
      });
-     const answer=typeof result==="string"?result:(result.response||result.result||"");
-     if(!answer) return json({error:"The free AI model returned no answer. Please retry."},502,origin);
+     const payload=await upstream.json().catch(()=>({}));
+     if(!upstream.ok) {
+       const code=upstream.status;
+       if(code===429) return json({error:"ReproLens has reached the current Groq account rate or token limit. Please retry after the reset shown by Groq. No alternate paid provider is enabled."},429,origin);
+       if(code===401||code===403) return json({error:"Groq authentication failed. The administrator must check the API key and model access in Cloudflare."},503,origin);
+       return json({error:"Groq AI is temporarily unavailable (HTTP "+code+"). Please retry shortly."},503,origin);
+     }
+     const answer=payload?.choices?.[0]?.message?.content||"";
+     if(!answer) return json({error:"Groq returned no answer. Please retry."},502,origin);
      return json({answer,model:MODEL,evidenceCount:rows.length,references:rows.map((r,i)=>({record:i+1,title:clean(r.title,400),identifier:clean(r.identifier,100),url:clean(r.url,800)}))},200,origin);
    } catch(e) {
-     const msg=String(e?.message||"");
-     const quota=/quota|limit|neurons|429|exceed/i.test(msg);
-     return json({error:quota?"ReproLens has reached the shared free AI allowance for today. It will be available again after the daily reset. No paid fallback is enabled.":"The free AI service is temporarily unavailable. Please try again shortly."},quota?429:503,origin);
+     return json({error:"ReproLens could not reach Groq. Please try again shortly."},503,origin);
    }
  }
 };
