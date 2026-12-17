@@ -2214,17 +2214,21 @@
     'Postpartum & Lactation': { core: /\b(postpartum|postnatal|lactation|breastfeed\w*|puerper\w*)\b/i }
   };
 
-  // Use the most meaningful available date: registry start date for trials, publication year for papers.
+  // Sort by actual update/post/publication dates only. A planned future trial start
+  // is not evidence recency and must never push a 2027/2028 study above newer results.
   function latestFirstTimestamp(item) {
-    const candidates = [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt, item.publicationDate, item.pubDate, item.startDt];
+    const isRegistry = item.sourceKey === 'ctgov' || item.sourceKey === 'isrctn';
+    const candidates = isRegistry
+      ? [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt]
+      : [item.publicationDate, item.pubDate, item.year];
     for (const value of candidates) {
       if (value && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(value).trim())) {
-        const time = Date.parse(String(value).trim().length === 4 ? `${value}-01-01` : (String(value).length === 7 ? `${value}-01` : value));
+        const raw = String(value).trim();
+        const time = Date.parse(raw.length === 4 ? `${raw}-01-01` : (raw.length === 7 ? `${raw}-01` : raw));
         if (Number.isFinite(time)) return time;
       }
     }
-    const year = extractYearNum(item);
-    return year ? Date.UTC(year, 0, 1) : 0;
+    return 0;
   }
 
   function sortNewestFirst(items) {
