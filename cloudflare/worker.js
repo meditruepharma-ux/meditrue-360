@@ -44,7 +44,7 @@ export default {
        const upstream=await fetch("https://euclinicaltrials.eu/ctis-public-api/search",{
          method:"POST",
          headers:{"accept":"application/json","content-type":"application/json","user-agent":"Mozilla/5.0 (compatible; Meditrue360/1.0)"},
-         body:JSON.stringify({pagination:{page,size:20},searchCriteria:{containAll:query}},
+         body:JSON.stringify({pagination:{page,size:20},searchCriteria:{containAll:query}}),
          signal:AbortSignal.timeout(12000)
        });
        const raw=await upstream.text();
