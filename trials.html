@@ -817,6 +817,9 @@
 </div>
 
 <script>
+  // ReproLens secure Groq AI Worker endpoint (API key stays in Cloudflare Secrets).
+  window.REPROLENS_API_URL = 'https://reprolens-evidence.wani-vijay.workers.dev';
+
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
   const DEFAULT_PUB_QUERY = '(reproductive health OR women health OR menstrual cycle OR ovulation OR PCOS OR infertility OR fertility OR IVF OR ICSI OR male infertility OR sperm OR preconception OR pregnancy OR maternal OR postpartum)';
   const DEFAULT_CT_QUERY = 'reproductive health OR menstrual cycle OR ovulation OR PCOS OR infertility OR IVF OR ICSI OR male infertility OR sperm OR preconception OR pregnancy OR maternal OR postpartum';
@@ -1517,7 +1520,7 @@
       });
       const data = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(data.error || 'The AI service could not complete the request.');
-      let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">Meditrue AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(data.answer || '')}</div>`;
+      let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">ReproLens AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(data.answer || '')}</div>`;
       answerHtml += '<h4 style="margin:14px 0 5px;">Original records used</h4>';
       answerHtml += (data.references || []).map(r=>`<div class="ea-result"><strong>[${r.record}] ${esc(r.title)}</strong><br><span style="color:#64748b;">${esc(r.identifier)}</span><br><a href="${esc(r.url||'#')}" target="_blank" rel="noopener">Open source ↗</a></div>`).join('');
       answerHtml += '<p style="font-size:10px;color:#64748b;">AI synthesis is limited to the retrieved records shown here. Verify full publications and clinical context before applying findings.</p>';
