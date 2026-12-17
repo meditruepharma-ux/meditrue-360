@@ -1478,7 +1478,7 @@
 
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=FIRST_PDATE_D%20desc`;
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
     const res = await fetchWithTimeout(url, 9000);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
@@ -1518,6 +1518,7 @@
         journal: year ? `${journalName} (${year})` : journalName,
         journalRaw: journalName,
         year,
+        publicationDate: item.firstPublicationDate || (item.pubYear ? `${item.pubYear}-01-01` : ''),
         phase: ev.label,
         enrollment: 'Published Cohort',
         interventions: 'Detailed in full study text below',
@@ -1586,6 +1587,7 @@
           journal: year ? `${jName} (${year})` : jName,
           journalRaw: jName,
           year,
+          publicationDate: w.publication_date || (year ? `${year}-01-01` : ''),
           phase: ev.label,
           enrollment: `Citations: ${w.cited_by_count || 0}`,
           interventions: 'See study text below',
