@@ -830,6 +830,8 @@
   const FOLLOWED_SEEN_KEY = 'm360_followed_seen_v1';
   let pendingEvidenceQuestion = '';
   let activeEvidenceQuestion = '';
+  let reproLensRetrievedRecords = [];
+  let reproLensRequestId = 0;
   const PAGE_SIZE = 30;
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
@@ -1472,11 +1474,12 @@
     const q = pendingEvidenceQuestion;
     const stop = new Set(['what','does','show','about','recent','latest','trials','trial','evidence','there','their','with','from','into','among','after','before','does','can','could','should','versus','compare','effect','effects','treatment','clinical','studies','study','for','the','and','in','of','on','is','are','a','an','to','vs']);
     const terms = q.toLowerCase().replace(/[^a-z0-9\\s-]/g,' ').split(/\\s+/).filter(w=>w.length>2&&!stop.has(w));
-    const ranked = allResults.filter(passesLocalFilters).map(it => {
+    const ranked = reproLensRetrievedRecords.map(it => {
       const hay = `${it.title||''} ${it.topic||''} ${it.interventions||''} ${it.fullAbstract||''}`.toLowerCase();
       const score = terms.reduce((n,t)=>n+(hay.includes(t)?1:0),0);
-      return {it,score};
-    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score || (extractYearNum(b.it)-extractYearNum(a.it))).slice(0,10);
+      const scopeText = `${it.title||''} ${it.topic||''} ${it.interventions||''} ${it.fullAbstract||''}`;
+      return {it,score,scopeMatch:REPRODUCTIVE_SCOPE_REGEX.test(scopeText)};
+    }).filter(x=>x.scopeMatch && (x.score>0 || terms.length===0)).sort((a,b)=>b.score-a.score || latestFirstTimestamp(b.it)-latestFirstTimestamp(a.it)).slice(0,10);
     const posted = ranked.filter(x=>x.it.hasRegistryResults).length;
     const newest = ranked.map(x=>extractYearNum(x.it)).filter(Boolean).sort((a,b)=>b-a)[0];
     const refs = ranked.map(({it},i) => ({
@@ -1530,13 +1533,49 @@
     pendingEvidenceQuestion = '';
   }
 
-  function askMeditrueEvidence() {
+  async function searchReproLensEvidence(question) {
+    const base = question.replace(/[()"]/g,' ').replace(/\\s+/g,' ').trim();
+    const reproductiveContext = '(pregnancy OR pregnant OR maternal OR prenatal OR antenatal OR fertility OR infertility OR reproductive OR gynecology OR gynaecology OR PCOS OR IVF OR ovulation OR menstrual OR sperm)';
+    const pubQuery = `(${base}) AND ${reproductiveContext}`;
+    const ctQuery = `${base} AND (pregnancy OR fertility OR infertility OR reproductive OR PCOS OR IVF)`;
+    const jobs = await Promise.allSettled([
+      fetchEuropePMC(applyModifiers(pubQuery,'epmc'), '*', false),
+      fetchOpenAlex(applyModifiers(pubQuery,'oa'), 1, null),
+      fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null),
+      fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null),
+      fetchDailySyncedPack(`${base} pregnancy maternal reproductive fertility PCOS IVF`, null)
+    ]);
+    const records = [];
+    for (const job of jobs) {
+      if (job.status !== 'fulfilled' || !job.value) continue;
+      const items = Array.isArray(job.value.items) ? job.value.items : [];
+      records.push(...items);
+    }
+    const unique = new Map();
+    for (const item of records) {
+      const key = item.uid || item.regId || item.doi || item.title;
+      if (key && !unique.has(key)) unique.set(key,item);
+    }
+    return sortNewestFirst([...unique.values()]);
+  }
+
+  async function askMeditrueEvidence() {
     const typed = document.getElementById('evidenceQuestion').value.trim();
     if (!typed) { document.getElementById('evidenceQuestion').focus(); return; }
+    const requestId = ++reproLensRequestId;
     activeEvidenceQuestion = typed;
     pendingEvidenceQuestion = typed;
-    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected evidence sources…</strong><p>ReproLens is searching relevant research in the background. Your separate trial-search box will keep its own query.</p>';
-    runManualSearch(typed);
+    reproLensRetrievedRecords = [];
+    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected research sources…</strong><p>ReproLens is retrieving relevant reproductive-health studies in the background. Your main trial search and its results will remain unchanged.</p>';
+    try {
+      const records = await searchReproLensEvidence(typed);
+      if (requestId !== reproLensRequestId) return;
+      reproLensRetrievedRecords = records;
+    } catch (_) {
+      if (requestId !== reproLensRequestId) return;
+      reproLensRetrievedRecords = [];
+    }
+    if (requestId === reproLensRequestId) renderEvidenceAnswer();
   }
 
   function runManualSearch(reproLensQuery = null) {
@@ -2009,7 +2048,6 @@
         btn.textContent = 'Load More Studies & Trials';
       }
       renderResults();
-      renderEvidenceAnswer();
       updateFollowedEvidenceSnapshot();
     }
   }
