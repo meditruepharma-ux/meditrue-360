@@ -650,8 +650,8 @@
       <span class="open-pill">✦ SMART EVIDENCE ENGINE</span>
     </div>
     <h1>Clinical Evidence Desk</h1>
-    <p class="hdr-sub">Global reproductive health • Gynecology • Fertility • IVF • Pregnancy • Maternal care</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>ISRCTN</span><i>•</i><span>PubMed / Europe PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Evidence discovery</span></div>
+    <p class="hdr-sub">Worldwide reproductive-health evidence • Trial discovery • Doctor-ready study briefs • Side-by-side appraisal</p>
+    <div class="hero-meta"><span>Live trial registry feed</span><i>•</i><span>Research literature</span><i>•</i><span>Newest-first sorting</span><i>•</i><span>Source-linked summaries</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -2012,6 +2012,43 @@
     return items.sort((a, b) => latestFirstTimestamp(b) - latestFirstTimestamp(a));
   }
 
+  // Display the actual source date available; do not manufacture a day/month when only a year is supplied.
+  function evidenceDateLabel(item) {
+    const isRegistry = item.sourceKey === 'ctgov' || item.sourceKey === 'isrctn';
+    const candidates = isRegistry
+      ? [
+          ['Registry last updated', item.lastUpdateDt || item.lastUpdateDate],
+          ['First posted', item.postedDt || item.firstPostDt],
+          ['Study start', item.startDt]
+        ]
+      : [
+          ['Published', item.publicationDate || item.pubDate],
+          ['Publication year', item.year]
+        ];
+    const found = candidates.find(entry => entry[1] && /^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(String(entry[1]).trim()));
+    if (!found) return 'Date not supplied by source';
+    const raw = String(found[1]).trim();
+    const date = new Date(raw.length === 4 ? raw + '-01-01T00:00:00Z' : (raw.length === 7 ? raw + '-01T00:00:00Z' : raw + 'T00:00:00Z'));
+    const formatted = Number.isFinite(date.getTime())
+      ? (raw.length === 4 ? raw : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }))
+      : raw;
+    return found[0] + ': ' + formatted;
+  }
+
+  // Completeness is a transparent field-presence check, not a clinical quality score.
+  function evidenceCompleteness(item) {
+    const fields = [
+      Boolean(item.title),
+      Boolean(item.evLabel && !/clinical study/i.test(item.evLabel)),
+      Boolean(item.enrollment && !/published cohort|published study/i.test(item.enrollment)),
+      Boolean(item.interventions && !/detailed in full|see study text/i.test(item.interventions)),
+      Boolean(item.outcomes && !/see study text|primary clinical endpoints reported/i.test(item.outcomes)),
+      Boolean(item.fullAbstract && !/tap read full|fetch abstract/i.test(item.fullAbstract))
+    ];
+    const count = fields.filter(Boolean).length;
+    return { count, total: fields.length, label: count >= 5 ? 'Record detail: strong' : count >= 3 ? 'Record detail: partial' : 'Record detail: limited' };
+  }
+
   function matchesSelectedTopic(item) {
     if (!activeTopicObj) return true;
     const rule = TOPIC_RELEVANCE[activeTopicObj.label];
@@ -2116,10 +2153,12 @@
           </div>
           <div class="trial-title">${esc(it.title)}</div>
           <div class="trial-meta">${esc(it.journal)} • ${esc(it.authors)}</div>
+          <div class="trial-meta"><strong>${esc(evidenceDateLabel(it))}</strong> • ${esc(evidenceCompleteness(it).label)} • ${esc(it.regId || 'Source identifier not supplied')}</div>
           <div class="trial-meta"><strong>Design / sample:</strong> ${esc(it.evLabel || 'Not reported')} • ${esc(ap.sampleText)}</div>
-          <div class="trial-meta"><strong>Intervention / comparator:</strong> ${esc(it.interventions || 'See original study record')}</div>
+          <div class="trial-meta"><strong>Intervention / comparator:</strong> ${esc(it.interventions || 'Not reported in indexed record')}</div>
           <div class="outcome-strip">${outcomeLine}</div>
           <div class="trial-abs">${highlightEndpoints(it.shortAbstract)}</div>
+          <div class="trial-meta" style="margin-top:7px;color:#64748b;font-size:10.5px;">Evidence extraction is limited to information returned by the source. Missing fields are not inferred; verify the original protocol or publication before clinical use.</div>
           <div class="card-actions">
             <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${encUid}')">Read Full</button>
             <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encUid}')">Slide Bullets</button>
