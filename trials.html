@@ -1676,7 +1676,7 @@
       .filter(w => w.length >= 3 && !['and', 'with', 'for', 'the', 'pregnancy', 'pcos', 'ivf', 'preeclampsia', 'anemia', 'endometriosis'].includes(w));
 
     const filtered = list.filter(it => {
-      if (filters.rct && !it.isLevel1) return false;
+      if (filters.rct && (!it.isLevel1 || it.isGuideline)) return false;
       if (filters.india && !it.isIndia) return false;
       if (!tokens.length) return true;
       const hay = `${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`.toLowerCase();
