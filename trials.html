@@ -1478,7 +1478,7 @@
 
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core`;
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=FIRST_PDATE_D%20desc`;
     const res = await fetchWithTimeout(url, 9000);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
@@ -1540,11 +1540,11 @@
       const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
       filterStr += `,publication_year:>=${minYr}`;
     }
-    let url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=${encodeURIComponent(filterStr)}&per-page=${PAGE_SIZE}&page=${pageNum || 1}`;
+    let url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=${encodeURIComponent(filterStr)}&per-page=${PAGE_SIZE}&page=${pageNum || 1}&sort=publication_date:desc`;
     if (exactId && exactId.type === 'doi') {
-      url = `https://api.openalex.org/works?filter=doi:${encodeURIComponent('https://doi.org/' + exactId.val)}&per-page=${PAGE_SIZE}`;
+      url = `https://api.openalex.org/works?filter=doi:${encodeURIComponent('https://doi.org/' + exactId.val)}&per-page=${PAGE_SIZE}&sort=publication_date:desc`;
     } else if (exactId && exactId.type === 'pmid') {
-      url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}`;
+      url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}&sort=publication_date:desc`;
     }
     const res = await fetchWithTimeout(url, 9000);
     if (!res.ok) throw new Error('OpenAlex failed');
@@ -1603,9 +1603,9 @@
 
   async function fetchClinicalTrialsByStatus(q, statusList, group, token, exactId) {
     const tomorrowIso = getTomorrowIso();
-    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}`;
+    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&includeResults=true&sort=LastUpdatePostDate:desc`;
     if (exactId && exactId.type === 'nct') {
-      url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}`;
+      url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}&includeResults=true`;
     } else if (group === 'future') {
       url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
     }
@@ -1632,6 +1632,8 @@
       const enroll = desMod.enrollmentInfo ? `${desMod.enrollmentInfo.count || '?'} participants (${desMod.enrollmentInfo.type || 'Est.'})` : 'Not specified';
       const startDt = (stMod.startDateStruct && stMod.startDateStruct.date) || 'Not listed';
       const compDt = (stMod.primaryCompletionDateStruct && stMod.primaryCompletionDateStruct.date) || 'Not listed';
+      const lastUpdateDt = (stMod.lastUpdatePostDateStruct && stMod.lastUpdatePostDateStruct.date) || '';
+      const firstPostDt = (stMod.studyFirstPostDateStruct && stMod.studyFirstPostDateStruct.date) || '';
       const year = startDt.slice(0, 4).match(/^\d{4}$/) ? startDt.slice(0, 4) : '';
       const titleClean = idMod.briefTitle || idMod.officialTitle || nct;
       const fullSummary = [descMod.briefSummary, descMod.detailedDescription].filter(Boolean).join('\n\n') || 'Registered clinical trial protocol.';
@@ -1694,6 +1696,8 @@
         journal: `${nct} • Start: ${startDt} • Est. End: ${compDt}`,
         journalRaw: 'ClinicalTrials.gov',
         startDt,
+        lastUpdateDt,
+        postedDt: firstPostDt,
         year: year ? `Starts ${year}` : '',
         phase: phases,
         enrollment: enroll,
@@ -1991,7 +1995,7 @@
 
   // Use the most meaningful available date: registry start date for trials, publication year for papers.
   function latestFirstTimestamp(item) {
-    const candidates = [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt, item.startDt, item.publicationDate, item.pubDate];
+    const candidates = [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt, item.publicationDate, item.pubDate, item.startDt];
     for (const value of candidates) {
       if (value && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(value).trim())) {
         const time = Date.parse(String(value).trim().length === 4 ? `${value}-01-01` : (String(value).length === 7 ? `${value}-01` : value));
