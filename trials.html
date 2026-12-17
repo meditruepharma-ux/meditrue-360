@@ -2007,22 +2007,46 @@
     return null;
   }
 
+  // Search-specific ranking: relevance first, then availability of actual results,
+  // evidence quality and recency. This does NOT equate a positive result with a better study.
   function rankByEvidenceAndRecency(items) {
-    return items.sort((a, b) => {
-      const score = (it) => {
-        let s = 0;
-        if (it.isGuideline) s += 40;
-        if (it.evLabel && it.evLabel.includes('1A')) s += 30;
-        else if (it.evLabel && it.evLabel.includes('1B')) s += 20;
-        else if (it.sourceKey === 'ctgov' || it.sourceKey === 'isrctn') s += 15;
-        if (it.isIndia) s += 8;
-        const yr = extractYearNum(it);
-        if (yr >= 2024 && yr <= CURRENT_MAX_YEAR) s += 10;
-        else if (yr >= 2021) s += 5;
-        return s;
-      };
-      return score(b) - score(a);
+    const rawQuery = (document.getElementById('qInput')?.value || '').trim().toLowerCase();
+    const stopWords = new Set(['what','which','where','when','does','show','about','latest','recent','trial','trials','study','studies','evidence','effect','effects','result','results','for','the','and','with','from','into','among','after','before','can','could','should','versus','compare','clinical','in','of','on','is','are','a','an','to','vs']);
+    const terms = rawQuery.replace(/[^a-z0-9\\s-]/g,' ').split(/\\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+    const scored = items.map((it, index) => {
+      const title = String(it.title || '').toLowerCase();
+      const abstract = String(it.shortAbstract || it.fullAbstract || '').toLowerCase();
+      const interventions = String(it.interventions || '').toLowerCase();
+      const outcomes = String([it.registryResults,it.outcomes,it.primaryOutcome,it.secondaryOutcomes,it.shortAbstract].filter(Boolean).join(' ')).toLowerCase();
+      const combined = [title,interventions,abstract,outcomes].join(' ');
+      let relevance = 0;
+      for (const term of terms) {
+        if (title.includes(term)) relevance += 12;
+        if (interventions.includes(term)) relevance += 8;
+        if (outcomes.includes(term)) relevance += 7;
+        if (abstract.includes(term)) relevance += 4;
+      }
+      const matched = terms.filter(term => combined.includes(term)).length;
+      const coverage = terms.length ? matched / terms.length : 0;
+      let quality = 0;
+      if (it.isGuideline) quality += 18;
+      if (it.evLabel && it.evLabel.includes('1A')) quality += 14;
+      else if (it.evLabel && it.evLabel.includes('1B')) quality += 10;
+      else if (/randomi[sz]ed|controlled trial/i.test(String(it.phase || '') + ' ' + String(it.evLabel || '') + ' ' + abstract)) quality += 7;
+      else if (/systematic review|meta-analysis/i.test(String(it.evLabel || '') + ' ' + title)) quality += 8;
+      if (it.hasRegistryResults) quality += 16;
+      else if (it.registryResults || it.primaryOutcomeResults) quality += 8;
+      if (it.sourceKey === 'ctgov' || it.sourceKey === 'isrctn') quality += 3;
+      const date = latestFirstTimestamp(it);
+      return {it,index,relevance,coverage,quality,date};
     });
+    return scored.sort((a,b) =>
+      (b.relevance - a.relevance) ||
+      (b.coverage - a.coverage) ||
+      (b.quality - a.quality) ||
+      (b.date - a.date) ||
+      (a.index - b.index)
+    ).map(x => x.it);
   }
 
   function appendUniqueItems(newItems) {
@@ -2289,7 +2313,7 @@
     const pagerBox = document.getElementById('pagerBox');
     const moreBtn = document.getElementById('loadMoreBtn');
 
-    let visible = sortNewestFirst((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
+    let visible = rankByEvidenceAndRecency((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
     let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
 
     const viewNames = {
