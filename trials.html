@@ -669,7 +669,7 @@
 
 <div class="suite-bar premium-suite">
   <a class="back-link" href="./index.html">← Meditrue 360™ Home</a>
-  <div class="suite-actions"><a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a><span class="suite-network">GLOBAL REPRODUCTIVE EVIDENCE</span></div>
+  <div class="suite-actions"><a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a><span class="suite-network">CONNECTED GLOBAL SOURCES</span></div>
 </div>
 <header class="evidence-hero">
   <div class="hdr-inner">
@@ -678,7 +678,7 @@
       <span class="open-pill">✦ SMART EVIDENCE ENGINE</span>
     </div>
     <h1>Clinical Evidence Desk</h1>
-    <p class="hdr-sub">Worldwide reproductive-health evidence • Trial discovery • Doctor-ready study briefs • Side-by-side appraisal</p>
+    <p class="hdr-sub">Reproductive-health trial discovery across connected sources • Doctor-ready study briefs • Side-by-side appraisal</p>
     <div class="hero-meta"><span>Live trial registry feed</span><i>•</i><span>Research literature</span><i>•</i><span>Newest-first sorting</span><i>•</i><span>Source-linked summaries</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
@@ -696,7 +696,7 @@
         <button type="button" id="modeStdBtn" class="mode-tab active" onclick="setSearchMode('std')">Standard Search</button>
         <button type="button" id="modePicoBtn" class="mode-tab" onclick="setSearchMode('pico')">⚔ Compare A vs B (PICO)</button>
       </div>
-      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Reproductive &amp; Pregnancy Scope • Global Registries</span>
+      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Reproductive &amp; Pregnancy Scope • Connected Sources</span>
     </div>
 
     <div class="search-ai-layout">
@@ -2091,7 +2091,7 @@
         allResults = [...INSTANT_SEED_STUDIES];
         seenUids = new Set(INSTANT_SEED_STUDIES.map(x => x.uid));
         renderResults();
-        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Fetching live trials &amp; papers across registries...`;
+        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Fetching live trials &amp; papers from connected sources...`;
       } else {
         allResults = [];
         seenUids = new Set();
