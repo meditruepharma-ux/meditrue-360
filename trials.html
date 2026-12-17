@@ -675,6 +675,7 @@
       <input type="search" id="qInput" class="search-input" placeholder="Search PCOS, cycle regulation, IVF, sperm health, pregnancy, DOI, PMID or trial ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
     </div>
+    <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available reproductive-health trials and research across connected sources. Choose a briefing to narrow by topic.</div>
 
     <div class="pico-box" id="picoBox">
       <div class="pico-grid">
@@ -1369,9 +1370,12 @@
       syncPillStates();
     }
     if (!typed) {
+      // Empty search is the global discovery mode: clear topic/source narrowing and search every connected feed.
       activeTopicObj = null;
+      activeView = 'ALL';
+      syncPillStates();
       renderChips();
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'OB/GYN & IVF Evidence Feed', false);
+      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Reproductive Health Evidence • Global Discovery', false);
       return;
     }
     activeTopicObj = null;
@@ -2522,7 +2526,7 @@
 
   renderChips();
   renderResults();
-  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'OB/GYN & IVF Evidence Feed', false);
+  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Reproductive Health Evidence • Global Discovery', false);
 </script>
 </body>
 </html>
