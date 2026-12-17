@@ -1989,7 +1989,7 @@
   function latestFirstTimestamp(item) {
     const candidates = [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt, item.startDt, item.publicationDate, item.pubDate];
     for (const value of candidates) {
-      if (value && /^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(String(value).trim())) {
+      if (value && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(value).trim())) {
         const time = Date.parse(String(value).trim().length === 4 ? `${value}-01-01` : (String(value).length === 7 ? `${value}-01` : value));
         if (Number.isFinite(time)) return time;
       }
