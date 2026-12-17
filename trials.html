@@ -653,8 +653,8 @@
     <p class="hdr-sub">Global reproductive health • Gynecology • Fertility • IVF • Pregnancy • Maternal care</p>
     <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>ISRCTN</span><i>•</i><span>PubMed / Europe PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Evidence discovery</span></div>
     <div class="source-pills" id="headerSourceBar">
-      <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Registries</button>
-      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / OpenAlex</button>
+      <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
+      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Recruiting / Readouts</button>
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
@@ -2022,7 +2022,7 @@
       if (pendingStreams > 0 && activeView !== 'saved') return;
       listEl.innerHTML = activeView === 'saved'
         ? `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`
-        : `<div class="empty-state">No records matched all active filters. Broaden the Year/Phase filter or tap <strong>Verify on CTRI India</strong>.</div>`;
+        : `<div class="empty-state">No records matched these filters. Try a broader search or adjust the Year and Phase filters.</div>`;
       return;
     }
 
