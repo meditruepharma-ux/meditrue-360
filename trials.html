@@ -1966,13 +1966,43 @@
     }
   }
 
+  // Topic-specific relevance gate: global reproductive scope is not enough once a doctor selects a focused topic.
+  const TOPIC_RELEVANCE = {
+    'Menstrual & Cycle Regulation': {
+      core: /\\b(menstrual|menstruat\\w*|menstruation|menstrual cycle|irregular period\\w*|period irregularit\\w*|cycle regulat\\w*|oligomenorrh\\w*|amenorrh\\w*|dysmenorrh\\w*|polymenorrh\\w*|abnormal uterine bleeding|anovulat\\w*|ovulatory dysfunction|cycle length|menorrhagia|metrorrhagia)\\b/i,
+      supporting: /\\b(women|female|ovarian|uterine|endometrial|hormonal|follicular|luteal|contracept\\w*)\\b/i
+    },
+    'PCOS / PCOD': { core: /\\b(PCOS|PCOD|polycystic ovary|polycystic ovarian)\\b/i },
+    'Ovulation & Hormonal Health': { core: /\\b(ovulat\\w*|anovulat\\w*|ovulatory dysfunction|luteal phase|follicular phase|gonadotropin|LH surge)\\b/i },
+    'Endometriosis & Adenomyosis': { core: /\\b(endometriosis|adenomyosis)\\b/i },
+    'Ovarian Reserve & Egg Quality': { core: /\\b(ovarian reserve|AMH|anti.mullerian|oocyte quality|egg quality|diminished ovarian reserve|antral follicle count)\\b/i },
+    'Female Infertility & Conception': { core: /\\b(female infertility|infertility|subfertility|conception|fertility treatment|unexplained infertility)\\b/i },
+    'Male Fertility & Sperm Health': { core: /\\b(male infertility|male.factor infertility|sperm|semen|spermatozoa|sperm DNA|azoospermia|oligozoospermia|varicocele|androlog\\w*)\\b/i },
+    'IVF, ICSI & Assisted Reproduction': { core: /\\b(IVF|ICSI|in vitro fertilization|in vitro fertilisation|assisted reproduction|assisted reproductive|embryo transfer|ART cycle)\\b/i },
+    'Implantation & Recurrent Loss': { core: /\\b(implantation|recurrent pregnancy loss|recurrent miscarriage|miscarriage|recurrent implantation failure)\\b/i },
+    'Preconception Care & Nutrition': { core: /\\b(preconception|pre.conception|periconception|prepregnancy|pre.pregnancy)\\b/i },
+    'Pregnancy & Maternal Complications': { core: /\\b(pregnan\\w*|gestation\\w*|maternal|obstetric\\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|fetal|foetal|placenta\\w*)\\b/i },
+    'Postpartum & Lactation': { core: /\\b(postpartum|postnatal|lactation|breastfeed\\w*|puerper\\w*)\\b/i }
+  };
+
+  function matchesSelectedTopic(item) {
+    if (!activeTopicObj) return true;
+    const rule = TOPIC_RELEVANCE[activeTopicObj.label];
+    if (!rule) return true;
+    const titleFields = `${item.title || ''} ${item.topic || ''} ${item.interventions || ''} ${item.outcomes || ''}`;
+    if (rule.core.test(titleFields)) return true;
+    // Abstract-only matches require both the topic concept and reproductive/clinical context.
+    const abstract = `${item.shortAbstract || ''} ${item.fullAbstract || ''}`;
+    return rule.core.test(abstract) && (!rule.supporting || rule.supporting.test(abstract));
+  }
+
   function renderResults() {
     const listEl = document.getElementById('resultsList');
     const streamLabelEl = document.getElementById('streamLabelText');
     const pagerBox = document.getElementById('pagerBox');
     const moreBtn = document.getElementById('loadMoreBtn');
 
-    let visible = (activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters);
+    let visible = (activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic);
     let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
 
     const viewNames = {
