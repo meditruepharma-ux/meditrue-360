@@ -35,6 +35,29 @@ export default {
 
    // ANZCTR public SOAP search relay. No API key or registry login is required.
    // Return the source payload unchanged for strict client-side parsing; never fabricate records.
+   // EU CTIS public search API relay (public JSON endpoint; no authentication).
+   if(body.action==="ctis_search") {
+     const query=clean(body.query,180).trim();
+     const page=Math.max(1,Math.min(500,Number.parseInt(body.page,10)||1));
+     if(query.length<3) return json({error:"Enter at least 3 characters for CTIS search."},400,origin);
+     try {
+       const upstream=await fetch("https://euclinicaltrials.eu/ctis-public-api/search",{
+         method:"POST",
+         headers:{"accept":"application/json","content-type":"application/json","user-agent":"Mozilla/5.0 (compatible; Meditrue360/1.0)"},
+         body:JSON.stringify({pagination:{page,size:20},searchCriteria:{containAll:query}},
+         signal:AbortSignal.timeout(12000)
+       });
+       const raw=await upstream.text();
+       if(!upstream.ok) return json({error:"EU CTIS search returned HTTP "+upstream.status+".",registry:"EU CTIS"},502,origin);
+       let data;
+       try { data=JSON.parse(raw); } catch { return json({error:"EU CTIS returned a non-JSON response.",registry:"EU CTIS"},502,origin); }
+       if(!data||!Array.isArray(data.data)||!data.pagination) return json({error:"EU CTIS response did not contain the documented trial and pagination fields.",registry:"EU CTIS"},502,origin);
+       return json({registry:"EU CTIS",page,data},200,origin);
+     } catch(e) {
+       return json({error:"EU CTIS service is temporarily unavailable. "+clean(e?.message,180),registry:"EU CTIS"},502,origin);
+     }
+   }
+
    if(body.action==="anzctr_search") {
      const query=clean(body.query,160).trim();
      const page=Math.max(1,Math.min(100,Number.parseInt(body.page,10)||1));
