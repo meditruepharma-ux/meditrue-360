@@ -1535,16 +1535,12 @@
     if (!typed) { document.getElementById('evidenceQuestion').focus(); return; }
     activeEvidenceQuestion = typed;
     pendingEvidenceQuestion = typed;
-    const trialSearchBox = document.getElementById('qInput');
-    const previousTrialQuery = trialSearchBox.value;
-    trialSearchBox.value = typed;
     document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected evidence sources…</strong><p>ReproLens is searching relevant research in the background. Your separate trial-search box will keep its own query.</p>';
-    runManualSearch();
-    trialSearchBox.value = previousTrialQuery;
+    runManualSearch(typed);
   }
 
-  function runManualSearch() {
-    const typed = document.getElementById('qInput').value.trim();
+  function runManualSearch(reproLensQuery = null) {
+    const typed = (reproLensQuery !== null ? reproLensQuery : document.getElementById('qInput').value).trim();
     if (activeView === 'saved') {
       activeView = 'ALL';
       syncPillStates();
