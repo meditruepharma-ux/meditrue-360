@@ -626,6 +626,7 @@
         <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
+        <button type="button" id="btnResults" class="toggle-btn" onclick="toggleFilter('resultsOnly')" title="Show only ClinicalTrials.gov records with posted registry results">Registry Results Posted</button>
         <select id="recencySel" class="filter-select" onchange="onFilterDropdownChange()" aria-label="Publication recency">
           <option value="all">Any Year</option>
           <option value="1">Last 1 Yr</option>
@@ -858,7 +859,7 @@
     }
   ];
 
-  let filters = { obgyn: true, rct: false, guidelines: false, india: false, recency: 'all', phaseSponsor: 'all' };
+  let filters = { obgyn: true, rct: false, guidelines: false, india: false, resultsOnly: false, recency: 'all', phaseSponsor: 'all' };
   let activeTopicObj = null;
   let activeView = 'ALL';
   let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'OB/GYN & IVF Evidence Feed' };
@@ -1116,6 +1117,8 @@
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
+    // This filter means registry-posted trial results, not merely a published abstract or a planned endpoint.
+    if (filters.resultsOnly && !(item.sourceKey === 'ctgov' && item.hasRegistryResults)) return false;
     if (filters.recency !== 'all') {
       const yr = extractYearNum(item);
       const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
@@ -1310,6 +1313,7 @@
     document.getElementById('btnRct').classList.toggle('active', filters.rct);
     document.getElementById('btnGuide').classList.toggle('guide-active', filters.guidelines);
     document.getElementById('btnIndia').classList.toggle('active', filters.india);
+    document.getElementById('btnResults').classList.toggle('active', filters.resultsOnly);
     if (key === 'obgyn' && allResults.length) {
       renderResults();
       return;
@@ -1547,6 +1551,20 @@
       const year = startDt.slice(0, 4).match(/^\d{4}$/) ? startDt.slice(0, 4) : '';
       const titleClean = idMod.briefTitle || idMod.officialTitle || nct;
       const fullSummary = [descMod.briefSummary, descMod.detailedDescription].filter(Boolean).join('\n\n') || 'Registered clinical trial protocol.';
+      const resultsMod = s.resultsSection || {};
+      const outcomeResults = resultsMod.outcomeMeasuresModule || {};
+      const resultMeasures = (outcomeResults.outcomeMeasures || []).slice(0, 8).map(o => {
+        const groups = (o.groups || []).map(g => {
+          const vals = (g.paramValues || []).map(v => v.value).filter(Boolean).join(', ');
+          return vals ? `${g.title || g.id}: ${vals}` : (g.title || g.id || '');
+        }).filter(Boolean).join(' | ');
+        return [o.title || 'Outcome measure', o.timeFrame ? `Time frame: ${o.timeFrame}` : '', o.description || '', groups].filter(Boolean).join(' — ');
+      }).filter(Boolean);
+      const registryResultsText = resultMeasures.length
+        ? resultMeasures.join('\n\n')
+        : (resultsMod.participantFlowModule || resultsMod.baselineCharacteristicsModule || resultsMod.adverseEventsModule
+          ? 'Registry results are posted. See the original ClinicalTrials.gov record for participant flow, baseline characteristics and/or adverse-event tables.'
+          : 'No registry results posted.');
       const ev = classifyEvidence(titleClean, fullSummary, 'ctgov', phases);
       const leadSponsor = (sponMod.leadSponsor && sponMod.leadSponsor.name) || 'Clinical Trial Sponsor';
       const sponsorCls = detectSponsorClass(leadSponsor, sponMod.leadSponsor && sponMod.leadSponsor.class);
@@ -1597,6 +1615,8 @@
         enrollment: enroll,
         interventions: fullArmsText,
         outcomes: fullOutcomesText,
+        registryResults: registryResultsText,
+        hasRegistryResults: Boolean(resultsMod.outcomeMeasuresModule || resultsMod.participantFlowModule || resultsMod.baselineCharacteristicsModule || resultsMod.adverseEventsModule),
         eligibility: eligText,
         locations: locSummary,
         shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 240) + '...',
@@ -1931,6 +1951,7 @@
               <span class="badge ${it.badgeClass}">${esc(it.source)}</span>
               ${it.hasFullText ? `<span class="badge b-full">Full Text</span>` : ''}
               <span class="badge ${statusBadgeClass}">${esc(it.statusLabel)}</span>
+              ${it.hasRegistryResults ? '<span class="badge b-full">Registry Results Posted</span>' : ''}
               ${sponsorBadge}
               ${methTags.map(m => `<span class="badge b-meth">${esc(m)}</span>`).join('')}
               ${it.isIndia ? `<span class="badge b-ind">India Cohort</span>` : ''}
@@ -1971,6 +1992,8 @@
       `Primary outcome: ${(it.outcomes || '').split('\n')[0] || 'See original study record'}`,
       `Key result / statistics: ${ap.statSignals}`,
       `Clinical interpretation: ${ap.conclusion}`,
+      `Registry results posted: ${it.hasRegistryResults ? 'Yes' : 'Not confirmed / not applicable'}`,
+      `Reported registry results: ${it.registryResults || 'Not available in this record'}`,
       `Source: ${it.journal || it.source} | ${it.regId} | ${it.url}`,
       `Check the original paper or protocol and assess patient-specific applicability before changing care.`
     ].join('\n');
