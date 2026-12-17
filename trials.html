@@ -845,7 +845,7 @@
   let reproLensRequestId = 0;
   let liveTrialSearchTimer = null;
   let liveTrialSearchValue = '';
-  const PAGE_SIZE = 15;
+  const PAGE_SIZE = 10;
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
   if ('serviceWorker' in navigator) {
@@ -854,7 +854,7 @@
 
   // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
   // records are included only when they concern fertility, gonadal function or reproduction.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*)\b/i;
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|sexual\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|urolog\w*|urogenital|genitourinary|pelvic\s+floor|urinary\s+incontinence|recurrent\s+urinary\s+tract|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*|gestational\s+diabetes|maternal\s+diabetes|pregnancy\s+hypertension|thyroid\s+in\s+pregnancy|maternal\s+thyroid|obesity\s+in\s+pregnancy|thrombophil\w*|antiphospholipid|autoimmune\s+pregnancy|renal\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|maternal\s+infection|congenital\s+anomal\w*|birth\s+defect\w*|fetal\s+medicine|maternal[-\s]+fetal)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -1174,7 +1174,8 @@
 
   function fetchWithTimeout(url, ms) {
     const c = new AbortController();
-    const timer = setTimeout(() => c.abort(), ms || 9000);
+    // Fail a stalled public endpoint promptly so other sources can still populate results.
+    const timer = setTimeout(() => c.abort(), ms || 6500);
     return fetch(url, { signal: c.signal }).finally(() => clearTimeout(timer));
   }
 
@@ -1693,9 +1694,9 @@
       return exactId.val;
     }
     let q = mode === 'epmc' ? expandClinicalSynonyms(base, 'epmc') : expandClinicalSynonyms(base, 'ct');
-    q = mode === 'oa'
-      ? `(${q}) pregnancy pregnant gestational maternal fetal obstetric antenatal prenatal`
-      : `(${q}) AND (reproductive OR fertility OR infertility OR menstrual OR ovulation OR PCOS OR IVF OR sperm OR pregnancy OR maternal OR obstetric)`;
+    // Keep the clinician's actual search wording intact. Reproductive relevance is
+    // enforced locally by passesLocalFilters(), not by broadening every query to pregnancy.
+    q = q;
     if (filters.guidelines) {
       q += mode === 'oa'
         ? ' guideline consensus ACOG ESHRE RCOG FOGSI'
@@ -1754,7 +1755,7 @@
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
     const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
-    const res = await fetchWithTimeout(url, 9000);
+    const res = await fetchWithTimeout(url, 6500);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
     const list = (data.resultList && data.resultList.result) || [];
@@ -2116,6 +2117,10 @@
     });
     allResults = rankByEvidenceAndRecency(allResults);
     renderResults();
+    if (pendingStreams > 0) {
+      const statusEl = document.getElementById('statusText');
+      if (statusEl) statusEl.innerHTML = `<span class="sync-dot pulsing"></span>${allResults.length} records received • additional sources still loading…`;
+    }
   }
 
   function finishStream(epoch, label) {
@@ -2365,16 +2370,10 @@
   }
 
   function matchesTypedSearchWording(item) {
-    const raw = (document.getElementById('qInput')?.value || '').trim();
-    if (!raw || activeTopicObj) return true;
-    const exact = detectExactIdentifier(raw);
-    if (exact) return String(item.regId || item.doi || item.pmid || item.uid || '').toLowerCase().includes(exact.val.toLowerCase()) ||
-      String(item.url || '').toLowerCase().includes(exact.val.toLowerCase());
-    const stop = new Set(['and','or','the','for','with','from','into','about','show','latest','recent','trial','trials','study','studies','evidence','clinical','effect','effects','in','of','on','is','are','a','an','to','vs','versus']);
-    const terms = raw.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(t=>t.length>2&&!stop.has(t));
-    if (!terms.length) return true;
-    const hay = `${item.title||''} ${item.interventions||''} ${item.outcomes||''} ${item.registryResults||''} ${item.shortAbstract||''} ${item.fullAbstract||''}`.toLowerCase();
-    return terms.every(term => hay.includes(term));
+    // Do not apply a second literal all-words filter after the registries have searched.
+    // Registry/literature APIs expand terminology differently; this filter previously
+    // hid valid synonym matches (e.g. PCOD vs PCOS, male-factor terminology).
+    return true;
   }
 
   function renderResults() {
