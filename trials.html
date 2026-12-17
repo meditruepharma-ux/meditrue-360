@@ -700,6 +700,7 @@
       <input type="search" id="qInput" class="search-input" placeholder="Search PCOS, cycle regulation, IVF, sperm health, pregnancy, DOI, PMID or trial ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
     </div>
+    <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Type at least 3 characters to start live search. Matching studies will appear below as each source responds.</div>
     <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available reproductive-health trials and research across connected sources. Choose a briefing to narrow by topic.</div>
 
     <section class="evidence-assistant" aria-label="ReproLens clinical evidence copilot">
@@ -710,7 +711,11 @@
         <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask ReproLens</button>
       </div>
       <div class="ea-followed" id="followedQuestions"><span style="font-size:10px;color:#64748b;">Your followed evidence topics will appear here on this device.</span></div>
+      <div class="ea-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:9px 0;">
+        <button type="button" class="ea-secondary" onclick="clearReproLensAnswer()">Clear AI answer • Keep trial list</button>
+      </div>
       <div id="evidenceAnswer" class="ea-answer" aria-live="polite">Ask a question to create a concise, source-linked evidence map from retrieved records.</div>
+      <div id="evidenceKeptResults" class="ea-answer" style="display:none;margin-top:9px;" aria-live="polite"></div>
     </section>
 
     <div class="pico-box" id="picoBox">
@@ -832,6 +837,8 @@
   let activeEvidenceQuestion = '';
   let reproLensRetrievedRecords = [];
   let reproLensRequestId = 0;
+  let liveTrialSearchTimer = null;
+  let liveTrialSearchValue = '';
   const PAGE_SIZE = 30;
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
@@ -1583,6 +1590,8 @@
 
   function runManualSearch(reproLensQuery = null) {
     const typed = (reproLensQuery !== null ? reproLensQuery : document.getElementById('qInput').value).trim();
+    const liveStatus = document.getElementById('liveSearchStatus');
+    if (liveStatus && reproLensQuery === null) liveStatus.textContent = typed ? 'Searching connected sources… results will appear below as they arrive.' : 'Showing global reproductive-health discovery results.';
     if (activeView === 'saved') {
       activeView = 'ALL';
       syncPillStates();
@@ -1601,6 +1610,44 @@
     const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim() + ' pregnancy maternal obstetric';
     const scopedQuery = `(${typed}) AND (reproductive OR fertility OR infertility OR menstrual OR ovulation OR PCOS OR IVF OR sperm OR pregnancy OR maternal OR obstetric)`;
     executeSearch(scopedQuery, scopedQuery, plainClean, `Reproductive & Pregnancy: "${typed}"`, false);
+  }
+
+  function scheduleLiveTrialSearch(value) {
+    const typed = String(value || '').trim();
+    if (liveTrialSearchTimer) clearTimeout(liveTrialSearchTimer);
+    if (typed.length < 3) {
+      liveTrialSearchValue = '';
+      const status = document.getElementById('liveSearchStatus');
+      if (status) status.textContent = 'Type at least 3 characters to start live search. Matching studies will appear below as each source responds.';
+      return;
+    }
+    liveTrialSearchValue = typed;
+    const status = document.getElementById('liveSearchStatus');
+    if (status) status.textContent = 'Live search queued…';
+    liveTrialSearchTimer = setTimeout(() => {
+      if (document.getElementById('qInput').value.trim() !== liveTrialSearchValue) return;
+      runManualSearch();
+    }, 550);
+  }
+
+  function clearReproLensAnswer() {
+    const answer = document.getElementById('evidenceAnswer');
+    const kept = document.getElementById('evidenceKeptResults');
+    if (!answer || !kept) return;
+    const records = Array.from(answer.querySelectorAll('.ea-result'));
+    kept.innerHTML = '';
+    if (records.length) {
+      const heading = document.createElement('div');
+      heading.style.cssText = 'font-weight:900;color:#123b56;margin-bottom:7px;';
+      heading.textContent = 'Retrieved trials & research • preserved for reading';
+      kept.appendChild(heading);
+      records.forEach(node => kept.appendChild(node.cloneNode(true)));
+      kept.style.display = 'block';
+    } else {
+      kept.style.display = 'none';
+    }
+    answer.innerHTML = '<p style="margin:0;color:#64748b;">AI answer cleared. Your retrieved trial list is preserved below' + (records.length ? '.' : '; no source records were available to preserve.') + '</p>';
+    if (records.length) kept.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
 
   function onFilterDropdownChange() {
@@ -2855,6 +2902,11 @@
     const slug = (it.regId || 'study').replace(/[^a-zA-Z0-9_-]/g, '_');
     a.download = `Meditrue360_${slug}.ris`;
     a.click();
+  }
+
+  const mainTrialSearchInput = document.getElementById('qInput');
+  if (mainTrialSearchInput) {
+    mainTrialSearchInput.addEventListener('input', event => scheduleLiveTrialSearch(event.target.value));
   }
 
   renderChips();
