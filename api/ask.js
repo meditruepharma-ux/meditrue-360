@@ -58,7 +58,10 @@ module.exports = async function handler(req, res) {
   const allowedOrigins = (process.env.APP_ALLOWED_ORIGINS || "")
     .split(",").map(x => x.trim()).filter(Boolean);
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.length && !allowedOrigins.includes(origin)) {
+  if (!origin || !allowedOrigins.length) {
+    return send(res, 503, { error: "Configure APP_ALLOWED_ORIGINS with the exact Vercel website origin before enabling public AI access." });
+  }
+  if (!allowedOrigins.includes(origin)) {
     return send(res, 403, { error: "This website origin is not allowed to use the Meditrue evidence assistant." });
   }
 
