@@ -30,9 +30,39 @@ export default {
    }
    if(request.method!=="POST") return json({error:"POST requests only."},405,origin);
    if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
-   if(!env.GROQ_API_KEY) return json({error:"Groq API key is not configured in the secure Worker settings."},503,origin);
    let body;
    try { body=await request.json(); } catch { return json({error:"Invalid request body."},400,origin); }
+
+   // ANZCTR public SOAP search relay. No API key or registry login is required.
+   // Return the source payload unchanged for strict client-side parsing; never fabricate records.
+   if(body.action==="anzctr_search") {
+     const query=clean(body.query,160).trim();
+     const page=Math.max(1,Math.min(100,Number.parseInt(body.page,10)||1));
+     if(query.length<3) return json({error:"Enter at least 3 characters for ANZCTR search."},400,origin);
+     try {
+       const params=new URLSearchParams({
+         searchText:query,purposeOfStudy:"",recruitmentStatus:"",phase:"",
+         ethicsApproval:"",gender:"",healthyVolunteers:"",healthConditions:"",
+         recruitmentSites:"",ageGroup:"",recruitmentCountries:"",studyType:"",
+         conditionCategory:"",conditionCode:"",interventionCode:"",
+         paging:"20",pageNumber:String(page),getActrnOnly:"true"
+       });
+       const upstream=await fetch("https://api.anzctr.org.au/WebServices/AnzctrWebservices.asmx/AnzctrClinTrialReferSearch",{
+         method:"POST",
+         headers:{"content-type":"application/x-www-form-urlencoded; charset=UTF-8","accept":"text/xml"},
+         body:params.toString(),
+         signal:AbortSignal.timeout(12000)
+       });
+       const raw=await upstream.text();
+       if(!upstream.ok) return json({error:"ANZCTR search returned HTTP "+upstream.status+".",registry:"ANZCTR"},502,origin);
+       if(!raw||raw.length>1500000) return json({error:"ANZCTR returned an empty or unexpectedly large response.",registry:"ANZCTR"},502,origin);
+       return json({registry:"ANZCTR",page,raw,contentType:upstream.headers.get("content-type")||"text/xml"},200,origin);
+     } catch(e) {
+       return json({error:"ANZCTR service is temporarily unavailable. "+clean(e?.message,180),registry:"ANZCTR"},502,origin);
+     }
+   }
+
+   if(!env.GROQ_API_KEY) return json({error:"Groq API key is not configured in the secure Worker settings."},503,origin);
    const question=clean(body.question,1200).trim();
    const rows=Array.isArray(body.evidence)?body.evidence.slice(0,MAX_EVIDENCE):[];
    const history=Array.isArray(body.history)?body.history.slice(-6).map(m=>({role:m?.role==='assistant'?'assistant':'user',content:clean(m?.content,1800)})):[];
