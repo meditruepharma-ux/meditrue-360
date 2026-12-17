@@ -89,6 +89,8 @@
     .container { max-width: 920px; margin: 12px auto 0; padding: 0 13px; }
     .panel { display: none; }
     .panel.active { display: block; }
+    #panel-ivf, #panel-obgyn, #panel-rx { display: none !important; }
+    .main-tabs { grid-template-columns: 1fr; }
 
     .card {
       background: #fff;
@@ -291,23 +293,20 @@
 
 <div class="suite-bar">
   <a class="back-link" href="./index.html">← Meditrue 360™ Home</a>
-  <a class="switch-link" href="./trials.html">Multi-Registry Trials Desk →</a>
+  <a class="switch-link" href="./trials.html">Pregnancy Evidence Desk →</a>
 </div>
 
 <header>
   <div class="hdr-inner">
     <div class="hdr-top">
       <div>
-        <h1 id="wsTitle">OB/GYN, IVF &amp; Clinical Nutrition Workstation</h1>
-        <div class="hdr-sub" id="wsSub">Clinical Calculators • Reference Indices • Personalised Nutrition & Patient Education • Custom Rx</div>
+        <h1 id="wsTitle">NutriCare 360</h1>
+        <div class="hdr-sub" id="wsSub">Personalised Women’s Clinical Nutrition &amp; Patient Education</div>
       </div>
       <button type="button" class="hdr-btn" onclick="editHeaderInline()">✎ Letterhead</button>
     </div>
     <div class="main-tabs">
-      <button type="button" class="mtab active" data-tab="ivf" onclick="switchMainTab('ivf')">1 • IVF &amp; Fertility</button>
-      <button type="button" class="mtab" data-tab="obgyn" onclick="switchMainTab('obgyn')">2 • OB/GYN &amp; ANC</button>
-      <button type="button" class="mtab" data-tab="nutrition" onclick="switchMainTab('nutrition')">3 • NutriCare 360</button>
-      <button type="button" class="mtab" data-tab="rx" onclick="switchMainTab('rx')">4 • ANC Card &amp; Rx</button>
+      <button type="button" class="mtab active" data-tab="nutrition" onclick="switchMainTab('nutrition')">NutriCare 360</button>
     </div>
   </div>
 </header>
@@ -315,7 +314,7 @@
 <div class="container">
 
   <!-- ==================== TAB 1: IVF & INFERTILITY CALCULATORS ==================== -->
-  <div class="panel active" id="panel-ivf">
+  <div class="panel" id="panel-ivf">
 
     <!-- 1. POSEIDON Ovarian Reserve Stratifier -->
     <div class="card">
@@ -624,7 +623,7 @@
   </div>
 
   <!-- ==================== TAB 3: CLINICAL DIETETICS & PATIENT EDUCATION PORTAL ==================== -->
-  <div class="panel" id="panel-nutrition">
+  <div class="panel active" id="panel-nutrition">
     <div class="diet-header-banner">
       <h2>NutriCare 360</h2>
       <p>Personalised Women’s Clinical Nutrition &amp; Patient Education • Pregnancy, Preconception, GDM, PCOS, Infertility &amp; Postpartum</p>
