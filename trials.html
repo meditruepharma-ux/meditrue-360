@@ -645,9 +645,9 @@
       .src-pill { flex:0 0 auto; }
       .container { padding-left:9px; padding-right:9px; }
     }
-  .search-ai-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr); gap:12px; align-items:start; margin:10px 0 14px; }
-  .trial-search-column { min-width:0; padding:12px; border:1px solid #dbe5ef; border-radius:14px; background:#fbfdff; }
-  .evidence-assistant { min-width:0; margin:0; padding:13px; border:1px solid #b9d9df; border-radius:16px; background:linear-gradient(135deg,#f0fdfa,#f8fbff); }
+  .search-ai-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; margin:10px 0 18px; }
+  .trial-search-column { min-width:0; padding:14px; border:1px solid #cbd9e8; border-radius:16px; background:#fbfdff; }
+  .evidence-assistant { min-width:0; margin:4px 0 0; padding:18px; border:1px solid #9ccbd0; border-top:4px solid #0d9488; border-radius:18px; background:linear-gradient(135deg,#f0fdfa,#f8fbff); box-shadow:0 8px 22px rgba(7,25,48,.045); scroll-margin-top:16px; }
   @media(max-width:760px) { .search-ai-layout { grid-template-columns:1fr; } }
   .ea-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
   .ea-title { color:#073b4c; font-size:15px; font-weight:900; }
@@ -669,7 +669,7 @@
 
 <div class="suite-bar premium-suite">
   <a class="back-link" href="./index.html">← Meditrue 360™ Home</a>
-  <div class="suite-actions"><a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a><span class="suite-network">CONNECTED GLOBAL SOURCES</span></div>
+  <div class="suite-actions"><a class="switch-link" href="#reprolens-workspace">ReproLens AI ↘</a><a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a><span class="suite-network">CONNECTED SOURCES</span></div>
 </div>
 <header class="evidence-hero">
   <div class="hdr-inner">
@@ -678,13 +678,15 @@
       <span class="open-pill">✦ SMART EVIDENCE ENGINE</span>
     </div>
     <h1>Clinical Evidence Desk</h1>
-    <p class="hdr-sub">Reproductive-health trial discovery across connected sources • Doctor-ready study briefs • Side-by-side appraisal</p>
-    <div class="hero-meta"><span>Live trial registry feed</span><i>•</i><span>Research literature</span><i>•</i><span>Newest-first sorting</span><i>•</i><span>Source-linked summaries</span></div>
+    <p class="hdr-sub">Independent reproductive-health trial discovery • Original registry records • Doctor-ready study briefs • Side-by-side appraisal</p>
+    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>ISRCTN daily-synced pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Recruiting / Readouts</button>
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
+      <button type="button" class="src-pill" data-view="anzctr" onclick="quickStream('anzctr')">ANZCTR</button>
+      <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
   </div>
@@ -708,9 +710,9 @@
         <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Type at least 3 characters. Only closely matching records will be shown.</div>
         <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available reproductive-health trials and research.</div>
       </div>
-      <section class="evidence-assistant" aria-label="ReproLens clinical evidence copilot">
-      <div class="ea-head"><div class="ea-title">✦ ReproLens • Clinical Evidence Copilot</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
-      <p class="ea-sub">Ask a clinical question in ordinary language. ReproLens searches connected research in the background and organises retrieved evidence into a quick evidence map. Your main trial-search box remains independent. It does not replace full-paper appraisal or provide patient-specific treatment advice.</p>
+      <section class="evidence-assistant" id="reprolens-workspace" aria-label="Separate optional ReproLens AI research workspace">
+      <div class="ea-head"><div class="ea-title">✦ ReproLens • Optional AI Research Workspace</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
+      <p class="ea-sub">A separate, optional research assistant—not part of the Clinical Trial Desk search. Ask a clinical question to receive a source-linked evidence synthesis, study appraisal and comparison. Doctors can use the Trial Desk independently without using AI. ReproLens does not replace full-paper appraisal or clinical judgement.</p>
       <div class="ea-inputrow">
         <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent trials show about metformin vs myo-inositol in PCOS?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
         <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask ReproLens</button>
@@ -1304,6 +1306,8 @@
     const baseLabels = {
       ALL: 'All',
       epmc: 'PubMed / PMC',
+      anzctr: 'ANZCTR',
+      ctis: 'EU CTIS',
       ongoing: 'Ongoing',
       future: 'Future',
       results: 'Results Posted',
@@ -2562,7 +2566,7 @@
 
     let visible = rankByEvidenceAndRecency((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
     if (activeView !== 'saved') visible = visible.filter(matchesTypedSearchWording);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
+    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore;
 
     const viewNames = {
       ALL: 'All Registries',
@@ -2589,6 +2593,12 @@
     } else if (activeView === 'epmc') {
       visible = visible.filter(x => x.sourceKey === 'epmc');
       hasMoreInStream = pageCursors.epmcHasMore;
+    } else if (activeView === 'anzctr') {
+      visible = visible.filter(x => x.sourceKey === 'anzctr');
+      hasMoreInStream = pageCursors.anzctrHasMore;
+    } else if (activeView === 'ctis') {
+      visible = visible.filter(x => x.sourceKey === 'ctis');
+      hasMoreInStream = pageCursors.ctisHasMore;
     } else if (activeView === 'isrctn') {
       visible = visible.filter(x => x.sourceKey === 'isrctn');
       hasMoreInStream = false;
