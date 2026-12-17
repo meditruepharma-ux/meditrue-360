@@ -2242,7 +2242,7 @@
       else if (/systematic review|meta-analysis/i.test(String(it.evLabel || '') + ' ' + title)) quality += 8;
       if (it.hasRegistryResults) quality += 16;
       else if (it.registryResults || it.primaryOutcomeResults) quality += 8;
-      if (it.sourceKey === 'ctgov' || it.sourceKey === 'isrctn') quality += 3;
+      if (['ctgov','isrctn','anzctr','ctis'].includes(it.sourceKey)) quality += 3;
       const date = latestFirstTimestamp(it);
       return {it,index,relevance,coverage,quality,date};
     });
@@ -2481,7 +2481,7 @@
   // Sort by actual update/post/publication dates only. A planned future trial start
   // is not evidence recency and must never push a 2027/2028 study above newer results.
   function latestFirstTimestamp(item) {
-    const isRegistry = item.sourceKey === 'ctgov' || item.sourceKey === 'isrctn';
+    const isRegistry = ['ctgov','isrctn','anzctr','ctis'].includes(item.sourceKey);
     const candidates = isRegistry
       ? [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt]
       : [item.publicationDate, item.pubDate, item.year];
@@ -2501,7 +2501,7 @@
 
   // Display the actual source date available; do not manufacture a day/month when only a year is supplied.
   function evidenceDateLabel(item) {
-    const isRegistry = item.sourceKey === 'ctgov' || item.sourceKey === 'isrctn';
+    const isRegistry = ['ctgov','isrctn','anzctr','ctis'].includes(item.sourceKey);
     const candidates = isRegistry
       ? [
           ['Registry last updated', item.lastUpdateDt || item.lastUpdateDate],
