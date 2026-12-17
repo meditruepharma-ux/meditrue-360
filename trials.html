@@ -565,10 +565,10 @@
 <header>
   <div class="hdr-inner">
     <div class="hdr-top">
-      <h1>Pregnancy Clinical Evidence Desk</h1>
+      <h1>Reproductive &amp; Pregnancy Clinical Evidence Desk</h1>
       <span class="open-pill">🧠 SMART EVIDENCE ENGINE</span>
     </div>
-    <p class="hdr-sub">Pregnancy-Only Multi-Registry Evidence • Key Outcomes • Doctor-Friendly CME Cards</p>
+    <p class="hdr-sub">Women's &amp; Men's Reproductive Health • Fertility • Pregnancy • Doctor-Friendly CME Cards</p>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -589,11 +589,11 @@
         <button type="button" id="modeStdBtn" class="mode-tab active" onclick="setSearchMode('std')">Standard Search</button>
         <button type="button" id="modePicoBtn" class="mode-tab" onclick="setSearchMode('pico')">⚔ Compare A vs B (PICO)</button>
       </div>
-      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Pregnancy Scope Locked • Global Registries</span>
+      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Reproductive &amp; Pregnancy Scope • Global Registries</span>
     </div>
 
     <div class="search-row" id="stdSearchRow">
-      <input type="search" id="qInput" class="search-input" placeholder="Search pregnancy topic, maternal condition, DOI, PMID or trial ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
+      <input type="search" id="qInput" class="search-input" placeholder="Search PCOS, cycle regulation, IVF, sperm health, pregnancy, DOI, PMID or trial ID..." onkeydown="if(event.key==='Enter') runManualSearch()" />
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
     </div>
 
@@ -604,7 +604,7 @@
         <input type="text" id="picoB" class="search-input" placeholder="Comparator B (e.g., Metformin)" />
       </div>
       <div class="pico-bottom">
-        <input type="text" id="picoCond" class="search-input" placeholder="Pregnancy condition / population (e.g., GDM, preeclampsia, maternal anaemia)" onkeydown="if(event.key==='Enter') runPicoSearch()" />
+        <input type="text" id="picoCond" class="search-input" placeholder="Condition / population (e.g., PCOS, irregular cycles, male infertility, IVF, GDM)" onkeydown="if(event.key==='Enter') runPicoSearch()" />
         <button type="button" class="search-btn" onclick="runPicoSearch()">Compare</button>
       </div>
       <div class="pico-presets">
@@ -622,7 +622,7 @@
 
     <div class="filter-row">
       <div class="filter-left">
-        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Pregnancy-only scope is locked">Pregnancy Only • Locked</button>
+        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Pregnancy-only scope is locked">Reproductive Health • Locked</button>
         <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
@@ -639,7 +639,7 @@
           <option value="ind">Industry Sponsored</option>
         </select>
       </div>
-      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">All 12 Pregnancy Briefings ▾</button>
+      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">Reproductive &amp; Pregnancy Topics ▾</button>
     </div>
 
     <div class="chips-wrap" id="topicChips"></div>
@@ -704,9 +704,9 @@
 
 <script>
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
-  const DEFAULT_PUB_QUERY = '(pregnancy OR pregnant OR gestational OR maternal OR antenatal OR prenatal OR preeclampsia OR preterm birth OR fetal)';
-  const DEFAULT_CT_QUERY = 'pregnancy OR pregnant OR gestational OR maternal OR antenatal OR prenatal OR preeclampsia OR preterm birth';
-  const DEFAULT_PLAIN_QUERY = 'pregnancy maternal gestational antenatal prenatal fetal preeclampsia preterm';
+  const DEFAULT_PUB_QUERY = '(reproductive health OR women health OR menstrual cycle OR ovulation OR PCOS OR infertility OR fertility OR IVF OR ICSI OR male infertility OR sperm OR preconception OR pregnancy OR maternal OR postpartum)';
+  const DEFAULT_CT_QUERY = 'reproductive health OR menstrual cycle OR ovulation OR PCOS OR infertility OR IVF OR ICSI OR male infertility OR sperm OR preconception OR pregnancy OR maternal OR postpartum';
+  const DEFAULT_PLAIN_QUERY = 'women reproductive health menstrual cycle ovulation PCOS infertility IVF ICSI male fertility sperm preconception pregnancy maternal postpartum';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
   const CACHE_PREFIX = 'm360_qcache_v3_';
   const PAGE_SIZE = 30;
@@ -717,7 +717,8 @@
   }
 
   // Hard scope boundary: only pregnancy, maternal, fetal and obstetric evidence.
-  const PREGNANCY_ONLY_REGEX = /\b(pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|obstetric\s+hemorrhage|postpartum\s+hemorrhage|postpartum\s+depression|lactation)\b/i;
+  // Scope: women's reproductive health, fertility in both partners, conception, pregnancy and postpartum.
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testosterone|male\s+infertil\w*|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|prostate\s+cancer|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -753,18 +754,18 @@
   }
 
   const TOPICS = [
-    { label: 'Maternal Anaemia', pub: 'iron deficiency anemia pregnancy maternal hemoglobin ferritin', ct: 'iron deficiency anemia pregnancy', plain: 'pregnancy maternal anemia iron deficiency' },
-    { label: 'Folate & Neural Tube', pub: 'folate folic acid neural tube defects pregnancy prevention', ct: 'folic acid neural tube pregnancy', plain: 'pregnancy folate neural tube prevention' },
-    { label: 'DHA & Fetal Brain Development', pub: 'DHA omega-3 pregnancy fetal neurodevelopment', ct: 'DHA pregnancy fetal development', plain: 'pregnancy DHA fetal brain development' },
-    { label: 'Gestational Diabetes', pub: 'gestational diabetes pregnancy maternal outcomes', ct: 'gestational diabetes pregnancy', plain: 'gestational diabetes pregnancy' },
-    { label: 'Preeclampsia & Hypertension', pub: 'preeclampsia gestational hypertension pregnancy prevention', ct: 'preeclampsia pregnancy gestational hypertension', plain: 'pregnancy preeclampsia hypertension' },
-    { label: 'Recurrent Pregnancy Loss', pub: 'recurrent pregnancy loss miscarriage pregnancy', ct: 'recurrent pregnancy loss', plain: 'recurrent pregnancy loss pregnancy' },
-    { label: 'Preterm Birth Prevention', pub: 'preterm birth prevention pregnancy antenatal', ct: 'preterm birth pregnancy', plain: 'pregnancy preterm birth prevention' },
-    { label: 'Preterm Membrane Rupture', pub: 'preterm premature rupture membranes pregnancy', ct: 'preterm premature rupture membranes pregnancy', plain: 'pregnancy preterm membrane rupture' },
-    { label: 'Fetal Growth Restriction', pub: 'fetal growth restriction intrauterine growth pregnancy', ct: 'fetal growth restriction pregnancy', plain: 'pregnancy fetal growth restriction' },
-    { label: 'Nausea & Hyperemesis', pub: 'nausea vomiting hyperemesis gravidarum pregnancy', ct: 'hyperemesis gravidarum pregnancy', plain: 'pregnancy nausea hyperemesis' },
-    { label: 'Pregnancy Nutrition', pub: 'maternal nutrition dietary intervention pregnancy outcomes', ct: 'maternal nutrition pregnancy', plain: 'pregnancy maternal nutrition' },
-    { label: 'Postpartum Maternal Health', pub: 'postpartum maternal health breastfeeding lactation', ct: 'postpartum maternal health pregnancy', plain: 'pregnancy postpartum maternal health' }
+    { label: 'Menstrual & Cycle Regulation', pub: 'menstrual irregularity cycle regulation oligomenorrhea amenorrhea', ct: 'menstrual irregularity cycle regulation', plain: 'women menstrual cycle regulation irregular periods' },
+    { label: 'PCOS / PCOD', pub: 'polycystic ovary syndrome PCOS PCOD ovulation metabolic fertility', ct: 'PCOS polycystic ovary syndrome', plain: 'women PCOS PCOD ovulation fertility' },
+    { label: 'Ovulation & Hormonal Health', pub: 'ovulation anovulation luteal phase hormonal disorders women', ct: 'ovulation anovulation women', plain: 'women ovulation hormonal health cycle' },
+    { label: 'Endometriosis & Adenomyosis', pub: 'endometriosis adenomyosis fertility reproductive outcomes', ct: 'endometriosis adenomyosis fertility', plain: 'women endometriosis adenomyosis fertility' },
+    { label: 'Ovarian Reserve & Egg Quality', pub: 'ovarian reserve AMH oocyte quality diminished ovarian reserve', ct: 'ovarian reserve AMH egg quality', plain: 'women ovarian reserve AMH egg quality' },
+    { label: 'Female Infertility & Conception', pub: 'female infertility subfertility conception reproductive medicine', ct: 'female infertility conception', plain: 'female infertility conception' },
+    { label: 'Male Fertility & Sperm Health', pub: 'male infertility semen analysis sperm motility morphology DNA fragmentation', ct: 'male infertility sperm semen', plain: 'male fertility sperm health semen analysis' },
+    { label: 'IVF, ICSI & Assisted Reproduction', pub: 'IVF ICSI assisted reproductive technology embryo transfer implantation', ct: 'IVF ICSI assisted reproduction', plain: 'IVF ICSI assisted reproduction embryo transfer' },
+    { label: 'Implantation & Recurrent Loss', pub: 'implantation recurrent implantation failure recurrent pregnancy loss miscarriage', ct: 'implantation recurrent pregnancy loss', plain: 'implantation recurrent pregnancy loss miscarriage' },
+    { label: 'Preconception Care & Nutrition', pub: 'preconception care nutrition folate micronutrients fertility both partners', ct: 'preconception care fertility', plain: 'preconception nutrition male female fertility' },
+    { label: 'Pregnancy & Maternal Complications', pub: 'pregnancy gestational diabetes preeclampsia preterm birth fetal growth', ct: 'pregnancy maternal complications', plain: 'pregnancy maternal fetal complications' },
+    { label: 'Postpartum & Lactation', pub: 'postpartum maternal health breastfeeding lactation', ct: 'postpartum lactation breastfeeding', plain: 'postpartum maternal health lactation' }
   ];
 
   const INSTANT_SEED_STUDIES = [
@@ -1111,7 +1112,7 @@
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
-    if (!PREGNANCY_ONLY_REGEX.test(hay)) return false;
+    if (!REPRODUCTIVE_SCOPE_REGEX.test(hay)) return false;
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
@@ -1293,8 +1294,8 @@
     activeTopicObj = null;
     renderChips();
     const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim() + ' pregnancy maternal obstetric';
-    const scopedQuery = `(${typed}) AND (pregnancy OR pregnant OR gestational OR maternal OR obstetric)`;
-    executeSearch(scopedQuery, scopedQuery, plainClean, `Pregnancy: "${typed}"`, false);
+    const scopedQuery = `(${typed}) AND (reproductive OR fertility OR infertility OR menstrual OR ovulation OR PCOS OR IVF OR sperm OR pregnancy OR maternal OR obstetric)`;
+    executeSearch(scopedQuery, scopedQuery, plainClean, `Reproductive & Pregnancy: "${typed}"`, false);
   }
 
   function onFilterDropdownChange() {
@@ -1331,7 +1332,7 @@
     let q = mode === 'epmc' ? expandClinicalSynonyms(base, 'epmc') : expandClinicalSynonyms(base, 'ct');
     q = mode === 'oa'
       ? `(${q}) pregnancy pregnant gestational maternal fetal obstetric antenatal prenatal`
-      : `(${q}) AND (pregnancy OR pregnant OR gestational OR maternal OR fetal OR obstetric OR antenatal OR prenatal)`;
+      : `(${q}) AND (reproductive OR fertility OR infertility OR menstrual OR ovulation OR PCOS OR IVF OR sperm OR pregnancy OR maternal OR obstetric)`;
     if (filters.guidelines) {
       q += mode === 'oa'
         ? ' guideline consensus ACOG ESHRE RCOG FOGSI'
@@ -1355,7 +1356,7 @@
     const rawList = Array.isArray(data.items) ? data.items : [];
     const list = rawList
       .filter(it => it && it.regId && !/^ISRCTN-0$/i.test(String(it.regId).trim()))
-      .filter(it => PREGNANCY_ONLY_REGEX.test(`${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`))
+      .filter(it => REPRODUCTIVE_SCOPE_REGEX.test(`${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`))
       .map(it => ({
         ...it,
         sponsorType: it.sponsorType || detectSponsorClass(it.authors, ''),
@@ -1962,7 +1963,7 @@
     const ap = extractAppraisal(it);
     const meth = extractMethodBadges(it).join(', ');
     return [
-      `PREGNANCY EVIDENCE • DOCTOR CME BRIEF`,
+      `REPRODUCTIVE & PREGNANCY EVIDENCE • DOCTOR CME BRIEF`,
       `Clinical question: ${it.title}`,
       `Study design / evidence level: ${it.evLabel}${meth ? ' (' + meth + ')' : ''}`,
       `Population / sample: ${ap.sampleText}`,
@@ -2052,7 +2053,7 @@
 
     ctx.fillStyle = '#bae6fd';
     ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('PREGNANCY CLINICAL EVIDENCE • DOCTOR CME', 80, 165);
+    ctx.fillText('REPRODUCTIVE & PREGNANCY CLINICAL EVIDENCE • DOCTOR CME', 80, 165);
 
     ctx.fillStyle = '#a7f3d0';
     ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
