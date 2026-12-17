@@ -804,11 +804,11 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Hard scope boundary: only pregnancy, maternal, fetal and obstetric evidence.
-  // Scope: women's reproductive health, fertility in both partners, conception, pregnancy and postpartum.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testosterone|male\s+infertil\w*|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*)\b/i;
+  // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
+  // records are included only when they concern fertility, gonadal function or reproduction.
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*)\b/i;
 
-  const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|prostate\s+cancer|lung\s+cancer|hepatocellular|colorectal)\b/i;
+  const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
   const GUIDELINE_REGEX = /\b(guideline\w*|consensus|practice\s+bulletin|committee\s+opinion|position\s+statement|acog|eshre|rcog|fogsi|figo|asrm|who\s+recommendation\w*|nice\s+guideline)\b/i;
 
@@ -849,6 +849,7 @@
     { label: 'Ovarian Reserve & Egg Quality', pub: 'ovarian reserve AMH oocyte quality diminished ovarian reserve', ct: 'ovarian reserve AMH egg quality', plain: 'women ovarian reserve AMH egg quality' },
     { label: 'Female Infertility & Conception', pub: 'female infertility subfertility conception reproductive medicine', ct: 'female infertility conception', plain: 'female infertility conception' },
     { label: 'Male Fertility & Sperm Health', pub: 'male infertility semen analysis sperm motility morphology DNA fragmentation', ct: 'male infertility sperm semen', plain: 'male fertility sperm health semen analysis' },
+    { label: 'Male Reproductive Urology & Endocrinology', pub: 'male reproductive urology andrology varicocele azoospermia hypogonadism gonadal hormones reproductive endocrinology fertility preservation', ct: 'male reproductive urology andrology fertility hypogonadism', plain: 'male reproductive urology andrology endocrine infertility sperm fertility preservation' },
     { label: 'IVF, ICSI & Assisted Reproduction', pub: 'IVF ICSI assisted reproductive technology embryo transfer implantation', ct: 'IVF ICSI assisted reproduction', plain: 'IVF ICSI assisted reproduction embryo transfer' },
     { label: 'Implantation & Recurrent Loss', pub: 'implantation recurrent implantation failure recurrent pregnancy loss miscarriage', ct: 'implantation recurrent pregnancy loss', plain: 'implantation recurrent pregnancy loss miscarriage' },
     { label: 'Preconception Care & Nutrition', pub: 'preconception care nutrition folate micronutrients fertility both partners', ct: 'preconception care fertility', plain: 'preconception nutrition male female fertility' },
@@ -1333,7 +1334,7 @@
     const wrap = document.getElementById('topicChips');
     const btn = document.getElementById('expandTopicsBtn');
     const expanded = wrap.classList.toggle('expanded');
-    btn.textContent = expanded ? 'Compact Strip ▴' : 'All 12 Briefings ▾';
+    btn.textContent = expanded ? 'Compact Strip ▴' : `All ${TOPICS.length} Briefings ▾`;
   }
 
   function syncPillStates() {
