@@ -1938,6 +1938,8 @@
           </div>
           <div class="trial-title">${esc(it.title)}</div>
           <div class="trial-meta">${esc(it.journal)} • ${esc(it.authors)}</div>
+          <div class="trial-meta"><strong>Design / sample:</strong> ${esc(it.evLabel || 'Not reported')} • ${esc(ap.sampleText)}</div>
+          <div class="trial-meta"><strong>Intervention / comparator:</strong> ${esc(it.interventions || 'See original study record')}</div>
           <div class="outcome-strip">${outcomeLine}</div>
           <div class="trial-abs">${highlightEndpoints(it.shortAbstract)}</div>
           <div class="card-actions">
