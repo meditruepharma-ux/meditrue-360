@@ -2569,8 +2569,10 @@
     let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore;
 
     const viewNames = {
-      ALL: 'All Registries',
+      ALL: 'All Connected Sources',
       epmc: 'PubMed / PMC',
+      anzctr: 'ANZCTR Registry',
+      ctis: 'EU CTIS Registry',
       ongoing: 'Ongoing Trials',
       future: 'Upcoming Trials',
       results: 'Completed Trials • Registry Results',
