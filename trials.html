@@ -1696,7 +1696,6 @@
     let q = mode === 'epmc' ? expandClinicalSynonyms(base, 'epmc') : expandClinicalSynonyms(base, 'ct');
     // Keep the clinician's actual search wording intact. Reproductive relevance is
     // enforced locally by passesLocalFilters(), not by broadening every query to pregnancy.
-    q = q;
     if (filters.guidelines) {
       q += mode === 'oa'
         ? ' guideline consensus ACOG ESHRE RCOG FOGSI'
@@ -1812,7 +1811,7 @@
   }
 
   async function fetchOpenAlex(q, pageNum, exactId) {
-    let filterStr = `primary_topic.field.id:27,publication_year:<=${CURRENT_MAX_YEAR}`;
+    let filterStr = `publication_year:<=${CURRENT_MAX_YEAR}`; // no single-topic restriction: reproductive studies are indexed across specialties
     if (filters.recency !== 'all' && !exactId) {
       const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
       filterStr += `,publication_year:>=${minYr}`;
