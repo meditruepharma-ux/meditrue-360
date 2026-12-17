@@ -1486,7 +1486,8 @@
       fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null),
       fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null),
       fetchDailySyncedPack(`${base} pregnancy maternal reproductive fertility PCOS IVF`, null)
-      ,fetchAnzctr(base, 1)
+      fetchAnzctr(base, 1),
+      fetchCtis(base, 1)
     ]);
     const records = [];
     for (const job of jobs) {
@@ -1926,6 +1927,87 @@
     return { items, nextToken, hasMore: !exactId && Boolean(nextToken) };
   }
 
+  // EU CTIS public trial search. Field names follow the documented public API response.
+  async function fetchCtis(query, page = 1) {
+    const endpoint = window.REPROLENS_API_URL;
+    if (!endpoint) throw new Error('EU CTIS relay is not configured.');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14000);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'ctis_search', query: String(query || '').slice(0,180), page }),
+        signal: controller.signal
+      });
+      const payload = await response.json();
+      if (!response.ok || payload.error) throw new Error(payload.error || 'EU CTIS search failed.');
+      const data = payload.data || {};
+      const rows = Array.isArray(data.data) ? data.data : [];
+      const pagination = data.pagination || {};
+      const items = rows.map((r,index) => {
+        const title = r.ctTitle || r.shortTitle || '';
+        const conditions = Array.isArray(r.conditions) ? r.conditions.join('; ') : String(r.conditions || '');
+        const products = Array.isArray(r.product) ? r.product.join('; ') : String(r.product || '');
+        const areas = Array.isArray(r.therapeuticAreas) ? r.therapeuticAreas.join('; ') : String(r.therapeuticAreas || '');
+        const endpoints = [r.primaryEndPoint, ...(Array.isArray(r.endPoint) ? r.endPoint : [])].filter(Boolean).join('; ');
+        const combined = [title,conditions,products,areas,endpoints].join(' ');
+        if (!title || !REPRODUCTIVE_SCOPE_REGEX.test(combined)) return null;
+        const ev = classifyEvidence(title, '', 'ctis', r.trialPhase || '');
+        const ctNumber = r.ctNumber || '';
+        const updated = r.lastUpdated || r.lastPublicationUpdate || r.decisionDate || '';
+        const yearMatch = String(updated).match(/(19|20)\d{2}/);
+        const countries = Array.isArray(r.trialCountries) ? r.trialCountries.join('; ') : String(r.trialCountries || '');
+        return {
+          uid: 'ctis-' + (ctNumber || index + '-' + title.slice(0,24)),
+          exactMatch: false,
+          source: 'EU CTIS',
+          sourceKey: 'ctis',
+          statusGroup: 'registry',
+          statusLabel: r.ctStatus || 'Status not supplied',
+          badgeClass: 'b-ct',
+          hasFullText: false,
+          pmcid: '',
+          doi: '',
+          tldr: '',
+          evLabel: ev.label,
+          evClass: ev.cls,
+          isLevel1: ev.isLevel1,
+          isGuideline: false,
+          sponsorType: r.sponsorType || 'Registry record',
+          regId: ctNumber,
+          title,
+          authors: r.sponsor || 'Sponsor not supplied',
+          journal: 'EU Clinical Trials Information System',
+          journalRaw: 'EU CTIS',
+          year: yearMatch ? yearMatch[0] : '',
+          publicationDate: updated,
+          lastUpdateDt: r.lastUpdated || '',
+          postedDt: r.publishDate || '',
+          startDt: r.startDateEU || '',
+          phase: r.trialPhase || 'Not supplied by registry record',
+          enrollment: r.totalNumberEnrolled == null ? 'Not supplied by registry record' : String(r.totalNumberEnrolled) + ' participants enrolled',
+          interventions: products || 'Not supplied by registry record',
+          outcomes: endpoints || 'Not supplied by registry record',
+          eligibility: [r.ageGroup,r.ageRangeSecondary,r.gender].filter(Boolean).join('; ') || 'Not supplied by registry record',
+          locations: countries || 'EU/EEA trial record',
+          shortAbstract: [conditions,areas].filter(Boolean).join(' • ').slice(0,240) || 'EU CTIS public trial record.',
+          fullAbstract: [conditions ? 'Medical conditions: ' + conditions : '', areas ? 'Therapeutic areas: ' + areas : '', endpoints ? 'Endpoints: ' + endpoints : ''].filter(Boolean).join('\n'),
+          url: 'https://euclinicaltrials.eu/ctis-public/search',
+          isIndia: false
+        };
+      }).filter(Boolean);
+      const hasMore = typeof pagination.nextPage === 'boolean'
+        ? pagination.nextPage
+        : (Number.isInteger(pagination.currentPage) && Number.isInteger(pagination.totalPages)
+          ? pagination.currentPage < pagination.totalPages
+          : items.length >= 20);
+      return { items, hasMore };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   // ANZCTR search via the secure same-origin-authorised Cloudflare relay.
   // The response is parsed defensively; unknown payload formats are ignored, never guessed.
   function anzctrDecodeXml(value) {
@@ -2253,7 +2335,9 @@
         resultsHasMore: true,
         dailyPackDone: false,
         anzctrPage: 1,
-        anzctrHasMore: true
+        anzctrHasMore: true,
+        ctisPage: 1,
+        ctisHasMore: true
       };
       pagerBox.style.display = 'none';
     } else {
@@ -2269,8 +2353,9 @@
     const runResults = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'results') && pageCursors.resultsHasMore;
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
     const runAnzctr = !exactId && pageCursors.anzctrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'anzctr');
+    const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -2286,6 +2371,18 @@
           appendUniqueItems(res.items);
         })
         .catch(() => {})
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (runCtis) {
+      fetchCtis(plainBase, pageCursors.ctisPage)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.ctisPage += 1;
+          pageCursors.ctisHasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.ctisHasMore = false; })
         .finally(() => finishStream(epoch, label));
     }
 
