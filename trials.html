@@ -553,7 +553,50 @@
       .card-actions { grid-template-columns: repeat(3, 1fr); }
       .modal-action-grid { grid-template-columns: repeat(2, 1fr); }
     }
-  </style>
+  
+    /* Premium evidence-workspace visual layer */
+    body { background: radial-gradient(circle at 8% 0%, rgba(14,165,233,.10), transparent 30%), radial-gradient(circle at 95% 18%, rgba(13,148,136,.09), transparent 28%), #f2f6fb; }
+    .suite-bar { padding: 10px max(16px, calc((100% - 1040px)/2)); min-height: 42px; background: #020b18; }
+    header { position:relative; overflow:hidden; padding: 25px 18px 22px; background:
+      radial-gradient(ellipse 70% 90% at 92% -12%, rgba(56,189,248,.24), transparent 62%),
+      radial-gradient(ellipse 58% 75% at 0% 100%, rgba(16,185,129,.16), transparent 65%),
+      linear-gradient(145deg,#020611 0%,#071a33 52%,#0b3652 100%); }
+    header:before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.28; background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px); background-size:34px 34px; mask-image:linear-gradient(to bottom,black,transparent); }
+    .hdr-inner { max-width:1040px; position:relative; z-index:1; }
+    .hdr-top { margin-bottom:7px; align-items:center; }
+    .hdr-top h1 { font-size:clamp(21px,3vw,30px); letter-spacing:-.65px; line-height:1.15; }
+    .hdr-sub { color:#c6d8e9; font-size:12px; margin-bottom:14px; }
+    .open-pill { padding:5px 11px; letter-spacing:.08em; font-size:9px; }
+    .source-pills { gap:7px; padding-bottom:4px; }
+    .src-pill { padding:7px 13px; border-radius:999px; border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.085); backdrop-filter:blur(8px); }
+    .src-pill:hover,.src-pill.active { background:linear-gradient(135deg,#14b8a6,#0f766e); color:#fff; border-color:#5eead4; box-shadow:0 5px 16px rgba(13,148,136,.22); }
+    .container { max-width:1040px; margin: -2px auto 0; padding: 0 16px 28px; }
+    .search-panel { border:1px solid #dbe5ef; border-radius:20px; padding:17px; box-shadow:0 12px 34px rgba(7,25,48,.075); }
+    .search-input { min-height:43px; border-radius:12px; border-color:#cbd8e6; }
+    .search-btn { min-height:43px; border-radius:12px; padding-left:20px; padding-right:20px; }
+    .mode-tab { padding:8px 12px; border-radius:10px; }
+    .toggle-btn,.filter-select { border-radius:9px; padding:7px 10px; }
+    .toggle-btn.active { box-shadow:inset 0 0 0 1px rgba(13,148,136,.12); }
+    .chips-wrap { gap:7px; }
+    .topic-chip { border-radius:999px; padding:7px 12px; }
+    .status-bar { border:1px solid #dbe5ef; border-radius:13px; background:rgba(255,255,255,.88); padding:10px 13px; margin:14px 0 12px; box-shadow:0 3px 12px rgba(7,25,48,.035); }
+    .trial-card { border:1px solid #dce6f0; border-radius:18px; padding:17px; box-shadow:0 5px 18px rgba(7,25,48,.045); }
+    .trial-card:hover { border-color:#9cc9d7; box-shadow:0 12px 28px rgba(7,25,48,.085); transform:translateY(-1px); }
+    .modal-box { border-radius:20px; box-shadow:0 28px 90px rgba(2,8,23,.35); }
+    .modal-hdr { background:linear-gradient(120deg,#041326,#0b3652); color:#fff; }
+    .modal-hdr h3 { color:#fff; }
+    .close-x { color:#d9eafe; border-color:rgba(255,255,255,.2); }
+    .compare-tray { border-radius:16px 16px 0 0; box-shadow:0 -10px 35px rgba(2,8,23,.16); }
+    .registry-directory summary:hover { filter:brightness(.97); }
+    @media (max-width:640px) {
+      header { padding:20px 13px 18px; }
+      .hdr-top { align-items:flex-start; flex-direction:column; }
+      .open-pill { align-self:flex-start; }
+      .container { padding-left:10px; padding-right:10px; }
+      .search-panel { padding:12px; border-radius:16px; }
+      .trial-card { padding:13px; }
+    }
+</style>
 </head>
 <body>
 
@@ -569,6 +612,13 @@
       <span class="open-pill">🧠 SMART EVIDENCE ENGINE</span>
     </div>
     <p class="hdr-sub">Women's &amp; Men's Reproductive Health • Fertility • Pregnancy • Doctor-Friendly CME Cards</p>
+
+    <div class="hdr-capabilities" style="display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px;font-size:10px;font-weight:750;color:#dbeafe;position:relative;z-index:1;">
+      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">◎ Global evidence discovery</span>
+      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">⇄ PICO head-to-head comparison</span>
+      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">▤ Structured study appraisal</span>
+      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">★ Saved CME library</span>
+    </div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -654,7 +704,7 @@
 
     <div class="filter-row">
       <div class="filter-left">
-        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Pregnancy-only scope is locked">Reproductive Health • Locked</button>
+        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Reproductive health and pregnancy scope is locked">Reproductive Health &amp; Pregnancy • Locked</button>
         <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
@@ -679,7 +729,7 @@
   </div>
 
   <div class="status-bar">
-    <span id="statusText"><span class="sync-dot pulsing"></span>Loading cached &amp; live pregnancy evidence...</span>
+    <span id="statusText"><span class="sync-dot pulsing"></span>Loading cached &amp; live reproductive-health evidence...</span>
     <span id="streamLabelText"></span>
   </div>
 
