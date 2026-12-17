@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meditrue-360-v13';
+const CACHE_NAME = 'meditrue-360-v14';
 const CORE_ASSETS = [
   './',
   './index.html',
