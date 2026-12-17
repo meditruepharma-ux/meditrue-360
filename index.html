@@ -232,6 +232,73 @@
     .mbtn { padding: 11px; border-radius: 10px; border: none; font-size: 13px; font-weight: 750; cursor: pointer; }
     .mbtn-save { background: var(--navy-mid); color: #fff; }
     .mbtn-cancel { background: #f1f5f9; color: #334155; }
+
+    /* Refined landing page layout */
+    .hero { padding: 26px 20px 54px; }
+    .hero-inner { max-width: 1040px; }
+    .logo-svg { height: 43px; }
+    .hero-headline { font-size: clamp(25px, 4vw, 36px); margin-top: 16px; margin-bottom: 7px; letter-spacing: -0.8px; }
+    .hero-sub { font-size: 14px; max-width: 620px; line-height: 1.55; }
+    .container { max-width: 1040px; padding: 0 20px; margin-top: -23px; }
+    .clinic-strip { padding: 15px 18px; margin-bottom: 22px; border-radius: 16px; }
+    .clinic-strip strong { font-size: 16px; }
+    .clinic-strip span { font-size: 12.5px; }
+    .modules-intro { margin: 0 2px 14px; }
+    .modules-intro .eyebrow { color: #0f766e; font-size: 10px; font-weight: 850; letter-spacing: 1.35px; }
+    .modules-intro h2 { font-size: 22px; letter-spacing: -.45px; margin: 3px 0 2px; color: #0b1f3a; }
+    .modules-intro p { font-size: 12.5px; color: #64748b; }
+    .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .module-card { min-height: 245px; padding: 20px; border-radius: 20px; border-width: 1px; }
+    .module-card.m1, .module-card.m2 { box-shadow: 0 12px 28px rgba(6, 40, 80, .10); }
+    .module-card.m3, .module-card.m4 { background: linear-gradient(145deg,#f8fafc,#eef2f7); border-color: #d9e1eb; box-shadow: none; }
+    .module-card[aria-disabled="true"] { cursor: default; opacity: .82; }
+    .module-card[aria-disabled="true"]:hover { transform: none; border-color: #d9e1eb; box-shadow: none; }
+    .mod-top { margin-bottom: 13px; }
+    .mod-num { font-size: 10px; padding: 5px 10px; }
+    .mod-icon { width: 40px; height: 40px; border-radius: 12px; }
+    .mod-icon svg { width: 20px; height: 20px; }
+    .mod-title { font-size: 19px; margin-bottom: 7px; line-height: 1.25; }
+    .mod-desc { font-size: 13px; line-height: 1.55; max-width: 440px; margin-bottom: 13px; }
+    .feat-list { gap: 6px; margin-bottom: 16px; }
+    .fpill { font-size: 10.5px; padding: 4px 8px; border-radius: 7px; }
+    .cta-bar { padding: 11px 13px; font-size: 12.5px; border-radius: 12px; }
+    .m3 .cta-bar, .m4 .cta-bar { background: #e2e8f0; color: #475569; }
+    .trust-strip { gap: 12px; margin-bottom: 18px; }
+    .trust-box { padding: 12px 9px; border-radius: 13px; }
+    .trust-box strong { font-size: 12px; }
+    .trust-box span { font-size: 10.5px; }
+    .brand-footer { padding: 14px 16px 24px; color: #64748b; }
+    @media (min-width: 760px) {
+      .modules-grid { gap: 18px; }
+      .module-card { min-height: 260px; padding: 22px; }
+      .mod-title { font-size: 21px; }
+      .mod-desc { font-size: 13.5px; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding: 20px 16px 44px; }
+      .logo-svg { height: 36px; }
+      .hero-headline { font-size: 24px; margin-top: 13px; }
+      .hero-sub { font-size: 11.5px; }
+      .container { padding: 0 12px; }
+      .clinic-strip { padding: 12px; gap: 8px; }
+      .clinic-strip strong { font-size: 13px; }
+      .clinic-strip span { font-size: 10.5px; }
+      .edit-hdr-btn { font-size: 10px; padding: 6px 9px; }
+      .modules-intro h2 { font-size: 19px; }
+      .modules-grid { gap: 10px; }
+      .module-card { min-height: 235px; padding: 12px; border-radius: 15px; }
+      .mod-title { font-size: 14px; }
+      .mod-desc { font-size: 10.5px; line-height: 1.45; }
+      .mod-num { font-size: 8.5px; padding: 4px 6px; }
+      .mod-icon { width: 31px; height: 31px; }
+      .mod-icon svg { width: 16px; height: 16px; }
+      .fpill { font-size: 8.7px; padding: 3px 5px; }
+      .cta-bar { font-size: 10px; padding: 9px 8px; }
+      .trust-strip { gap: 6px; }
+      .trust-box strong { font-size: 10px; }
+      .trust-box span { font-size: 8.8px; }
+    }
+
   </style>
 </head>
 <body>
@@ -266,13 +333,11 @@
     <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Personalize</button>
   </div>
 
-  <!-- 1-TAP OPD QUICK-JUMP RIBBON -->
-  <div class="quick-ribbon" aria-label="Available modules">
-    <a class="qjump" href="./trials.html">🧬 Pregnancy Evidence Desk</a>
-    <a class="qjump" href="./clinic.html#nutrition">🥗 NutriCare 360</a>
-    <span class="qjump" aria-disabled="true">Modules 3 &amp; 4 • Coming Soon</span>
+  <div class="modules-intro">
+    <span class="eyebrow">YOUR CLINICAL WORKSPACE</span>
+    <h2>Choose your module</h2>
+    <p>Evidence, patient care and specialist tools — organised in four clear modules.</p>
   </div>
-  <!-- 2x2 EXECUTIVE GRID -->
   <div class="modules-grid">
 
     <!-- 1. TOP-LEFT -->
@@ -294,7 +359,31 @@
         </div>
       </div>
       <div class="cta-bar">
-        <span>Open Pregnancy Evidence</span>
+        <span>Open Evidence Desk</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 3. BOTTOM-LEFT -->
+    <a class="module-card m2" href="./clinic.html#nutrition">
+      <div>
+        <div class="mod-top">
+          <span class="mod-num">2 • Patient Care</span>
+          <span class="mod-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
+            </svg>
+          </span>
+        </div>
+        <div class="mod-title">NutriCare 360</div>
+        <div class="mod-desc">Personalised Women’s Clinical Nutrition &amp; Patient Education for pregnancy, GDM, PCOS, fertility and beyond.</div>
+        <div class="feat-list">
+          <span class="fpill">3 Languages</span>
+          <span class="fpill">Personalised Guidance</span>
+        </div>
+      </div>
+      <div class="cta-bar">
+        <span>Open Patient Care</span>
         <span>→</span>
       </div>
     </a>
@@ -319,30 +408,6 @@
       </div>
       <div class="cta-bar">
         <span>Coming Soon</span>
-        <span>→</span>
-      </div>
-    </a>
-
-    <!-- 3. BOTTOM-LEFT -->
-    <a class="module-card m2" href="./clinic.html#nutrition">
-      <div>
-        <div class="mod-top">
-          <span class="mod-num">2 • Patient Care</span>
-          <span class="mod-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
-            </svg>
-          </span>
-        </div>
-        <div class="mod-title">NutriCare 360</div>
-        <div class="mod-desc">Personalised Women’s Clinical Nutrition &amp; Patient Education for pregnancy, GDM, PCOS, fertility and beyond.</div>
-        <div class="feat-list">
-          <span class="fpill">3 Languages</span>
-          <span class="fpill">Personalised Guidance</span>
-        </div>
-      </div>
-      <div class="cta-bar">
-        <span>Open NutriCare 360</span>
         <span>→</span>
       </div>
     </a>
