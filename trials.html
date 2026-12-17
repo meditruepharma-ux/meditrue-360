@@ -1115,24 +1115,24 @@
   }
 
   function classifyEvidence(title, abs, sourceKey, phaseStr) {
-    const txt = `${title || ''} ${abs || ''}`;
+    const txt = `${title || ''} ${abs || ''} ${phaseStr || ''}`;
     if (GUIDELINE_REGEX.test(title || '')) {
       return { label: 'Guideline / Consensus', cls: 'b-guide', isLevel1: true, isGuideline: true };
     }
     if (/meta-analysis|systematic\s+review|cochrane/i.test(txt)) {
       return { label: 'Level 1A • Meta-Analysis', cls: 'b-lvl1a', isLevel1: true, isGuideline: false };
     }
-    if (/randomi[sz]ed|double-blind|placebo-controlled|\brct\b/i.test(txt)) {
+    if (/randomi[sz]ed|random allocation|double-blind|placebo-controlled|\brct\b/i.test(txt)) {
       return { label: 'Level 1B • RCT', cls: 'b-lvl1b', isLevel1: true, isGuideline: false };
     }
-    if (sourceKey === 'ctgov' || sourceKey === 'isrctn') {
-      const p = (phaseStr && phaseStr !== 'NA') ? phaseStr : 'Registered Trial';
-      return { label: p, cls: 'b-lvl1b', isLevel1: true, isGuideline: false };
+    if (['ctgov','isrctn','anzctr','ctis'].includes(sourceKey)) {
+      const detail = /observational/i.test(txt) ? ' • Observational' : (/phase\s*(1|2|3|4|i|ii|iii|iv)/i.test(phaseStr || '') ? ' • ' + String(phaseStr).trim() : '');
+      return { label: 'Registered Trial' + detail, cls: 'b-meth', isLevel1: false, isGuideline: false };
     }
     if (/cohort|prospective|retrospective|case-control|observational/i.test(txt)) {
-      return { label: 'Level 2 • Cohort', cls: 'b-lvl2', isLevel1: false, isGuideline: false };
+      return { label: 'Level 2 • Observational', cls: 'b-lvl2', isLevel1: false, isGuideline: false };
     }
-    return { label: 'Clinical Study', cls: 'b-lvl2', isLevel1: false, isGuideline: false };
+    return { label: 'Clinical Study • Design not confirmed', cls: 'b-lvl2', isLevel1: false, isGuideline: false };
   }
 
   function extractAppraisal(item) {
@@ -1861,7 +1861,9 @@
         : (resultsMod.participantFlowModule || resultsMod.baselineCharacteristicsModule || resultsMod.adverseEventsModule
           ? 'Registry results are posted. See the original ClinicalTrials.gov record for participant flow, baseline characteristics and/or adverse-event tables.'
           : 'No registry results posted.');
-      const ev = classifyEvidence(titleClean, fullSummary, 'ctgov', phases);
+      const designInfo = desMod.designInfo || {};
+      const designDescriptor = [phases, desMod.studyType || '', designInfo.designAllocation || '', designInfo.interventionModel || '', designInfo.primaryPurpose || '', designInfo.maskingInfo && designInfo.maskingInfo.masking || ''].filter(Boolean).join(' ');
+      const ev = classifyEvidence(titleClean, fullSummary, 'ctgov', designDescriptor);
       const leadSponsor = (sponMod.leadSponsor && sponMod.leadSponsor.name) || 'Clinical Trial Sponsor';
       const sponsorCls = detectSponsorClass(leadSponsor, sponMod.leadSponsor && sponMod.leadSponsor.class);
 
@@ -1891,7 +1893,7 @@
         statusGroup: group,
         statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : (group === 'results' ? `Completed • ${niceStatus}` : `Ongoing: ${niceStatus}`),
         badgeClass: 'b-ct',
-        hasFullText: true,
+        hasFullText: false,
         pmcid: '',
         doi: '',
         tldr: '',
@@ -2254,8 +2256,8 @@
     return scored.sort((a,b) =>
       (b.relevance - a.relevance) ||
       (b.coverage - a.coverage) ||
-      (b.quality - a.quality) ||
       (b.date - a.date) ||
+      (b.quality - a.quality) ||
       (a.index - b.index)
     ).map(x => x.it);
   }
@@ -2638,7 +2640,7 @@
       const sponsorBadge = it.sponsorType === 'Academic'
         ? '<span class="badge b-spon-acad">Academic</span>'
         : (it.sponsorType === 'Industry' ? '<span class="badge b-spon-ind">Industry</span>' : '');
-      const isTrial = it.sourceKey === 'ctgov' || it.sourceKey === 'isrctn';
+      const isTrial = ['ctgov','isrctn','anzctr','ctis'].includes(it.sourceKey);
       const outcomeLine = isTrial
         ? `<strong>Primary Endpoint:</strong> ${esc((it.outcomes || '').replace(/^PRIMARY OUTCOMES:\s*/i, '').split('\n')[0] || 'See protocol')}`
         : `<strong>Clinical Outcome:</strong> ${highlightEndpoints(ap.conclusion)}`;
