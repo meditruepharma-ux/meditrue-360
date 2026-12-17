@@ -680,7 +680,7 @@
     </div>
     <h1>Clinical Evidence Desk</h1>
     <p class="hdr-sub">Independent reproductive-health trial discovery • Original registry records • Doctor-ready study briefs • Side-by-side appraisal</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>ISRCTN daily-synced pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span></div>
+    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -858,7 +858,7 @@
 
   // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
   // records are included only when they concern fertility, gonadal function or reproduction.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|sexual\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|reproductive\s+urolog\w*|male\s+reproductive\s+tract|female\s+reproductive\s+tract|postpartum\s+pelvic\s+floor|pelvic\s+floor\s+in\s+pregnancy|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*|gestational\s+diabetes|maternal\s+diabetes|pregnancy\s+hypertension|thyroid\s+in\s+pregnancy|maternal\s+thyroid|obesity\s+in\s+pregnancy|thrombophil\w*|antiphospholipid|autoimmune\s+pregnancy|renal\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|maternal\s+infection|congenital\s+anomal\w*|birth\s+defect\w*|fetal\s+medicine|maternal[-\s]+fetal)\b/i;
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|pmos|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|cervical\s+cancer|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|sexual\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|reproductive\s+urolog\w*|male\s+reproductive\s+tract|female\s+reproductive\s+tract|postpartum\s+pelvic\s+floor|pelvic\s+floor\s+in\s+pregnancy|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*|gestational\s+diabetes|maternal\s+diabetes|pregnancy\s+hypertension|thyroid\s+in\s+pregnancy|maternal\s+thyroid|obesity\s+in\s+pregnancy|thrombophil\w*|antiphospholipid|autoimmune\s+pregnancy|renal\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|maternal\s+infection|congenital\s+anomal\w*|birth\s+defect\w*|fetal\s+medicine|maternal[-\s]+fetal)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -1166,11 +1166,22 @@
     };
   }
 
+  // Avoid false positives caused by an unrelated study mentioning pregnancy only in background text.
+  // A clear reproductive-health title is sufficient; otherwise the abstract must identify a direct
+  // pregnancy/obstetric/fertility endpoint or population, not a passing reference to pregnancy.
+  function isReproductiveScopeMatch(item) {
+    const title = String(item.title || '');
+    if (REPRODUCTIVE_SCOPE_REGEX.test(title)) return true;
+    const text = [item.topic,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes,item.eligibility].filter(Boolean).join(' ');
+    const direct = /\\b(pregnant\\s+(?:women|people|patients|participants|individuals)|pregnancy[- ]related|pregnancy\\s+(?:care|complication\\w*|outcome\\w*|loss|hypertension)|gestational\\s+(?:diabetes|hypertension)|maternal\\s+(?:health|care|outcome\\w*|complication\\w*)|antenatal|prenatal|perinatal|preeclampsia|eclampsia|preterm\\s+birth|fetal\\s+(?:growth|health|development)|foetal\\s+(?:growth|health|development)|placenta\\w*|lactation|breastfeed\\w*|ovulat\\w*|infertil\\w*|subfertil\\w*|ivf|icsi|iui|sperm\\s+(?:quality|motility|dna)|semen\\s+quality|menstrual\\s+(?:cycle|health)|endometriosis|adenomyosis|fibroid\\w*|polycystic\\s+ovary|pcos|pcod|pmos)\\b/i;
+    return direct.test(text);
+  }
+
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
-    if (!REPRODUCTIVE_SCOPE_REGEX.test(hay)) return false;
+    if (!isReproductiveScopeMatch(item)) return false;
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
@@ -1653,7 +1664,7 @@
     const rawList = Array.isArray(data.items) ? data.items : [];
     const list = rawList
       .filter(it => it && it.regId && !/^ISRCTN-0$/i.test(String(it.regId).trim()))
-      .filter(it => REPRODUCTIVE_SCOPE_REGEX.test(`${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`))
+      .filter(it => isReproductiveScopeMatch(it))
       .map(it => ({
         ...it,
         sponsorType: it.sponsorType || detectSponsorClass(it.authors, ''),
@@ -1960,7 +1971,7 @@
         const areas = Array.isArray(r.therapeuticAreas) ? r.therapeuticAreas.join('; ') : String(r.therapeuticAreas || '');
         const endpoints = [r.primaryEndPoint, ...(Array.isArray(r.endPoint) ? r.endPoint : [])].filter(Boolean).join('; ');
         const combined = [title,conditions,products,areas,endpoints].join(' ');
-        if (!title || !REPRODUCTIVE_SCOPE_REGEX.test(combined)) return null;
+        if (!title || !isReproductiveScopeMatch({ title, topic: conditions, fullAbstract: combined, interventions: products, outcomes: endpoints })) return null;
         const ev = classifyEvidence(title, '', 'ctis', r.trialPhase || '');
         const ctNumber = r.ctNumber || '';
         const updated = r.lastUpdated || r.lastPublicationUpdate || r.decisionDate || '';
@@ -2081,7 +2092,7 @@
     const enrollment = pick('TargetSampleSize','SampleSize','RecruitmentTarget','Enrollment');
     const locations = pick('RecruitmentSites','RecruitmentSite','Countries','Country','Location');
     const combined = [title,summary,condition,intervention,outcome].join(' ');
-    if (!REPRODUCTIVE_SCOPE_REGEX.test(combined)) return null;
+    if (!isReproductiveScopeMatch({ title, topic: condition, fullAbstract: summary, interventions: intervention, outcomes: outcome })) return null;
     const ev = classifyEvidence(title, summary, 'anzctr', phase);
     const dateCandidate = updated || start || pick('DateOfRegistration','RegistrationDate');
     const yearMatch = dateCandidate.match(/(19|20)\d{2}/);
