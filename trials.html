@@ -1472,8 +1472,9 @@
     const box = document.getElementById('evidenceAnswer');
     if (!box || !pendingEvidenceQuestion) return;
     const q = pendingEvidenceQuestion;
+    const requestId = reproLensRequestId;
     const stop = new Set(['what','does','show','about','recent','latest','trials','trial','evidence','there','their','with','from','into','among','after','before','does','can','could','should','versus','compare','effect','effects','treatment','clinical','studies','study','for','the','and','in','of','on','is','are','a','an','to','vs']);
-    const terms = q.toLowerCase().replace(/[^a-z0-9\\s-]/g,' ').split(/\\s+/).filter(w=>w.length>2&&!stop.has(w));
+    const terms = q.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w));
     const ranked = reproLensRetrievedRecords.map(it => {
       const hay = `${it.title||''} ${it.topic||''} ${it.interventions||''} ${it.fullAbstract||''}`.toLowerCase();
       const score = terms.reduce((n,t)=>n+(hay.includes(t)?1:0),0);
@@ -1494,7 +1495,7 @@
       abstract: it.fullAbstract || it.shortAbstract || '',
       url: it.url || ''
     }));
-    let html = `<div style="font-weight:900;color:#123b56;margin-bottom:5px;">Evidence map for: “${esc(q)}”</div><p>Retrieved ${ranked.length} closely matching records from the currently loaded results. ${posted} have confirmed registry-posted results${newest ? `; newest year represented: ${newest}` : ''}.</p>`;
+    let html = `<div style="font-weight:900;color:#123b56;margin-bottom:5px;">Evidence map for: “${esc(q)}”</div><p>Retrieved ${ranked.length} closely matching records from the background research search. ${posted} have confirmed registry-posted results${newest ? `; newest year represented: ${newest}` : ''}.</p>`;
     if (!ranked.length) {
       html += '<p>No matching study records are currently loaded. ReproLens can still provide a clearly labelled general educational explanation, but it will not present that as a research synthesis.</p>';
     }
@@ -1519,6 +1520,7 @@
         body: JSON.stringify({ question:q, evidence:refs })
       });
       const data = await response.json().catch(()=>({}));
+      if (requestId !== reproLensRequestId) return;
       if (!response.ok) throw new Error(data.error || 'The AI service could not complete the request.');
       let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">ReproLens AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(data.answer || '')}</div>`;
       answerHtml += '<h4 style="margin:14px 0 5px;">Original records used</h4>';
@@ -1527,6 +1529,7 @@
       answerHtml += '<div style="margin-top:9px;"><button type="button" class="ea-secondary" onclick="followCurrentEvidenceQuestion()">＋ Follow this question</button></div>';
       box.innerHTML = html + answerHtml;
     } catch (error) {
+      if (requestId !== reproLensRequestId) return;
       box.innerHTML = html + `<div style="margin-top:10px;padding:10px;border:1px solid #f2d49b;background:#fffbeb;border-radius:9px;color:#854d0e;"><b>AI synthesis is not available yet.</b><br>${esc(error.message || 'Please try again later.')}<br><br>The retrieved source list remains available below.</div>` +
         refs.map((r,i)=>`<div class="ea-result"><strong>[${i+1}] ${esc(r.title)}</strong><br><a href="${esc(r.url||'#')}" target="_blank" rel="noopener">Open original source ↗</a></div>`).join('');
     }
@@ -1534,7 +1537,7 @@
   }
 
   async function searchReproLensEvidence(question) {
-    const base = question.replace(/[()"]/g,' ').replace(/\\s+/g,' ').trim();
+    const base = question.replace(/[()\"]/g,' ').replace(/\s+/g,' ').trim();
     const reproductiveContext = '(pregnancy OR pregnant OR maternal OR prenatal OR antenatal OR fertility OR infertility OR reproductive OR gynecology OR gynaecology OR PCOS OR IVF OR ovulation OR menstrual OR sperm)';
     const pubQuery = `(${base}) AND ${reproductiveContext}`;
     const ctQuery = `${base} AND (pregnancy OR fertility OR infertility OR reproductive OR PCOS OR IVF)`;
