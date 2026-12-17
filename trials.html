@@ -645,24 +645,25 @@
       .src-pill { flex:0 0 auto; }
       .container { padding-left:9px; padding-right:9px; }
     }
-  .search-ai-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; margin:10px 0 18px; }
+  /* Keep conventional trial discovery dominant; ReproLens stays a compact, separate side assistant. */
+  .search-ai-layout { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(265px,.82fr); gap:12px; align-items:start; margin:10px 0 18px; }
   .trial-search-column { min-width:0; padding:14px; border:1px solid #cbd9e8; border-radius:16px; background:#fbfdff; }
-  .evidence-assistant { min-width:0; margin:4px 0 0; padding:18px; border:1px solid #9ccbd0; border-top:4px solid #0d9488; border-radius:18px; background:linear-gradient(135deg,#f0fdfa,#f8fbff); box-shadow:0 8px 22px rgba(7,25,48,.045); scroll-margin-top:16px; }
-  @media(max-width:760px) { .search-ai-layout { grid-template-columns:1fr; } }
-  .ea-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
-  .ea-title { color:#073b4c; font-size:15px; font-weight:900; }
-  .ea-sub { color:#526779; font-size:11px; line-height:1.5; margin:0 0 10px; }
-  .ea-inputrow { display:flex; gap:8px; }
-  .ea-input { flex:1; min-width:0; border:1px solid #cbd5e1; border-radius:10px; padding:11px 12px; font:inherit; font-size:12px; background:#fff; }
-  .ea-btn { border:0; border-radius:10px; background:#087f8c; color:#fff; font-size:12px; font-weight:850; padding:0 16px; cursor:pointer; }
-  .ea-secondary { border:1px solid #b6cbd7; border-radius:9px; background:#fff; color:#164e63; padding:8px 11px; font-size:11px; font-weight:800; cursor:pointer; }
-  .ea-answer { margin-top:12px; padding:12px; border-radius:12px; background:#fff; border:1px solid #dbe5ef; color:#26384a; font-size:12px; line-height:1.55; }
+  .evidence-assistant { min-width:0; margin:0; padding:12px; border:1px solid #b9d9df; border-top:3px solid #0d9488; border-radius:14px; background:linear-gradient(145deg,#f0fdfa,#f8fbff); box-shadow:0 5px 16px rgba(7,25,48,.04); scroll-margin-top:16px; }
+  @media(max-width:760px) { .search-ai-layout { grid-template-columns:1fr; } .evidence-assistant { margin-top:0; } }
+  .ea-head { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  .ea-title { color:#073b4c; font-size:13px; font-weight:900; }
+  .ea-sub { color:#526779; font-size:10px; line-height:1.45; margin:0 0 8px; }
+  .ea-inputrow { display:flex; flex-direction:column; gap:7px; }
+  .ea-input { width:100%; min-width:0; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:9px; padding:9px 10px; font:inherit; font-size:11px; background:#fff; }
+  .ea-btn { border:0; border-radius:9px; background:#087f8c; color:#fff; font-size:11px; font-weight:850; padding:9px 12px; cursor:pointer; }
+  .ea-secondary { border:1px solid #b6cbd7; border-radius:9px; background:#fff; color:#164e63; padding:7px 9px; font-size:10px; font-weight:800; cursor:pointer; }
+  .ea-answer { margin-top:9px; padding:10px; border-radius:10px; background:#fff; border:1px solid #dbe5ef; color:#26384a; font-size:11px; line-height:1.5; }
   .ea-result { padding:10px 0; border-top:1px solid #e5edf3; }
   .ea-result:first-child { border-top:0; }
   .ea-result strong { color:#123b56; }
   .ea-followed { margin-top:10px; display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
   .ea-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#164e63; padding:6px 9px; font-size:10px; font-weight:750; cursor:pointer; }
-  @media(max-width:640px){.ea-inputrow{flex-direction:column}.ea-btn{padding:11px}}
+  @media(max-width:640px){.ea-inputrow{flex-direction:column}.ea-btn{padding:10px}}
 </style>
 </head>
 <body>
