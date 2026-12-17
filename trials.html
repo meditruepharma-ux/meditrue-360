@@ -717,7 +717,7 @@
   }
 
   // Hard scope boundary: only pregnancy, maternal, fetal and obstetric evidence.
-  const PREGNANCY_ONLY_REGEX = /\\b(pregnan\\w*|gestation\\w*|gestational|obstetric\\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\\w*|preterm\\s+birth|prematur\\w*|intrauterine\\s+growth|fetal\\s+growth|stillbirth|miscarriage|recurrent\\s+pregnancy\\s+loss|hyperemesis|obstetric\\s+hemorrhage|postpartum\\s+hemorrhage|postpartum\\s+depression|lactation)\\b/i;
+  const PREGNANCY_ONLY_REGEX = /\b(pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|obstetric\s+hemorrhage|postpartum\s+hemorrhage|postpartum\s+depression|lactation)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(chemoradiation|radiotherapy|dosimetry|glioblastoma|prostate\s+cancer|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
