@@ -1,23 +1,27 @@
-# ReproLens — Cloudflare Workers AI setup
+# ReproLens — Groq API setup
 
-ReproLens uses Cloudflare Workers AI with the free Workers allocation. The repository includes the Worker source at `cloudflare/worker.js` and configuration at `cloudflare/wrangler.toml`.
+ReproLens uses Groq for AI inference. The Cloudflare Worker in this folder is a secure server-side proxy: the Groq API key stays in Cloudflare and is never exposed in the browser or GitHub.
 
-## Free-tier facts
+## Important capacity and pricing notes
 
-Cloudflare Workers AI currently includes 10,000 Neurons per account per day at no charge. The allowance is shared across the account and resets at 00:00 UTC. It is not unlimited per doctor. When the free allowance is exhausted, ReproLens returns a quota message and does not fall back to a paid model. Do not enable a paid Cloudflare plan or paid fallback if maintaining a ₹0 budget is essential.
+- Groq Free is suitable for testing, not for a 100,000-question/day public service. Free limits are model- and account-specific and are shown in the Groq Console. The published limits can be restrictive.
+- Groq's Developer plan provides substantially higher throughput and usage-based billing. Its published base limits include high requests-per-minute and token throughput; exact daily limits and eligibility must be checked in the account's Limits page. Higher or enterprise workloads require confirmation from Groq.
+- Do not assume 100,000 questions/day is automatically included. The real ceiling is whichever comes first: requests/day, requests/minute, tokens/minute, tokens/day, account approval, or budget.
+- Model configured: `openai/gpt-oss-120b`. Groq's model catalogue currently lists this production model at $0.33 per million input tokens and $0.71 per million output tokens. Prices and availability can change.
+- Set a monthly spend limit in Groq before allowing public usage. Start with a low cap and increase only after measuring real prompt and answer sizes.
 
-## Deploy steps (Cloudflare dashboard)
+## Deploy / update the Worker
 
 1. Sign in to Cloudflare and open Workers & Pages.
-2. Create a Worker named `reprolens-evidence`.
-3. Deploy the contents of `cloudflare/worker.js` as the Worker module.
-4. In Worker Settings → Bindings, add an AI binding named exactly `AI`. This enables `env.AI.run()`.
-5. In Worker Settings → Variables, add `ALLOWED_ORIGIN` with the exact origin of the GitHub Pages site: `https://meditruepharma-ux.github.io` (no trailing slash).
-6. Save and deploy. The Worker URL will look like `https://reprolens-evidence.<your-subdomain>.workers.dev`.
+2. Open the existing Worker named `reprolens-evidence` (or create it if it does not exist).
+3. Replace its module code with `cloudflare/worker.js` from this repository and deploy.
+4. In Worker Settings → Variables and Secrets, add a secret named exactly `GROQ_API_KEY`; paste the API key generated in the Groq Console. Do not put this key in GitHub, `trials.html`, or a chat message.
+5. Add a plain-text variable named `ALLOWED_ORIGIN` with exactly `https://meditruepharma-ux.github.io` (no trailing slash).
+6. Deploy. No Cloudflare AI binding is needed.
 
 ## Connect the frontend
 
-In `trials.html`, set the Worker URL in the existing frontend configuration before the Trials Desk script runs:
+The Trials Desk already reads `window.REPROLENS_API_URL`. Once the Worker is deployed, its public URL must be set in `trials.html` before the main Trials Desk script runs:
 
 ```html
 <script>
@@ -25,22 +29,16 @@ In `trials.html`, set the Worker URL in the existing frontend configuration befo
 </script>
 ```
 
-Replace YOUR-SUBDOMAIN with the actual Cloudflare Workers subdomain. Do not put any Cloudflare API token or secret in this setting. The AI binding is server-side.
+Replace the example with the exact Worker URL. Do not include the Groq API key here.
 
-## Model and safeguards
+## Clinical safeguards
 
-- Model: `@cf/zai-org/glm-4.7-flash`, listed by Cloudflare among models available on the Workers Free plan.
-- The Worker only accepts POST from the configured website origin.
-- Only the first 8 retrieved trial records are sent, with bounded text fields.
-- The AI is instructed to use only supplied records, not invent outcomes or statistics, and to disclose absent results.
-- No patient names, contact information, medical record numbers or identifiable patient data should be entered.
+- Only the first 8 retrieved study records are sent, with bounded text fields.
+- The model is instructed to use only supplied records, not invent outcomes or statistics, and to disclose absent results.
+- Do not enter patient names, contact information, medical record numbers or other identifiable patient data.
 - This is a rapid evidence synthesis, not a systematic review, GRADE assessment, diagnosis or patient-specific treatment recommendation.
-- No per-doctor question counter is implemented. Actual usage is constrained by Cloudflare's shared daily Neuron allocation and service limits.
-
-## Zero-cost safeguard
-
-Use Cloudflare Workers Free and Workers AI free allocation only. Do not upgrade to Workers Paid, enable paid fallback, or configure billing for overage. Cloudflare documents that requests fail after the free allocation is exhausted unless the account is on a paid plan. Check the account dashboard periodically for usage.
+- There is no per-doctor question counter. Groq's organization-level request/token limits and the configured account spend limit govern shared usage.
 
 ## Deployment status
 
-Source code is committed to GitHub, but the Worker is not deployed or connected until the account owner completes the Cloudflare dashboard steps and provides the public Worker URL for the frontend configuration.
+The Groq proxy code is committed in GitHub, but it is not live until the Worker owner adds the Groq secret, deploys the Worker, and connects its URL in the frontend. The actual account limits and AI responses must then be tested.
