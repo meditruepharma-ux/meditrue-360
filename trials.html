@@ -2248,6 +2248,7 @@
         <span class="badge ${it.statusGroup === 'ongoing' ? 'b-ongoing' : (it.statusGroup === 'future' ? 'b-future' : 'b-pmc')}">${esc(it.statusLabel)}</span>
         ${methTags.map(m => `<span class="badge b-meth">${esc(m)}</span>`).join('')}
         ${it.isIndia ? `<span class="badge b-ind">India Cohort</span>` : ''}
+        ${it.hasRegistryResults ? '<span class="badge b-full">Registry Results Posted</span>' : ''}
       </div>
       <h2 style="font-size:16.5px;line-height:1.35;margin-bottom:6px;color:#0f172a;">${esc(it.title)}</h2>
       <div style="font-size:12px;color:#475569;margin-bottom:8px;">${esc(it.journal)} • ${esc(it.authors)}</div>
@@ -2278,6 +2279,12 @@
           <strong>Primary &amp; Secondary Endpoints</strong>
           <div class="dossier-text">${highlightEndpoints(it.outcomes)}</div>
         </div>
+        ${it.hasRegistryResults ? `
+          <div class="dossier-sec">
+            <strong>Posted Registry Results (ClinicalTrials.gov)</strong>
+            <div class="dossier-text">${highlightEndpoints(it.registryResults || 'Results are posted. Open the official record for complete tables.')} </div>
+          </div>
+        ` : ''}
         <div class="dossier-sec">
           <strong>Eligibility Criteria (Inclusion &amp; Exclusion)</strong>
           <div class="dossier-text">${esc(it.eligibility || 'See registry link')}</div>
