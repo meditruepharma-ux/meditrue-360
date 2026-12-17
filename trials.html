@@ -598,6 +598,8 @@
     .close-x { color:#d9eafe; border-color:rgba(255,255,255,.2); }
     .compare-tray { border-radius:16px 16px 0 0; box-shadow:0 -10px 35px rgba(2,8,23,.16); }
     .registry-directory summary:hover { filter:brightness(.97); }
+    .regional-registry-panel a { color:#0f766e; font-weight:800; text-decoration:none; border:1px solid #cde8e5; background:#f0fdfa; border-radius:999px; padding:6px 10px; }
+    .regional-registry-panel a:hover { background:#ccfbf1; }
     @media (max-width:640px) {
       header { padding:20px 13px 18px; }
       .hdr-top { align-items:flex-start; flex-direction:column; }
@@ -714,6 +716,15 @@
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
         <button type="button" id="btnResults" class="toggle-btn" onclick="toggleFilter('resultsOnly')" title="Show only ClinicalTrials.gov records with posted registry results">Registry Results Posted</button>
+        <select id="countrySel" class="filter-select" onchange="onCountryChange()" aria-label="Filter trials by actual study-site country">
+          <option value="">All Countries / Global</option>
+          <optgroup label="Arab Countries">
+            <option>Algeria</option><option>Bahrain</option><option>Comoros</option><option>Djibouti</option><option>Egypt</option><option>Iraq</option><option>Jordan</option><option>Kuwait</option><option>Lebanon</option><option>Libya</option><option>Mauritania</option><option>Morocco</option><option>Oman</option><option>Palestine</option><option>Qatar</option><option>Saudi Arabia</option><option>Somalia</option><option>Sudan</option><option>Syria</option><option>Tunisia</option><option>United Arab Emirates</option><option>Yemen</option>
+          </optgroup>
+          <optgroup label="Middle East">
+            <option>Iran</option>
+          </optgroup>
+        </select>
         <select id="recencySel" class="filter-select" onchange="onFilterDropdownChange()" aria-label="Publication recency">
           <option value="all">Any Year</option>
           <option value="1">Last 1 Yr</option>
@@ -732,6 +743,18 @@
 
     <div class="chips-wrap" id="topicChips"></div>
   </div>
+
+  <details class="regional-registry-panel" style="margin:0 0 12px;background:#fff;border:1px solid #dbe5ef;border-radius:13px;padding:11px 13px;">
+    <summary style="cursor:pointer;font-size:12px;font-weight:850;color:#0b3652;">Middle East &amp; Arab Region • National Registry Access</summary>
+    <p style="font-size:11px;color:#64748b;line-height:1.55;margin:8px 0;">Country selection filters trials by reported study-site locations in the connected ClinicalTrials.gov feed. These national registry portals open their official search pages; they are not represented as live API feeds inside Meditrue unless a supported data interface is available.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:11px;">
+      <a href="https://www.irct.ir/" target="_blank" rel="noopener">Iran • IRCT</a>
+      <a href="https://lbctr.moph.gov.lb/LBCTR/" target="_blank" rel="noopener">Lebanon • LBCTR</a>
+      <a href="https://services.jfda.jo/JFDA/ClinicalTrialRegistry/OlineSearchTrail.aspx" target="_blank" rel="noopener">Jordan • National Clinical Trials Registry</a>
+      <a href="https://sctr.sfda.gov.sa/" target="_blank" rel="noopener">Saudi Arabia • SCTR</a>
+      <a href="https://trialsearch.who.int/" target="_blank" rel="noopener">WHO ICTRP Search Portal</a>
+    </div>
+  </details>
 
   <div class="status-bar">
     <span id="statusText"><span class="sync-dot pulsing"></span>Loading cached &amp; live reproductive-health evidence...</span>
@@ -948,6 +971,7 @@
   ];
 
   let filters = { obgyn: true, rct: false, guidelines: false, india: false, resultsOnly: false, recency: 'all', phaseSponsor: 'all' };
+  let selectedCountry = '';
   let activeTopicObj = null;
   let activeView = 'ALL';
   let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'OB/GYN & IVF Evidence Feed' };
@@ -1204,6 +1228,10 @@
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
     if (!REPRODUCTIVE_SCOPE_REGEX.test(hay)) return false;
+    if (selectedCountry) {
+      const itemCountries = Array.isArray(item.countries) ? item.countries : [];
+      if (!itemCountries.some(country => normalizeSiteCountry(country) === normalizeSiteCountry(selectedCountry))) return false;
+    }
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
@@ -1400,6 +1428,26 @@
     const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim() + ' pregnancy maternal obstetric';
     const scopedQuery = `(${typed}) AND (reproductive OR fertility OR infertility OR menstrual OR ovulation OR PCOS OR IVF OR sperm OR pregnancy OR maternal OR obstetric)`;
     executeSearch(scopedQuery, scopedQuery, plainClean, `Reproductive & Pregnancy: "${typed}"`, false);
+  }
+
+  function onCountryChange() {
+    selectedCountry = document.getElementById('countrySel').value;
+    renderResults();
+  }
+
+  function normalizeSiteCountry(value) {
+    const raw = String(value || '').trim().toLowerCase();
+    const aliases = {
+      'iran, islamic republic of': 'iran',
+      'islamic republic of iran': 'iran',
+      'united arab emirates (uae)': 'united arab emirates',
+      'occupied palestinian territory': 'palestine',
+      'state of palestine': 'palestine',
+      'palestinian territory, occupied': 'palestine',
+      'syrian arab republic': 'syria',
+      'libyan arab jamahiriya': 'libya'
+    };
+    return aliases[raw] || raw;
   }
 
   function onFilterDropdownChange() {
@@ -1687,6 +1735,7 @@
 
       const eligText = eligMod.eligibilityCriteria || 'Not specified in registry summary.';
       const locs = locMod.locations || [];
+      const siteCountries = [...new Set(locs.map(l => String(l.country || '').trim()).filter(Boolean))];
       const indiaLocs = locs.filter(l => /^india$/i.test((l.country || '').trim()));
       const locSummary = indiaLocs.length
         ? `India Sites (${indiaLocs.length}): ` + indiaLocs.slice(0, 4).map(l => `${l.facility || 'Site'}, ${l.city || 'India'}`).join('; ')
@@ -1726,6 +1775,7 @@
         hasRegistryResults: Boolean(resultsMod.outcomeMeasuresModule || resultsMod.participantFlowModule || resultsMod.baselineCharacteristicsModule || resultsMod.adverseEventsModule),
         eligibility: eligText,
         locations: locSummary,
+        countries: siteCountries,
         shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 240) + '...',
         fullAbstract: fullSummary,
         url: `https://clinicaltrials.gov/study/${nct}`,
