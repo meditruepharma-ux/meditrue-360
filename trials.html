@@ -712,7 +712,7 @@
       </div>
       <div class="ea-followed" id="followedQuestions"><span style="font-size:10px;color:#64748b;">Your followed evidence topics will appear here on this device.</span></div>
       <div class="ea-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:9px 0;">
-        <button type="button" class="ea-secondary" onclick="clearReproLensAnswer()">Clear AI answer • Keep trial list</button>
+        <button type="button" class="ea-secondary" onclick="clearReproLensAnswer()">Clear result • Keep trial list</button>
       </div>
       <div id="evidenceAnswer" class="ea-answer" aria-live="polite">Ask a question to create a concise, source-linked evidence map from retrieved records.</div>
       <div id="evidenceKeptResults" class="ea-answer" style="display:none;margin-top:9px;" aria-live="polite"></div>
@@ -1573,6 +1573,8 @@
     const typed = document.getElementById('evidenceQuestion').value.trim();
     if (!typed) { document.getElementById('evidenceQuestion').focus(); return; }
     const requestId = ++reproLensRequestId;
+    const oldKept = document.getElementById('evidenceKeptResults');
+    if (oldKept) { oldKept.innerHTML = ''; oldKept.style.display = 'none'; }
     activeEvidenceQuestion = typed;
     pendingEvidenceQuestion = typed;
     reproLensRetrievedRecords = [];
@@ -1631,6 +1633,8 @@
   }
 
   function clearReproLensAnswer() {
+    reproLensRequestId++;
+    pendingEvidenceQuestion = '';
     const answer = document.getElementById('evidenceAnswer');
     const kept = document.getElementById('evidenceKeptResults');
     if (!answer || !kept) return;
