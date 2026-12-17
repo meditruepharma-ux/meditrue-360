@@ -407,7 +407,17 @@
       border-radius: 3px;
     }
 
-    .card-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding-top: 9px; border-top: 1px solid #e2e8f0; }
+    .card-actions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding-top: 9px; border-top: 1px solid #e2e8f0; }
+    .cbtn-brief { background:#ecfdf5; color:#047857; border-color:#a7f3d0; font-weight:850; }
+    .doctor-brief { border:1px solid #dbe5ef; border-radius:14px; padding:15px; margin:8px 0; background:#fff; }
+    .doctor-brief h4 { color:#0f766e; font-size:12px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 7px; }
+    .doctor-brief p { font-size:12.5px; line-height:1.6; color:#334155; margin:0; white-space:pre-wrap; }
+    .brief-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .brief-field { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; min-width:0; }
+    .brief-field strong { display:block; font-size:10px; color:#64748b; text-transform:uppercase; margin-bottom:4px; }
+    .brief-field span { font-size:12px; color:#1e293b; line-height:1.5; display:block; overflow-wrap:anywhere; }
+    .brief-caveat { border-left:4px solid #f59e0b; background:#fffbeb; padding:10px 12px; border-radius:8px; color:#78350f; font-size:11.5px; line-height:1.55; }
+    @media (max-width:540px) { .card-actions { grid-template-columns:repeat(3,minmax(0,1fr)); } .brief-grid { grid-template-columns:1fr; } }
     .cbtn {
       padding: 8px 3px;
       border-radius: 8px;
@@ -1282,11 +1292,17 @@
           <tbody>
             <tr><th>Source &amp; Year</th>${cols.map(c => `<td>${esc(c.it.source)} ${c.it.year ? '(' + esc(c.it.year) + ')' : ''}<br><span style="color:#64748b;">${esc(c.it.regId)}</span></td>`).join('')}</tr>
             <tr><th>Evidence Grade</th>${cols.map(c => `<td><strong>${esc(c.it.evLabel || 'Clinical Study')}</strong><br>${esc(c.meth.join(' • ') || 'Standard design')}</td>`).join('')}</tr>
+            <tr><th>Study Design / Phase</th>${cols.map(c => `<td>${esc(c.it.phase || c.it.evLabel || 'Not reported')}</td>`).join('')}</tr>
             <tr><th>Sample / Cohort</th>${cols.map(c => `<td>${esc(c.ap.sampleText)}</td>`).join('')}</tr>
-            <tr><th>Sponsor / Region</th>${cols.map(c => `<td>${esc(c.it.sponsorType || 'Unclassified')}<br>${esc(c.it.locations)}</td>`).join('')}</tr>
-            <tr><th>Registry Results Posted</th>${cols.map(c => `<td>${c.it.hasRegistryResults ? 'Yes' : 'Not confirmed / not available'}${c.it.registryResults ? '<br>' + highlightEndpoints(c.it.registryResults) : ''}</td>`).join('')}</tr>
+            <tr><th>Intervention / Arms</th>${cols.map(c => `<td>${esc(c.it.interventions || 'Not supplied')}</td>`).join('')}</tr>
+            <tr><th>Comparator</th>${cols.map(c => `<td>${esc(c.it.comparator || 'Not separately identified')}</td>`).join('')}</tr>
+            <tr><th>Primary / Secondary Outcomes</th>${cols.map(c => `<td><strong>Primary:</strong> ${esc(c.it.outcomes || c.it.primaryOutcome || 'Not supplied')}<br><br><strong>Secondary:</strong> ${esc(c.it.secondaryOutcomes || 'Not supplied')}</td>`).join('')}</tr>
+            <tr><th>Sponsor / Region</th>${cols.map(c => `<td>${esc(c.it.sponsorType || 'Unclassified')}<br>${esc(c.it.locations || 'Not supplied')}</td>`).join('')}</tr>
+            <tr><th>Registry Results / Reported Findings</th>${cols.map(c => `<td>${c.it.hasRegistryResults ? 'Registry results posted' : 'No registry results confirmed'}<br>${highlightEndpoints(c.it.registryResults || c.it.shortAbstract || 'No results extracted in this record')}</td>`).join('')}</tr>
             <tr><th>Statistical Signal</th>${cols.map(c => `<td>${highlightEndpoints(c.ap.statSignals)}</td>`).join('')}</tr>
             <tr><th>Clinical Takeaway</th>${cols.map(c => `<td>${highlightEndpoints(c.ap.conclusion)}</td>`).join('')}</tr>
+            <tr><th>Limitations</th>${cols.map(c => `<td>${esc(c.it.limitations || c.it.studyLimitations || 'Not separately reported in indexed record; review full publication/protocol')}</td>`).join('')}</tr>
+            <tr><th>Source Link</th>${cols.map(c => `<td><a href="${esc(c.it.url || '#')}" target="_blank" rel="noopener">Open original record ↗</a></td>`).join('')}</tr>
           </tbody>
         </table>
       </div>
@@ -2160,7 +2176,8 @@
           <div class="trial-abs">${highlightEndpoints(it.shortAbstract)}</div>
           <div class="trial-meta" style="margin-top:7px;color:#64748b;font-size:10.5px;">Evidence extraction is limited to information returned by the source. Missing fields are not inferred; verify the original protocol or publication before clinical use.</div>
           <div class="card-actions">
-            <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${encUid}')">Read Full</button>
+            <button type="button" class="cbtn cbtn-brief" onclick="openDoctorBriefByUid('${encUid}')">Doctor Brief</button>
+          <button type="button" class="cbtn cbtn-read" onclick="openTrialModalByUid('${encUid}')">Read Full</button>
             <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encUid}')">Slide Bullets</button>
             <button type="button" class="cbtn" onclick="downloadRisByUid('${encUid}')">.RIS Export</button>
             <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" onclick="toggleSaveTrial('${encUid}')">${saved ? '★ Saved' : '☆ Save'}</button>
@@ -2173,6 +2190,46 @@
 
   function findItemByUid(uid) {
     return allResults.find(x => x.uid === uid) || savedTrials.find(x => x.uid === uid);
+  }
+
+  function openDoctorBriefByUid(encodedUid) {
+    const it = findItemByUid(decodeURIComponent(encodedUid));
+    if (!it) return;
+    const ap = extractAppraisal(it);
+    const primary = it.outcomes || it.primaryOutcome || 'Not supplied in the indexed record';
+    const secondary = it.secondaryOutcomes || it.secondaryOutcome || 'Not supplied in the indexed record';
+    const intervention = it.interventions || it.treatment || 'Not supplied in the indexed record';
+    const resultText = it.registryResults || (it.shortAbstract && it.sourceKey !== 'ctgov' ? it.shortAbstract : '') || 'No numerical results extracted in this record. Open the source publication or registry record.';
+    const limitations = it.limitations || it.studyLimitations || 'Limitations were not separately supplied by the indexed source. Review the full protocol/publication.';
+    const briefHtml = `
+      <div class="badges" style="margin-bottom:9px;">
+        <span class="badge ${it.evClass || 'b-lvl2'}">${esc(it.evLabel || 'Clinical Study')}</span>
+        <span class="badge ${it.badgeClass}">${esc(it.source)}</span>
+        <span class="badge">${esc(it.statusLabel || 'Status not supplied')}</span>
+      </div>
+      <h2 style="font-size:17px;line-height:1.4;color:#0f172a;margin:0 0 8px;">${esc(it.title)}</h2>
+      <div class="trial-meta">${esc(it.journal || it.source)} • ${esc(it.authors || 'Authors not supplied')} • ${esc(evidenceDateLabel(it))}</div>
+      <div class="brief-grid">
+        <div class="brief-field"><strong>Study design / phase</strong><span>${esc(it.phase || it.evLabel || 'Not reported')}</span></div>
+        <div class="brief-field"><strong>Population / sample</strong><span>${esc(ap.sampleText)}</span></div>
+        <div class="brief-field"><strong>Intervention / arms</strong><span>${esc(intervention)}</span></div>
+        <div class="brief-field"><strong>Comparator</strong><span>${esc(it.comparator || 'Not separately identified in indexed record')}</span></div>
+        <div class="brief-field"><strong>Primary outcome</strong><span>${esc(primary)}</span></div>
+        <div class="brief-field"><strong>Secondary outcomes</strong><span>${esc(secondary)}</span></div>
+        <div class="brief-field"><strong>Registry results</strong><span>${it.hasRegistryResults ? 'Results posted in registry' : 'No registry-posted results confirmed'}</span></div>
+        <div class="brief-field"><strong>Study location / sponsor</strong><span>${esc([it.locations, it.sponsorType].filter(Boolean).join(' • ') || 'Not supplied')}</span></div>
+      </div>
+      <div class="doctor-brief"><h4>Reported results / statistical signals</h4><p>${esc(resultText)}\n\nExtracted statistical signals: ${esc(ap.statSignals)}</p></div>
+      <div class="doctor-brief"><h4>Clinical interpretation from indexed record</h4><p>${esc(ap.conclusion)}</p></div>
+      <div class="doctor-brief"><h4>Limitations / critical appraisal</h4><p>${esc(limitations)}</p></div>
+      <div class="brief-caveat">Evidence brief generated only from fields available in the source record. Missing values are labelled, not inferred. This is not an independent risk-of-bias assessment or a treatment recommendation. Check the original protocol/publication and patient-specific applicability.</div>
+      <div class="modal-action-grid" style="margin-top:12px;">
+        <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encodeURIComponent(it.uid)}')">Copy CME Brief</button>
+        <a class="cbtn cbtn-read" href="${esc(it.url || '#')}" target="_blank" rel="noopener">Open Original Source ↗</a>
+      </div>`;
+    document.getElementById('modalSourceTitle').textContent = 'Doctor-Ready Study Brief';
+    document.getElementById('trialModalBody').innerHTML = briefHtml;
+    document.getElementById('trialModal').classList.add('open');
   }
 
   function buildSlideSummaryText(it) {
