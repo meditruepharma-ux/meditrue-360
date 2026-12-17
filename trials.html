@@ -704,7 +704,7 @@
 
     <section class="evidence-assistant" aria-label="ReproLens clinical evidence copilot">
       <div class="ea-head"><div class="ea-title">✦ ReproLens • Clinical Evidence Copilot</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
-      <p class="ea-sub">Ask a clinical question in ordinary language. Meditrue searches connected research and organises the retrieved evidence into a quick evidence map. It does not replace full-paper appraisal or provide patient-specific treatment advice.</p>
+      <p class="ea-sub">Ask a clinical question in ordinary language. ReproLens searches connected research in the background and organises retrieved evidence into a quick evidence map. Your main trial-search box remains independent. It does not replace full-paper appraisal or provide patient-specific treatment advice.</p>
       <div class="ea-inputrow">
         <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent trials show about metformin vs myo-inositol in PCOS?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
         <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask ReproLens</button>
@@ -1535,9 +1535,12 @@
     if (!typed) { document.getElementById('evidenceQuestion').focus(); return; }
     activeEvidenceQuestion = typed;
     pendingEvidenceQuestion = typed;
-    document.getElementById('qInput').value = typed;
-    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected evidence sources…</strong><p>Results will appear here as the feeds return records.</p>';
+    const trialSearchBox = document.getElementById('qInput');
+    const previousTrialQuery = trialSearchBox.value;
+    trialSearchBox.value = typed;
+    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected evidence sources…</strong><p>ReproLens is searching relevant research in the background. Your separate trial-search box will keep its own query.</p>';
     runManualSearch();
+    trialSearchBox.value = previousTrialQuery;
   }
 
   function runManualSearch() {
