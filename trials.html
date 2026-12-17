@@ -842,6 +842,7 @@
   let pendingEvidenceQuestion = '';
   let activeEvidenceQuestion = '';
   let reproLensRetrievedRecords = [];
+  let reproLensConversation = [];
   let reproLensRequestId = 0;
   let liveTrialSearchTimer = null;
   let liveTrialSearchValue = '';
@@ -1490,8 +1491,13 @@
     const stop = new Set(['what','does','show','about','recent','latest','trials','trial','evidence','there','their','with','from','into','among','after','before','does','can','could','should','versus','compare','effect','effects','treatment','clinical','studies','study','for','the','and','in','of','on','is','are','a','an','to','vs']);
     const terms = q.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w));
     const ranked = reproLensRetrievedRecords.map(it => {
-      const hay = `${it.title||''} ${it.topic||''} ${it.interventions||''} ${it.fullAbstract||''}`.toLowerCase();
-      const score = terms.reduce((n,t)=>n+(hay.includes(t)?1:0),0);
+      const titleText = `${it.title||''}`.toLowerCase();
+      const topicText = `${it.topic||''} ${it.interventions||''}`.toLowerCase();
+      const abstractText = `${it.fullAbstract||it.shortAbstract||''}`.toLowerCase();
+      const hay = `${titleText} ${topicText} ${abstractText}`;
+      const score = terms.reduce((n,t)=>n+(titleText.includes(t)?4:(topicText.includes(t)?2:(abstractText.includes(t)?1:0))),0)
+        + (it.hasRegistryResults ? 2 : 0)
+        + (/randomi[sz]ed|systematic review|meta-analysis/i.test(`${it.phase||''} ${it.evLabel||''} ${it.fullAbstract||''}`) ? 2 : 0);
       const scopeText = `${it.title||''} ${it.topic||''} ${it.interventions||''} ${it.fullAbstract||''}`;
       return {it,score,scopeMatch:REPRODUCTIVE_SCOPE_REGEX.test(scopeText)};
     }).filter(x=>x.scopeMatch && (x.score>0 || terms.length===0)).sort((a,b)=>b.score-a.score || latestFirstTimestamp(b.it)-latestFirstTimestamp(a.it)).slice(0,10);
@@ -1505,7 +1511,10 @@
       population: extractAppraisal(it).sampleText || '',
       intervention: it.interventions || '',
       comparator: it.comparator || '',
-      outcomes: it.registryResults || extractAppraisal(it).conclusion || '',
+      design: it.phase || it.evLabel || '',
+      resultsStatus: it.hasRegistryResults ? 'Registry results posted' : (it.statusLabel || 'Results not confirmed in retrieved record'),
+      outcomes: it.registryResults || it.outcomes || extractAppraisal(it).conclusion || '',
+      limitations: it.limitations || '',
       abstract: it.fullAbstract || it.shortAbstract || '',
       url: it.url || ''
     }));
@@ -1531,12 +1540,15 @@
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question:q, evidence:refs })
+        body: JSON.stringify({ question:q, evidence:refs, history:reproLensConversation.slice(-6) })
       });
       const data = await response.json().catch(()=>({}));
       if (requestId !== reproLensRequestId) return;
       if (!response.ok) throw new Error(data.error || 'The AI service could not complete the request.');
-      let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">ReproLens AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(data.answer || '')}</div>`;
+      const aiAnswer = data.answer || '';
+      reproLensConversation.push({ role:'user', content:q }, { role:'assistant', content:aiAnswer });
+      reproLensConversation = reproLensConversation.slice(-6);
+      let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">ReproLens AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(aiAnswer)}</div>`;
       answerHtml += '<h4 style="margin:14px 0 5px;">Original records used</h4>';
       answerHtml += (data.references || []).map(r=>`<div class="ea-result"><strong>[${r.record}] ${esc(r.title)}</strong><br><span style="color:#64748b;">${esc(r.identifier)}</span><br><a href="${esc(r.url||'#')}" target="_blank" rel="noopener">Open source ↗</a></div>`).join('');
       answerHtml += '<p style="font-size:10px;color:#64748b;">When records are listed, the synthesis is grounded in those records. When none are listed, the response is general educational background, not a live evidence review. Verify full publications and clinical context before applying findings.</p>';
@@ -1642,6 +1654,7 @@
   function clearReproLensAnswer() {
     reproLensRequestId++;
     pendingEvidenceQuestion = '';
+    reproLensConversation = [];
     const answer = document.getElementById('evidenceAnswer');
     const kept = document.getElementById('evidenceKeptResults');
     if (!answer || !kept) return;
