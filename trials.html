@@ -645,6 +645,21 @@
       .src-pill { flex:0 0 auto; }
       .container { padding-left:9px; padding-right:9px; }
     }
+  .evidence-assistant { margin:14px 0 16px; padding:15px; border:1px solid #b9d9df; border-radius:16px; background:linear-gradient(135deg,#f0fdfa,#f8fbff); }
+  .ea-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .ea-title { color:#073b4c; font-size:15px; font-weight:900; }
+  .ea-sub { color:#526779; font-size:11px; line-height:1.5; margin:0 0 10px; }
+  .ea-inputrow { display:flex; gap:8px; }
+  .ea-input { flex:1; min-width:0; border:1px solid #cbd5e1; border-radius:10px; padding:11px 12px; font:inherit; font-size:12px; background:#fff; }
+  .ea-btn { border:0; border-radius:10px; background:#087f8c; color:#fff; font-size:12px; font-weight:850; padding:0 16px; cursor:pointer; }
+  .ea-secondary { border:1px solid #b6cbd7; border-radius:9px; background:#fff; color:#164e63; padding:8px 11px; font-size:11px; font-weight:800; cursor:pointer; }
+  .ea-answer { margin-top:12px; padding:12px; border-radius:12px; background:#fff; border:1px solid #dbe5ef; color:#26384a; font-size:12px; line-height:1.55; }
+  .ea-result { padding:10px 0; border-top:1px solid #e5edf3; }
+  .ea-result:first-child { border-top:0; }
+  .ea-result strong { color:#123b56; }
+  .ea-followed { margin-top:10px; display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+  .ea-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#164e63; padding:6px 9px; font-size:10px; font-weight:750; cursor:pointer; }
+  @media(max-width:640px){.ea-inputrow{flex-direction:column}.ea-btn{padding:11px}}
 </style>
 </head>
 <body>
@@ -686,6 +701,17 @@
       <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
     </div>
     <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available reproductive-health trials and research across connected sources. Choose a briefing to narrow by topic.</div>
+
+    <section class="evidence-assistant" aria-label="Clinical evidence question assistant">
+      <div class="ea-head"><div class="ea-title">✦ Ask Meditrue • Clinical Evidence Assistant</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
+      <p class="ea-sub">Ask a clinical question in ordinary language. Meditrue searches connected research and organises the retrieved evidence into a quick evidence map. It does not replace full-paper appraisal or provide patient-specific treatment advice.</p>
+      <div class="ea-inputrow">
+        <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent trials show about metformin vs myo-inositol in PCOS?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
+        <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask Evidence</button>
+      </div>
+      <div class="ea-followed" id="followedQuestions"><span style="font-size:10px;color:#64748b;">Your followed evidence topics will appear here on this device.</span></div>
+      <div id="evidenceAnswer" class="ea-answer" aria-live="polite">Ask a question to create a concise, source-linked evidence map from retrieved records.</div>
+    </section>
 
     <div class="pico-box" id="picoBox">
       <div class="pico-grid">
@@ -797,6 +823,10 @@
   const DEFAULT_PLAIN_QUERY = 'women reproductive health menstrual cycle ovulation PCOS infertility IVF ICSI male fertility sperm preconception pregnancy maternal postpartum';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
   const CACHE_PREFIX = 'm360_qcache_v3_';
+  const FOLLOWED_QUESTIONS_KEY = 'm360_followed_questions_v1';
+  const FOLLOWED_SEEN_KEY = 'm360_followed_seen_v1';
+  let pendingEvidenceQuestion = '';
+  let activeEvidenceQuestion = '';
   const PAGE_SIZE = 30;
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
@@ -1380,6 +1410,97 @@
     executeSearch(t.pub, t.ct, t.plain, t.label, false);
   }
 
+  function getFollowedQuestions() {
+    try { return JSON.parse(localStorage.getItem(FOLLOWED_QUESTIONS_KEY) || '[]'); } catch (_) { return []; }
+  }
+
+  function renderFollowedQuestions() {
+    const box = document.getElementById('followedQuestions');
+    if (!box) return;
+    const followed = getFollowedQuestions();
+    if (!followed.length) {
+      box.innerHTML = '<span style="font-size:10px;color:#64748b;">No followed topics yet. Ask a question, then choose Follow this question.</span>';
+      return;
+    }
+    box.innerHTML = '<strong style="font-size:10px;color:#526779;">FOLLOWED:</strong>' + followed.map((q,i) =>
+      `<button type="button" class="ea-chip" onclick="runFollowedQuestion(${i})" title="Search this question again">${esc(q.text)} <span aria-hidden="true">↻</span></button>`
+    ).join('');
+  }
+
+  function followCurrentEvidenceQuestion() {
+    const q = (activeEvidenceQuestion || document.getElementById('evidenceQuestion').value || '').trim();
+    if (!q) return;
+    const followed = getFollowedQuestions().filter(x => x.text.toLowerCase() !== q.toLowerCase());
+    followed.unshift({ text:q, followedAt:new Date().toISOString() });
+    localStorage.setItem(FOLLOWED_QUESTIONS_KEY, JSON.stringify(followed.slice(0,12)));
+    renderFollowedQuestions();
+    const answer = document.getElementById('evidenceAnswer');
+    if (answer) answer.insertAdjacentHTML('afterbegin','<p style="color:#087f8c;font-weight:800;">✓ Following this question on this device.</p>');
+  }
+
+  function runFollowedQuestion(index) {
+    const q = getFollowedQuestions()[index];
+    if (!q) return;
+    document.getElementById('evidenceQuestion').value = q.text;
+    askMeditrueEvidence();
+  }
+
+  function updateFollowedEvidenceSnapshot() {
+    if (!activeEvidenceQuestion) return;
+    const followed = getFollowedQuestions();
+    const match = followed.find(x => x.text.toLowerCase() === activeEvidenceQuestion.toLowerCase());
+    if (!match) return;
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem(FOLLOWED_SEEN_KEY) || '{}'); } catch (_) {}
+    const ids = allResults.map(x => x.uid).filter(Boolean);
+    const previous = new Set(seen[activeEvidenceQuestion] || []);
+    const added = ids.filter(id => !previous.has(id));
+    if (previous.size && added.length) {
+      const box = document.getElementById('evidenceAnswer');
+      if (box) box.insertAdjacentHTML('afterbegin', `<p style="color:#087f8c;font-weight:800;">Newly retrieved records since your previous check: ${added.length}. Review the updated evidence list below.</p>`);
+    }
+    seen[activeEvidenceQuestion] = ids;
+    localStorage.setItem(FOLLOWED_SEEN_KEY, JSON.stringify(seen));
+  }
+
+  function renderEvidenceAnswer() {
+    const box = document.getElementById('evidenceAnswer');
+    if (!box || !pendingEvidenceQuestion) return;
+    const q = pendingEvidenceQuestion;
+    const stop = new Set(['what','does','show','about','recent','latest','trials','trial','evidence','there','their','with','from','into','among','after','before','does','can','could','should','versus','compare','effect','effects','treatment','clinical','studies','study','for','the','and','in','of','on','is','are','a','an','to','vs']);
+    const terms = q.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w));
+    const ranked = allResults.filter(passesLocalFilters).map(it => {
+      const hay = `${it.title||''} ${it.topic||''} ${it.interventions||''} ${it.fullAbstract||''}`.toLowerCase();
+      const score = terms.reduce((n,t)=>n+(hay.includes(t)?1:0),0);
+      return {it,score};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score || (extractYearNum(b.it)-extractYearNum(a.it))).slice(0,6);
+    const posted = ranked.filter(x=>x.it.hasRegistryResults).length;
+    const newest = ranked.map(x=>extractYearNum(x.it)).filter(Boolean).sort((a,b)=>b-a)[0];
+    let html = `<div style="font-weight:900;color:#123b56;margin-bottom:5px;">Evidence map for: “${esc(q)}”</div><p>Retrieved ${ranked.length} closely matching records from the currently loaded results. ${posted} of these have confirmed ClinicalTrials.gov registry-posted results${newest ? `; newest year represented: ${newest}` : ''}.</p>`;
+    if (!ranked.length) {
+      html += '<p>No sufficiently matching records are currently loaded. Try a more specific condition, intervention or comparator, or broaden the search.</p>';
+    } else {
+      html += ranked.map(({it})=>{
+        const ap=extractAppraisal(it);
+        return `<div class="ea-result"><strong>${esc(it.title)}</strong><br><span style="color:#64748b;">${esc(it.source||'Source')} • ${esc(it.year||'Year not supplied')} • ${esc(it.regId||'Identifier not supplied')}</span><br><b>Population:</b> ${esc(ap.sampleText)}<br><b>Intervention:</b> ${esc(it.interventions||'Not reported')}<br><b>Reported finding:</b> ${esc(it.registryResults||ap.conclusion||'No result text extracted')}<br><a href="${esc(it.url||'#')}" target="_blank" rel="noopener">Open source ↗</a> · <button type="button" class="ea-secondary" onclick="openDoctorBriefByUid('${encodeURIComponent(it.uid)}')">Doctor brief</button></div>`;
+      }).join('');
+    }
+    html += '<p style="margin:10px 0 0;color:#64748b;font-size:10px;">Method: keyword relevance over records retrieved by connected feeds; this is not a generative AI clinical recommendation, systematic review, or formal risk-of-bias assessment. Check source records and full publications. Missing outcomes are not inferred.</p>';
+    html += '<div style="margin-top:9px;"><button type="button" class="ea-secondary" onclick="followCurrentEvidenceQuestion()">＋ Follow this question</button></div>';
+    box.innerHTML = html;
+    pendingEvidenceQuestion = '';
+  }
+
+  function askMeditrueEvidence() {
+    const typed = document.getElementById('evidenceQuestion').value.trim();
+    if (!typed) { document.getElementById('evidenceQuestion').focus(); return; }
+    activeEvidenceQuestion = typed;
+    pendingEvidenceQuestion = typed;
+    document.getElementById('qInput').value = typed;
+    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected evidence sources…</strong><p>Results will appear here as the feeds return records.</p>';
+    runManualSearch();
+  }
+
   function runManualSearch() {
     const typed = document.getElementById('qInput').value.trim();
     if (activeView === 'saved') {
@@ -1850,6 +1971,8 @@
         btn.textContent = 'Load More Studies & Trials';
       }
       renderResults();
+      renderEvidenceAnswer();
+      updateFollowedEvidenceSnapshot();
     }
   }
 
@@ -2628,6 +2751,7 @@
   }
 
   renderChips();
+  renderFollowedQuestions();
   renderResults();
   executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Reproductive Health Evidence • Global Discovery', false);
 </script>
