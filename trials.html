@@ -1493,10 +1493,7 @@
     }));
     let html = `<div style="font-weight:900;color:#123b56;margin-bottom:5px;">Evidence map for: “${esc(q)}”</div><p>Retrieved ${ranked.length} closely matching records from the currently loaded results. ${posted} have confirmed registry-posted results${newest ? `; newest year represented: ${newest}` : ''}.</p>`;
     if (!ranked.length) {
-      html += '<p>No sufficiently matching records are currently loaded. Try a more specific condition, intervention or comparator, or broaden the search.</p>';
-      box.innerHTML = html;
-      pendingEvidenceQuestion = '';
-      return;
+      html += '<p>No matching study records are currently loaded. ReproLens can still provide a clearly labelled general educational explanation, but it will not present that as a research synthesis.</p>';
     }
 
     const apiUrl = window.REPROLENS_API_URL || '';
@@ -1511,7 +1508,7 @@
       return;
     }
 
-    box.innerHTML = html + '<p><b>Preparing AI evidence synthesis…</b> Reviewing only the retrieved records and their reported findings.</p>';
+    box.innerHTML = html + '<p><b>Preparing AI evidence synthesis…</b> Using retrieved study records where available; otherwise providing clearly labelled general educational background.</p>';
     try {
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -1523,7 +1520,7 @@
       let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">ReproLens AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(data.answer || '')}</div>`;
       answerHtml += '<h4 style="margin:14px 0 5px;">Original records used</h4>';
       answerHtml += (data.references || []).map(r=>`<div class="ea-result"><strong>[${r.record}] ${esc(r.title)}</strong><br><span style="color:#64748b;">${esc(r.identifier)}</span><br><a href="${esc(r.url||'#')}" target="_blank" rel="noopener">Open source ↗</a></div>`).join('');
-      answerHtml += '<p style="font-size:10px;color:#64748b;">AI synthesis is limited to the retrieved records shown here. Verify full publications and clinical context before applying findings.</p>';
+      answerHtml += '<p style="font-size:10px;color:#64748b;">When records are listed, the synthesis is grounded in those records. When none are listed, the response is general educational background, not a live evidence review. Verify full publications and clinical context before applying findings.</p>';
       answerHtml += '<div style="margin-top:9px;"><button type="button" class="ea-secondary" onclick="followCurrentEvidenceQuestion()">＋ Follow this question</button></div>';
       box.innerHTML = html + answerHtml;
     } catch (error) {
