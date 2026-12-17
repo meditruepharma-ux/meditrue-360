@@ -702,12 +702,12 @@
     </div>
     <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available reproductive-health trials and research across connected sources. Choose a briefing to narrow by topic.</div>
 
-    <section class="evidence-assistant" aria-label="Clinical evidence question assistant">
-      <div class="ea-head"><div class="ea-title">✦ Ask Meditrue • Clinical Evidence Assistant</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
+    <section class="evidence-assistant" aria-label="ReproLens clinical evidence copilot">
+      <div class="ea-head"><div class="ea-title">✦ ReproLens • Clinical Evidence Copilot</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
       <p class="ea-sub">Ask a clinical question in ordinary language. Meditrue searches connected research and organises the retrieved evidence into a quick evidence map. It does not replace full-paper appraisal or provide patient-specific treatment advice.</p>
       <div class="ea-inputrow">
         <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent trials show about metformin vs myo-inositol in PCOS?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
-        <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask Evidence</button>
+        <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask ReproLens</button>
       </div>
       <div class="ea-followed" id="followedQuestions"><span style="font-size:10px;color:#64748b;">Your followed evidence topics will appear here on this device.</span></div>
       <div id="evidenceAnswer" class="ea-answer" aria-live="polite">Ask a question to create a concise, source-linked evidence map from retrieved records.</div>
@@ -1496,9 +1496,9 @@
       return;
     }
 
-    const apiUrl = window.MEDITRUE_AI_API_URL || (location.hostname.endsWith('github.io') ? '' : '/api/ask');
+    const apiUrl = window.REPROLENS_API_URL || '';
     if (!apiUrl) {
-      html += '<div style="padding:10px;border:1px solid #f2d49b;background:#fffbeb;border-radius:9px;color:#854d0e;"><b>Secure AI backend awaits deployment.</b><br>The evidence search is working, but this GitHub Pages address cannot run the private AI function. Open the Vercel-hosted Meditrue site after deployment to use AI synthesis. No API key belongs in this page.</div>';
+      html += '<div style="padding:10px;border:1px solid #f2d49b;background:#fffbeb;border-radius:9px;color:#854d0e;"><b>ReproLens AI connection needs setup.</b><br>The evidence search is working, but the free Cloudflare AI Worker has not yet been connected. No paid AI fallback is enabled.</div>';
       html += '<h4 style="margin:12px 0 5px;">Retrieved source records</h4>';
       html += refs.map((r,i)=>`<div class="ea-result"><strong>[${i+1}] ${esc(r.title)}</strong><br><span style="color:#64748b;">${esc(r.source)} • ${esc(r.year)} • ${esc(r.identifier)}</span><br><a href="${esc(r.url||'#')}" target="_blank" rel="noopener">Open original source ↗</a></div>`).join('');
       html += '<p style="font-size:10px;color:#64748b;">This is a retrieved evidence list, not an AI-generated clinical interpretation.</p>';
