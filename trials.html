@@ -574,6 +574,7 @@
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing</button>
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future</button>
+      <button type="button" class="src-pill" data-view="results" onclick="quickStream('results')">Results Posted</button>
       <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
       <button type="button" class="src-pill" data-view="s2" onclick="quickStream('s2')">Semantic Scholar</button>
       <button type="button" class="src-pill" data-view="openalex" onclick="quickStream('openalex')">OpenAlex</button>
@@ -877,6 +878,8 @@
     ongoingHasMore: true,
     futureToken: '',
     futureHasMore: true,
+    resultsToken: '',
+    resultsHasMore: true,
     dailyPackDone: false
   };
   let searchEpoch = 0;
@@ -1247,6 +1250,7 @@
       epmc: 'PubMed / PMC',
       ongoing: 'Ongoing',
       future: 'Future',
+      results: 'Results Posted',
       isrctn: 'ISRCTN',
       s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
@@ -1594,7 +1598,7 @@
         source: 'ClinicalTrials.gov',
         sourceKey: 'ctgov',
         statusGroup: group,
-        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : `Ongoing: ${niceStatus}`,
+        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : (group === 'results' ? `Completed • ${niceStatus}` : `Ongoing: ${niceStatus}`),
         badgeClass: 'b-ct',
         hasFullText: true,
         pmcid: '',
@@ -1627,9 +1631,9 @@
       };
     });
 
-    const items = (group === 'future' && !exactId)
+    const items = group === 'future' && !exactId
       ? mapped.filter(it => isStrictlyFutureStart(it.startDt)).sort((a, b) => a.startDt.localeCompare(b.startDt))
-      : mapped;
+      : (group === 'results' ? mapped.filter(it => it.hasRegistryResults) : mapped);
 
     const nextToken = data.nextPageToken || '';
     return { items, nextToken, hasMore: !exactId && Boolean(nextToken) };
@@ -1802,9 +1806,10 @@
     const runOa = (!exactId || exactId.type === 'doi' || exactId.type === 'pmid') && (!isLoadMore || activeView === 'ALL' || activeView === 'openalex') && pageCursors.oaHasMore;
     const runOngoing = (!exactId || exactId.type === 'nct') && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'ongoing') && pageCursors.ongoingHasMore;
     const runFuture = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
+    const runResults = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'results') && pageCursors.resultsHasMore;
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -1859,6 +1864,18 @@
         .finally(() => finishStream(epoch, label));
     }
 
+    if (runResults) {
+      fetchClinicalTrialsByStatus(ctQ, 'COMPLETED', 'results', pageCursors.resultsToken, null)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.resultsToken = res.nextToken;
+          pageCursors.resultsHasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.resultsHasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
+
     if (runOa) {
       fetchOpenAlex(oaQ, pageCursors.oaPage, exactId)
         .then(res => {
@@ -1879,13 +1896,14 @@
     const moreBtn = document.getElementById('loadMoreBtn');
 
     let visible = (activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
+    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
 
     const viewNames = {
       ALL: 'All Registries',
       epmc: 'PubMed / PMC',
       ongoing: 'Ongoing Trials',
       future: 'Upcoming Trials',
+      results: 'Completed Trials • Registry Results',
       isrctn: 'ISRCTN Registry',
       s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
@@ -1899,6 +1917,9 @@
     } else if (activeView === 'future') {
       visible = visible.filter(x => x.statusGroup === 'future');
       hasMoreInStream = pageCursors.futureHasMore;
+    } else if (activeView === 'results') {
+      visible = visible.filter(x => x.statusGroup === 'results' && x.hasRegistryResults);
+      hasMoreInStream = pageCursors.resultsHasMore;
     } else if (activeView === 'epmc') {
       visible = visible.filter(x => x.sourceKey === 'epmc');
       hasMoreInStream = pageCursors.epmcHasMore;
