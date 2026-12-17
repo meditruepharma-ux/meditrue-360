@@ -596,43 +596,71 @@
       .search-panel { padding:12px; border-radius:16px; }
       .trial-card { padding:13px; }
     }
+
+    /* Screenshot-led global evidence desk layout */
+    body { background:#f3f5f8; }
+    .premium-suite { padding:10px max(18px,calc((100% - 900px)/2)); background:#06111f; border-bottom:1px solid rgba(255,255,255,.1); }
+    .suite-actions { display:flex; align-items:center; gap:12px; }
+    .suite-network { color:#fcd34d; font-size:10px; font-weight:850; letter-spacing:.08em; border:1px solid rgba(250,204,21,.35); background:rgba(250,204,21,.08); padding:5px 9px; border-radius:999px; }
+    .evidence-hero { padding:16px 16px 28px; background:radial-gradient(ellipse at 14% 110%,rgba(13,148,136,.28),transparent 48%),radial-gradient(ellipse at 92% 0%,rgba(14,116,144,.25),transparent 48%),linear-gradient(115deg,#020b18,#071b31 58%,#062c3a); }
+    .hdr-inner { max-width:900px; }
+    .hero-topline { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.13); padding-bottom:11px; margin-bottom:15px; }
+    .hero-brand { display:flex; align-items:center; gap:8px; color:#dbeafe; font-size:10px; font-weight:900; letter-spacing:.1em; }
+    .hero-brand small { display:block; font-size:8px; color:#8ba9c1; letter-spacing:.16em; margin-top:2px; }
+    .hero-mark { display:grid; place-items:center; width:26px; height:26px; border-radius:8px; color:#042f2e; background:linear-gradient(135deg,#5eead4,#0d9488); font-size:14px; font-weight:950; }
+    .evidence-hero h1 { font-size:25px; line-height:1.15; letter-spacing:-.5px; margin-bottom:4px; }
+    .hdr-sub { font-size:11.5px; color:#c5d5e5; margin-bottom:5px; }
+    .hero-meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; color:#9fb4c8; font-size:10px; margin:0 0 13px; }
+    .hero-meta i { color:#2dd4bf; font-style:normal; }
+    .source-pills { gap:7px; overflow:visible; flex-wrap:wrap; }
+    .src-pill { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.19); color:#e2e8f0; padding:8px 13px; border-radius:999px; font-size:11px; }
+    .src-pill.active { background:#0d9488; border-color:#2dd4bf; color:white; }
+    .container { max-width:900px; margin:-13px auto 0; position:relative; padding:0 13px 28px; }
+    .search-panel { border-radius:19px; padding:16px; box-shadow:0 9px 24px rgba(15,23,42,.10); border-color:#e2e8f0; }
+    .search-hint { color:#0f766e; font-size:10px; font-weight:750; margin:1px 2px 10px; }
+    .search-input { min-height:41px; }
+    .mode-tab { padding:7px 12px; border-radius:999px; }
+    .filter-row { border-top:1px solid #edf1f5; padding-top:9px; }
+    .chips-wrap { flex-wrap:wrap; overflow:visible; max-height:72px; }
+    .chips-wrap.expanded { max-height:none; }
+    .topic-chip { background:#fff; padding:7px 12px; }
+    @media(max-width:640px) {
+      .premium-suite { padding:9px 12px; }
+      .suite-network { display:none; }
+      .evidence-hero { padding:14px 12px 24px; }
+      .evidence-hero h1 { font-size:22px; }
+      .hero-topline { gap:8px; }
+      .hero-meta { line-height:1.7; }
+      .source-pills { flex-wrap:nowrap; overflow-x:auto; }
+      .src-pill { flex:0 0 auto; }
+      .container { padding-left:9px; padding-right:9px; }
+    }
 </style>
 </head>
 <body>
 
-<div class="suite-bar">
+<div class="suite-bar premium-suite">
   <a class="back-link" href="./index.html">← Meditrue 360™ Home</a>
-  <a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a>
+  <div class="suite-actions"><a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a><span class="suite-network">GLOBAL REPRODUCTIVE EVIDENCE</span></div>
 </div>
-
-<header>
+<header class="evidence-hero">
   <div class="hdr-inner">
-    <div class="hdr-top">
-      <h1>Reproductive &amp; Pregnancy Clinical Evidence Desk</h1>
-      <span class="open-pill">🧠 SMART EVIDENCE ENGINE</span>
+    <div class="hero-topline">
+      <div class="hero-brand"><span class="hero-mark">M</span><span>MEDITRUE 360 <small>CLINICAL INTELLIGENCE</small></span></div>
+      <span class="open-pill">✦ SMART EVIDENCE ENGINE</span>
     </div>
-    <p class="hdr-sub">Women's &amp; Men's Reproductive Health • Fertility • Pregnancy • Doctor-Friendly CME Cards</p>
-
-    <div class="hdr-capabilities" style="display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px;font-size:10px;font-weight:750;color:#dbeafe;position:relative;z-index:1;">
-      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">◎ Global evidence discovery</span>
-      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">⇄ PICO head-to-head comparison</span>
-      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">▤ Structured study appraisal</span>
-      <span style="padding:5px 9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:8px;">★ Saved CME library</span>
-    </div>
+    <h1>Clinical Evidence Desk</h1>
+    <p class="hdr-sub">Global reproductive health • Gynecology • Fertility • IVF • Pregnancy • Maternal care</p>
+    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>ISRCTN</span><i>•</i><span>PubMed / Europe PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Evidence discovery</span></div>
     <div class="source-pills" id="headerSourceBar">
-      <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All</button>
-      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
-      <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Ongoing</button>
-      <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Future</button>
-      <button type="button" class="src-pill" data-view="results" onclick="quickStream('results')">Results Posted</button>
-      <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
-      <button type="button" class="src-pill" data-view="s2" onclick="quickStream('s2')">Semantic Scholar</button>
-      <button type="button" class="src-pill" data-view="openalex" onclick="quickStream('openalex')">OpenAlex</button>
-      <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">Saved CME</button>
+      <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Registries</button>
+      <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / OpenAlex</button>
+      <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Recruiting / Readouts</button>
+      <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
+      <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
   </div>
 </header>
-
 <div class="container">
   <div class="search-panel">
     <div class="mode-bar">
@@ -666,41 +694,7 @@
       </div>
     </div>
 
-    <div class="registry-bar">
-      <button type="button" class="reg-xbtn" onclick="openCtriCrossCheck()">🇮🇳 Verify on CTRI India ↗</button>
-      <a class="reg-xbtn who" href="https://trialsearch.who.int/" target="_blank" rel="noopener">🌐 Search WHO ICTRP ↗</a>
-      <a class="reg-xbtn" href="https://www.who.int/tools/clinical-trials-registry-platform/network/primary-registries" target="_blank" rel="noopener">WHO Primary Registry Network ↗</a>
-      <details class="registry-directory" style="position:relative;display:inline-block;">
-        <summary class="reg-xbtn" style="cursor:pointer;list-style:none;">🌍 Global Registry Directory (20 data providers) ▾</summary>
-        <div style="position:absolute;z-index:50;right:0;top:calc(100% + 6px);width:min(390px,88vw);max-height:65vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px;box-shadow:0 12px 32px #0f172a22;color:#0f172a;">
-          <strong style="display:block;margin-bottom:8px;">WHO ICTRP data-provider network</strong>
-          <p style="font-size:11px;color:#64748b;margin:0 0 10px;">Open the official registry source. These are external registry links, not all direct Meditrue search integrations.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
-            <a href="https://www.anzctr.org.au/" target="_blank" rel="noopener">Australia / New Zealand — ANZCTR ↗</a>
-            <a href="https://ensaiosclinicos.gov.br/" target="_blank" rel="noopener">Brazil — ReBEC ↗</a>
-            <a href="https://www.chictr.org.cn/" target="_blank" rel="noopener">China — ChiCTR ↗</a>
-            <a href="https://cris.nih.go.kr/" target="_blank" rel="noopener">South Korea — CRiS ↗</a>
-            <a href="https://euclinicaltrials.eu/" target="_blank" rel="noopener">EU — CTIS ↗</a>
-            <a href="https://ctri.nic.in/" target="_blank" rel="noopener">India — CTRI ↗</a>
-            <a href="https://rpcec.sld.cu/" target="_blank" rel="noopener">Cuba — RPCEC ↗</a>
-            <a href="https://www.clinicaltrialsregister.eu/" target="_blank" rel="noopener">EU — EU-CTR ↗</a>
-            <a href="https://www.drks.de/" target="_blank" rel="noopener">Germany — DRKS ↗</a>
-            <a href="https://www.irct.ir/" target="_blank" rel="noopener">Iran — IRCT ↗</a>
-            <a href="https://www.isrctn.org/" target="_blank" rel="noopener">International — ISRCTN ↗</a>
-            <a href="https://itmctr.ccebtcm.org.cn/" target="_blank" rel="noopener">Traditional Medicine — ITMCTR ↗</a>
-            <a href="https://jrct.mhlw.go.jp/" target="_blank" rel="noopener">Japan — jRCT ↗</a>
-            <a href="https://lbctr.moph.gov.lb/" target="_blank" rel="noopener">Lebanon — LBCTR ↗</a>
-            <a href="https://thaiclinicaltrials.org/" target="_blank" rel="noopener">Thailand — TCTR ↗</a>
-            <a href="https://pactr.samrc.ac.za/" target="_blank" rel="noopener">Africa — PACTR ↗</a>
-            <a href="https://ensayosclinicos-repec.ins.gob.pe/" target="_blank" rel="noopener">Peru — REPEC ↗</a>
-            <a href="https://www.slctr.lk/" target="_blank" rel="noopener">Sri Lanka — SLCTR ↗</a>
-            <a href="https://clinicaltrials.gov/" target="_blank" rel="noopener">United States — ClinicalTrials.gov ↗</a>
-            <a href="https://www.trialregister.nl/" target="_blank" rel="noopener">Netherlands — OMON / Trial Register ↗</a>
-          </div>
-          <p style="font-size:10px;color:#64748b;margin:10px 0 0;">WHO network data providers can change. Use the WHO directory for the latest official list.</p>
-        </div>
-      </details>
-    </div>
+    <div class="search-hint">Auto-matches reproductive-health terminology, clinical aliases and international spelling variants.</div>
 
     <div class="filter-row">
       <div class="filter-left">
@@ -722,7 +716,7 @@
           <option value="ind">Industry Sponsored</option>
         </select>
       </div>
-      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">Reproductive &amp; Pregnancy Topics ▾</button>
+      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">12 Reproductive Health Briefings ▾</button>
     </div>
 
     <div class="chips-wrap" id="topicChips"></div>
