@@ -1486,6 +1486,7 @@
       fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null),
       fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null),
       fetchDailySyncedPack(`${base} pregnancy maternal reproductive fertility PCOS IVF`, null)
+      ,fetchAnzctr(base, 1)
     ]);
     const records = [];
     for (const job of jobs) {
@@ -1925,6 +1926,146 @@
     return { items, nextToken, hasMore: !exactId && Boolean(nextToken) };
   }
 
+  // ANZCTR search via the secure same-origin-authorised Cloudflare relay.
+  // The response is parsed defensively; unknown payload formats are ignored, never guessed.
+  function anzctrDecodeXml(value) {
+    const doc = new DOMParser().parseFromString(String(value || ''), 'text/xml');
+    return doc.documentElement ? doc.documentElement.textContent || '' : '';
+  }
+
+  function anzctrObjectRows(value, out = []) {
+    if (!value) return out;
+    if (Array.isArray(value)) { value.forEach(v => anzctrObjectRows(v, out)); return out; }
+    if (typeof value !== 'object') return out;
+    const keys = Object.keys(value).map(k => k.toLowerCase().replace(/[^a-z0-9]/g,''));
+    const hasId = keys.some(k => ['actrn','trialid','registrationnumber','trialnumber','id'].includes(k));
+    const hasTitle = keys.some(k => ['publictitle','scientifictitle','trialtitle','title','briefpublictitle'].includes(k));
+    if (hasId && hasTitle) { out.push(value); return out; }
+    Object.values(value).forEach(v => {
+      if (v && typeof v === 'object') anzctrObjectRows(v, out);
+    });
+    return out;
+  }
+
+  function anzctrXmlRows(xmlText) {
+    const doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml');
+    if (doc.querySelector('parsererror')) return [];
+    const candidates = Array.from(doc.getElementsByTagName('*')).filter(el => {
+      const name = (el.localName || el.nodeName).toLowerCase();
+      return /trial|record|study|result/.test(name) && el.children && el.children.length > 1;
+    });
+    const rows = [];
+    candidates.forEach(el => {
+      const obj = {};
+      Array.from(el.children).forEach(child => { obj[child.localName || child.nodeName] = child.textContent.trim(); });
+      const keys = Object.keys(obj).map(k => k.toLowerCase().replace(/[^a-z0-9]/g,''));
+      if (keys.some(k => ['actrn','trialid','registrationnumber','trialnumber','id'].includes(k)) &&
+          keys.some(k => ['publictitle','scientifictitle','trialtitle','title','briefpublictitle'].includes(k))) rows.push(obj);
+    });
+    return rows;
+  }
+
+  function mapAnzctrRecord(row, index) {
+    const fields = {};
+    Object.entries(row || {}).forEach(([key,value]) => {
+      fields[key.toLowerCase().replace(/[^a-z0-9]/g,'')] = value == null ? '' : String(value).trim();
+    });
+    const pick = (...keys) => {
+      for (const key of keys) {
+        const value = fields[key.toLowerCase().replace(/[^a-z0-9]/g,'')];
+        if (value) return value;
+      }
+      return '';
+    };
+    const id = pick('ACTRN','TrialID','RegistrationNumber','TrialNumber','ID');
+    const title = pick('PublicTitle','BriefPublicTitle','ScientificTitle','TrialTitle','Title');
+    if (!id || !title) return null;
+    const summary = pick('BriefSummary','PublicSummary','StudyDescription','Summary','Description');
+    const condition = pick('HealthConditions','Condition','Conditions','ConditionName');
+    const intervention = pick('Intervention','Interventions','InterventionDescription');
+    const outcome = pick('PrimaryOutcome','PrimaryOutcomes','Outcome','Outcomes');
+    const status = pick('RecruitmentStatus','Recruitment','Status') || 'Status not supplied';
+    const phase = pick('Phase','StudyPhase');
+    const start = pick('AnticipatedStartDate','ActualStartDate','StudyStartDate','StartDate');
+    const updated = pick('LastUpdated','DateUpdated','LastUpdateDate');
+    const enrollment = pick('TargetSampleSize','SampleSize','RecruitmentTarget','Enrollment');
+    const locations = pick('RecruitmentSites','RecruitmentSite','Countries','Country','Location');
+    const combined = [title,summary,condition,intervention,outcome].join(' ');
+    if (!REPRODUCTIVE_SCOPE_REGEX.test(combined)) return null;
+    const ev = classifyEvidence(title, summary, 'anzctr', phase);
+    const dateCandidate = updated || start || pick('DateOfRegistration','RegistrationDate');
+    const yearMatch = dateCandidate.match(/(19|20)\d{2}/);
+    return {
+      uid: 'anzctr-' + id,
+      exactMatch: false,
+      source: 'ANZCTR',
+      sourceKey: 'anzctr',
+      statusGroup: 'registry',
+      statusLabel: status,
+      badgeClass: 'b-ct',
+      hasFullText: false,
+      pmcid: '',
+      doi: pick('DOI'),
+      tldr: '',
+      evLabel: ev.label,
+      evClass: ev.cls,
+      isLevel1: ev.isLevel1,
+      isGuideline: false,
+      sponsorType: 'Registry record',
+      regId: id,
+      title,
+      authors: pick('PrimarySponsor','Sponsor','LeadSponsor') || 'Sponsor not supplied',
+      journal: 'Australian New Zealand Clinical Trials Registry',
+      journalRaw: 'ANZCTR',
+      year: yearMatch ? yearMatch[0] : '',
+      publicationDate: dateCandidate,
+      lastUpdateDt: updated,
+      startDt: start,
+      phase: phase || 'Not supplied by registry record',
+      enrollment: enrollment || 'Not supplied by registry record',
+      interventions: intervention || 'Not supplied by registry record',
+      outcomes: outcome || 'Not supplied by registry record',
+      eligibility: pick('EligibilityCriteria','InclusionCriteria','Eligibility') || 'Not supplied by registry record',
+      locations: locations || 'Not supplied by registry record',
+      shortAbstract: (summary || condition || 'ANZCTR trial registration record.').slice(0,240),
+      fullAbstract: summary || [condition ? 'Condition: ' + condition : '', summary].filter(Boolean).join('\n'),
+      url: 'https://www.anzctr.org.au/Trial/Registration/TrialReview.aspx?ACTRN=' + encodeURIComponent(id.replace(/[^0-9]/g,'')),
+      isIndia: /\bindia\b/i.test(locations)
+    };
+  }
+
+  async function fetchAnzctr(query, page = 1) {
+    const endpoint = window.REPROLENS_API_URL;
+    if (!endpoint) throw new Error('ANZCTR relay is not configured.');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14000);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'anzctr_search', query: String(query || '').slice(0,160), page }),
+        signal: controller.signal
+      });
+      const payload = await response.json();
+      if (!response.ok || payload.error) throw new Error(payload.error || 'ANZCTR search failed.');
+      const raw = String(payload.raw || '');
+      const doc = new DOMParser().parseFromString(raw, 'text/xml');
+      if (doc.querySelector('parsererror')) throw new Error('ANZCTR returned an unreadable XML response.');
+      const resultNode = Array.from(doc.getElementsByTagName('*')).find(el => (el.localName || '').toLowerCase() === 'anzctrclintrialrefersearchresult');
+      let inner = resultNode ? resultNode.textContent.trim() : doc.documentElement.textContent.trim();
+      let rows = [];
+      if (inner) {
+        try { rows = anzctrObjectRows(JSON.parse(inner)); } catch (_) {}
+        if (!rows.length && /<\w[\s\S]*>/.test(inner)) rows = anzctrXmlRows(inner);
+      }
+      if (!rows.length) rows = anzctrXmlRows(raw);
+      const items = rows.map(mapAnzctrRecord).filter(Boolean);
+      return { items, hasMore: items.length >= 20 };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadPmcFullTextXml(pmcid) {
     if (!pmcid) return null;
     if (fullTextCache.has(pmcid)) return fullTextCache.get(pmcid);
@@ -2110,7 +2251,9 @@
         futureHasMore: true,
         resultsToken: '',
         resultsHasMore: true,
-        dailyPackDone: false
+        dailyPackDone: false,
+        anzctrPage: 1,
+        anzctrHasMore: true
       };
       pagerBox.style.display = 'none';
     } else {
@@ -2125,8 +2268,9 @@
     const runFuture = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
     const runResults = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'results') && pageCursors.resultsHasMore;
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
+    const runAnzctr = !exactId && pageCursors.anzctrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'anzctr');
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -2142,6 +2286,18 @@
           appendUniqueItems(res.items);
         })
         .catch(() => {})
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (runAnzctr) {
+      fetchAnzctr(plainBase, pageCursors.anzctrPage)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.anzctrPage += 1;
+          pageCursors.anzctrHasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.anzctrHasMore = false; })
         .finally(() => finishStream(epoch, label));
     }
 
