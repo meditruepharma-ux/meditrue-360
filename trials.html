@@ -1985,6 +1985,23 @@
     'Postpartum & Lactation': { core: /\b(postpartum|postnatal|lactation|breastfeed\w*|puerper\w*)\b/i }
   };
 
+  // Use the most meaningful available date: registry start date for trials, publication year for papers.
+  function latestFirstTimestamp(item) {
+    const candidates = [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt, item.startDt, item.publicationDate, item.pubDate];
+    for (const value of candidates) {
+      if (value && /^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(String(value).trim())) {
+        const time = Date.parse(String(value).trim().length === 4 ? `${value}-01-01` : (String(value).length === 7 ? `${value}-01` : value));
+        if (Number.isFinite(time)) return time;
+      }
+    }
+    const year = extractYearNum(item);
+    return year ? Date.UTC(year, 0, 1) : 0;
+  }
+
+  function sortNewestFirst(items) {
+    return items.sort((a, b) => latestFirstTimestamp(b) - latestFirstTimestamp(a));
+  }
+
   function matchesSelectedTopic(item) {
     if (!activeTopicObj) return true;
     const rule = TOPIC_RELEVANCE[activeTopicObj.label];
@@ -2002,7 +2019,7 @@
     const pagerBox = document.getElementById('pagerBox');
     const moreBtn = document.getElementById('loadMoreBtn');
 
-    let visible = (activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic);
+    let visible = sortNewestFirst((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
     let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore;
 
     const viewNames = {
