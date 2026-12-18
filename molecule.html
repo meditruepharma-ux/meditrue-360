@@ -96,30 +96,31 @@ function renderCards(items){if(!items.length){$('results').innerHTML='<div class
 async function search(){
  const q=$('query').value.trim();if(!q){$('status').textContent='Enter a molecule, compound or biological term.';return}
  if(activeController)activeController.abort();activeController=new AbortController();const signal=activeController.signal;
- $('searchBtn').disabled=true;$('status').textContent='Fetching current source records…';$('results').innerHTML='<div class="empty">Searching live literature and trial sources. Older cached search results are not being reused.</div>';
- const source=$('sourceFilter').value,type=$('typeFilter').value,found=[];
- const requests=[];
- if(source!=='trials'){
-  const url='https://www.ebi.ac.uk/europepmc/webservices/rest/search?query='+encodeURIComponent(pubQuery(q))+'&format=json&pageSize=30&resultType=core';
-  requests.push(fetch(url,{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Europe PMC '+r.status);return r.json()}).then(d=>{
-   for(const x of d.resultList?.result||[]){const abs=clean(x.abstractText||'');const title=clean(x.title||'');const types=pubType(x);const summary=title+' '+abs+' '+(x.authorString||'');
-    const review=/review|meta.analysis|systematic/i.test(types+' '+title);const human=/clinical trial|randomized|randomised|cohort|case.control|prospective|retrospective|human/i.test(types+' '+title+' '+abs);
+ $('searchBtn').disabled=true;$('status').textContent='Searching live sources…';$('results').innerHTML='<div class="empty">Searching Europe PMC and ClinicalTrials.gov. Results will appear as each source responds.</div>';
+ const source=$('sourceFilter').value,type=$('typeFilter').value,found=[],errors=[];
+ const update=()=>{const unique=[...new Map(found.map(x=>[x.key,x])).values()];renderCards(unique);$('status').textContent=unique.length+' records found • '+(errors.length?'Source issue: '+errors.join('; '):'live source retrieval in progress')};
+ const urlE=term=>'https://www.ebi.ac.uk/europepmc/webservices/rest/search?query='+encodeURIComponent(term)+'&format=json&pageSize=30&resultType=core';
+ const urlT=term=>'https://clinicaltrials.gov/api/v2/studies?query.term='+encodeURIComponent(term)+'&pageSize=30&format=json';
+ const tasks=[];
+ if(source!=='trials')tasks.push((async()=>{try{
+   let d=await fetch(urlE(pubQuery(q)),{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Europe PMC HTTP '+r.status);return r.json()});
+   let rows=d.resultList?.result||[],broad=false;
+   if(!rows.length){broad=true;d=await fetch(urlE('('+expand(q)+')'),{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Europe PMC fallback HTTP '+r.status);return r.json()});rows=d.resultList?.result||[]}
+   for(const x of rows){const abs=clean(x.abstractText||''),title=clean(x.title||''),types=pubType(x),summary=title+' '+abs+' '+(x.authorString||'')+' '+(x.keywordList?.keyword||[]).join(' ');if(broad&&!isRelevant(summary))continue;
+    const review=/review|meta.analysis|systematic/i.test(types+' '+title),human=/clinical trial|randomized|randomised|cohort|case.control|prospective|retrospective|human/i.test(types+' '+title+' '+abs);
     if(type==='review'&&!review)continue;if(type==='human'&&!human)continue;
-    found.push({key:'pm-'+(x.pmid||x.doi||title),title,meta:[x.authorString,x.journalTitle,x.pubYear].filter(Boolean).join(' • '),abstract:abs,tags:['Europe PMC',...(review?['Review']:[]),...(human?['Clinical design terms detected']:[])],url:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(x.pmid)+'/':(x.doi?'https://doi.org/'+encodeURIComponent(x.doi):'https://europepmc.org/article/MED/'+encodeURIComponent(x.id||''))});
-   }
-  }));
- }
- if(source!=='pubmed'){
-  const term='('+expand(q)+') AND '+REPRO;
-  const url='https://clinicaltrials.gov/api/v2/studies?query.term='+encodeURIComponent(term)+'&pageSize=30&format=json';
-  requests.push(fetch(url,{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('ClinicalTrials.gov '+r.status);return r.json()}).then(d=>{
-   for(const st of d.studies||[]){const p=st.protocolSection||{},id=p.identificationModule||{},des=p.descriptionModule||{},cond=p.conditionsModule||{},inter=p.armsInterventionsModule||{},status=p.statusModule||{};const txt=[id.briefTitle,des.briefSummary,(cond.conditions||[]).join(' '),(inter.interventions||[]).map(x=>x.name+' '+(x.description||'')).join(' ')].join(' ');
-    found.push({key:'ct-'+(id.nctId||id.briefTitle),title:id.briefTitle||'Untitled registered study',meta:[id.nctId,status.overallStatus,status.startDateStruct?.date].filter(Boolean).join(' • '),abstract:clean(des.briefSummary||txt),tags:['ClinicalTrials.gov','Registry record',...(status.overallStatus?[status.overallStatus]:[])],url:'https://clinicaltrials.gov/study/'+encodeURIComponent(id.nctId||'')});
-   }
-  }));
- }
- try{const settled=await Promise.allSettled(requests);if(signal.aborted)return;const errors=settled.filter(x=>x.status==='rejected').map(x=>x.reason?.message||'Source error');const unique=[...new Map(found.map(x=>[x.key,x])).values()];renderCards(unique);$('status').textContent=unique.length+' source records'+(errors.length?' • '+errors.join('; '):'')+' • checked '+new Date().toLocaleTimeString();if(errors.length&&!unique.length)$('results').innerHTML+='<div class="empty">One or more sources could not be reached. Please retry later.</div>';}
- catch(e){if(!signal.aborted){$('status').textContent='Search could not complete: '+e.message;$('results').innerHTML='<div class="empty">The source could not be reached. Please try again.</div>'}}
+    found.push({key:'pm-'+(x.pmid||x.doi||title),title,meta:[x.authorString,x.journalTitle,x.pubYear].filter(Boolean).join(' • '),abstract:abs,tags:['Europe PMC',...(broad?['Broader search; relevance screened']:[]),...(review?['Review']:[]),...(human?['Clinical design terms detected']:[])],url:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(x.pmid)+'/':(x.doi?'https://doi.org/'+encodeURIComponent(x.doi):'https://europepmc.org/article/MED/'+encodeURIComponent(x.id||''))});
+   }update();
+  }catch(e){if(!signal.aborted)errors.push('Europe PMC: '+e.message);update()}})());
+ if(source!=='pubmed')tasks.push((async()=>{try{
+   let d=await fetch(urlT('('+expand(q)+') AND '+REPRO),{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('ClinicalTrials.gov HTTP '+r.status);return r.json()});
+   let rows=d.studies||[],broad=false;
+   if(!rows.length){broad=true;d=await fetch(urlT(expand(q)),{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('ClinicalTrials.gov fallback HTTP '+r.status);return r.json()});rows=d.studies||[]}
+   for(const st of rows){const p=st.protocolSection||{},id=p.identificationModule||{},des=p.descriptionModule||{},cond=p.conditionsModule||{},inter=p.armsInterventionsModule||{},status=p.statusModule||{};const txt=[id.briefTitle,des.briefSummary,(cond.conditions||[]).join(' '),(inter.interventions||[]).map(x=>x.name+' '+(x.description||'')).join(' ')].join(' ');if(broad&&!isRelevant(txt))continue;
+    found.push({key:'ct-'+(id.nctId||id.briefTitle),title:id.briefTitle||'Untitled registered study',meta:[id.nctId,status.overallStatus,status.startDateStruct?.date].filter(Boolean).join(' • '),abstract:clean(des.briefSummary||txt),tags:['ClinicalTrials.gov','Registry record',...(broad?['Broader search; relevance screened']:[]),...(status.overallStatus?[status.overallStatus]:[])],url:'https://clinicaltrials.gov/study/'+encodeURIComponent(id.nctId||'')});
+   }update();
+  }catch(e){if(!signal.aborted)errors.push('ClinicalTrials.gov: '+e.message);update()}})());
+ try{await Promise.allSettled(tasks);if(signal.aborted)return;const unique=[...new Map(found.map(x=>[x.key,x])).values()];renderCards(unique);$('status').textContent=unique.length+' records • '+(errors.length?'source errors: '+errors.join('; '):'all selected sources responded')+' • '+new Date().toLocaleTimeString();if(!unique.length&&errors.length)$('results').innerHTML='<div class="empty">No results can be confirmed because one or more sources failed: '+esc(errors.join('; '))+'</div>'}
  finally{if(!signal.aborted)$('searchBtn').disabled=false}
 }
 const diseaseLink=$('diseaseLink');function syncDiseaseLink(){diseaseLink.href='./disease.html'+($('query').value.trim()?'?q='+encodeURIComponent($('query').value.trim()):'')}
