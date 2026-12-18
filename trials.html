@@ -942,7 +942,7 @@
   // Broad reproductive, fertility, pregnancy, maternal and lactation ingredient vocabulary.
   // Alias expansion is additive: the exact user-entered name is always retained.
   const COMPOUND_ALIASES = [
-    { rx: /\b(?:coq\s*10|coenzyme\s*q\s*10|q\s*10)\b/i, terms: ['"Coenzyme Q10"', 'ubiquinone', 'ubiquinol'] },
+    { rx: /\b(?:coq\s*10|coenzyme\s*q\s*10|q\s*10|ubidecarenone|ubiquinone|ubiquinol)\b/i, terms: ['"Coenzyme Q10"', 'CoQ10', 'ubiquinone', 'ubiquinol', 'ubidecarenone'] },
     { rx: /\b(?:myo[- ]?inositol|d[- ]?chiro[- ]?inositol|inositol)\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
     { rx: /\b(?:l[- ]?carnitine|levocarnitine|acetyl[- ]?l[- ]?carnitine)\b/i, terms: ['"L-carnitine"', 'levocarnitine', '"acetyl-L-carnitine"'] },
     { rx: /\b(?:n[- ]?acetylcysteine|nac)\b/i, terms: ['"N-acetylcysteine"', 'acetylcysteine', 'NAC'] },
@@ -950,7 +950,7 @@
     { rx: /\b(?:melatonin)\b/i, terms: ['melatonin', '"N-acetyl-5-methoxytryptamine"'] },
     { rx: /\b(?:vitamin\s*d3?|cholecalciferol|ergocalciferol)\b/i, terms: ['"vitamin D"', 'cholecalciferol', 'ergocalciferol', 'calcidiol', 'calcitriol'] },
     { rx: /\b(?:omega[- ]?3|fish oil|eicosapentaenoic acid|docosahexaenoic acid)\b/i, terms: ['"omega-3"', 'EPA', 'DHA', '"fish oil"', '"eicosapentaenoic acid"', '"docosahexaenoic acid"'] },
-    { rx: /\b(?:folic acid|folate|methylfolate|5[- ]?mthf|quatrefolic)\b/i, terms: ['"folic acid"', 'folate', '"5-MTHF"', 'methylfolate', 'L-5-methyltetrahydrofolate', 'Quatrefolic'] },
+    { rx: /\b(?:quatrefolic|6s[- ]?5[- ]?mthf|6s[- ]?5[- ]?methyltetrahydrofolate|5[- ]?mthf|methylfolate|levomefolate)\b/i, terms: ['Quatrefolic', '"6S-5-MTHF"', '"(6S)-5-methyltetrahydrofolate"', '"5-methyltetrahydrofolate glucosamine salt"', '"glucosamine salt of 5-MTHF"', 'levomefolate glucosamine'] },
     { rx: /\b(?:vitamin b12|cobalamin|methylcobalamin|cyanocobalamin)\b/i, terms: ['"vitamin B12"', 'cobalamin', 'methylcobalamin', 'cyanocobalamin', 'hydroxocobalamin'] },
     { rx: /\b(?:magnesium bisglycinate|magnesium glycinate|magnesium citrate|magnesium)\b/i, terms: ['"magnesium bisglycinate"', '"magnesium glycinate"', '"magnesium citrate"', 'magnesium oxide', 'magnesium sulfate'] },
     { rx: /\b(?:alpha[- ]?lipoic acid|thioctic acid|ala)\b/i, terms: ['"alpha-lipoic acid"', 'thioctic acid'] },
@@ -981,7 +981,7 @@
     { rx: /\b(?:ashwagandha|withania somnifera)\b/i, terms: ['ashwagandha', '"Withania somnifera"'] },
     { rx: /\b(?:curcumin|turmeric)\b/i, terms: ['curcumin', 'curcuminoids', 'turmeric'] },
     { rx: /\b(?:resveratrol)\b/i, terms: ['resveratrol', 'trans-resveratrol'] },
-    { rx: /\b(?:quercetin)\b/i, terms: ['quercetin'] },
+    { rx: /\b(?:quercetin|quercetin dihydrate)\b/i, terms: ['quercetin', '"quercetin dihydrate"'] },
     { rx: /\b(?:nmn|nicotinamide mononucleotide)\b/i, terms: ['NMN', '"nicotinamide mononucleotide"'] },
     { rx: /\b(?:nad\+?|nicotinamide adenine dinucleotide)\b/i, terms: ['NAD', '"nicotinamide adenine dinucleotide"'] },
     { rx: /\b(?:alpha[- ]?lactalbumin)\b/i, terms: ['alpha-lactalbumin'] },
@@ -1060,7 +1060,7 @@
     { rx: /\b(?:ferric carboxymaltose)\b/i, terms: ['"ferric carboxymaltose"', 'FCM', 'iron'] },
     { rx: /\b(?:iron sucrose)\b/i, terms: ['"iron sucrose"', 'iron'] },
     { rx: /\b(?:inositol)\b/i, terms: ['inositol', 'myo-inositol', 'D-chiro-inositol'] },
-    { rx: /\b(?:pqq|pyrroloquinoline quinone)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"'] },
+    { rx: /\b(?:pqq|pyrroloquinoline quinone|methoxatin)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', '"pyrroloquinoline quinone disodium salt"', 'methoxatin'] },
     { rx: /\b(?:nmn|nicotinamide mononucleotide)\b/i, terms: ['NMN', '"nicotinamide mononucleotide"'] },
     { rx: /\b(?:nad\+?|nicotinamide adenine dinucleotide)\b/i, terms: ['NAD', '"nicotinamide adenine dinucleotide"'] },
     { rx: /\b(?:sulforaphane)\b/i, terms: ['sulforaphane'] },
@@ -1928,13 +1928,33 @@
   // Permit those records only during ingredient searches; unrelated specialties remain excluded.
   const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = /\b(women|woman|female|girls|maternal|mother|mothers|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|postpartum|obstetric\w*|fertility|fertil\w*|infertil\w*|reproduct\w*|ovarian|ovary|oocyte|follic\w*|uter\w*|endometr\w*|cervic\w*|vaginal|vulv\w*|menstrual|menstruat\w*|ovulat\w*|pcos|pcod|ivf|icsi|iui|embryo\w*|implantation|miscarriage|lactat\w*|breastfeed\w*|sperm|semen|spermat\w*|testicular|gonadal|androlog\w*|placent\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|live birth|birth outcome)\b/i;
 
+  // Ingredient queries must match the ingredient (or a true synonym/form) in the
+  // record itself. A generic "women" mention is not enough to turn an unrelated
+  // medicine trial into an ingredient result.
+  function matchesIngredientSearch(item, rawQuery) {
+    const query = String(rawQuery || '').trim();
+    const matched = COMPOUND_ALIASES.filter(entry => entry.rx.test(query));
+    if (!matched.length) return true;
+    const hay = [item.title,item.interventions,item.topic,item.condition,item.fullAbstract,item.shortAbstract,item.outcomes]
+      .filter(Boolean).join(' ').toLowerCase().replace(/[‐‑‒–—]/g, '-');
+    const candidates = [...new Set([query, ...matched.flatMap(entry => entry.terms)])]
+      .map(term => String(term).replace(/["']/g, '').toLowerCase().replace(/[‐‑‒–—]/g, '-').replace(/[^a-z0-9]+/g, ' ').trim())
+      .filter(term => term.length >= 4);
+    return candidates.some(term => {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\  const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = /\b(women|woman|female|girls|maternal|mother|mothers|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|postpartum|obstetric\w*|fertility|fertil\w*|infertil\w*|reproduct\w*|ovarian|ovary|oocyte|follic\w*|uter\w*|endometr\w*|cervic\w*|vaginal|vulv\w*|menstrual|menstruat\w*|ovulat\w*|pcos|pcod|ivf|icsi|iui|embryo\w*|implantation|miscarriage|lactat\w*|breastfeed\w*|sperm|semen|spermat\w*|testicular|gonadal|androlog\w*|placent\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|live birth|birth outcome)\b/i;').replace(/\\ /g, '\\s+');
+      const pattern = term.length <= 5 ? new RegExp('\\b' + escaped + '\\b', 'i') : new RegExp('\\b' + escaped + '\\b', 'i');
+      return pattern.test(hay);
+    });
+  }
+
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''} ${item.topic || ''} ${item.condition || ''} ${item.eligibility || ''} ${item.shortAbstract || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
     const reproductiveMatch = isReproductiveScopeMatch(item);
-    const ingredientContextMatch = isIngredientSearchQuery(lastQueryState.pub) && INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test(hay);
-    if (!reproductiveMatch && !ingredientContextMatch) return false;
+    const ingredientSearch = isIngredientSearchQuery(lastQueryState.pub);
+    if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;
+    if (!reproductiveMatch) return false;
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
