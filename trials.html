@@ -1670,6 +1670,7 @@
   };
   let searchEpoch = 0;
   let pendingStreams = 0;
+  let loadingWatchdog = null;
   const fullTextCache = new Map();
   let currentCmeBlob = null;
   let currentCmeFilename = 'Meditrue360_CME_Card.png';
@@ -3301,7 +3302,18 @@
     const runIcmr = !exactId && pageCursors.icmrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'icmr');
     const runNin = !exactId && pageCursors.ninHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'nin');
 
+    if (loadingWatchdog) clearTimeout(loadingWatchdog);
+    loadingWatchdog = null;
     pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOther ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0) + (runIcmr ? 1 : 0) + (runNin ? 1 : 0);
+    // Never leave the desk looking frozen while slower registries are still responding.
+    loadingWatchdog = setTimeout(() => {
+      if (epoch !== searchEpoch || pendingStreams === 0) return;
+      const status = document.getElementById('statusText');
+      if (status) status.innerHTML = allResults.length
+        ? `<span class="sync-dot pulsing"></span>Showing ${allResults.length} matches received so far • slower sources are still responding…`
+        : `<span class="sync-dot pulsing"></span>Still checking connected sources • no matches received yet…`;
+      renderResults();
+    }, 8000);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
