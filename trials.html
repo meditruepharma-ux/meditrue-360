@@ -891,18 +891,18 @@
   // Ingredient/compound-aware discovery. Preserve the user's exact term and add common
   // scientific names so brand abbreviations and alternate chemical names can still match.
   const COMPOUND_ALIASES = [
-    { rx: /\\b(?:coq\\s*10|coenzyme\\s*q\\s*10|q\\s*10)\\b/i, terms: ['"Coenzyme Q10"', 'ubiquinone', 'ubiquinol'] },
-    { rx: /\\b(?:myo[- ]?inositol|inositol)\\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
-    { rx: /\\b(?:l[- ]?carnitine|levocarnitine)\\b/i, terms: ['"L-carnitine"', 'levocarnitine', 'acetyl-L-carnitine'] },
-    { rx: /\\b(?:n[- ]?acetylcysteine|nac)\\b/i, terms: ['"N-acetylcysteine"', 'acetylcysteine', 'NAC'] },
-    { rx: /\\b(?:dhea|dehydroepiandrosterone)\\b/i, terms: ['DHEA', '"dehydroepiandrosterone"'] },
-    { rx: /\\b(?:melatonin)\\b/i, terms: ['melatonin', 'N-acetyl-5-methoxytryptamine'] },
-    { rx: /\\b(?:vitamin\\s*d3?|cholecalciferol)\\b/i, terms: ['"vitamin D"', 'cholecalciferol', 'ergocalciferol'] },
-    { rx: /\\b(?:omega[- ]?3|fish oil)\\b/i, terms: ['"omega-3"', 'EPA', 'DHA', '"fish oil"'] },
-    { rx: /\\b(?:folic acid|folate)\\b/i, terms: ['"folic acid"', 'folate', '"5-MTHF"', 'methylfolate'] },
-    { rx: /\\b(?:vitamin b12|cobalamin|methylcobalamin)\\b/i, terms: ['"vitamin B12"', 'cobalamin', 'methylcobalamin', 'cyanocobalamin'] },
-    { rx: /\\b(?:magnesium bisglycinate|magnesium glycinate)\\b/i, terms: ['"magnesium bisglycinate"', '"magnesium glycinate"', 'magnesium'] },
-    { rx: /\\b(?:alpha[- ]?lipoic acid|ala)\\b/i, terms: ['"alpha-lipoic acid"', 'thioctic acid'] }
+    { rx: /\b(?:coq\s*10|coenzyme\s*q\s*10|q\s*10)\b/i, terms: ['"Coenzyme Q10"', 'ubiquinone', 'ubiquinol'] },
+    { rx: /\b(?:myo[- ]?inositol|inositol)\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
+    { rx: /\b(?:l[- ]?carnitine|levocarnitine)\b/i, terms: ['"L-carnitine"', 'levocarnitine', 'acetyl-L-carnitine'] },
+    { rx: /\b(?:n[- ]?acetylcysteine|nac)\b/i, terms: ['"N-acetylcysteine"', 'acetylcysteine', 'NAC'] },
+    { rx: /\b(?:dhea|dehydroepiandrosterone)\b/i, terms: ['DHEA', '"dehydroepiandrosterone"'] },
+    { rx: /\b(?:melatonin)\b/i, terms: ['melatonin', 'N-acetyl-5-methoxytryptamine'] },
+    { rx: /\b(?:vitamin\s*d3?|cholecalciferol)\b/i, terms: ['"vitamin D"', 'cholecalciferol', 'ergocalciferol'] },
+    { rx: /\b(?:omega[- ]?3|fish oil)\b/i, terms: ['"omega-3"', 'EPA', 'DHA', '"fish oil"'] },
+    { rx: /\b(?:folic acid|folate)\b/i, terms: ['"folic acid"', 'folate', '"5-MTHF"', 'methylfolate'] },
+    { rx: /\b(?:vitamin b12|cobalamin|methylcobalamin)\b/i, terms: ['"vitamin B12"', 'cobalamin', 'methylcobalamin', 'cyanocobalamin'] },
+    { rx: /\b(?:magnesium bisglycinate|magnesium glycinate)\b/i, terms: ['"magnesium bisglycinate"', '"magnesium glycinate"', 'magnesium'] },
+    { rx: /\b(?:alpha[- ]?lipoic acid|ala)\b/i, terms: ['"alpha-lipoic acid"', 'thioctic acid'] }
   ];
 
   function expandCompoundAliases(rawQuery) {
