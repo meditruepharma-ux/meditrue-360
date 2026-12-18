@@ -1935,18 +1935,19 @@
     const query = String(rawQuery || '').trim();
     const matched = COMPOUND_ALIASES.filter(entry => entry.rx.test(query));
     if (!matched.length) return true;
-    const hay = [item.title,item.interventions,item.topic,item.condition,item.fullAbstract,item.shortAbstract,item.outcomes]
-      .filter(Boolean).join(' ').toLowerCase().replace(/[‐‑‒–—]/g, '-');
+    const normalize = value => String(value || '').toLowerCase()
+      .replace(/[‐‑‒–—]/g, '-')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const hay = normalize([item.title,item.interventions,item.topic,item.condition,item.fullAbstract,item.shortAbstract,item.outcomes]
+      .filter(Boolean).join(' '));
+    const paddedHay = ' ' + hay + ' ';
     const candidates = [...new Set([query, ...matched.flatMap(entry => entry.terms)])]
-      .map(term => String(term).replace(/["']/g, '').toLowerCase().replace(/[‐‑‒–—]/g, '-').replace(/[^a-z0-9]+/g, ' ').trim())
+      .map(term => normalize(String(term).replace(/["']/g, '')))
       .filter(term => term.length >= 4);
-    return candidates.some(term => {
-      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\  const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = /\b(women|woman|female|girls|maternal|mother|mothers|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|postpartum|obstetric\w*|fertility|fertil\w*|infertil\w*|reproduct\w*|ovarian|ovary|oocyte|follic\w*|uter\w*|endometr\w*|cervic\w*|vaginal|vulv\w*|menstrual|menstruat\w*|ovulat\w*|pcos|pcod|ivf|icsi|iui|embryo\w*|implantation|miscarriage|lactat\w*|breastfeed\w*|sperm|semen|spermat\w*|testicular|gonadal|androlog\w*|placent\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|live birth|birth outcome)\b/i;').replace(/\\ /g, '\\s+');
-      const pattern = term.length <= 5 ? new RegExp('\\b' + escaped + '\\b', 'i') : new RegExp('\\b' + escaped + '\\b', 'i');
-      return pattern.test(hay);
-    });
+    return candidates.some(term => paddedHay.includes(' ' + term + ' '));
   }
-
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''} ${item.topic || ''} ${item.condition || ''} ${item.eligibility || ''} ${item.shortAbstract || ''}`;
