@@ -77,7 +77,7 @@ const $=id=>document.getElementById(id);
 let activeController=null;
 function clean(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function expand(q){const k=q.trim().toLowerCase();for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}if(/\\bOR\\b|\\bAND\\b/i.test(q))return '('+q+')';return '"'+q.replace(/"/g,'')+'"'}
+function expand(q){const k=q.trim().toLowerCase();for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}if(/\bOR\b|\bAND\b/i.test(q))return '('+q+')';return '"'+q.replace(/"/g,'')+'"'}
 function pubQuery(q){return '('+expand(q)+') AND '+REPRO}
 function isRelevant(s){return /(pcos|polycystic|infertil|fertil|ivf|icsi|iui|pregnan|ovarian|ovary|endometri|implantation|miscarriage|sperm|spermatogen|endometri|endometr|uterine|gynecol|gynaecol|reproduct|menopaus|preconception|obstetric)/i.test(s)}
 function pubType(r){return (r.pubTypeList?.pubType||[]).join(' ').toLowerCase()}
