@@ -2252,7 +2252,7 @@
         source: 'ClinicalTrials.gov',
         sourceKey: 'ctgov',
         statusGroup: group,
-        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : (group === 'results' ? `Completed • ${niceStatus}` : `Ongoing: ${niceStatus}`),
+        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : (group === 'results' ? `Completed • ${niceStatus}` : (group === 'other' ? niceStatus : `Ongoing: ${niceStatus}`)),
         badgeClass: 'b-ct',
         hasFullText: false,
         pmcid: '',
@@ -2800,6 +2800,8 @@
         futureHasMore: true,
         resultsToken: '',
         resultsHasMore: true,
+        otherToken: '',
+        otherHasMore: true,
         dailyPackDone: false,
         isrctnDone: false,
         anzctrPage: 1,
@@ -2823,6 +2825,7 @@
     const runOngoing = (!exactId || exactId.type === 'nct') && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'ongoing') && pageCursors.ongoingHasMore;
     const runFuture = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
     const runResults = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'results') && pageCursors.resultsHasMore;
+    const runOther = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'other') && pageCursors.otherHasMore;
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
     const runAnzctr = !exactId && pageCursors.anzctrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'anzctr');
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
@@ -2831,7 +2834,7 @@
     const runIcmr = !exactId && pageCursors.icmrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'icmr');
     const runNin = !exactId && pageCursors.ninHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'nin');
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0) + (runIcmr ? 1 : 0) + (runNin ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOther ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0) + (runIcmr ? 1 : 0) + (runNin ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -2951,6 +2954,18 @@
           appendUniqueItems(res.items);
         })
         .catch(() => { pageCursors.resultsHasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (runOther) {
+      fetchClinicalTrialsByStatus(ctQ, 'SUSPENDED,TERMINATED,WITHDRAWN,UNKNOWN,AVAILABLE,NO_LONGER_AVAILABLE,TEMPORARILY_NOT_AVAILABLE,APPROVED_FOR_MARKETING,WITHHELD', 'other', pageCursors.otherToken, null)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.otherToken = res.nextToken;
+          pageCursors.otherHasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.otherHasMore = false; })
         .finally(() => finishStream(epoch, label));
     }
 
