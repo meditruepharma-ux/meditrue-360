@@ -3727,34 +3727,65 @@
     const secondary = it.secondaryOutcomes || it.secondaryOutcome || 'Not supplied in the indexed record';
     const intervention = it.interventions || it.treatment || 'Not supplied in the indexed record';
     const resultText = it.registryResults || (it.shortAbstract && it.sourceKey !== 'ctgov' ? it.shortAbstract : '') || 'No numerical results extracted in this record. Open the source publication or registry record.';
-    const limitations = it.limitations || it.studyLimitations || 'Limitations were not separately supplied by the indexed source. Review the full protocol/publication.';
+    const limitations = it.limitations || it.studyLimitations || 'Not separately reported in the indexed record; assess the full publication/protocol.';
+    const mechanism = it.mechanism || it.mechanismOfAction || 'Mechanism was not established in the indexed study record. Do not infer a biological pathway from the intervention name alone.';
+    const safety = it.safety || it.adverseEvents || it.seriousAdverseEvents || 'Safety/adverse-event details were not available in the indexed record. Review the full paper/protocol and product-specific safety information.';
+    const evidenceGaps = it.evidenceGaps || 'The indexed record alone does not establish long-term benefit, generalisability, comparative effectiveness or patient-level treatment suitability.';
+    const studyDesign = it.design || it.studyDesign || it.phase || it.evLabel || 'Design not fully specified';
+    const sourceUrl = it.url || '#';
     const briefHtml = `
       <div class="badges" style="margin-bottom:9px;">
         <span class="badge ${it.evClass || 'b-lvl2'}">${esc(it.evLabel || 'Clinical Study')}</span>
         <span class="badge ${it.badgeClass}">${esc(it.source)}</span>
         <span class="badge">${esc(it.statusLabel || 'Status not supplied')}</span>
       </div>
-      <h2 style="font-size:17px;line-height:1.4;color:#0f172a;margin:0 0 8px;">${esc(it.title)}</h2>
+      <h2 style="font-size:18px;line-height:1.4;color:#0f172a;margin:0 0 8px;">${esc(it.title)}</h2>
       <div class="trial-meta">${esc(it.journal || it.source)} • ${esc(it.authors || 'Authors not supplied')} • ${esc(evidenceDateLabel(it))}</div>
+      <div class="doctor-brief"><h4>1 · Clinical question & study snapshot</h4><p><strong>Study design:</strong> ${esc(studyDesign)}
+<strong>Population / sample:</strong> ${esc(ap.sampleText)}
+<strong>Intervention / arms:</strong> ${esc(intervention)}
+<strong>Comparator:</strong> ${esc(it.comparator || 'Not separately identified')}
+<strong>Setting / sponsor:</strong> ${esc([it.locations, it.sponsorType].filter(Boolean).join(' • ') || 'Not supplied')}</p></div>
       <div class="brief-grid">
-        <div class="brief-field"><strong>Study design / phase</strong><span>${esc(it.phase || it.evLabel || 'Not reported')}</span></div>
-        <div class="brief-field"><strong>Population / sample</strong><span>${esc(ap.sampleText)}</span></div>
-        <div class="brief-field"><strong>Intervention / arms</strong><span>${esc(intervention)}</span></div>
-        <div class="brief-field"><strong>Comparator</strong><span>${esc(it.comparator || 'Not separately identified in indexed record')}</span></div>
         <div class="brief-field"><strong>Primary outcome</strong><span>${esc(primary)}</span></div>
         <div class="brief-field"><strong>Secondary outcomes</strong><span>${esc(secondary)}</span></div>
         <div class="brief-field"><strong>Registry results</strong><span>${it.hasRegistryResults ? 'Results posted in registry' : 'No registry-posted results confirmed'}</span></div>
-        <div class="brief-field"><strong>Study location / sponsor</strong><span>${esc([it.locations, it.sponsorType].filter(Boolean).join(' • ') || 'Not supplied')}</span></div>
+        <div class="brief-field"><strong>Study status</strong><span>${esc(it.statusLabel || 'Not supplied')}</span></div>
       </div>
-      <div class="doctor-brief"><h4>Reported results / statistical signals</h4><p>${esc(resultText)}\n\nExtracted statistical signals: ${esc(ap.statSignals)}</p></div>
-      <div class="doctor-brief"><h4>Clinical interpretation from indexed record</h4><p>${esc(ap.conclusion)}</p></div>
-      <div class="doctor-brief"><h4>Limitations / critical appraisal</h4><p>${esc(limitations)}</p></div>
-      <div class="brief-caveat">Evidence brief generated only from fields available in the source record. Missing values are labelled, not inferred. This is not an independent risk-of-bias assessment or a treatment recommendation. Check the original protocol/publication and patient-specific applicability.</div>
+      <div class="doctor-brief"><h4>2 · Key results & statistical signals</h4><p>${esc(resultText)}
+
+<strong>Extracted statistical signals:</strong> ${esc(ap.statSignals)}</p></div>
+      <div class="doctor-brief"><h4>3 · Biological rationale / mechanism</h4><p>${esc(mechanism)}
+
+This section reports only mechanism information explicitly available in the indexed record; it is not a mechanistic literature review.</p></div>
+      <div class="doctor-brief"><h4>4 · Critical appraisal & limitations</h4><p>${esc(limitations)}
+
+<strong>Interpretation:</strong> ${esc(ap.conclusion)}
+<strong>Appraisal boundary:</strong> Study design labels are descriptive and are not, by themselves, a formal GRADE rating or risk-of-bias assessment.</p></div>
+      <div class="doctor-brief"><h4>5 · Clinical relevance</h4><p><strong>What this record supports:</strong> It documents the intervention, population and outcomes shown above.
+
+<strong>What it does not establish by itself:</strong> A treatment recommendation, optimal dose, clinical superiority, or applicability to every reproductive-health population. Confirm effect size, confidence intervals, prespecified outcomes and clinical importance in the full source.</p></div>
+      <div class="doctor-brief"><h4>6 · Safety & monitoring</h4><p>${esc(safety)}
+
+Check pregnancy/lactation-specific safety, contraindications, interactions and monitoring requirements in the original source and authoritative product information before clinical use.</p></div>
+      <div class="doctor-brief"><h4>7 · Evidence gaps / unanswered questions</h4><p>${esc(evidenceGaps)}
+
+Consider sample size, follow-up duration, replication, population diversity, hard clinical outcomes and whether the study was adequately powered.</p></div>
+      <div class="doctor-brief"><h4>8 · Five-point doctor takeaway</h4><p>• Identify the exact population and intervention before applying the result.
+• Separate registry status from published outcome evidence.
+• Give priority to prespecified clinical outcomes and effect sizes, not p-values alone.
+• Treat unreported mechanism and safety details as unknown, not as evidence of absence.
+• Verify the original publication/protocol before using this evidence in patient care.</p></div>
+      <div class="doctor-brief"><h4>Source & verification</h4><p><strong>Record ID:</strong> ${esc(it.regId || 'Not supplied')}
+<strong>Source:</strong> ${esc(it.source || 'Not supplied')}
+<strong>Publication:</strong> ${esc(it.journal || 'Not supplied')}
+<strong>Date:</strong> ${esc(evidenceDateLabel(it))}</p></div>
+      <div class="brief-caveat">Evidence brief generated from fields available in this indexed record. Missing data are explicitly labelled and are not generated. No formal GRADE certainty rating, independent risk-of-bias assessment, or patient-specific recommendation is implied. Open and verify the original source.</div>
       <div class="modal-action-grid" style="margin-top:12px;">
-        <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encodeURIComponent(it.uid)}')">Copy CME Brief</button>
-        <a class="cbtn cbtn-read" href="${esc(it.url || '#')}" target="_blank" rel="noopener">Open Original Source ↗</a>
+        <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encodeURIComponent(it.uid)}')">Copy CME Summary</button>
+        <a class="cbtn cbtn-read" href="${esc(sourceUrl)}" target="_blank" rel="noopener">Open Original Source ↗</a>
       </div>`;
-    document.getElementById('modalSourceTitle').textContent = 'Doctor-Ready Study Brief';
+    document.getElementById('modalSourceTitle').textContent = 'Doctor Brief · Clinical Evidence Appraisal';
     document.getElementById('trialModalBody').innerHTML = briefHtml;
     document.getElementById('trialModal').classList.add('open');
   }
