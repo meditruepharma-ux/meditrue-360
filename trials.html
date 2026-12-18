@@ -692,6 +692,9 @@
       <button type="button" class="src-pill" data-view="cris" onclick="quickStream(&quot;cris&quot;)">CRiS Korea</button>
       <button type="button" class="src-pill" data-view="icmr" onclick="quickStream('icmr')">ICMR Research</button>
       <button type="button" class="src-pill" data-view="nin" onclick="quickStream('nin')">ICMR-NIN</button>
+      <button type="button" class="src-pill" onclick="openExternalRegistry('umin')">UMIN-CTR ↗</button>
+      <button type="button" class="src-pill" onclick="openExternalRegistry('who')">WHO ICTRP ↗</button>
+      <button type="button" class="src-pill" onclick="openExternalRegistry('nci')">NCI Cancer Trials ↗</button>
       <button type="button" class="src-pill" data-view="drks" onclick="quickStream('drks')">DRKS</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
@@ -1949,6 +1952,20 @@
       el.classList.toggle('active', v === activeView);
       el.textContent = baseLabels[v];
     });
+  }
+
+  // External registry portals are deliberately link-outs, not automated data feeds.
+  // UMIN terms permit internal search only when the portal displays hyperlinks rather than copied trial content.
+  // WHO public downloads are free but require source attribution, processed-date disclosure and current data.
+  // NCI's public API requires a registered developer key; no key is embedded in this client.
+  function openExternalRegistry(kind) {
+    const destinations = {
+      umin: 'https://center6.umin.ac.jp/cgi-open-bin/ctr_e/index.cgi?page=1',
+      who: 'https://trialsearch.who.int/',
+      nci: 'https://clinicaltrialsapi.cancer.gov/developer-guide'
+    };
+    const url = destinations[kind];
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   function quickStream(view) {
