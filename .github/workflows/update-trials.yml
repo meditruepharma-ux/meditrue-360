@@ -15,6 +15,9 @@ permissions:
 jobs:
   sync-trials:
     runs-on: ubuntu-latest
+    concurrency:
+      group: meditrue-trials-db
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,4 +36,11 @@ jobs:
           git config user.email "bot@meditruepharma.local"
           git add trials-db.json
           git diff --cached --quiet || git commit -m "Auto-update daily OB/GYN trials database"
-          git push
+          git pull --rebase origin main
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin main
+            sleep $((attempt * 3))
+          done
+          echo 'Unable to push trial database after 3 attempts' >&2
+          exit 1
