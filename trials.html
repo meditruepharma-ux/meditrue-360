@@ -680,7 +680,7 @@
     </div>
     <h1>Clinical Evidence Desk</h1>
     <p class="hdr-sub">Independent reproductive-health trial discovery • Original registry records • Doctor-ready study briefs • Side-by-side appraisal</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span></div>
+    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span><i>•</i><span>ISRCTN</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -1504,7 +1504,8 @@
       fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null),
       fetchDailySyncedPack(`${base} pregnancy maternal reproductive fertility PCOS IVF`, null),
       fetchAnzctr(base, 1),
-      fetchCtis(base, 1)
+      fetchCtis(base, 1),
+      fetchIsrctn(base)
     ]);
     const records = [];
     for (const job of jobs) {
@@ -2135,6 +2136,60 @@
     };
   }
 
+  function mapIsrctnRecord(row) {
+    const f={};
+    Array.from(row.children||[]).forEach(el=>{
+      const k=(el.localName||el.nodeName||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const v=(el.textContent||'').trim(); if(k&&v)f[k]=v;
+    });
+    const pick=(...keys)=>{for(const k of keys){const v=f[k.toLowerCase().replace(/[^a-z0-9]/g,'')];if(v)return v;}return '';};
+    const id=pick('isrctn','trialId','registrationNumber','id');
+    const title=pick('publicTitle','scientificTitle','title');
+    if(!id||!title)return null;
+    const condition=pick('condition','conditionCategory','healthCondition');
+    const summary=pick('plainEnglishSummary','briefSummary','summary','scientificTitle');
+    const intervention=pick('intervention','interventions');
+    const outcomes=pick('outcomeMeasures','primaryOutcome','primaryOutcomes');
+    const phase=pick('phase'),status=pick('recruitmentStatus','trialStatus','status')||'Status not supplied';
+    const updated=pick('lastEdited','dateApplied','dateRegistered'),start=pick('overallStartDate','startDate');
+    const sponsor=pick('sponsorOrganisation','sponsor','primarySponsor'),locations=pick('recruitmentCountry','countries');
+    if(!isReproductiveScopeMatch({title,topic:condition,fullAbstract:summary,interventions:intervention,outcomes}))return null;
+    const ev=classifyEvidence(title,summary,'isrctn',phase),yr=String(updated||start).match(/(19|20)\\d{2}/);
+    return {uid:'isrctn-'+id.replace(/[^A-Za-z0-9]/g,''),source:'ISRCTN',sourceKey:'isrctn',
+      statusGroup:'registry',statusLabel:status,badgeClass:'b-isrctn',hasFullText:false,pmcid:'',doi:pick('doi'),
+      tldr:'',evLabel:ev.label,evClass:ev.cls,isLevel1:ev.isLevel1,isGuideline:false,sponsorType:'Registry record',
+      regId:id,title,authors:sponsor||'Sponsor not supplied',journal:'ISRCTN Registry',journalRaw:'ISRCTN',
+      year:yr?yr[0]:'',publicationDate:updated||start,lastUpdateDt:updated,startDt:start,
+      phase:phase||'Not supplied by registry record',enrollment:pick('targetSampleSize','sampleSize')||'Not supplied by registry record',
+      interventions:intervention||'Not supplied by registry record',outcomes:outcomes||'Not supplied by registry record',
+      eligibility:[pick('inclusion'),pick('exclusion')].filter(Boolean).join(' | ')||'Not supplied by registry record',
+      locations:locations||'Not supplied by registry record',shortAbstract:(summary||condition||'ISRCTN trial registration record.').slice(0,240),
+      fullAbstract:[condition?'Condition: '+condition:'',summary,intervention?'Interventions: '+intervention:'',outcomes?'Outcomes: '+outcomes:''].filter(Boolean).join('\\n'),
+      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\\bindia\\b/i.test(locations)};
+  }
+
+  async function fetchIsrctn(query) {
+    const endpoint=window.REPROLENS_API_URL;
+    if(!endpoint)throw new Error('ISRCTN relay is not configured.');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
+    try {
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'isrctn_search',query:String(query||'').slice(0,180),limit:15}),signal:controller.signal});
+      const payload=await response.json();
+      if(!response.ok||payload.error)throw new Error(payload.error||'ISRCTN search failed.');
+      const doc=new DOMParser().parseFromString(String(payload.raw||''),'text/xml');
+      if(doc.querySelector('parsererror'))throw new Error('ISRCTN returned unreadable XML.');
+      const nodes=Array.from(doc.getElementsByTagName('*')).filter(el=>{
+        const children=Array.from(el.children||[]);
+        return children.some(c=>/publictitle|scientifictitle/i.test(c.localName||c.nodeName||''))&&
+          children.some(c=>/isrctn|trialid/i.test(c.localName||c.nodeName||''));
+      });
+      const items=nodes.map(mapIsrctnRecord).filter(Boolean);
+      const unique=[...new Map(items.map(x=>[x.uid,x])).values()];
+      return {items:unique,hasMore:false};
+    } finally {clearTimeout(timer);}
+  }
+
   async function fetchAnzctr(query, page = 1) {
     const endpoint = window.REPROLENS_API_URL;
     if (!endpoint) throw new Error('ANZCTR relay is not configured.');
@@ -2338,7 +2393,7 @@
         allResults = [];
         seenUids = new Set();
         statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Searching ${esc(label)}...`;
-        listEl.innerHTML = `<div class="empty-state">Querying PubMed/PMC, ClinicalTrials.gov, OpenAlex, curated NCT pack, ANZCTR &amp; EU CTIS...</div>`;
+        listEl.innerHTML = `<div class="empty-state">Querying PubMed/PMC, ClinicalTrials.gov, OpenAlex, curated NCT pack, ANZCTR, EU CTIS &amp; ISRCTN...</div>`;
       }
 
       pageCursors = {
