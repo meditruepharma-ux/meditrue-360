@@ -2757,7 +2757,7 @@
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'ctis_search', query: String(query || '').slice(0,180), page }),
+        body: JSON.stringify({ action: 'ctis_search', query: expandCompoundAliases(query).slice(0,180), page }),
         signal: controller.signal
       });
       const payload = await response.json();
@@ -3033,7 +3033,7 @@
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
     try {
       const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'isrctn_search',query:String(query||'').slice(0,180),limit:15}),signal:controller.signal});
+        body:JSON.stringify({action:'isrctn_search',query:expandCompoundAliases(query).slice(0,180),limit:15}),signal:controller.signal});
       const payload=await response.json();
       if(!response.ok||payload.error)throw new Error(payload.error||'ISRCTN search failed.');
       const doc=new DOMParser().parseFromString(String(payload.raw||''),'text/xml');
@@ -3059,7 +3059,7 @@
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'anzctr_search', query: String(query || '').slice(0,160), page }),
+        body: JSON.stringify({ action: 'anzctr_search', query: expandCompoundAliases(query).slice(0,160), page }),
         signal: controller.signal
       });
       const payload = await response.json();
