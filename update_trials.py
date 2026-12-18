@@ -4,6 +4,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 import re
+import io
+import zipfile
 
 OBGYN_REGEX = re.compile(
     r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
@@ -267,6 +269,159 @@ def fetch_ctgov_india_and_future():
             print("CT.gov skip:", label, e)
     return results
 
+
+def _drks_walk_records(node):
+    """Yield DRKS trial objects from a JSON object, list, or nested export."""
+    if isinstance(node, dict):
+        if node.get("drksId") and isinstance(node.get("trialDescriptions"), list):
+            yield node
+            return
+        for value in node.values():
+            yield from _drks_walk_records(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _drks_walk_records(value)
+
+def _drks_json_documents(raw_bytes):
+    """Read the official DRKS JSON download, which may be delivered as a ZIP."""
+    documents = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as archive:
+            for info in archive.infolist():
+                if info.is_dir() or info.file_size > 100_000_000:
+                    continue
+                if info.filename.lower().endswith(".json"):
+                    try:
+                        documents.append(json.loads(archive.read(info).decode("utf-8-sig")))
+                    except Exception as exc:
+                        print("DRKS JSON member skipped:", info.filename, exc)
+    except zipfile.BadZipFile:
+        try:
+            documents.append(json.loads(raw_bytes.decode("utf-8-sig")))
+        except Exception:
+            # Some exports may contain one JSON object per line.
+            for line in raw_bytes.decode("utf-8-sig", errors="replace").splitlines():
+                line = line.strip()
+                if line.startswith("{"):
+                    try:
+                        documents.append(json.loads(line))
+                    except Exception:
+                        pass
+    return documents
+
+def _drks_locale_text(rows, field):
+    rows = rows if isinstance(rows, list) else []
+    preferred = next((x for x in rows if (x.get("idLocale") or {}).get("locale") == "en"), None)
+    selected = preferred or (rows[0] if rows else {})
+    return clean_text(selected.get(field) or "")
+
+def fetch_drks_cc_by_trials():
+    """Fetch DRKS bulk export; redistribute only records covered by CC BY 4.0."""
+    url = "https://drks.de/search/en/download/all-json"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Meditrue360-Bot/1.0", "Accept": "application/json, application/zip, */*"})
+        with urllib.request.urlopen(req, timeout=90) as response:
+            raw = response.read(250_000_001)
+        if len(raw) > 250_000_000:
+            raise ValueError("DRKS bulk export exceeded the 250 MB safety limit.")
+        docs = _drks_json_documents(raw)
+        if not docs:
+            raise ValueError("DRKS bulk export was not a readable JSON/ZIP file.")
+        retrieved = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        out, seen = [], set()
+        for doc in docs:
+            for row in _drks_walk_records(doc):
+                drks_id = str(row.get("drksId") or "").strip()
+                if not drks_id or drks_id in seen:
+                    continue
+                # BfArM permits CC BY 4.0 reuse only for records registered on/after
+                # 2025-01-01 OR last updated on/after that date.
+                registration = str(row.get("registrationDrks") or "")[:10]
+                updated = str(row.get("lastUpdate") or "")[:10]
+                if max(registration or "0000-00-00", updated or "0000-00-00") < "2025-01-01":
+                    continue
+
+                descriptions = row.get("trialDescriptions") or []
+                en_desc = next((x for x in descriptions if (x.get("idLocale") or {}).get("locale") == "en"), None)
+                desc = en_desc or (descriptions[0] if descriptions else {})
+                title = clean_text((desc or {}).get("title") or "")
+                summary = clean_text((desc or {}).get("scientificSummary") or (desc or {}).get("summary") or "")
+                if not title:
+                    continue
+
+                conditions = []
+                for condition in row.get("studiedHealthConditions") or []:
+                    for item in condition.get("studiedHealthConditionDescriptions") or []:
+                        value = clean_text(item.get("comment") or "")
+                        if value:
+                            conditions.append(value)
+                condition_text = "; ".join(dict.fromkeys(conditions))
+                hay = " ".join([title, summary, condition_text])
+                if not OBGYN_REGEX.search(hay):
+                    continue
+
+                characteristic = row.get("studyCharacteristic") or {}
+                allocation = str(characteristic.get("allocation") or "")
+                randomized = allocation == "RANDOMIZED_CONTROLLED_TRIAL"
+                if randomized:
+                    ev_label, ev_cls, is_l1 = ("Level 1B • Randomized Trial", "b-lvl1b", True)
+                else:
+                    ev_label, ev_cls, is_l1 = classify_evidence(title, summary + " " + condition_text, "drks")
+
+                recruitment = row.get("recruitment") or {}
+                status = str(recruitment.get("status") or "Status not supplied")
+                active = status in ("RECRUITING", "INVITE_ONLY", "PENDING")
+                status_group = "ongoing" if active else "published"
+                phase = str(characteristic.get("phase") or "Not applicable").replace("_", " ")
+                outcomes = next((x for x in (characteristic.get("characteristicDescriptions") or []) if (x.get("idLocale") or {}).get("locale") == "en"), None)
+                outcomes = outcomes or ((characteristic.get("characteristicDescriptions") or [{}])[0])
+                primary = clean_text((outcomes or {}).get("primaryOutcome") or "")
+                secondary = clean_text((outcomes or {}).get("secondaryOutcome") or "")
+                start = recruitment.get("actualStartDate") or recruitment.get("scheduledStartDate") or ""
+                participants = recruitment.get("plannedParticipants")
+                countries = []
+                for country in recruitment.get("countries") or []:
+                    code = ((country.get("idCountry") or {}).get("code") or "").strip()
+                    if code:
+                        countries.append(code)
+                sponsors = []
+                for contact in row.get("materialSupports") or []:
+                    name = clean_text(((contact.get("contact") or {}).get("affiliation") or ""))
+                    if name:
+                        sponsors.append(name)
+                sponsor = "; ".join(dict.fromkeys(sponsors)) or "Sponsor not supplied"
+                url_record = row.get("url") or f"https://drks.de/search/en/trial/{drks_id}"
+                full_abstract = "\n\n".join(x for x in [
+                    f"Summary: {summary}" if summary else "",
+                    f"Health conditions: {condition_text}" if condition_text else "",
+                    f"Primary outcome: {primary}" if primary else "",
+                    f"Secondary outcome: {secondary}" if secondary else ""
+                ] if x)
+                out.append({
+                    "uid": f"drks-{drks_id}", "topic": "DRKS Reproductive Health Trials",
+                    "source": "DRKS • German Clinical Trials Register", "sourceKey": "drks",
+                    "statusGroup": status_group, "statusLabel": f"DRKS: {status.replace('_',' ').title()}",
+                    "badgeClass": "b-isrctn", "hasFullText": False, "pmcid": "", "doi": "",
+                    "tldr": "", "evLabel": ev_label, "evClass": ev_cls, "isLevel1": is_l1,
+                    "isGuideline": False, "regId": drks_id, "title": title, "authors": sponsor,
+                    "journal": f"DRKS • Registered: {registration or 'not listed'} • Updated: {updated or 'not listed'}",
+                    "startDt": start, "year": start[:4] if start else (registration[:4] if registration else ""),
+                    "phase": phase, "enrollment": f"{participants} participants (planned)" if participants is not None else "Not specified",
+                    "interventions": "See original DRKS record; no intervention field inferred.",
+                    "outcomes": "\n\n".join(x for x in [f"PRIMARY: {primary}" if primary else "", f"SECONDARY: {secondary}" if secondary else ""] if x),
+                    "eligibility": "See original DRKS record", "locations": ", ".join(countries) or "Germany / not specified",
+                    "shortAbstract": (summary or condition_text or title)[:220],
+                    "fullAbstract": full_abstract, "url": url_record, "isIndia": "DE" not in countries,
+                    "dataLicense": "CC BY 4.0", "dataRetrievedAt": retrieved,
+                    "dataAttribution": f"Source: DRKS – German Clinical Trials Register, BfArM; data retrieved {retrieved}; CC BY 4.0."
+                })
+                seen.add(drks_id)
+        print(f"DRKS: retained {len(out)} reproductive-health records with CC BY 4.0 eligibility.")
+        return out
+    except Exception as exc:
+        print("DRKS feed unavailable; keeping other sources:", exc)
+        return []
+
 def main():
     seen = set()
     all_items = []
@@ -278,6 +433,7 @@ def main():
                 all_items.append(it)
 
     add_batch(fetch_ctgov_india_and_future())
+    add_batch(fetch_drks_cc_by_trials())
     for label, pub_q, ct_q in TOPICS:
         add_batch(fetch_isrctn_topic(label, ct_q))
         add_batch(fetch_s2_topic(label, ct_q))
