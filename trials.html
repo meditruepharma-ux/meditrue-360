@@ -1673,7 +1673,8 @@
       if (exactId.type === 'pmid') return mode === 'epmc' ? `EXT_ID:${exactId.val}` : exactId.val;
       return exactId.val;
     }
-    const compoundExpanded = expandCompoundAliases(base);\n    let q = mode === 'epmc' ? expandClinicalSynonyms(compoundExpanded, 'epmc') : expandClinicalSynonyms(compoundExpanded, 'ct');
+    const compoundExpanded = expandCompoundAliases(base);
+    let q = mode === 'epmc' ? expandClinicalSynonyms(compoundExpanded, 'epmc') : expandClinicalSynonyms(compoundExpanded, 'ct');
     // Keep the clinician's actual search wording intact. Reproductive relevance is
     // enforced locally by passesLocalFilters(), not by broadening every query to pregnancy.
     if (filters.guidelines) {
