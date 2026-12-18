@@ -1033,14 +1033,13 @@
   ];
 
   function expandCompoundAliases(rawQuery) {
-    let q = String(rawQuery || '').trim();
-    COMPOUND_ALIASES.forEach(entry => {
-      if (entry.rx.test(q)) {
-        const terms = [q, ...entry.terms];
-        q = '(' + [...new Set(terms)].join(' OR ') + ')';
-      }
-    });
-    return q;
+    const q = String(rawQuery || '').trim();
+    // Use the first (most specific) matching synonym set once. This prevents
+    // overlapping ingredient names from creating deeply nested OR expressions.
+    const entry = COMPOUND_ALIASES.find(candidate => candidate.rx.test(q));
+    if (!entry) return q;
+    const terms = [q, ...entry.terms];
+    return '(' + [...new Set(terms)].join(' OR ') + ')';
   }
 
   function expandClinicalSynonyms(rawQuery, target) {
