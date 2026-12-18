@@ -1934,9 +1934,13 @@
       q += ' AND (randomized OR "meta-analysis" OR "systematic review")';
     }
     if (filters.india) q += ' India';
-    if (mode === 'epmc' && filters.recency !== 'all') {
-      const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
-      q += ` AND (PUB_YEAR:[${minYr} TO ${CURRENT_MAX_YEAR}])`;
+    if (mode === 'epmc') {
+      if (filters.recency !== 'all') {
+        const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
+        q += ` AND (PUB_YEAR:[${minYr} TO ${CURRENT_MAX_YEAR}])`;
+      } else if (!isIngredientSearchQuery(base)) {
+        q += ` AND (PUB_YEAR:[2015 TO ${CURRENT_MAX_YEAR}])`;
+      }
     }
     return q;
   }
