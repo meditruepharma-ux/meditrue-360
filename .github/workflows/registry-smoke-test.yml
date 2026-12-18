@@ -1,4 +1,4 @@
-name: Registry Relay Smoke Tests
+name: Registry Relay and Public Index Smoke Tests
 on:
   workflow_dispatch:
   push:
@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Test deployed public registry relays with HTTP diagnostics
+      - name: Verify live registry relays and ANZCTR public index
         run: python scripts/registry-smoke-test.py
