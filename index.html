@@ -163,7 +163,7 @@
     .module-card.m1 { border-top: 4px solid #1d4ed8; }
     .module-card.m2 { border-top: 4px solid #0284c7; }
     .module-card.m3 { border-top: 4px solid #0d9488; }
-    .module-card.m4 { border-top: 4px solid #4338ca; }
+    .module-card.m4 { border-top: 4px solid #4338ca; }\n    .module-card.m5 { border-top: 4px solid #64748b; }
 
     .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
     .mod-num {
@@ -178,7 +178,7 @@
     .m1 .mod-num { background: #dbeafe; color: #1d4ed8; }
     .m2 .mod-num { background: #e0f2fe; color: #0369a1; }
     .m3 .mod-num { background: #ccfbf1; color: #0f766e; }
-    .m4 .mod-num { background: #e0e7ff; color: #3730a3; }
+    .m4 .mod-num { background: #e0e7ff; color: #3730a3; }\n    .m5 .mod-num { background: #e2e8f0; color: #475569; }
 
     .mod-icon {
       width: 32px; height: 32px; border-radius: 9px;
@@ -203,7 +203,7 @@
     .m1 .cta-bar { background: linear-gradient(90deg, #041d3b, #1d4ed8); }
     .m2 .cta-bar { background: linear-gradient(90deg, #062850, #0284c7); }
     .m3 .cta-bar { background: linear-gradient(90deg, #064e3b, #0d9488); }
-    .m4 .cta-bar { background: linear-gradient(90deg, #1e1b4b, #4338ca); }
+    .m4 .cta-bar { background: linear-gradient(90deg, #1e1b4b, #4338ca); }\n    .m5 .cta-bar { background: #e2e8f0; color: #475569; }
 
     @media (max-width: 400px) {
       .modules-grid { gap: 8px; }
@@ -250,7 +250,7 @@
     .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
     .module-card { min-height: 245px; padding: 20px; border-radius: 20px; border-width: 1px; }
     .module-card.m1, .module-card.m2 { box-shadow: 0 12px 28px rgba(6, 40, 80, .10); }
-    .module-card.m3, .module-card.m4 { background: linear-gradient(145deg,#f8fafc,#eef2f7); border-color: #d9e1eb; box-shadow: none; }
+    .module-card.m5 { background: linear-gradient(145deg,#f8fafc,#eef2f7); border-color: #d9e1eb; box-shadow: none; }
     .module-card[aria-disabled="true"] { cursor: default; opacity: .82; }
     .module-card[aria-disabled="true"]:hover { transform: none; border-color: #d9e1eb; box-shadow: none; }
     .mod-top { margin-bottom: 13px; }
@@ -262,7 +262,7 @@
     .feat-list { gap: 6px; margin-bottom: 16px; }
     .fpill { font-size: 10.5px; padding: 4px 8px; border-radius: 7px; }
     .cta-bar { padding: 11px 13px; font-size: 12.5px; border-radius: 12px; }
-    .m3 .cta-bar, .m4 .cta-bar { background: #e2e8f0; color: #475569; }
+    .m5 .cta-bar { background: #e2e8f0; color: #475569; }
     .trust-strip { gap: 12px; margin-bottom: 18px; }
     .trust-box { padding: 12px 9px; border-radius: 13px; }
     .trust-box strong { font-size: 12px; }
@@ -412,8 +412,25 @@
       </div>
     </a>
 
+    <!-- 4. DISEASE RESEARCH -->
+    <a class="module-card m4" href="./disease.html">
+      <div>
+        <div class="mod-top">
+          <span class="mod-num">4 • Research Intelligence</span>
+          <span class="mod-icon" aria-hidden="true">✧</span>
+        </div>
+        <div class="mod-title">Disease Research Intelligence</div>
+        <div class="mod-desc">Investigate reproductive conditions through current publications, registered studies, disease mechanisms and emerging research questions.</div>
+        <div class="feat-list">
+          <span class="fpill">Disease-focused Discovery</span>
+          <span class="fpill">Evidence Gaps</span>
+        </div>
+      </div>
+      <div class="cta-bar"><span>Explore Disease Research</span><span>→</span></div>
+    </a>
+
     <!-- 4. BOTTOM-RIGHT -->
-    <a class="module-card m4" href="#" aria-disabled="true" onclick="return false;">
+    <a class="module-card m5" href="#" aria-disabled="true" onclick="return false;">
       <div>
         <div class="mod-top">
           <span class="mod-num">4 • Coming Soon</span>
