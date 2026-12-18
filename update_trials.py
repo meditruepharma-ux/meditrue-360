@@ -404,14 +404,14 @@ def fetch_drks_cc_by_trials():
                     "badgeClass": "b-isrctn", "hasFullText": False, "pmcid": "", "doi": "",
                     "tldr": "", "evLabel": ev_label, "evClass": ev_cls, "isLevel1": is_l1,
                     "isGuideline": False, "regId": drks_id, "title": title, "authors": sponsor,
-                    "journal": f"DRKS • Registered: {registration or 'not listed'} • Updated: {updated or 'not listed'}",
+                    "journal": f"DRKS • Registered: {registration or 'not listed'} • Updated: {updated or 'not listed'} • Source: BfArM • Retrieved: {retrieved} • CC BY 4.0",
                     "startDt": start, "year": start[:4] if start else (registration[:4] if registration else ""),
                     "phase": phase, "enrollment": f"{participants} participants (planned)" if participants is not None else "Not specified",
                     "interventions": "See original DRKS record; no intervention field inferred.",
                     "outcomes": "\n\n".join(x for x in [f"PRIMARY: {primary}" if primary else "", f"SECONDARY: {secondary}" if secondary else ""] if x),
                     "eligibility": "See original DRKS record", "locations": ", ".join(countries) or "Germany / not specified",
                     "shortAbstract": (summary or condition_text or title)[:220],
-                    "fullAbstract": full_abstract, "url": url_record, "isIndia": "DE" not in countries,
+                    "fullAbstract": full_abstract, "url": url_record, "isIndia": "IN" in countries,
                     "dataLicense": "CC BY 4.0", "dataRetrievedAt": retrieved,
                     "dataAttribution": f"Source: DRKS – German Clinical Trials Register, BfArM; data retrieved {retrieved}; CC BY 4.0."
                 })
