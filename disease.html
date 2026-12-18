@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="topnav"><a href="./index.html">← Meditrue 360 Home</a><div class="brand">MEDITRUE 360<small>REPRODUCTIVE MEDICINE RESEARCH INTELLIGENCE</small></div><a href="./molecule.html">Molecular Research →</a></div></header>
+<header class="top"><div class="topnav"><a href="./index.html">← Meditrue 360 Home</a><div class="brand">MEDITRUE 360<small>REPRODUCTIVE MEDICINE RESEARCH INTELLIGENCE</small></div><a href="./molecule.html">Molecular Research →</a><a href="./connections.html">Connection Map →</a></div></header>
 <section class="hero"><div class="eyebrow">Research workspace 03</div><h1>Disease Research Intelligence</h1><p class="lead">Investigate reproductive and maternal-health conditions through current literature and registered studies. Follow disease mechanisms, emerging research questions and evidence gaps—without turning discovery into a prescribing recommendation.</p></section>
 <main class="wrap">
 <section class="panel" aria-label="Disease research search"><div class="searchrow"><input id="query" type="search" placeholder="Search a disease or reproductive-health condition…" autocomplete="off"><button class="primary" id="searchBtn">Search research</button></div><p class="hint">Examples: PCOS, endometriosis, recurrent pregnancy loss, diminished ovarian reserve, pre-eclampsia, male infertility.</p>
@@ -63,5 +63,5 @@ try{const settled=await Promise.allSettled(requests);if(signal.aborted)return;co
 $('searchBtn').addEventListener('click',search);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});document.querySelectorAll('.taxon').forEach(b=>b.addEventListener('click',()=>{$('query').value=b.dataset.q;search();window.scrollTo({top:0,behavior:'smooth'})}));
 const params=new URLSearchParams(location.search),initial=params.get('q');if(initial){$('query').value=initial;search()}
 $('molLink').href='./molecule.html'+(initial?'?q='+encodeURIComponent(initial):'');
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const initialTopic=new URLSearchParams(location.search).get('q');if(initialTopic){$('query').value=initialTopic;search()}\nif('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
