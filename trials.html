@@ -688,6 +688,7 @@
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
       <button type="button" class="src-pill" data-view="anzctr" onclick="quickStream('anzctr')">ANZCTR</button>
       <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
+      <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
   </div>
@@ -932,7 +933,8 @@
     futureHasMore: true,
     resultsToken: '',
     resultsHasMore: true,
-    dailyPackDone: false
+    dailyPackDone: false,
+    isrctnDone: false
   };
   let searchEpoch = 0;
   let pendingStreams = 0;
@@ -2408,6 +2410,7 @@
         resultsToken: '',
         resultsHasMore: true,
         dailyPackDone: false,
+        isrctnDone: false,
         anzctrPage: 1,
         anzctrHasMore: true,
         ctisPage: 1,
@@ -2428,8 +2431,9 @@
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
     const runAnzctr = !exactId && pageCursors.anzctrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'anzctr');
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
+    const runIsrctn = !exactId && !pageCursors.isrctnDone && !isLoadMore && (activeView === 'ALL' || activeView === 'isrctn');
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -2457,6 +2461,14 @@
           appendUniqueItems(res.items);
         })
         .catch(() => { pageCursors.ctisHasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (runIsrctn) {
+      pageCursors.isrctnDone = true;
+      fetchIsrctn(plainBase)
+        .then(res => { if (epoch !== searchEpoch) return; appendUniqueItems(res.items); })
+        .catch(() => {})
         .finally(() => finishStream(epoch, label));
     }
 
@@ -2643,6 +2655,7 @@
       epmc: 'PubMed / PMC',
       anzctr: 'ANZCTR Registry',
       ctis: 'EU CTIS Registry',
+      isrctn: 'ISRCTN Registry',
       ongoing: 'Ongoing Trials',
       future: 'Upcoming Trials',
       results: 'Completed Trials • Registry Results',
