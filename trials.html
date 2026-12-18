@@ -863,7 +863,7 @@
 
   // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
   // records are included only when they concern fertility, gonadal function or reproduction.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|pmos|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|cervical\s+cancer|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+cancer|uterine\s+cancer|menopaus\w*|perimenopaus\w*|climacteric|vasomotor\s+symptom\w*|hot\s+flash\w*|abnormal\s+uterine\s+bleed\w*|heavy\s+menstrual\s+bleed\w*|menorrhagia|metrorrhagia|uterine\s+bleed\w*|vaginal\s+bleed\w*|vaginitis|vulvovaginitis|bacterial\s+vaginosis|vaginal\s+candidiasis|vulvodynia|vaginismus|dyspareunia|pelvic\s+inflammatory\s+disease|cervicitis|vaginal\s+atrophy|genitourinary\s+syndrome\s+of\s+menopause|GSM|contracept\w*|birth\s+control|intrauterine\s+device|IUD|contraceptive\s+implant|pelvic\s+organ\s+prolapse|uterine\s+prolapse|pelvic\s+floor|chronic\s+pelvic\s+pain|endometrial\s+hyperplasia|endometrial\s+polyp\w*|uterine\s+polyp\w*|Asherman\s+syndrome|intrauterine\s+adhesion\w*|cervical\s+dysplasia|cervical\s+intraepithelial\s+neoplasia|CIN[ -]?\d|HPV|vulvar\s+lichen\s+sclerosus|lichen\s+sclerosus|ovarian\s+cyst\w*|ovarian\s+torsion|gestational\s+trophoblastic|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|sexual\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|reproductive\s+urolog\w*|male\s+reproductive\s+tract|female\s+reproductive\s+tract|postpartum\s+pelvic\s+floor|pelvic\s+floor\s+in\s+pregnancy|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*|gestational\s+diabetes|maternal\s+diabetes|pregnancy\s+hypertension|thyroid\s+in\s+pregnancy|maternal\s+thyroid|obesity\s+in\s+pregnancy|thrombophil\w*|antiphospholipid|autoimmune\s+pregnancy|renal\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|maternal\s+infection|congenital\s+anomal\w*|birth\s+defect\w*|fetal\s+medicine|maternal[-\s]+fetal|abortion|termination\s+of\s+pregnancy|medical\s+abortion|induced\s+abortion|sexually\s+transmitted\s+infection|genital\s+herpes|genital\s+warts|chlamydia|gonorrh\w*|trichomoniasis|syphilis)\b/i;
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|pmos|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|cervical\s+cancer|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+cancer|uterine\s+cancer|menopaus\w*|perimenopaus\w*|climacteric|vasomotor\s+symptom\w*|hot\s+flash\w*|abnormal\s+uterine\s+bleed\w*|heavy\s+menstrual\s+bleed\w*|menorrhagia|metrorrhagia|uterine\s+bleed\w*|vaginal\s+bleed\w*|vaginitis|vulvovaginitis|bacterial\s+vaginosis|vaginal\s+candidiasis|vulvodynia|vaginismus|dyspareunia|pelvic\s+inflammatory\s+disease|cervicitis|vaginal\s+atrophy|genitourinary\s+syndrome\s+of\s+menopause|GSM|contracept\w*|birth\s+control|intrauterine\s+device|IUD|contraceptive\s+implant|pelvic\s+organ\s+prolapse|uterine\s+prolapse|pelvic\s+floor|chronic\s+pelvic\s+pain|endometrial\s+hyperplasia|endometrial\s+polyp\w*|uterine\s+polyp\w*|Asherman\s+syndrome|intrauterine\s+adhesion\w*|cervical\s+dysplasia|cervical\s+intraepithelial\s+neoplasia|CIN[ -]?\d|HPV|vulvar\s+lichen\s+sclerosus|lichen\s+sclerosus|ovarian\s+cyst\w*|ovarian\s+torsion|gestational\s+trophoblastic|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|sexual\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|reproductive\s+urolog\w*|male\s+reproductive\s+tract|female\s+reproductive\s+tract|postpartum\s+pelvic\s+floor|pelvic\s+floor\s+in\s+pregnancy|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*|gestational\s+diabetes|maternal\s+diabetes|pregnancy\s+hypertension|thyroid\s+in\s+pregnancy|maternal\s+thyroid|obesity\s+in\s+pregnancy|thrombophil\w*|antiphospholipid|autoimmune\s+pregnancy|renal\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|maternal\s+infection|congenital\s+anomal\w*|birth\s+defect\w*|fetal\s+medicine|maternal[-\s]+fetal|abortion|termination\s+of\s+pregnancy|medical\s+abortion|induced\s+abortion|sexually\s+transmitted\s+infection|genital\s+herpes|genital\s+warts|chlamydia|gonorrh\w*|trichomoniasis|syphilis|vaginal\\s+microbiom\\w*|cervicovaginal\\s+microbiom\\w*|endometrial\\s+microbiom\\w*|uterine\\s+microbiom\\w*|seminal\\s+microbiom\\w*|placental\\s+microbiom\\w*|reproductive\\s+tract\\s+microbiom\\w*|gut\\s+microbiom\\w*.*(PCOS|pregnan\\w*|fertility|infertil\\w*|IVF)|microbiot\\w*.*(vaginal|endometrial|uterine|seminal|placental|reproduct\\w*|PCOS|pregnan\\w*|fertility|infertil\\w*|IVF)|bacterial\\s+vaginosis|vaginal\\s+dysbiosis)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -1393,7 +1393,73 @@
     { rx: /\b(?:sulforaphane)\b/i, terms: ['sulforaphane', 'glucoraphanin'] },
     { rx: /\b(?:astaxanthin)\b/i, terms: ['astaxanthin'] },
     { rx: /\b(?:pqq)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"'] },
-    { rx: /\b(?:quercetin)\b/i, terms: ['quercetin'] }
+    { rx: /\b(?:quercetin)\b/i, terms: ['quercetin'] },
+    // Broad microbiota and probiotic organism coverage, including renamed Lactobacillus genera.
+    { rx: /\b(?:lactobacillus|lactobacilli|lactic acid bacteria)\b/i, terms: ['Lactobacillus','Lacticaseibacillus','Lactiplantibacillus','Limosilactobacillus','Ligilactobacillus','Latilactobacillus','lactic acid bacteria'] },
+    { rx: /\b(?:lacticaseibacillus rhamnosus|lactobacillus rhamnosus|lgG)\b/i, terms: ['"Lacticaseibacillus rhamnosus"','"Lactobacillus rhamnosus"','LGG','"strain GG"'] },
+    { rx: /\b(?:lacticaseibacillus casei|lactobacillus casei)\b/i, terms: ['"Lacticaseibacillus casei"','"Lactobacillus casei"'] },
+    { rx: /\b(?:lacticaseibacillus paracasei|lactobacillus paracasei)\b/i, terms: ['"Lacticaseibacillus paracasei"','"Lactobacillus paracasei"'] },
+    { rx: /\b(?:lactiplantibacillus plantarum|lactobacillus plantarum)\b/i, terms: ['"Lactiplantibacillus plantarum"','"Lactobacillus plantarum"'] },
+    { rx: /\b(?:limosilactobacillus reuteri|lactobacillus reuteri)\b/i, terms: ['"Limosilactobacillus reuteri"','"Lactobacillus reuteri"'] },
+    { rx: /\b(?:ligilactobacillus salivarius|lactobacillus salivarius)\b/i, terms: ['"Ligilactobacillus salivarius"','"Lactobacillus salivarius"'] },
+    { rx: /\b(?:lactobacillus crispatus|l crispatus)\b/i, terms: ['"Lactobacillus crispatus"','"L. crispatus"'] },
+    { rx: /\b(?:lactobacillus iners)\b/i, terms: ['"Lactobacillus iners"'] },
+    { rx: /\b(?:lactobacillus jensenii)\b/i, terms: ['"Lactobacillus jensenii"'] },
+    { rx: /\b(?:lactobacillus gasseri)\b/i, terms: ['"Lactobacillus gasseri"'] },
+    { rx: /\b(?:lactobacillus acidophilus)\b/i, terms: ['"Lactobacillus acidophilus"'] },
+    { rx: /\b(?:lactobacillus fermentum)\b/i, terms: ['"Lactobacillus fermentum"'] },
+    { rx: /\b(?:lactobacillus helveticus)\b/i, terms: ['"Lactobacillus helveticus"'] },
+    { rx: /\b(?:lactobacillus johnsonii)\b/i, terms: ['"Lactobacillus johnsonii"'] },
+    { rx: /\b(?:lactococcus lactis)\b/i, terms: ['"Lactococcus lactis"'] },
+    { rx: /\b(?:streptococcus thermophilus)\b/i, terms: ['"Streptococcus thermophilus"'] },
+    { rx: /\b(?:enterococcus faecium)\b/i, terms: ['"Enterococcus faecium"'] },
+    { rx: /\b(?:bacillus coagulans|weizmannia coagulans)\b/i, terms: ['"Bacillus coagulans"','"Weizmannia coagulans"'] },
+    { rx: /\b(?:bacillus clausii)\b/i, terms: ['"Bacillus clausii"'] },
+    { rx: /\b(?:bacillus subtilis)\b/i, terms: ['"Bacillus subtilis"'] },
+    { rx: /\b(?:bifidobacterium|bifidobacteria)\b/i, terms: ['Bifidobacterium','Bifidobacteria'] },
+    { rx: /\b(?:bifidobacterium animalis|bifidobacterium lactis|bb ?12)\b/i, terms: ['"Bifidobacterium animalis"','"Bifidobacterium lactis"','BB-12'] },
+    { rx: /\b(?:bifidobacterium longum)\b/i, terms: ['"Bifidobacterium longum"'] },
+    { rx: /\b(?:bifidobacterium breve)\b/i, terms: ['"Bifidobacterium breve"'] },
+    { rx: /\b(?:bifidobacterium bifidum)\b/i, terms: ['"Bifidobacterium bifidum"'] },
+    { rx: /\b(?:bifidobacterium adolescentis)\b/i, terms: ['"Bifidobacterium adolescentis"'] },
+    { rx: /\b(?:bifidobacterium infantis|35624)\b/i, terms: ['"Bifidobacterium infantis"','"Bifidobacterium longum subsp. infantis"','35624'] },
+    { rx: /\b(?:akkermansia muciniphila|akkermansia)\b/i, terms: ['"Akkermansia muciniphila"','Akkermansia'] },
+    { rx: /\b(?:faecalibacterium prausnitzii|faecalibacterium)\b/i, terms: ['"Faecalibacterium prausnitzii"','Faecalibacterium'] },
+    { rx: /\b(?:roseburia intestinalis|roseburia)\b/i, terms: ['"Roseburia intestinalis"','Roseburia'] },
+    { rx: /\b(?:eubacterium rectale|agathobacter rectalis)\b/i, terms: ['"Eubacterium rectale"','"Agathobacter rectalis"'] },
+    { rx: /\b(?:bacteroides fragilis)\b/i, terms: ['"Bacteroides fragilis"'] },
+    { rx: /\b(?:prevotella bivia|prevotella)\b/i, terms: ['"Prevotella bivia"','Prevotella'] },
+    { rx: /\b(?:gardnerella vaginalis|gardnerella)\b/i, terms: ['"Gardnerella vaginalis"','Gardnerella'] },
+    { rx: /\b(?:fannyhessea vaginae|atopobium vaginae|atopobium)\b/i, terms: ['"Fannyhessea vaginae"','"Atopobium vaginae"','Atopobium'] },
+    { rx: /\b(?:mobiluncus)\b/i, terms: ['Mobiluncus','"Mobiluncus curtisii"','"Mobiluncus mulieris"'] },
+    { rx: /\b(?:sneathia)\b/i, terms: ['Sneathia','"Sneathia amnii"'] },
+    { rx: /\b(?:megasphaera)\b/i, terms: ['Megasphaera','"Megasphaera type 1"','"Megasphaera type 2"'] },
+    { rx: /\b(?:leptotrichia)\b/i, terms: ['Leptotrichia'] },
+    { rx: /\b(?:ureaplasma|ureaplasma parvum|ureaplasma urealyticum)\b/i, terms: ['Ureaplasma','"Ureaplasma parvum"','"Ureaplasma urealyticum"'] },
+    { rx: /\b(?:mycoplasma hominis)\b/i, terms: ['"Mycoplasma hominis"'] },
+    { rx: /\b(?:mycoplasma genitalium)\b/i, terms: ['"Mycoplasma genitalium"'] },
+    { rx: /\b(?:escherichia coli|e coli)\b/i, terms: ['"Escherichia coli"','"E. coli"'] },
+    { rx: /\b(?:enterococcus faecalis)\b/i, terms: ['"Enterococcus faecalis"'] },
+    { rx: /\b(?:streptococcus agalactiae|group b streptococcus|gbs)\b/i, terms: ['"Streptococcus agalactiae"','"group B streptococcus"','GBS'] },
+    { rx: /\b(?:candida albicans|candida)\b/i, terms: ['"Candida albicans"','Candida'] },
+    { rx: /\b(?:candida glabrata)\b/i, terms: ['"Candida glabrata"'] },
+    { rx: /\b(?:saccharomyces boulardii)\b/i, terms: ['"Saccharomyces boulardii"','"S. boulardii"'] },
+    { rx: /\b(?:escherichia coli nissle|mutaflor)\b/i, terms: ['"Escherichia coli Nissle 1917"','Mutaflor'] },
+    { rx: /\b(?:streptococcus salivarius|k12|m18)\b/i, terms: ['"Streptococcus salivarius"','K12','M18'] },
+    { rx: /\b(?:clostridium butyricum|miyairi)\b/i, terms: ['"Clostridium butyricum"','Miyairi'] },
+    { rx: /\b(?:vaginal microbiome|vaginal microbiota|vaginal flora)\b/i, terms: ['"vaginal microbiome"','"vaginal microbiota"','"vaginal flora"','vaginal dysbiosis'] },
+    { rx: /\b(?:endometrial microbiome|uterine microbiome|endometrial microbiota|uterine microbiota)\b/i, terms: ['"endometrial microbiome"','"uterine microbiome"','"endometrial microbiota"','"uterine microbiota"'] },
+    { rx: /\b(?:gut microbiome|gut microbiota|intestinal microbiome|intestinal microbiota)\b/i, terms: ['"gut microbiome"','"gut microbiota"','"intestinal microbiome"','"intestinal microbiota"'] },
+    { rx: /\b(?:seminal microbiome|semen microbiome|seminal microbiota)\b/i, terms: ['"seminal microbiome"','"semen microbiome"','"seminal microbiota"'] },
+    { rx: /\b(?:placental microbiome|placental microbiota)\b/i, terms: ['"placental microbiome"','"placental microbiota"'] },
+    { rx: /\b(?:cervicovaginal microbiome|cervicovaginal microbiota)\b/i, terms: ['"cervicovaginal microbiome"','"cervicovaginal microbiota"'] },
+    { rx: /\b(?:reproductive tract microbiome|reproductive tract microbiota)\b/i, terms: ['"reproductive tract microbiome"','"reproductive tract microbiota"'] },
+    { rx: /\b(?:microbiome|microbiota|microbial community|dysbiosis|eubiosis)\b/i, terms: ['microbiome','microbiota','microbial community','dysbiosis','eubiosis'] },
+    { rx: /\b(?:prebiotic|inulin|fructooligosaccharide|fos|galactooligosaccharide|gos)\b/i, terms: ['prebiotic','inulin','fructooligosaccharide','FOS','galactooligosaccharide','GOS'] },
+    { rx: /\b(?:synbiotic|synbiotics)\b/i, terms: ['synbiotic','probiotic prebiotic combination'] },
+    { rx: /\b(?:postbiotic|paraprobiotic|heat killed probiotic)\b/i, terms: ['postbiotic','paraprobiotic','"heat-killed probiotic"','microbial metabolites'] },
+    { rx: /\b(?:short chain fatty acid|scfa|butyrate|propionate|acetate)\b/i, terms: ['"short-chain fatty acid"','SCFA','butyrate','propionate','acetate'] },
+    { rx: /\b(?:bacterial vaginosis|vaginal dysbiosis)\b/i, terms: ['"bacterial vaginosis"','vaginal dysbiosis','Gardnerella','Lactobacillus'] }
   ];
 
   function expandCompoundAliases(rawQuery) {
