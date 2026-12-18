@@ -680,7 +680,7 @@
     </div>
     <h1>Clinical Evidence Desk</h1>
     <p class="hdr-sub">Independent reproductive-health trial discovery • Original registry records • Doctor-ready study briefs • Side-by-side appraisal</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span><i>•</i><span>ISRCTN</span></div>
+    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span><i>•</i><span>ISRCTN</span><i>•</i><span>CRiS Korea</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -689,6 +689,7 @@
       <button type="button" class="src-pill" data-view="anzctr" onclick="quickStream('anzctr')">ANZCTR</button>
       <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
       <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
+      <button type="button" class="src-pill" data-view="cris" onclick="quickStream(&quot;cris&quot;)">CRiS Korea</button>
       <button type="button" class="src-pill" data-view="drks" onclick="quickStream('drks')">DRKS</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
@@ -2171,6 +2172,49 @@
       url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\bindia\b/i.test(locations)};
   }
 
+  function mapCrisRecord(row) {
+    const get=(...keys)=>{for(const k of keys){const v=row?.[k];if(v!==undefined&&v!==null&&String(v).trim())return String(v).trim();}return "";};
+    const id=get("trial_id","trialId","crisNumber","cris_number");
+    const title=get("scientific_title_en","public_title_en","scientificTitleEn","title_en")||get("scientific_title_kr","public_title_kr");
+    if(!id||!title)return null;
+    const intervention=get("i_freetext_kr","i_freetext_type_en","i_freetext_type_kr","intervention");
+    const outcome=get("primary_outcome_1_kr","primary_outcome_en","primary_outcome_kr","primaryOutcome");
+    const sponsor=get("primary_sponsor_kr","source_name_kr","primary_sponsor_en","source_name_en");
+    const updated=get("date_updated","date_registration");
+    const status=get("results_type_date_completed_kr","type_enrolment_kr")||"Registry status not supplied";
+    const combined=[title,intervention,outcome,get("study_type_kr"),get("phase_kr")].join(" ");
+    if(!isReproductiveScopeMatch({title,topic:combined,fullAbstract:combined,interventions:intervention,outcomes:outcome}))return null;
+    const ev=classifyEvidence(title,combined,"cris",get("phase_kr"));
+    const yr=String(updated).match(/(19|20)[0-9]{2}/);
+    return {uid:"cris-"+id,source:"CRiS Korea",sourceKey:"cris",statusGroup:"registry",statusLabel:status,
+      badgeClass:"b-isrctn",hasFullText:false,pmcid:"",doi:"",tldr:"",evLabel:ev.label,evClass:ev.cls,
+      isLevel1:ev.isLevel1,isGuideline:false,sponsorType:"Registry record",regId:id,title,authors:sponsor||"Sponsor not supplied",
+      journal:"Clinical Research Information Service (Korea)",journalRaw:"CRiS",year:yr?yr[0]:"",
+      publicationDate:updated,lastUpdateDt:updated,startDt:get("date_enrolment"),
+      phase:get("phase_kr")||get("study_type_kr")||"Not supplied by registry record",
+      enrollment:"Not supplied in list record",interventions:intervention||"Not supplied by registry record",
+      outcomes:outcome||"Not supplied by registry record",registryResults:"No registry-posted results confirmed from list record",
+      hasRegistryResults:false,eligibility:"Open the original CRiS record for full eligibility details.",
+      locations:"Republic of Korea",shortAbstract:combined.slice(0,240),fullAbstract:combined,
+      url:"https://cris.nih.go.kr/cris/search/detailSearch.do?seq="+encodeURIComponent(id),isIndia:false};
+  }
+
+  async function fetchCris(query,page=1) {
+    const endpoint=window.REPROLENS_API_URL;
+    if(!endpoint)throw new Error("CRiS relay is not configured.");
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),17000);
+    try {
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"cris_search",query:String(query||"").slice(0,180),page}),signal:controller.signal});
+      const payload=await response.json();
+      if(!response.ok||payload.error)throw new Error(payload.error||"CRiS search failed.");
+      const rows=Array.isArray(payload.records)?payload.records:[];
+      const items=rows.map(mapCrisRecord).filter(Boolean);
+      const unique=[...new Map(items.map(x=>[x.uid,x])).values()];
+      const total=Number(payload.totalCount)||0;
+      return {items:unique,hasMore:page*50<total};
+    } finally {clearTimeout(timer);}
+  }
   async function fetchIsrctn(query) {
     const endpoint=window.REPROLENS_API_URL;
     if(!endpoint)throw new Error('ISRCTN relay is not configured.');
@@ -2319,7 +2363,7 @@
       else if (/systematic review|meta-analysis/i.test(String(it.evLabel || '') + ' ' + title)) quality += 8;
       if (it.hasRegistryResults) quality += 16;
       else if (it.registryResults || it.primaryOutcomeResults) quality += 8;
-      if (['ctgov','isrctn','anzctr','ctis'].includes(it.sourceKey)) quality += 3;
+      if (['ctgov','isrctn','anzctr','ctis','cris'].includes(it.sourceKey)) quality += 3;
       const date = latestFirstTimestamp(it);
       return {it,index,relevance,coverage,quality,date};
     });
@@ -2396,7 +2440,7 @@
         allResults = [];
         seenUids = new Set();
         statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Searching ${esc(label)}...`;
-        listEl.innerHTML = `<div class="empty-state">Querying PubMed/PMC, ClinicalTrials.gov, OpenAlex, curated NCT pack, ANZCTR, EU CTIS &amp; ISRCTN...</div>`;
+        listEl.innerHTML = `<div class="empty-state">Querying PubMed/PMC, ClinicalTrials.gov, OpenAlex, curated NCT pack, ANZCTR, EU CTIS, ISRCTN &amp; CRiS Korea...</div>`;
       }
 
       pageCursors = {
@@ -2415,7 +2459,9 @@
         anzctrPage: 1,
         anzctrHasMore: true,
         ctisPage: 1,
-        ctisHasMore: true
+        ctisHasMore: true,
+        crisPage: 1,
+        crisHasMore: true
       };
       pagerBox.style.display = 'none';
     } else {
@@ -2433,8 +2479,9 @@
     const runAnzctr = !exactId && pageCursors.anzctrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'anzctr');
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
     const runIsrctn = !exactId && !pageCursors.isrctnDone && !isLoadMore && (activeView === 'ALL' || activeView === 'isrctn');
+    const runCris = !exactId && pageCursors.crisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'cris');
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -2473,6 +2520,17 @@
         .finally(() => finishStream(epoch, label));
     }
 
+    if (runCris) {
+      fetchCris(plainBase, pageCursors.crisPage)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.crisPage += 1;
+          pageCursors.crisHasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.crisHasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
     if (runAnzctr) {
       fetchAnzctr(plainBase, pageCursors.anzctrPage)
         .then(res => {
