@@ -2196,7 +2196,7 @@
       outcomes:outcome||"Not supplied by registry record",registryResults:"No registry-posted results confirmed from list record",
       hasRegistryResults:false,eligibility:"Open the original CRiS record for full eligibility details.",
       locations:"Republic of Korea",shortAbstract:combined.slice(0,240),fullAbstract:combined,
-      url:"https://cris.nih.go.kr/cris/search/detailSearch.do?seq="+encodeURIComponent(id),isIndia:false};
+      dataLicense:"KOGL Type 2",url:"https://cris.nih.go.kr/",isIndia:false};
   }
 
   async function fetchCris(query,page=1) {
@@ -2719,6 +2719,7 @@
       future: 'Upcoming Trials',
       results: 'Completed Trials • Registry Results',
       isrctn: 'ISRCTN Registry',
+      cris: 'CRiS Korea Registry',
       drks: 'DRKS • CC BY 4.0 records',
       s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
@@ -2747,6 +2748,9 @@
     } else if (activeView === 'isrctn') {
       visible = visible.filter(x => x.sourceKey === 'isrctn');
       hasMoreInStream = false;
+    } else if (activeView === 'cris') {
+      visible = visible.filter(x => x.sourceKey === 'cris');
+      hasMoreInStream = pageCursors.crisHasMore;
     } else if (activeView === 'drks') {
       visible = visible.filter(x => x.sourceKey === 'drks' && x.dataLicense === 'CC BY 4.0');
       hasMoreInStream = false;
@@ -2783,7 +2787,7 @@
       const sponsorBadge = it.sponsorType === 'Academic'
         ? '<span class="badge b-spon-acad">Academic</span>'
         : (it.sponsorType === 'Industry' ? '<span class="badge b-spon-ind">Industry</span>' : '');
-      const isTrial = ['ctgov','isrctn','anzctr','ctis'].includes(it.sourceKey);
+      const isTrial = ['ctgov','isrctn','anzctr','ctis','cris'].includes(it.sourceKey);
       const outcomeLine = isTrial
         ? `<strong>Primary Endpoint:</strong> ${esc((it.outcomes || '').replace(/^PRIMARY OUTCOMES:\s*/i, '').split('\n')[0] || 'See protocol')}`
         : `<strong>Clinical Outcome:</strong> ${highlightEndpoints(ap.conclusion)}`;
