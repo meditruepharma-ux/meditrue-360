@@ -38,11 +38,7 @@ button{font:inherit;cursor:pointer}.primary{border:0;border-radius:11px;backgrou
 <section class="searchbox" aria-label="Molecular research search">
  <div class="searchrow"><input id="query" type="search" placeholder="Search a molecule, pathway, probiotic, hormone or compound…" autocomplete="off"><button class="primary" id="searchBtn">Search research</button></div>
  <p class="hint">Examples: PQQ, myo-inositol, quercetin, CoQ10, Lactobacillus, AMH, melatonin, magnesium bisglycinate.</p>
- <div class="categories" id="categories">
-  <button class="chip active" data-category="all">All molecule groups</button>
-  <button class="chip" data-category="vitamins">Vitamins & cofactors</button><button class="chip" data-category="minerals">Minerals & electrolytes</button><button class="chip" data-category="amino">Amino acids & peptides</button><button class="chip" data-category="hormones">Hormones & endocrine</button><button class="chip" data-category="microbiome">Probiotics & microbiome</button><button class="chip" data-category="botanicals">Botanicals & extracts</button><button class="chip" data-category="metabolic">Metabolites & bioenergetics</button><button class="chip" data-category="other">Enzymes, lipids & other compounds</button>
- </div>
- <div class="filters"><label for="sourceFilter">Source</label><select id="sourceFilter"><option value="all">All sources</option><option value="pubmed">Europe PMC / PubMed literature</option><option value="trials">ClinicalTrials.gov records</option></select><label for="typeFilter">Literature type</label><select id="typeFilter"><option value="all">All publication types</option><option value="human">Human clinical research</option><option value="review">Reviews</option></select></div>
+  <div class="filters"><label for="sourceFilter">Source</label><select id="sourceFilter"><option value="all">All sources</option><option value="pubmed">Europe PMC / PubMed literature</option><option value="trials">ClinicalTrials.gov records</option></select><label for="typeFilter">Literature type</label><select id="typeFilter"><option value="all">All publication types</option><option value="human">Clinical-design publications</option><option value="review">Reviews</option></select></div>
 </section>
 <div class="sectionhead"><div><h2>Explore molecular research domains</h2><p>Choose a domain to start a reproductive-health-focused search.</p></div></div>
 <section class="taxonomy">
@@ -78,10 +74,10 @@ const aliases = {
  nmn:['NMN','nicotinamide mononucleotide'],
 };
 const $=id=>document.getElementById(id);
-let selectedCategory='all',activeController=null;
+let activeController=null;
 function clean(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function expand(q){const k=q.trim().toLowerCase();for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}return '"'+q.replace(/"/g,'')+'"'}
+function expand(q){const k=q.trim().toLowerCase();for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}if(/\\bOR\\b|\\bAND\\b/i.test(q))return '('+q+')';return '"'+q.replace(/"/g,'')+'"'}
 function pubQuery(q){return '('+expand(q)+') AND '+REPRO}
 function isRelevant(s){return /(pcos|polycystic|infertil|fertil|ivf|icsi|iui|pregnan|ovarian|ovary|endometri|implantation|miscarriage|sperm|spermatogen|endometri|endometr|uterine|gynecol|gynaecol|reproduct|menopaus|preconception|obstetric)/i.test(s)}
 function pubType(r){return (r.pubTypeList?.pubType||[]).join(' ').toLowerCase()}
@@ -99,7 +95,7 @@ async function search(){
    for(const x of d.resultList?.result||[]){const abs=clean(x.abstractText||'');const title=clean(x.title||'');const types=pubType(x);const summary=title+' '+abs+' '+(x.authorString||'');if(!isRelevant(summary))continue;
     const review=/review|meta.analysis|systematic/i.test(types+' '+title);const human=/clinical trial|randomized|randomised|cohort|case.control|prospective|retrospective|human/i.test(types+' '+title+' '+abs);
     if(type==='review'&&!review)continue;if(type==='human'&&!human)continue;
-    found.push({key:'pm-'+(x.pmid||x.doi||title),title,meta:[x.authorString,x.journalTitle,x.pubYear].filter(Boolean).join(' • '),abstract:abs,tags:['Europe PMC',...(review?['Review']:[]),...(human?['Human study signal']:[])],url:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(x.pmid)+'/':(x.doi?'https://doi.org/'+encodeURIComponent(x.doi):'https://europepmc.org/article/MED/'+encodeURIComponent(x.id||''))});
+    found.push({key:'pm-'+(x.pmid||x.doi||title),title,meta:[x.authorString,x.journalTitle,x.pubYear].filter(Boolean).join(' • '),abstract:abs,tags:['Europe PMC',...(review?['Review']:[]),...(human?['Clinical design terms detected']:[])],url:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(x.pmid)+'/':(x.doi?'https://doi.org/'+encodeURIComponent(x.doi):'https://europepmc.org/article/MED/'+encodeURIComponent(x.id||''))});
    }
   }));
  }
@@ -117,7 +113,6 @@ async function search(){
  finally{if(!signal.aborted)$('searchBtn').disabled=false}
 }
 $('searchBtn').addEventListener('click',search);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedCategory=b.dataset.category;}));
 document.querySelectorAll('.taxon').forEach(b=>b.addEventListener('click',()=>{$('query').value=b.dataset.example;$('sourceFilter').value='all';search();window.scrollTo({top:0,behavior:'smooth'});}));
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
