@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b35">
+<title>Meditrue 360 | Molecular Research Intelligence</title>
+<style>
+:root{--navy:#071b35;--blue:#155e9a;--teal:#0d9488;--ink:#12243a;--muted:#617187;--line:#d8e2ed;--bg:#f2f6fa;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.top{background:linear-gradient(120deg,#041329,#0b3b68 68%,#087c80);color:white;padding:15px max(16px,calc((100% - 1120px)/2))}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a{color:#d8f3f2;text-decoration:none;font-weight:700;font-size:13px}
+.brand{font-size:12px;letter-spacing:1px;font-weight:850}.brand small{display:block;color:#a8d8e6;font-size:9px;letter-spacing:1.4px}
+.hero{max-width:1120px;margin:auto;padding:32px 18px 26px}.eyebrow{color:#0b817c;font-size:10px;letter-spacing:1.4px;font-weight:900;text-transform:uppercase}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.12;margin:7px 0 9px;color:#08284a;letter-spacing:-.8px}
+.lead{max-width:760px;color:#52657b;margin:0;font-size:14px}
+.wrap{max-width:1120px;margin:auto;padding:0 18px 42px}
+.searchbox{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 32px #12345612}
+.searchrow{display:flex;gap:9px}.searchrow input{min-width:0;flex:1;border:1px solid #bdccdc;border-radius:11px;padding:13px 14px;font:inherit;font-size:15px;outline:none}.searchrow input:focus{border-color:#168a92;box-shadow:0 0 0 3px #0d94881c}
+button{font:inherit;cursor:pointer}.primary{border:0;border-radius:11px;background:#075985;color:white;padding:0 20px;font-weight:800}.primary:disabled{opacity:.55;cursor:wait}
+.hint{font-size:11px;color:#748398;margin:8px 2px 0}
+.categories{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.chip{border:1px solid #d1dce7;background:#f8fafc;color:#29445f;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:750}.chip.active{background:#e0f2f1;border-color:#70c5bd;color:#075e59}
+.filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px;padding-top:13px;border-top:1px solid #edf1f5}.filters label{font-size:11px;color:#5d7086;font-weight:750}.filters select{border:1px solid #d2dce7;border-radius:8px;padding:7px;background:white;color:#21384f;font-size:12px}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:25px 2px 10px}.sectionhead h2{margin:0;font-size:17px;color:#123452}.sectionhead p{margin:3px 0 0;color:#748398;font-size:11px}
+.taxonomy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.taxon{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:#17334e;min-height:86px}.taxon strong{display:block;font-size:12px;margin-bottom:4px}.taxon span{font-size:10px;color:#718197;line-height:1.4;display:block}
+.resultsbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 2px 10px}.resultsbar h2{font-size:17px;margin:0}.status{font-size:11px;color:#65788e}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.result{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}.result h3{font-size:14px;line-height:1.38;margin:0 0 7px;color:#10436b}.meta{font-size:10px;color:#738398;margin-bottom:8px}.abstract{font-size:12px;line-height:1.5;color:#40566d;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.tags{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.tag{background:#edf4f8;border-radius:5px;padding:3px 6px;font-size:9px;color:#36556f;font-weight:750}.source{font-size:11px;font-weight:800;color:#087b79;text-decoration:none}.source:hover{text-decoration:underline}
+.empty{grid-column:1/-1;background:#fff;border:1px dashed #bdcad8;border-radius:12px;padding:22px;text-align:center;color:#66798e;font-size:13px}
+.notice{margin-top:18px;background:#fff8e8;border:1px solid #f0dfb7;border-radius:11px;padding:12px 14px;color:#76541c;font-size:11px}
+.footer{text-align:center;color:#7a899a;font-size:10px;padding:22px}
+@media(max-width:760px){.taxonomy{grid-template-columns:repeat(2,minmax(0,1fr))}.results{grid-template-columns:1fr}.hero{padding-top:24px}}
+@media(max-width:480px){.searchrow{flex-direction:column}.primary{padding:12px}.topnav{align-items:flex-start}.sectionhead{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topnav"><a href="./index.html">← Meditrue 360 Home</a><div class="brand">MEDITRUE 360<small>REPRODUCTIVE MEDICINE RESEARCH INTELLIGENCE</small></div><a href="./trials.html">Clinical Evidence Desk →</a></div></header>
+<section class="hero"><div class="eyebrow">Research workspace 02</div><h1>Molecular Research Intelligence</h1><p class="lead">Investigate molecules and biological systems being studied in reproductive health. Explore published human research, reviews and registered trials—with source links and evidence limitations kept visible.</p></section>
+<main class="wrap">
+<section class="searchbox" aria-label="Molecular research search">
+ <div class="searchrow"><input id="query" type="search" placeholder="Search a molecule, pathway, probiotic, hormone or compound…" autocomplete="off"><button class="primary" id="searchBtn">Search research</button></div>
+ <p class="hint">Examples: PQQ, myo-inositol, quercetin, CoQ10, Lactobacillus, AMH, melatonin, magnesium bisglycinate.</p>
+ <div class="categories" id="categories">
+  <button class="chip active" data-category="all">All molecule groups</button>
+  <button class="chip" data-category="vitamins">Vitamins & cofactors</button><button class="chip" data-category="minerals">Minerals & electrolytes</button><button class="chip" data-category="amino">Amino acids & peptides</button><button class="chip" data-category="hormones">Hormones & endocrine</button><button class="chip" data-category="microbiome">Probiotics & microbiome</button><button class="chip" data-category="botanicals">Botanicals & extracts</button><button class="chip" data-category="metabolic">Metabolites & bioenergetics</button><button class="chip" data-category="other">Enzymes, lipids & other compounds</button>
+ </div>
+ <div class="filters"><label for="sourceFilter">Source</label><select id="sourceFilter"><option value="all">All sources</option><option value="pubmed">Europe PMC / PubMed literature</option><option value="trials">ClinicalTrials.gov records</option></select><label for="typeFilter">Literature type</label><select id="typeFilter"><option value="all">All publication types</option><option value="human">Human clinical research</option><option value="review">Reviews</option></select></div>
+</section>
+<div class="sectionhead"><div><h2>Explore molecular research domains</h2><p>Choose a domain to start a reproductive-health-focused search.</p></div></div>
+<section class="taxonomy">
+<button class="taxon" data-example="folate OR 5-MTHF OR methylfolate"><strong>Vitamins & cofactors</strong><span>Folate forms, B vitamins, D, E, choline, coenzymes</span></button>
+<button class="taxon" data-example="magnesium OR zinc OR selenium OR iodine"><strong>Minerals & electrolytes</strong><span>Magnesium forms, zinc, iron, selenium, iodine</span></button>
+<button class="taxon" data-example="glycine OR arginine OR N-acetylcysteine OR taurine"><strong>Amino acids & peptides</strong><span>Glycine, arginine, NAC, carnitine, peptides</span></button>
+<button class="taxon" data-example="melatonin OR progesterone OR DHEA OR AMH"><strong>Hormones & endocrine</strong><span>Reproductive hormones, endocrine mediators, analogues</span></button>
+<button class="taxon" data-example="Lactobacillus OR probiotic OR microbiome OR microbiota"><strong>Probiotics & microbiome</strong><span>Species, strains, vaginal and gut microbiota</span></button>
+<button class="taxon" data-example="quercetin OR resveratrol OR curcumin OR berberine"><strong>Botanicals & extracts</strong><span>Polyphenols, plant extracts and phytochemicals</span></button>
+<button class="taxon" data-example="PQQ OR CoQ10 OR ubiquinol OR inositol"><strong>Metabolites & bioenergetics</strong><span>Redox biology, mitochondrial and metabolic compounds</span></button>
+<button class="taxon" data-example="omega-3 OR DHA OR enzyme OR alpha-lipoic acid"><strong>Enzymes, lipids & others</strong><span>Fatty acids, enzymes, antioxidants and emerging compounds</span></button>
+</section>
+<div class="resultsbar"><h2>Research results</h2><span class="status" id="status" aria-live="polite">Enter a molecule or select a research domain.</span></div>
+<section class="results" id="results"><div class="empty">Search to retrieve current records from Europe PMC literature and ClinicalTrials.gov. No static or cached search results are shown.</div></section>
+<div class="notice"><strong>Evidence boundary:</strong> This workspace is for scientific discovery, not prescribing. Search results are not treatment recommendations. Human clinical studies, reviews, registry records and preclinical findings must be appraised separately. Search coverage depends on source indexing and available metadata; absence of a result does not prove absence of research.</div>
+</main>
+<footer class="footer">Meditrue 360™ • Molecular Research Intelligence • Source-linked research discovery</footer>
+<script>
+const REPRO = '(PCOS OR "polycystic ovary" OR infertility OR fertility OR IVF OR ICSI OR IUI OR pregnancy OR pregnant OR ovarian OR ovary OR endometriosis OR endometrioma OR endometriosis OR implantation OR "recurrent pregnancy loss" OR miscarriage OR sperm OR spermatogenesis OR endometrium OR uterine OR gynecolog* OR reproductive OR menopause OR preconception OR obstetric*)';
+const aliases = {
+ pqq:['PQQ','pyrroloquinoline quinone','methoxatin'],
+ quercetin:['quercetin'],
+ coq10:['CoQ10','coenzyme Q10','ubiquinone','ubiquinol'],
+ 'coq-10':['CoQ10','coenzyme Q10','ubiquinone','ubiquinol'],
+ 'n-acetylcysteine':['N-acetylcysteine','NAC'],
+ nac:['NAC','N-acetylcysteine'],
+ '5-mthf':['5-MTHF','L-methylfolate','levomefolate'],
+ quatrefolic:['Quatrefolic','(6S)-5-methyltetrahydrofolate','5-MTHF'],
+ 'myo-inositol':['myo-inositol','inositol'],
+ lactobacillus:['Lactobacillus'],
+ dha:['DHA','docosahexaenoic acid'],
+ p5p:['P5P','pyridoxal 5-phosphate'],
+ nmn:['NMN','nicotinamide mononucleotide'],
+};
+const $=id=>document.getElementById(id);
+let selectedCategory='all',activeController=null;
+function clean(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function expand(q){const k=q.trim().toLowerCase();for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}return '"'+q.replace(/"/g,'')+'"'}
+function pubQuery(q){return '('+expand(q)+') AND '+REPRO}
+function isRelevant(s){return /(pcos|polycystic|infertil|fertil|ivf|icsi|iui|pregnan|ovarian|ovary|endometri|implantation|miscarriage|sperm|spermatogen|endometri|endometr|uterine|gynecol|gynaecol|reproduct|menopaus|preconception|obstetric)/i.test(s)}
+function pubType(r){return (r.pubTypeList?.pubType||[]).join(' ').toLowerCase()}
+function renderCards(items){if(!items.length){$('results').innerHTML='<div class="empty">No matching reproductive-health records were returned by the selected source. Try a synonym, broader molecule name or another source. This does not establish that no research exists.</div>';return}
+ $('results').innerHTML=items.map(r=>'<article class="result"><h3>'+esc(r.title)+'</h3><div class="meta">'+esc(r.meta)+'</div><div class="tags">'+r.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div><p class="abstract">'+esc(r.abstract||'No abstract or summary supplied by the source.')+'</p><a class="source" href="'+esc(r.url)+'" target="_blank" rel="noopener">Open original source ↗</a></article>').join('')}
+async function search(){
+ const q=$('query').value.trim();if(!q){$('status').textContent='Enter a molecule, compound or biological term.';return}
+ if(activeController)activeController.abort();activeController=new AbortController();const signal=activeController.signal;
+ $('searchBtn').disabled=true;$('status').textContent='Fetching current source records…';$('results').innerHTML='<div class="empty">Searching live literature and trial sources. Older cached search results are not being reused.</div>';
+ const source=$('sourceFilter').value,type=$('typeFilter').value,found=[];
+ const requests=[];
+ if(source!=='trials'){
+  const url='https://www.ebi.ac.uk/europepmc/webservices/rest/search?query='+encodeURIComponent(pubQuery(q))+'&format=json&pageSize=30&resultType=core';
+  requests.push(fetch(url,{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Europe PMC '+r.status);return r.json()}).then(d=>{
+   for(const x of d.resultList?.result||[]){const abs=clean(x.abstractText||'');const title=clean(x.title||'');const types=pubType(x);const summary=title+' '+abs+' '+(x.authorString||'');if(!isRelevant(summary))continue;
+    const review=/review|meta.analysis|systematic/i.test(types+' '+title);const human=/clinical trial|randomized|randomised|cohort|case.control|prospective|retrospective|human/i.test(types+' '+title+' '+abs);
+    if(type==='review'&&!review)continue;if(type==='human'&&!human)continue;
+    found.push({key:'pm-'+(x.pmid||x.doi||title),title,meta:[x.authorString,x.journalTitle,x.pubYear].filter(Boolean).join(' • '),abstract:abs,tags:['Europe PMC',...(review?['Review']:[]),...(human?['Human study signal']:[])],url:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(x.pmid)+'/':(x.doi?'https://doi.org/'+encodeURIComponent(x.doi):'https://europepmc.org/article/MED/'+encodeURIComponent(x.id||''))});
+   }
+  }));
+ }
+ if(source!=='pubmed'){
+  const term='('+q+') AND '+REPRO;
+  const url='https://clinicaltrials.gov/api/v2/studies?query.term='+encodeURIComponent(term)+'&pageSize=30&format=json';
+  requests.push(fetch(url,{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('ClinicalTrials.gov '+r.status);return r.json()}).then(d=>{
+   for(const st of d.studies||[]){const p=st.protocolSection||{},id=p.identificationModule||{},des=p.descriptionModule||{},cond=p.conditionsModule||{},inter=p.armsInterventionsModule||{},status=p.statusModule||{};const txt=[id.briefTitle,des.briefSummary,(cond.conditions||[]).join(' '),(inter.interventions||[]).map(x=>x.name+' '+(x.description||'')).join(' ')].join(' ');if(!isRelevant(txt))continue;
+    found.push({key:'ct-'+(id.nctId||id.briefTitle),title:id.briefTitle||'Untitled registered study',meta:[id.nctId,status.overallStatus,status.startDateStruct?.date].filter(Boolean).join(' • '),abstract:clean(des.briefSummary||txt),tags:['ClinicalTrials.gov','Registry record',...(status.overallStatus?[status.overallStatus]:[])],url:'https://clinicaltrials.gov/study/'+encodeURIComponent(id.nctId||'')});
+   }
+  }));
+ }
+ try{const settled=await Promise.allSettled(requests);if(signal.aborted)return;const errors=settled.filter(x=>x.status==='rejected').map(x=>x.reason?.message||'Source error');const unique=[...new Map(found.map(x=>[x.key,x])).values()];renderCards(unique);$('status').textContent=unique.length+' source records'+(errors.length?' • '+errors.join('; '):'')+' • checked '+new Date().toLocaleTimeString();if(errors.length&&!unique.length)$('results').innerHTML+='<div class="empty">One or more sources could not be reached. Please retry later.</div>';}
+ catch(e){if(!signal.aborted){$('status').textContent='Search could not complete: '+e.message;$('results').innerHTML='<div class="empty">The source could not be reached. Please try again.</div>'}}
+ finally{if(!signal.aborted)$('searchBtn').disabled=false}
+}
+$('searchBtn').addEventListener('click',search);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedCategory=b.dataset.category;}));
+document.querySelectorAll('.taxon').forEach(b=>b.addEventListener('click',()=>{$('query').value=b.dataset.example;$('sourceFilter').value='all';search();window.scrollTo({top:0,behavior:'smooth'});}));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
