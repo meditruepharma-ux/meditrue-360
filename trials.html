@@ -1923,11 +1923,18 @@
     return !/\b(pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid|leiomyoma|infertil\w*|subfertil\w*|ivf|icsi|iui|ovulat\w*|ovarian reserve|pregnan\w*|gestational|preeclampsia|eclampsia|menstrual|miscarriage|implantation|lactation|postpartum|sperm|semen|varicocele|azoospermia|andrology|preconception|maternal|fetal|foetal|menopause|perimenopause|contracept\w*|birth control|vaginal|vulvar|cervicitis|dyspareunia|pelvic pain|pelvic floor|prolapse|lichen sclerosus|endometrial hyperplasia|uterine polyp|cervical dysplasia|hpv|amenorrh\w*|dysmenorrh\w*|abnormal uterine bleeding|heavy menstrual bleeding|menorrhagia|metrorrhagia|vaginitis|vulvovaginitis|bacterial vaginosis|vaginal candidiasis|vulvodynia|vaginismus|pelvic inflammatory disease|cervical dysplasia|cervical intraepithelial neoplasia|hpv|uterine prolapse|pelvic organ prolapse|urinary incontinence|overactive bladder|ovarian cancer|endometrial cancer|cervical cancer|vulvar cancer|vaginal cancer|ectopic pregnancy|placenta|preterm labor|preterm labour|postpartum hemorrhage|postpartum haemorrhage|abortion|termination of pregnancy|sexually transmitted infection|genital herpes|genital warts|chlamydia|gonorrh\w*|trichomoniasis|syphilis)\b/i.test(q);
   }
 
+  // Ingredient studies are often indexed under general clinical terms (e.g. "healthy women",
+  // "maternal", "female participants") without an explicit fertility/gynecology keyword.
+  // Permit those records only during ingredient searches; unrelated specialties remain excluded.
+  const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = /\\b(women|woman|female|girls|maternal|mother|mothers|pregnan\\w*|gestation\\w*|antenatal|prenatal|perinatal|postpartum|obstetric\\w*|fertility|fertil\\w*|infertil\\w*|reproduct\\w*|ovarian|ovary|oocyte|follic\\w*|uter\\w*|endometr\\w*|cervic\\w*|vaginal|vulv\\w*|menstrual|menstruat\\w*|ovulat\\w*|pcos|pcod|ivf|icsi|iui|embryo\\w*|implantation|miscarriage|lactat\\w*|breastfeed\\w*|sperm|semen|spermat\\w*|testicular|gonadal|androlog\\w*|placent\\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|live birth|birth outcome)\\b/i;
+
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
-    const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''}`;
+    const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''} ${item.topic || ''} ${item.condition || ''} ${item.eligibility || ''} ${item.shortAbstract || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
-    if (!isReproductiveScopeMatch(item)) return false;
+    const reproductiveMatch = isReproductiveScopeMatch(item);
+    const ingredientContextMatch = isIngredientSearchQuery(lastQueryState.pub) && INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test(hay);
+    if (!reproductiveMatch && !ingredientContextMatch) return false;
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
     }
