@@ -631,9 +631,49 @@
     .search-input { min-height:41px; }
     .mode-tab { padding:7px 12px; border-radius:999px; }
     .filter-row { border-top:1px solid #edf1f5; padding-top:9px; }
-    .chips-wrap { flex-wrap:wrap; overflow:visible; max-height:72px; }
-    .chips-wrap.expanded { max-height:none; }
-    .topic-chip { background:#fff; padding:7px 12px; }
+    /* Briefing chips: allow labels to wrap inside each pill and let the expanded
+       section grow in normal document flow (no fixed-height clipping/overlap). */
+    .chips-wrap {
+      display:flex;
+      flex-flow:row wrap;
+      align-items:flex-start;
+      align-content:flex-start;
+      gap:8px;
+      width:100%;
+      min-width:0;
+      max-height:76px;
+      overflow:hidden;
+      padding:2px 1px 8px;
+    }
+    .chips-wrap.expanded {
+      max-height:none;
+      overflow:visible;
+      margin-bottom:14px;
+      padding-bottom:12px;
+    }
+    .topic-chip {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 1 auto;
+      min-width:0;
+      max-width:100%;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      text-align:center;
+      line-height:1.35;
+      background:#fff;
+      padding:7px 12px;
+    }
+    /* Reserve space for the comparison tray / any browser safe-area overlay. */
+    body { padding-bottom: max(120px, calc(90px + env(safe-area-inset-bottom))); }
+    @media (min-width:641px) {
+      .chips-wrap.expanded { row-gap:9px; column-gap:9px; }
+      .topic-chip { max-width:calc(50% - 8px); }
+    }
+    @media (max-width:640px) {
+      .topic-chip { max-width:100%; }
+    }
     @media(max-width:640px) {
       .premium-suite { padding:9px 12px; }
       .suite-network { display:none; }
