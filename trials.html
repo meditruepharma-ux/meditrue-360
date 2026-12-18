@@ -894,6 +894,10 @@
   const DEFAULT_PLAIN_QUERY = 'women reproductive health menstrual cycle ovulation PCOS infertility IVF ICSI male fertility sperm preconception pregnancy maternal postpartum';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
   const CACHE_PREFIX = 'm360_qcache_v3_';
+  // Search results are always fetched live; remove legacy query-result snapshots.
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREFIX)).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
   const FOLLOWED_QUESTIONS_KEY = 'm360_followed_questions_v1';
   const FOLLOWED_SEEN_KEY = 'm360_followed_seen_v1';
   let pendingEvidenceQuestion = '';
@@ -3235,10 +3239,9 @@
     if (pendingStreams === 0) {
       if (loadingWatchdog) clearTimeout(loadingWatchdog);
       loadingWatchdog = null;
-      writeQueryCache(lastQueryState.pub, allResults);
       document.getElementById('statusText').innerHTML = dailySyncStamp
         ? `<span class="sync-dot"></span>${esc(label)} • Synced ${esc(dailySyncStamp)}`
-        : `<span class="sync-dot"></span>Live &amp; Cached: ${esc(label)}`;
+        : `<span class="sync-dot"></span>Live source results: ${esc(label)}`;
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'Load More Studies & Trials';
@@ -3263,23 +3266,12 @@
     const moreBtn = document.getElementById('loadMoreBtn');
 
     if (!isLoadMore) {
-      const cached = readQueryCache(pubBase);
-      if (cached && cached.length) {
-        allResults = [...cached];
-        seenUids = new Set(cached.map(x => x.uid));
-        renderResults();
-        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Instant Cache Shown • Updating latest ${esc(label)}...`;
-      } else if (pubBase === DEFAULT_PUB_QUERY) {
-        allResults = [...INSTANT_SEED_STUDIES];
-        seenUids = new Set(INSTANT_SEED_STUDIES.map(x => x.uid));
-        renderResults();
-        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Fetching live trials &amp; papers from connected sources...`;
-      } else {
-        allResults = [];
-        seenUids = new Set();
-        statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Searching ${esc(label)}...`;
-        listEl.innerHTML = `<div class="empty-state">Querying PubMed/PMC, ClinicalTrials.gov, OpenAlex, curated NCT pack, ANZCTR, EU CTIS, ISRCTN &amp; CRiS Korea...</div>`;
-      }
+      // Never display a previous search snapshot for a clinician's query.
+      // Each new query starts empty and only current source responses may populate it.
+      allResults = [];
+      seenUids = new Set();
+      statusEl.innerHTML = `<span class="sync-dot pulsing"></span>Fetching current records for ${esc(label)}...`;
+      listEl.innerHTML = `<div class="empty-state">Searching live connected sources: PubMed/PMC, ClinicalTrials.gov, OpenAlex and available trial registries...</div>`;
 
       pageCursors = {
         epmcCursor: '*',
