@@ -2783,35 +2783,51 @@
   }
 
   function mapIsrctnRecord(row) {
-    const f={};
-    Array.from(row.children||[]).forEach(el=>{
-      const k=(el.localName||el.nodeName||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-      const v=(el.textContent||'').trim(); if(k&&v)f[k]=v;
+    // WHO-format ISRCTN XML nests the registry fields inside <trial><main>...</main></trial>.
+    // Accept both that documented structure and older/direct-child variants.
+    const main = Array.from(row.getElementsByTagName('*')).find(el =>
+      (el.localName || el.nodeName || '').toLowerCase() === 'main'
+    ) || row;
+    const f = {};
+    Array.from(main.children || []).forEach(el => {
+      const k = (el.localName || el.nodeName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const v = (el.textContent || '').trim();
+      if (k && v) f[k] = v;
     });
-    const pick=(...keys)=>{for(const k of keys){const v=f[k.toLowerCase().replace(/[^a-z0-9]/g,'')];if(v)return v;}return '';};
-    const id=pick('isrctn','trialId','registrationNumber','id');
-    const title=pick('publicTitle','scientificTitle','title');
-    if(!id||!title)return null;
-    const condition=pick('condition','conditionCategory','healthCondition');
-    const summary=pick('plainEnglishSummary','briefSummary','summary','scientificTitle');
-    const intervention=pick('intervention','interventions');
-    const outcomes=pick('outcomeMeasures','primaryOutcome','primaryOutcomes');
-    const phase=pick('phase'),status=pick('recruitmentStatus','trialStatus','status')||'Status not supplied';
-    const updated=pick('lastEdited','dateApplied','dateRegistered'),start=pick('overallStartDate','startDate');
-    const sponsor=pick('sponsorOrganisation','sponsor','primarySponsor'),locations=pick('recruitmentCountry','countries');
-    if(!isReproductiveScopeMatch({title,topic:condition,fullAbstract:summary,interventions:intervention,outcomes}))return null;
-    const ev=classifyEvidence(title,summary,'isrctn',phase),yr=String(updated||start).match(/(19|20)\d{2}/);
+    const pick = (...keys) => {
+      for (const k of keys) {
+        const v = f[k.toLowerCase().replace(/[^a-z0-9]/g, '')];
+        if (v) return v;
+      }
+      return '';
+    };
+    const id = pick('trial_id','isrctn','trialId','registrationNumber','id');
+    const title = pick('public_title','publicTitle','scientific_title','scientificTitle','title');
+    if (!id || !title) return null;
+    const condition = pick('hc_freetext','condition','conditionCategory','healthCondition');
+    const summary = pick('plainEnglishSummary','briefSummary','summary','scientific_title','scientificTitle');
+    const intervention = pick('i_freetext','intervention','interventions');
+    const outcomes = pick('primary_outcome','primaryOutcome','primary_outcome_measure','outcomeMeasures','primaryOutcomes');
+    const phase = pick('phase');
+    const status = pick('recruitment_status','recruitmentStatus','trialStatus','status') || 'Status not supplied';
+    const updated = pick('date_registration','lastEdited','dateApplied','dateRegistered');
+    const start = pick('date_enrolment','overallStartDate','startDate');
+    const sponsor = pick('primary_sponsor','sponsorOrganisation','sponsor','primarySponsor');
+    const locations = pick('recruitment_country','recruitmentCountry','countries','country');
+    const eligibility = [pick('inclusion_criteria','inclusion'),pick('exclusion_criteria','exclusion')].filter(Boolean).join(' | ');
+    if (!isReproductiveScopeMatch({title,topic:condition,fullAbstract:summary,interventions:intervention,outcomes})) return null;
+    const ev = classifyEvidence(title,summary,'isrctn',phase), yr = String(updated || start).match(/(19|20)\\d{2}/);
     return {uid:'isrctn-'+id.replace(/[^A-Za-z0-9]/g,''),source:'ISRCTN',sourceKey:'isrctn',
       statusGroup:'registry',statusLabel:status,badgeClass:'b-isrctn',hasFullText:false,pmcid:'',doi:pick('doi'),
       tldr:'',evLabel:ev.label,evClass:ev.cls,isLevel1:ev.isLevel1,isGuideline:false,sponsorType:'Registry record',
       regId:id,title,authors:sponsor||'Sponsor not supplied',journal:'ISRCTN Registry',journalRaw:'ISRCTN',
       year:yr?yr[0]:'',publicationDate:updated||start,lastUpdateDt:updated,startDt:start,
-      phase:phase||'Not supplied by registry record',enrollment:pick('targetSampleSize','sampleSize')||'Not supplied by registry record',
+      phase:phase||'Not supplied by registry record',enrollment:pick('target_size','targetSampleSize','sampleSize')||'Not supplied by registry record',
       interventions:intervention||'Not supplied by registry record',outcomes:outcomes||'Not supplied by registry record',
-      eligibility:[pick('inclusion'),pick('exclusion')].filter(Boolean).join(' | ')||'Not supplied by registry record',
-      locations:locations||'Not supplied by registry record',shortAbstract:(summary||condition||'ISRCTN trial registration record.').slice(0,240),
-      fullAbstract:[condition?'Condition: '+condition:'',summary,intervention?'Interventions: '+intervention:'',outcomes?'Outcomes: '+outcomes:''].filter(Boolean).join('\n'),
-      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\bindia\b/i.test(locations)};
+      eligibility:eligibility||'Not supplied by registry record',locations:locations||'Not supplied by registry record',
+      shortAbstract:(summary||condition||'ISRCTN trial registration record.').slice(0,240),
+      fullAbstract:[condition?'Condition: '+condition:'',summary,intervention?'Interventions: '+intervention:'',outcomes?'Outcomes: '+outcomes:''].filter(Boolean).join('\\n'),
+      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\\bindia\\b/i.test(locations)};
   }
 
   function mapCrisRecord(row,retrievedAt) {
@@ -2868,17 +2884,18 @@
       if(!response.ok||payload.error)throw new Error(payload.error||'ISRCTN search failed.');
       const doc=new DOMParser().parseFromString(String(payload.raw||''),'text/xml');
       if(doc.querySelector('parsererror'))throw new Error('ISRCTN returned unreadable XML.');
-      const nodes=Array.from(doc.getElementsByTagName('*')).filter(el=>{
-        const children=Array.from(el.children||[]);
-        return children.some(c=>/publictitle|scientifictitle/i.test(c.localName||c.nodeName||''))&&
-          children.some(c=>/isrctn|trialid/i.test(c.localName||c.nodeName||''));
-      });
+      // WHO format uses <trials><trial><main>...; parse each trial container.
+      const nodes=Array.from(doc.getElementsByTagName('*')).filter(el =>
+        (el.localName || el.nodeName || '').toLowerCase() === 'trial' &&
+        Array.from(el.getElementsByTagName('*')).some(child =>
+          (child.localName || child.nodeName || '').toLowerCase() === 'main'
+        )
+      );
       const items=nodes.map(mapIsrctnRecord).filter(Boolean);
       const unique=[...new Map(items.map(x=>[x.uid,x])).values()];
       return {items:unique,hasMore:false};
     } finally {clearTimeout(timer);}
   }
-
   async function fetchAnzctr(query, page = 1) {
     const endpoint = window.REPROLENS_API_URL;
     if (!endpoint) throw new Error('ANZCTR relay is not configured.');
