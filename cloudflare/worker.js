@@ -33,6 +33,23 @@ export default {
    let body;
    try { body=await request.json(); } catch { return json({error:"Invalid request body."},400,origin); }
 
+   // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
+   if(body.action==="isrctn_search") {
+     const query=clean(body.query,180).trim();
+     const limit=Math.max(1,Math.min(20,Number.parseInt(body.limit,10)||10));
+     if(query.length<3) return json({error:"Enter at least 3 characters for ISRCTN search."},400,origin);
+     try {
+       const url="https://www.isrctn.com/api/query/format/who?q="+encodeURIComponent(query)+"&limit="+limit;
+       const upstream=await fetch(url,{headers:{"accept":"application/xml,text/xml"},signal:AbortSignal.timeout(12000)});
+       const raw=await upstream.text();
+       if(!upstream.ok) return json({error:"ISRCTN search returned HTTP "+upstream.status+".",registry:"ISRCTN"},502,origin);
+       if(!raw||raw.length>2000000||!/<\\w[\\s\\S]*>/.test(raw)) return json({error:"ISRCTN returned an empty or unreadable XML response.",registry:"ISRCTN"},502,origin);
+       return json({registry:"ISRCTN",raw},200,origin);
+     } catch(e) {
+       return json({error:"ISRCTN service is temporarily unavailable. "+clean(e?.message,160),registry:"ISRCTN"},502,origin);
+     }
+   }
+
    // ANZCTR public SOAP search relay. No API key or registry login is required.
    // Return the source payload unchanged for strict client-side parsing; never fabricate records.
    // EU CTIS public search API relay (public JSON endpoint; no authentication).
