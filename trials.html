@@ -1522,9 +1522,19 @@
       const match = rx.exec(q);
       if (match && match[0]) candidates.push({ start: match.index, end: match.index + match[0].length, text: match[0], terms: entry.terms });
     });
-    candidates.sort((a,b) => (b.end-b.start) - (a.end-a.start) || a.start-b.start);
-    const chosen = [];
+    // Merge duplicate alias rows for the same matched ingredient before overlap
+    // resolution. Otherwise the first row can silently discard later synonyms.
+    const merged = new Map();
     candidates.forEach(candidate => {
+      const key = candidate.start + ':' + candidate.end;
+      if (!merged.has(key)) merged.set(key, { ...candidate, terms: [...candidate.terms] });
+      else merged.get(key).terms.push(...candidate.terms);
+    });
+    const grouped = [...merged.values()];
+    grouped.forEach(entry => { entry.terms = [...new Set(entry.terms)]; });
+    grouped.sort((a,b) => (b.end-b.start) - (a.end-a.start) || a.start-b.start);
+    const chosen = [];
+    grouped.forEach(candidate => {
       if (!chosen.some(existing => candidate.start < existing.end && candidate.end > existing.start)) chosen.push(candidate);
     });
     if (!chosen.length) return q;
@@ -2533,7 +2543,8 @@
   async function fetchClinicalTrialsByStatus(q, statusList, group, token, exactId) {
     const tomorrowIso = getTomorrowIso();
     const ingredientSearch = isIngredientSearchQuery(q);
-    const ctSearchParam = ingredientSearch ? 'query.intr' : 'query.term';
+    // Search the whole registry record; query.intr alone misses compounds recorded outside the intervention field.
+    const ctSearchParam = 'query.term';
     let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&includeResults=true&sort=LastUpdatePostDate:desc`;
     if (exactId && exactId.type === 'nct') {
       url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}&includeResults=true`;
