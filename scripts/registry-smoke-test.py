@@ -16,7 +16,7 @@ for name, payload, validate in CASES:
     req = urllib.request.Request(
         WORKER,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Origin": ORIGIN, "Accept": "application/json"},
+        headers={"Content-Type": "application/json", "Origin": ORIGIN, "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"},
         method="POST",
     )
     try:
@@ -27,8 +27,15 @@ for name, payload, validate in CASES:
             data = json.loads(body.decode("utf-8"))
             ok = response.status == 200 and validate(data)
             detail = "valid response" if ok else json.dumps(data)[:600]
+    except urllib.error.HTTPError as exc:
+        body = exc.read(1200).decode("utf-8", "replace")
+        server = exc.headers.get("server", "")
+        cf_ray = exc.headers.get("cf-ray", "")
+        content_type = exc.headers.get("content-type", "")
+        detail = f"HTTP {exc.code}; server={server}; cf-ray={cf_ray}; content-type={content_type}; body={body[:700]}"
+        ok = False
     except Exception as exc:
-        ok, detail = False, str(exc)[:600]
+        ok, detail = False, f"{type(exc).__name__}: {str(exc)[:600]}"
     print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
     failed += 0 if ok else 1
 
