@@ -704,7 +704,14 @@
   .ea-followed { margin-top:10px; display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
   .ea-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#164e63; padding:6px 9px; font-size:10px; font-weight:750; cursor:pointer; }
   @media(max-width:640px){.ea-inputrow{flex-direction:column}.ea-btn{padding:10px}}
-</style>
+
+    /* Doctor-facing PICO research builder */
+    .pico-box.open{display:block;background:#fff;border:1px solid #cbdced;border-radius:18px;padding:0;overflow:hidden;box-shadow:0 12px 34px rgba(7,31,57,.10);margin:12px 0 14px}
+    .pico-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 22px;background:radial-gradient(circle at 90% 0%,rgba(45,212,191,.24),transparent 35%),linear-gradient(120deg,#06162b,#103b5b 68%,#0b666d);color:#fff}.pico-kicker{font-size:9px;font-weight:850;letter-spacing:1.6px;color:#8ce9df}.pico-hero h2{font-size:20px;letter-spacing:-.4px;margin:4px 0}.pico-hero p{font-size:12px;color:#d4e7f3;max-width:600px;line-height:1.5}.pico-mark{font-size:25px;font-weight:900;letter-spacing:3px;color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.08);white-space:nowrap}.pico-mark span{color:#5eead4}
+    .pico-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 18px 10px}.pico-field{display:block;min-width:0;padding:11px 12px;border:1px solid #dbe5ef;border-radius:12px;background:#fbfdff}.pico-field>span{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:850;color:#142c46}.pico-field small{display:block;color:#718096;font-size:10px;margin:3px 0 8px}.pico-field input{width:100%;min-width:0;border:1px solid #d5e0eb;border-radius:8px;padding:10px 11px;font:12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#142c46;background:#fff;outline:none}.pico-field input:focus{border-color:#0d9488;box-shadow:0 0 0 3px rgba(13,148,136,.10)}.pico-letter{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#e1f5f2;color:#087f78;font-size:12px}.pico-field em{font-size:9px;color:#8392a4;font-style:normal;font-weight:600;margin-left:2px}
+    .pico-tools{padding:3px 18px 12px}.pico-presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}.pico-presets>span{font-size:9px;letter-spacing:.8px;color:#64748b;font-weight:850;margin-right:3px}.pico-preset-btn{font-size:10px;padding:6px 9px;border-color:#cbdedc;background:#f5fbfa;color:#176c69}.pico-preset-btn:hover{background:#e0f5f1;border-color:#75cfc4}.pico-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#f5f8fc;border-top:1px solid #e6edf4}.pico-note{display:flex;flex-direction:column;gap:2px;min-width:0}.pico-note strong{font-size:10px;color:#334155}.pico-note span{font-size:10px;color:#64748b;line-height:1.45}.pico-run{padding:11px 17px;min-height:42px}.pico-run span{font-size:16px;margin-left:8px}
+    @media(max-width:650px){.pico-hero{padding:16px;gap:8px}.pico-hero h2{font-size:17px}.pico-mark{font-size:17px;padding:9px}.pico-fields{grid-template-columns:1fr;padding:12px}.pico-tools{padding:2px 12px 12px}.pico-footer{align-items:stretch;flex-direction:column;padding:12px}.pico-run{width:100%}}
+  </style>
 </head>
 <body>
 
@@ -775,23 +782,22 @@
       </section>
     </div>
 
-    <div class="pico-box" id="picoBox">
-      <div class="pico-grid">
-        <input type="text" id="picoA" class="search-input" placeholder="Intervention A (e.g., Myo-inositol)" />
-        <span class="vs-pill">VS</span>
-        <input type="text" id="picoB" class="search-input" placeholder="Comparator B (e.g., Metformin)" />
+    <section class="pico-box" id="picoBox" aria-label="PICO clinical research builder">
+      <div class="pico-hero"><div><span class="pico-kicker">CLINICAL QUESTION DESIGN</span><h2>Build a focused PICO search</h2><p>Translate a clinical question into a structured search across Meditrue 360 connected evidence sources.</p></div><div class="pico-mark">P<span>I</span>C<span>O</span></div></div>
+      <div class="pico-fields">
+        <label class="pico-field"><span><b class="pico-letter">P</b> Population</span><small>Who is the clinical question about?</small><input id="picoCond" type="text" placeholder="e.g. Women with PCOS seeking pregnancy" /></label>
+        <label class="pico-field"><span><b class="pico-letter">I</b> Intervention</span><small>What treatment or exposure?</small><input id="picoA" type="text" placeholder="e.g. Myo-inositol" /></label>
+        <label class="pico-field"><span><b class="pico-letter">C</b> Comparator <em>optional</em></span><small>What is it compared with?</small><input id="picoB" type="text" placeholder="e.g. Metformin, placebo, usual care" /></label>
+        <label class="pico-field"><span><b class="pico-letter">O</b> Outcomes <em>optional</em></span><small>What matters to patients and clinicians?</small><input id="picoO" type="text" placeholder="e.g. Ovulation, clinical pregnancy, live birth, safety" /></label>
       </div>
-      <div class="pico-bottom">
-        <input type="text" id="picoCond" class="search-input" placeholder="Condition / population (e.g., PCOS, irregular cycles, male infertility, IVF, GDM)" onkeydown="if(event.key==='Enter') runPicoSearch()" />
-        <button type="button" class="search-btn" onclick="runPicoSearch()">Compare</button>
-      </div>
-      <div class="pico-presets">
-        <button type="button" class="pico-preset-btn" onclick="fillPico('Myo-inositol', 'Metformin', 'PCOS')">Myo-inositol vs Metformin</button>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('Lactoferrin', 'Ferrous sulfate', 'anemia pregnancy')">Lactoferrin vs Ferrous Sulfate</button>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('5-MTHF OR methylfolate', 'folic acid', 'pregnancy')">5-MTHF vs Folic Acid</button>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('Vaginal progesterone', 'Dydrogesterone', 'luteal IVF')">Vaginal Prog vs Dydrogesterone</button>
-      </div>
-    </div>
+      <div class="pico-tools"><div class="pico-presets"><span>START WITH A CLINICAL EXAMPLE</span>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('Myo-inositol','Metformin','Women with PCOS','Ovulation, pregnancy, live birth')">PCOS • Myo-inositol vs Metformin</button>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('Lactoferrin','Ferrous sulfate','Pregnant women with iron-deficiency anaemia','Haemoglobin, ferritin, tolerability')">Pregnancy • Iron therapy</button>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('5-MTHF','Folic acid','Women planning pregnancy','Neural tube defects, folate status, safety')">Preconception • Folate</button>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('Vaginal progesterone','Dydrogesterone','Women undergoing IVF','Implantation, clinical pregnancy, live birth')">IVF • Luteal support</button>
+      </div></div>
+      <div class="pico-footer"><div class="pico-note"><strong>Evidence search, not a treatment recommendation.</strong><span>Results retain their source labels and original record links. Review study design, population and outcomes before drawing conclusions.</span></div><button type="button" class="search-btn pico-run" onclick="runPicoSearch()">Search connected evidence <span>→</span></button></div>
+    </section>
 
     <div class="search-hint">Auto-matches reproductive-health terminology, clinical aliases and international spelling variants.</div>
 
@@ -1685,10 +1691,11 @@
     document.getElementById('picoBox').classList.toggle('open', isPico);
   }
 
-  function fillPico(a, b, cond) {
-    document.getElementById('picoA').value = a;
-    document.getElementById('picoB').value = b;
-    document.getElementById('picoCond').value = cond;
+  function fillPico(a, b, cond, outcomes) {
+    document.getElementById('picoA').value = a || '';
+    document.getElementById('picoB').value = b || '';
+    document.getElementById('picoCond').value = cond || '';
+    document.getElementById('picoO').value = outcomes || '';
     runPicoSearch();
   }
 
@@ -1696,23 +1703,25 @@
     const a = document.getElementById('picoA').value.trim();
     const b = document.getElementById('picoB').value.trim();
     const cond = document.getElementById('picoCond').value.trim();
-    if (!a || !b) {
-      alert('Enter both Intervention A and Comparator B to run a head-to-head search.');
+    const outcomes = document.getElementById('picoO').value.trim();
+    if (!cond || (!a && !b)) {
+      alert('Enter a Population and at least an Intervention or Comparator to build your PICO search.');
       return;
     }
-    if (activeView === 'saved') {
-      activeView = 'ALL';
-      syncPillStates();
-    }
+    if (activeView === 'saved') { activeView = 'ALL'; syncPillStates(); }
     activeTopicObj = null;
     renderChips();
-    const expA = expandClinicalSynonyms(a, 'epmc');
-    const expB = expandClinicalSynonyms(b, 'epmc');
-    const pubQ = `(${expA}) AND (${expB})${cond ? ` AND (${expandClinicalSynonyms(cond, 'epmc')})` : ''}`;
-    const ctQ = `${a} ${b} ${cond}`.trim();
-    const plainQ = `${a} ${b} ${cond}`.replace(/[-()"]/g, ' ').replace(/\b(OR|AND)\b/g, ' ').replace(/\s+/g, ' ').trim();
-    const label = `${a} vs ${b}${cond ? ' (' + cond + ')' : ''}`;
+    const expP = expandClinicalSynonyms(cond, 'epmc');
+    const expA = a ? expandClinicalSynonyms(a, 'epmc') : '';
+    const expB = b ? expandClinicalSynonyms(b, 'epmc') : '';
+    const interventionGroup = [expA, expB].filter(Boolean).map(x => '(' + x + ')').join(' OR ');
+    const expO = outcomes ? expandClinicalSynonyms(outcomes, 'epmc') : '';
+    const pubQ = '(' + expP + ') AND (' + interventionGroup + ')' + (expO ? ' AND (' + expO + ')' : '');
+    const ctQ = [cond, a, b, outcomes].filter(Boolean).join(' ');
+    const plainQ = ctQ.replace(/[-()"]/g, ' ').replace(/\\b(OR|AND)\\b/g, ' ').replace(/\\s+/g, ' ').trim();
+    const label = 'PICO • ' + cond + (a ? ' | I: ' + a : '') + (b ? ' | C: ' + b : '') + (outcomes ? ' | O: ' + outcomes : '');
     executeSearch(pubQ, ctQ, plainQ, label, false);
+    document.getElementById('statusText').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
 
   function openCtriCrossCheck() {
