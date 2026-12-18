@@ -1926,7 +1926,7 @@
   // Ingredient studies are often indexed under general clinical terms (e.g. "healthy women",
   // "maternal", "female participants") without an explicit fertility/gynecology keyword.
   // Permit those records only during ingredient searches; unrelated specialties remain excluded.
-  const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = /\\b(women|woman|female|girls|maternal|mother|mothers|pregnan\\w*|gestation\\w*|antenatal|prenatal|perinatal|postpartum|obstetric\\w*|fertility|fertil\\w*|infertil\\w*|reproduct\\w*|ovarian|ovary|oocyte|follic\\w*|uter\\w*|endometr\\w*|cervic\\w*|vaginal|vulv\\w*|menstrual|menstruat\\w*|ovulat\\w*|pcos|pcod|ivf|icsi|iui|embryo\\w*|implantation|miscarriage|lactat\\w*|breastfeed\\w*|sperm|semen|spermat\\w*|testicular|gonadal|androlog\\w*|placent\\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|live birth|birth outcome)\\b/i;
+  const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = /\b(women|woman|female|girls|maternal|mother|mothers|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|postpartum|obstetric\w*|fertility|fertil\w*|infertil\w*|reproduct\w*|ovarian|ovary|oocyte|follic\w*|uter\w*|endometr\w*|cervic\w*|vaginal|vulv\w*|menstrual|menstruat\w*|ovulat\w*|pcos|pcod|ivf|icsi|iui|embryo\w*|implantation|miscarriage|lactat\w*|breastfeed\w*|sperm|semen|spermat\w*|testicular|gonadal|androlog\w*|placent\w*|preeclampsia|eclampsia|gestational diabetes|preterm birth|live birth|birth outcome)\b/i;
 
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
