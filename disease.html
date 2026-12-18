@@ -63,5 +63,6 @@ try{const settled=await Promise.allSettled(requests);if(signal.aborted)return;co
 $('searchBtn').addEventListener('click',search);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});document.querySelectorAll('.taxon').forEach(b=>b.addEventListener('click',()=>{$('query').value=b.dataset.q;search();window.scrollTo({top:0,behavior:'smooth'})}));
 const params=new URLSearchParams(location.search),initial=params.get('q');if(initial){$('query').value=initial;search()}
 $('molLink').href='./molecule.html'+(initial?'?q='+encodeURIComponent(initial):'');
-const initialTopic=new URLSearchParams(location.search).get('q');if(initialTopic){$('query').value=initialTopic;search()}\nif('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const initialTopic=new URLSearchParams(location.search).get('q');if(initialTopic){$('query').value=initialTopic;search()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
