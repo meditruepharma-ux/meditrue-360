@@ -903,7 +903,7 @@
   let reproLensRequestId = 0;
   let liveTrialSearchTimer = null;
   let liveTrialSearchValue = '';
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 25;
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
   if ('serviceWorker' in navigator) {
@@ -2401,7 +2401,7 @@
 
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&synonym=true&sort=P_PDATE_D%20desc`;
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&synonym=true`;
     const res = await fetchWithTimeout(url, 6500);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
