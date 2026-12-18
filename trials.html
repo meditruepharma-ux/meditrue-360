@@ -689,6 +689,7 @@
       <button type="button" class="src-pill" data-view="anzctr" onclick="quickStream('anzctr')">ANZCTR</button>
       <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
       <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
+      <button type="button" class="src-pill" data-view="drks" onclick="quickStream('drks')">DRKS</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
   </div>
@@ -2660,6 +2661,7 @@
       future: 'Upcoming Trials',
       results: 'Completed Trials • Registry Results',
       isrctn: 'ISRCTN Registry',
+      drks: 'DRKS • CC BY 4.0 records',
       s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
       saved: 'Saved CME'
@@ -2686,6 +2688,9 @@
       hasMoreInStream = pageCursors.ctisHasMore;
     } else if (activeView === 'isrctn') {
       visible = visible.filter(x => x.sourceKey === 'isrctn');
+      hasMoreInStream = false;
+    } else if (activeView === 'drks') {
+      visible = visible.filter(x => x.sourceKey === 'drks' && x.dataLicense === 'CC BY 4.0');
       hasMoreInStream = false;
     } else if (activeView === 's2') {
       visible = visible.filter(x => x.sourceKey === 's2');
