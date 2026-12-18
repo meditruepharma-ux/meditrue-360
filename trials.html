@@ -888,6 +888,34 @@
     { rx: /\bdydrogesterone\b/i, ep: '(dydrogesterone OR retroprogesterone)', ct: 'dydrogesterone' }
   ];
 
+  // Ingredient/compound-aware discovery. Preserve the user's exact term and add common
+  // scientific names so brand abbreviations and alternate chemical names can still match.
+  const COMPOUND_ALIASES = [
+    { rx: /\\b(?:coq\\s*10|coenzyme\\s*q\\s*10|q\\s*10)\\b/i, terms: ['"Coenzyme Q10"', 'ubiquinone', 'ubiquinol'] },
+    { rx: /\\b(?:myo[- ]?inositol|inositol)\\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
+    { rx: /\\b(?:l[- ]?carnitine|levocarnitine)\\b/i, terms: ['"L-carnitine"', 'levocarnitine', 'acetyl-L-carnitine'] },
+    { rx: /\\b(?:n[- ]?acetylcysteine|nac)\\b/i, terms: ['"N-acetylcysteine"', 'acetylcysteine', 'NAC'] },
+    { rx: /\\b(?:dhea|dehydroepiandrosterone)\\b/i, terms: ['DHEA', '"dehydroepiandrosterone"'] },
+    { rx: /\\b(?:melatonin)\\b/i, terms: ['melatonin', 'N-acetyl-5-methoxytryptamine'] },
+    { rx: /\\b(?:vitamin\\s*d3?|cholecalciferol)\\b/i, terms: ['"vitamin D"', 'cholecalciferol', 'ergocalciferol'] },
+    { rx: /\\b(?:omega[- ]?3|fish oil)\\b/i, terms: ['"omega-3"', 'EPA', 'DHA', '"fish oil"'] },
+    { rx: /\\b(?:folic acid|folate)\\b/i, terms: ['"folic acid"', 'folate', '"5-MTHF"', 'methylfolate'] },
+    { rx: /\\b(?:vitamin b12|cobalamin|methylcobalamin)\\b/i, terms: ['"vitamin B12"', 'cobalamin', 'methylcobalamin', 'cyanocobalamin'] },
+    { rx: /\\b(?:magnesium bisglycinate|magnesium glycinate)\\b/i, terms: ['"magnesium bisglycinate"', '"magnesium glycinate"', 'magnesium'] },
+    { rx: /\\b(?:alpha[- ]?lipoic acid|ala)\\b/i, terms: ['"alpha-lipoic acid"', 'thioctic acid'] }
+  ];
+
+  function expandCompoundAliases(rawQuery) {
+    let q = String(rawQuery || '').trim();
+    COMPOUND_ALIASES.forEach(entry => {
+      if (entry.rx.test(q)) {
+        const terms = [q, ...entry.terms];
+        q = '(' + [...new Set(terms)].join(' OR ') + ')';
+      }
+    });
+    return q;
+  }
+
   function expandClinicalSynonyms(rawQuery, target) {
     let q = rawQuery.trim();
     CLINICAL_SYNONYMS.forEach(entry => {
@@ -1645,7 +1673,7 @@
       if (exactId.type === 'pmid') return mode === 'epmc' ? `EXT_ID:${exactId.val}` : exactId.val;
       return exactId.val;
     }
-    let q = mode === 'epmc' ? expandClinicalSynonyms(base, 'epmc') : expandClinicalSynonyms(base, 'ct');
+    const compoundExpanded = expandCompoundAliases(base);\n    let q = mode === 'epmc' ? expandClinicalSynonyms(compoundExpanded, 'epmc') : expandClinicalSynonyms(compoundExpanded, 'ct');
     // Keep the clinician's actual search wording intact. Reproductive relevance is
     // enforced locally by passesLocalFilters(), not by broadening every query to pregnancy.
     if (filters.guidelines) {
@@ -1705,7 +1733,7 @@
 
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&sort=P_PDATE_D%20desc`;
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&synonym=true&sort=P_PDATE_D%20desc`;
     const res = await fetchWithTimeout(url, 6500);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
