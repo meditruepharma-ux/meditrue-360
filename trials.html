@@ -2172,7 +2172,7 @@
       url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\bindia\b/i.test(locations)};
   }
 
-  function mapCrisRecord(row) {
+  function mapCrisRecord(row,retrievedAt) {
     const get=(...keys)=>{for(const k of keys){const v=row?.[k];if(v!==undefined&&v!==null&&String(v).trim())return String(v).trim();}return "";};
     const id=get("trial_id","trialId","crisNumber","cris_number");
     const title=get("scientific_title_en","public_title_en","scientificTitleEn","title_en")||get("scientific_title_kr","public_title_kr");
@@ -2186,17 +2186,17 @@
     if(!isReproductiveScopeMatch({title,topic:combined,fullAbstract:combined,interventions:intervention,outcomes:outcome}))return null;
     const ev=classifyEvidence(title,combined,"cris",get("phase_kr"));
     const yr=String(updated).match(/(19|20)[0-9]{2}/);
-    return {uid:"cris-"+id,source:"CRiS Korea",sourceKey:"cris",statusGroup:"registry",statusLabel:status,
+    return {uid:"cris-"+id,source:"CRiS Korea (KOGL Type 2)",sourceKey:"cris",statusGroup:"registry",statusLabel:status,
       badgeClass:"b-isrctn",hasFullText:false,pmcid:"",doi:"",tldr:"",evLabel:ev.label,evClass:ev.cls,
       isLevel1:ev.isLevel1,isGuideline:false,sponsorType:"Registry record",regId:id,title,authors:sponsor||"Sponsor not supplied",
-      journal:"Clinical Research Information Service (Korea)",journalRaw:"CRiS",year:yr?yr[0]:"",
+      journal:"CRiS Korea • Retrieved: "+String(retrievedAt||"").slice(0,10),journalRaw:"CRiS",year:yr?yr[0]:"",
       publicationDate:updated,lastUpdateDt:updated,startDt:get("date_enrolment"),
       phase:get("phase_kr")||get("study_type_kr")||"Not supplied by registry record",
       enrollment:"Not supplied in list record",interventions:intervention||"Not supplied by registry record",
       outcomes:outcome||"Not supplied by registry record",registryResults:"No registry-posted results confirmed from list record",
       hasRegistryResults:false,eligibility:"Open the original CRiS record for full eligibility details.",
       locations:"Republic of Korea",shortAbstract:combined.slice(0,240),fullAbstract:combined,
-      dataLicense:"KOGL Type 2",url:"https://cris.nih.go.kr/",isIndia:false};
+      dataLicense:"KOGL Type 2",retrievedAt:String(retrievedAt||""),url:"https://cris.nih.go.kr/",isIndia:false};
   }
 
   async function fetchCris(query,page=1) {
@@ -2209,7 +2209,7 @@
       const payload=await response.json();
       if(!response.ok||payload.error)throw new Error(payload.error||"CRiS search failed.");
       const rows=Array.isArray(payload.records)?payload.records:[];
-      const items=rows.map(mapCrisRecord).filter(Boolean);
+      const items=rows.map(row=>mapCrisRecord(row,payload.retrievedAt)).filter(Boolean);
       const unique=[...new Map(items.map(x=>[x.uid,x])).values()];
       const total=Number(payload.totalCount)||0;
       return {items:unique,hasMore:page*50<total};
