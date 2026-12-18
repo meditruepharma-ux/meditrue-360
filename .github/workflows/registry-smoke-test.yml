@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Test deployed public registry relays
+      - name: Test deployed public registry relays with HTTP diagnostics
         run: python scripts/registry-smoke-test.py
