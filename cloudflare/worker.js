@@ -43,7 +43,7 @@ export default {
        const upstream=await fetch(url,{headers:{"accept":"application/xml,text/xml"},signal:AbortSignal.timeout(12000)});
        const raw=await upstream.text();
        if(!upstream.ok) return json({error:"ISRCTN search returned HTTP "+upstream.status+".",registry:"ISRCTN"},502,origin);
-       if(!raw||raw.length>2000000||!/<\\w[\\s\\S]*>/.test(raw)) return json({error:"ISRCTN returned an empty or unreadable XML response.",registry:"ISRCTN"},502,origin);
+       if(!raw||raw.length>2000000||!/<\w[\s\\S]*>/.test(raw)) return json({error:"ISRCTN returned an empty or unreadable XML response.",registry:"ISRCTN"},502,origin);
        return json({registry:"ISRCTN",raw},200,origin);
      } catch(e) {
        return json({error:"ISRCTN service is temporarily unavailable. "+clean(e?.message,160),registry:"ISRCTN"},502,origin);
