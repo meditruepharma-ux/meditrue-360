@@ -1282,7 +1282,7 @@
     if (COMPOUND_ALIASES.some(entry => entry.rx.test(q))) return true;
     // Unknown compound names (including new investigational ingredients) still get
     // an intervention-field search unless the query is clearly a reproductive diagnosis/topic.
-    return !/\\b(pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid|infertility|subfertility|ivf|icsi|iui|ovulation|ovarian reserve|pregnan\\w*|gestational|preeclampsia|eclampsia|menstrual|miscarriage|implantation|lactation|postpartum|sperm|semen|varicocele|azoospermia|andrology|preconception|maternal|fetal|foetal)\\b/i.test(q);
+    return !/\b(pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid|infertility|subfertility|ivf|icsi|iui|ovulation|ovarian reserve|pregnan\w*|gestational|preeclampsia|eclampsia|menstrual|miscarriage|implantation|lactation|postpartum|sperm|semen|varicocele|azoospermia|andrology|preconception|maternal|fetal|foetal)\b/i.test(q);
   }
 
   function passesLocalFilters(item) {
