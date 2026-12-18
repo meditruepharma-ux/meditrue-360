@@ -2562,7 +2562,7 @@
     } else if (exactId && exactId.type === 'pmid') {
       url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}&sort=publication_date:desc`;
     }
-    const res = await fetchWithTimeout(url, 9000);
+    const res = await fetchWithTimeout(url, 7000);
     if (!res.ok) throw new Error('OpenAlex failed');
     const data = await res.json();
     const items = (data.results || [])
@@ -2753,7 +2753,7 @@
     const endpoint = window.REPROLENS_API_URL;
     if (!endpoint) throw new Error('EU CTIS relay is not configured.');
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 14000);
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -3055,7 +3055,7 @@
     const endpoint = window.REPROLENS_API_URL;
     if (!endpoint) throw new Error('ANZCTR relay is not configured.');
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 14000);
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -3211,6 +3211,8 @@
     pendingStreams = Math.max(0, pendingStreams - 1);
     const btn = document.getElementById('loadMoreBtn');
     if (pendingStreams === 0) {
+      if (loadingWatchdog) clearTimeout(loadingWatchdog);
+      loadingWatchdog = null;
       writeQueryCache(lastQueryState.pub, allResults);
       document.getElementById('statusText').innerHTML = dailySyncStamp
         ? `<span class="sync-dot"></span>${esc(label)} • Synced ${esc(dailySyncStamp)}`
