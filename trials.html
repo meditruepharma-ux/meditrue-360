@@ -1272,7 +1272,7 @@
     const title = String(item.title || '');
     if (REPRODUCTIVE_SCOPE_REGEX.test(title)) return true;
     const text = [item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' ');
-    const direct = /\b(pregnant\\s+(?:women|people|patients|participants|individuals)|pregnancy[- ]related|pregnancy\\s+(?:care|complication\\w*|outcome\\w*|loss|hypertension)|gestational\\s+(?:diabetes|hypertension)|maternal\\s+(?:health|care|outcome\\w*|complication\\w*)|antenatal|prenatal|perinatal|preeclampsia|eclampsia|preterm\\s+birth|fetal\\s+(?:growth|health|development)|foetal\\s+(?:growth|health|development)|placenta\\w*|lactation|breastfeed\\w*|ovulat\\w*|infertil\\w*|subfertil\\w*|ivf|icsi|iui|sperm\\s+(?:quality|motility|dna)|semen\\s+quality|menstrual\\s+(?:cycle|health)|endometriosis|adenomyosis|fibroid\\w*|polycystic\\s+ovary|pcos|pcod|pmos)\b/i;
+    const direct = /\b(pregnant\s+(?:women|people|patients|participants|individuals)|pregnancy[- ]related|pregnancy\s+(?:care|complication\w*|outcome\w*|loss|hypertension)|gestational\s+(?:diabetes|hypertension)|maternal\s+(?:health|care|outcome\w*|complication\w*)|antenatal|prenatal|perinatal|preeclampsia|eclampsia|preterm\s+birth|fetal\s+(?:growth|health|development)|foetal\s+(?:growth|health|development)|placenta\w*|lactation|breastfeed\w*|ovulat\w*|infertil\w*|subfertil\w*|ivf|icsi|iui|sperm\s+(?:quality|motility|dna)|semen\s+quality|menstrual\s+(?:cycle|health)|endometriosis|adenomyosis|fibroid\w*|polycystic\s+ovary|pcos|pcod|pmos)\b/i;
     return direct.test(text);
   }
 
