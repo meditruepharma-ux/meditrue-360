@@ -102,6 +102,33 @@ export default {
      }
    }
 
+   // CRiS Korea public OpenAPI. Requires approved data.go.kr key in Worker secret.
+   // KOGL Type 2: attribution required; non-commercial use only.
+   if(body.action==="cris_search") {
+     if(!env.CRIS_SERVICE_KEY) return json({error:"CRiS API is not activated yet. Add approved CRIS_SERVICE_KEY as a Cloudflare Worker secret.",registry:"CRiS Korea",code:"CRIS_KEY_MISSING"},503,origin);
+     const query=clean(body.query,180).trim();
+     const page=Math.max(1,Math.min(1000,Number.parseInt(body.page,10)||1));
+     if(query.length<2) return json({error:"Enter at least 2 characters for CRiS search.",registry:"CRiS Korea"},400,origin);
+     try {
+       const url=new URL("https://apis.data.go.kr/1352159/crisinfodataview/list");
+       url.search=new URLSearchParams({serviceKey:env.CRIS_SERVICE_KEY,resultType:"JSON",srchWord:query,numOfRows:"50",pageNo:String(page)}).toString();
+       const upstream=await fetch(url.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(15000)});
+       const raw=await upstream.text();
+       if(!upstream.ok) return json({error:"CRiS API returned HTTP "+upstream.status+".",registry:"CRiS Korea"},502,origin);
+       let payload; try { payload=JSON.parse(raw); } catch { return json({error:"CRiS returned an unreadable JSON response.",registry:"CRiS Korea"},502,origin); }
+       const response=payload?.response||payload;
+       const header=response?.header||response?.body?.header||{};
+       const code=String(header.resultCode??response.resultCode??"");
+       if(code && code!=="00" && code!=="0") return json({error:"CRiS API rejected the request: "+clean(header.resultMsg||response.resultMsg||"Upstream API error",180),registry:"CRiS Korea",upstreamCode:code},502,origin);
+       const bodyData=response?.body||response;
+       let rows=bodyData?.items?.item??bodyData?.items??[];
+       if(rows && !Array.isArray(rows)) rows=[rows];
+       if(!Array.isArray(rows)) rows=[];
+       const totalCount=Number(bodyData?.totalCount??bodyData?.items?.totalCount??0)||0;
+       return json({registry:"CRiS Korea",page,totalCount,records:rows,source:"Korea Disease Control and Prevention Agency / data.go.kr",license:"KOGL Type 2 (attribution required; non-commercial use only)",retrievedAt:new Date().toISOString()},200,origin);
+     } catch(e) { return json({error:"CRiS service is temporarily unavailable. "+clean(e?.message,160),registry:"CRiS Korea"},502,origin); }
+   }
+
    if(!env.GROQ_API_KEY) return json({error:"Groq API key is not configured in the secure Worker settings."},503,origin);
    const question=clean(body.question,1200).trim();
    const rows=Array.isArray(body.evidence)?body.evidence.slice(0,MAX_EVIDENCE):[];
