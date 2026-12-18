@@ -1,3 +1,4 @@
+# Meditrue360 daily trial sync: reproductive-health scope; DRKS CC BY 4.0 filter is enforced before publication.
 import json
 import urllib.request
 import urllib.parse
