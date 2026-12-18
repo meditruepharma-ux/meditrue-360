@@ -1949,7 +1949,9 @@
     const paddedHay = ' ' + hay + ' ';
     const candidates = [...new Set([query, ...matched.flatMap(entry => entry.terms)])]
       .map(term => normalize(String(term).replace(/["']/g, '')))
-      .filter(term => term.length >= 4);
+      // Keep short, established clinical ingredient abbreviations (PQQ, NAC, NMN, P5P, B12).
+      // Exact token boundaries below prevent these short forms matching inside unrelated words.
+      .filter(term => term.length >= 3);
     return candidates.some(term => paddedHay.includes(' ' + term + ' '));
   }
   function passesLocalFilters(item) {
