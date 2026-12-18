@@ -2332,11 +2332,14 @@
     }
     const compoundExpanded = expandCompoundAliases(base);
     let q = mode === 'epmc' ? expandClinicalSynonyms(compoundExpanded, 'epmc') : expandClinicalSynonyms(compoundExpanded, 'ct');
-    // Ingredient searches need reproductive context at the source-query stage as well
-    // as the local scope check. This prevents general-population compound papers
-    // filling the first page and hiding relevant fertility/obstetric evidence.
-    if (mode === 'epmc' && isIngredientSearchQuery(base)) {
-      q += ' AND (fertility OR reproductive OR ovarian OR ovary OR oocyte OR follicle OR PCOS OR infertility OR pregnancy OR gestational OR maternal OR sperm OR semen OR IVF OR embryo OR endometrial OR menstrual OR lactation)';
+    // Apply the same reproductive evidence lens to EVERY ingredient family and
+    // every live evidence source. Ingredient names alone often return large,
+    // irrelevant general-medicine result sets and bury fertility/obstetric papers.
+    if (isIngredientSearchQuery(base) && (mode === 'epmc' || mode === 'ct')) {
+      const reproductiveEvidenceTerms = '(fertility OR reproductive OR ovarian OR ovary OR oocyte OR follicle OR AMH OR "anti-Mullerian" OR "ovarian reserve" OR PCOS OR infertility OR pregnancy OR gestational OR maternal OR sperm OR semen OR IVF OR ICSI OR IUI OR embryo OR implantation OR endometrial OR menstrual OR ovulation OR preconception OR miscarriage OR "live birth" OR lactation OR placenta OR "maternal fetal")';
+      q += mode === 'epmc'
+        ? ' AND ' + reproductiveEvidenceTerms
+        : ' AND ' + reproductiveEvidenceTerms;
     }
     // Keep the clinician's actual search wording intact. Reproductive relevance is
     // enforced locally by passesLocalFilters(), not by broadening every query to pregnancy.
