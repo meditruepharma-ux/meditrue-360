@@ -3017,7 +3017,7 @@
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),17000);
     try {
       const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action:"cris_search",query:String(query||"").slice(0,180),page}),signal:controller.signal});
+        body:JSON.stringify({action:"cris_search",query:expandCompoundAliases(query).slice(0,180),page}),signal:controller.signal});
       const payload=await response.json();
       if(!response.ok||payload.error)throw new Error(payload.error||"CRiS search failed.");
       const rows=Array.isArray(payload.records)?payload.records:[];
