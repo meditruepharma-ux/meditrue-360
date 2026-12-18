@@ -1271,9 +1271,18 @@
   function isReproductiveScopeMatch(item) {
     const title = String(item.title || '');
     if (REPRODUCTIVE_SCOPE_REGEX.test(title)) return true;
-    const text = [item.topic,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' ');
+    const text = [item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' ');
     const direct = /\b(pregnant\\s+(?:women|people|patients|participants|individuals)|pregnancy[- ]related|pregnancy\\s+(?:care|complication\\w*|outcome\\w*|loss|hypertension)|gestational\\s+(?:diabetes|hypertension)|maternal\\s+(?:health|care|outcome\\w*|complication\\w*)|antenatal|prenatal|perinatal|preeclampsia|eclampsia|preterm\\s+birth|fetal\\s+(?:growth|health|development)|foetal\\s+(?:growth|health|development)|placenta\\w*|lactation|breastfeed\\w*|ovulat\\w*|infertil\\w*|subfertil\\w*|ivf|icsi|iui|sperm\\s+(?:quality|motility|dna)|semen\\s+quality|menstrual\\s+(?:cycle|health)|endometriosis|adenomyosis|fibroid\\w*|polycystic\\s+ovary|pcos|pcod|pmos)\b/i;
     return direct.test(text);
+  }
+
+  function isIngredientSearchQuery(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    if (!q || detectExactIdentifier(q)) return false;
+    if (COMPOUND_ALIASES.some(entry => entry.rx.test(q))) return true;
+    // Unknown compound names (including new investigational ingredients) still get
+    // an intervention-field search unless the query is clearly a reproductive diagnosis/topic.
+    return !/\\b(pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid|infertility|subfertility|ivf|icsi|iui|ovulation|ovarian reserve|pregnan\\w*|gestational|preeclampsia|eclampsia|menstrual|miscarriage|implantation|lactation|postpartum|sperm|semen|varicocele|azoospermia|andrology|preconception|maternal|fetal|foetal)\\b/i.test(q);
   }
 
   function passesLocalFilters(item) {
@@ -1946,7 +1955,9 @@
 
   async function fetchClinicalTrialsByStatus(q, statusList, group, token, exactId) {
     const tomorrowIso = getTomorrowIso();
-    let url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&includeResults=true&sort=LastUpdatePostDate:desc`;
+    const ingredientSearch = isIngredientSearchQuery(q);
+    const ctSearchParam = ingredientSearch ? 'query.intr' : 'query.term';
+    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&includeResults=true&sort=LastUpdatePostDate:desc`;
     if (exactId && exactId.type === 'nct') {
       url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}&includeResults=true`;
     } else if (group === 'future') {
@@ -1965,6 +1976,7 @@
       const armsMod = p.armsInterventionsModule || {};
       const outMod = p.outcomesModule || {};
       const eligMod = p.eligibilityModule || {};
+      const condMod = p.conditionsModule || {};
       const locMod = p.contactsLocationsModule || {};
       const sponMod = p.sponsorCollaboratorsModule || {};
 
@@ -2012,6 +2024,7 @@
       ].filter(Boolean).join('\n\n') || 'See protocol description';
 
       const eligText = eligMod.eligibilityCriteria || 'Not specified in registry summary.';
+      const conditionText = (condMod.conditions || []).join('; ');
       const locs = locMod.locations || [];
       const indiaLocs = locs.filter(l => /^india$/i.test((l.country || '').trim()));
       const locSummary = indiaLocs.length
@@ -2051,6 +2064,8 @@
         registryResults: registryResultsText,
         hasRegistryResults: Boolean(resultsMod.outcomeMeasuresModule || resultsMod.participantFlowModule || resultsMod.baselineCharacteristicsModule || resultsMod.adverseEventsModule),
         eligibility: eligText,
+        topic: conditionText,
+        condition: conditionText,
         locations: locSummary,
         shortAbstract: (descMod.briefSummary || fullSummary).slice(0, 240) + '...',
         fullAbstract: fullSummary,
