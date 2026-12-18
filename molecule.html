@@ -69,6 +69,15 @@ const aliases = {
  quatrefolic:['Quatrefolic','(6S)-5-methyltetrahydrofolate','5-MTHF'],
  'myo-inositol':['myo-inositol','inositol'],
  lactobacillus:['Lactobacillus'],
+ 'l. reuteri':['L. reuteri','L reuteri','Lactobacillus reuteri','Limosilactobacillus reuteri'],
+ 'l reuteri':['L. reuteri','L reuteri','Lactobacillus reuteri','Limosilactobacillus reuteri'],
+ 'l rauteri':['L. reuteri','L reuteri','Lactobacillus reuteri','Limosilactobacillus reuteri'],
+ 'l. rauteri':['L. reuteri','L reuteri','Lactobacillus reuteri','Limosilactobacillus reuteri'],
+ 'l. rhamnosus':['L. rhamnosus','Lactobacillus rhamnosus','Lacticaseibacillus rhamnosus'],
+ 'l. crispatus':['L. crispatus','Lactobacillus crispatus'],
+ 'l. gasseri':['L. gasseri','Lactobacillus gasseri'],
+ 'l. jensenii':['L. jensenii','Lactobacillus jensenii'],
+ 'l. iners':['L. iners','Lactobacillus iners'],
  dha:['DHA','docosahexaenoic acid'],
  p5p:['P5P','pyridoxal 5-phosphate'],
  nmn:['NMN','nicotinamide mononucleotide'],
@@ -77,7 +86,7 @@ const $=id=>document.getElementById(id);
 let activeController=null;
 function clean(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function expand(q){const k=q.trim().toLowerCase();for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}if(/\bOR\b|\bAND\b/i.test(q))return '('+q+')';return '"'+q.replace(/"/g,'')+'"'}
+function expand(q){const k=q.trim().toLowerCase().replace(/\\s+/g,' ');for(const [key,vals] of Object.entries(aliases)){if(k===key||vals.some(v=>v.toLowerCase()===k))return [...new Set(vals)].map(x=>'"'+x+'"').join(' OR ')}if(/\\bOR\\b|\\bAND\\b/i.test(q))return '('+q+')';return '"'+q.replace(/"/g,'')+'"'}
 function pubQuery(q){return '('+expand(q)+') AND '+REPRO}
 function isRelevant(s){return /(pcos|polycystic|infertil|fertil|ivf|icsi|iui|pregnan|ovarian|ovary|endometri|implantation|miscarriage|sperm|spermatogen|endometri|endometr|uterine|gynecol|gynaecol|reproduct|menopaus|preconception|obstetric)/i.test(s)}
 function pubType(r){return (r.pubTypeList?.pubType||[]).join(' ').toLowerCase()}
@@ -100,7 +109,7 @@ async function search(){
   }));
  }
  if(source!=='pubmed'){
-  const term='('+q+') AND '+REPRO;
+  const term='('+expand(q)+') AND '+REPRO;
   const url='https://clinicaltrials.gov/api/v2/studies?query.term='+encodeURIComponent(term)+'&pageSize=30&format=json';
   requests.push(fetch(url,{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('ClinicalTrials.gov '+r.status);return r.json()}).then(d=>{
    for(const st of d.studies||[]){const p=st.protocolSection||{},id=p.identificationModule||{},des=p.descriptionModule||{},cond=p.conditionsModule||{},inter=p.armsInterventionsModule||{},status=p.statusModule||{};const txt=[id.briefTitle,des.briefSummary,(cond.conditions||[]).join(' '),(inter.interventions||[]).map(x=>x.name+' '+(x.description||'')).join(' ')].join(' ');if(!isRelevant(txt))continue;
