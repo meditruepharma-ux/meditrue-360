@@ -2401,15 +2401,9 @@
     }
     const compoundExpanded = expandCompoundAliases(base);
     let q = mode === 'epmc' ? expandClinicalSynonyms(compoundExpanded, 'epmc') : expandClinicalSynonyms(compoundExpanded, 'ct');
-    // Apply the same reproductive evidence lens to EVERY ingredient family and
-    // every live evidence source. Ingredient names alone often return large,
-    // irrelevant general-medicine result sets and bury fertility/obstetric papers.
-    if (isIngredientSearchQuery(base) && (mode === 'epmc' || mode === 'ct' || mode === 'oa')) {
-      const reproductiveEvidenceTerms = '(fertility OR reproductive OR ovarian OR ovary OR oocyte OR follicle OR AMH OR "anti-Mullerian" OR "ovarian reserve" OR PCOS OR infertility OR pregnancy OR gestational OR maternal OR sperm OR semen OR IVF OR ICSI OR IUI OR embryo OR implantation OR endometrial OR menstrual OR ovulation OR preconception OR miscarriage OR "live birth" OR lactation OR placenta OR "maternal fetal")';
-      q += mode === 'epmc'
-        ? ' AND ' + reproductiveEvidenceTerms
-        : ' AND ' + reproductiveEvidenceTerms;
-    }
+    // Keep ingredient and diagnosis searches broad at the source. A forced
+    // reproductive-keyword AND can suppress legitimate records whose indexed
+    // title/abstract omits those terms; reproductive scope is enforced locally.
     // Keep the clinician's actual search wording intact. Reproductive relevance is
     // enforced locally by passesLocalFilters(), not by broadening every query to pregnancy.
     if (filters.guidelines) {
@@ -3310,12 +3304,17 @@
     // Never leave the desk looking frozen while slower registries are still responding.
     loadingWatchdog = setTimeout(() => {
       if (epoch !== searchEpoch || pendingStreams === 0) return;
+      // End the visible loading state even if a third-party source never settles.
+      pendingStreams = 0;
+      ['epmcHasMore','oaHasMore','ongoingHasMore','futureHasMore','resultsHasMore','otherHasMore','anzctrHasMore','ctisHasMore','crisHasMore','icmrHasMore','ninHasMore'].forEach(k => { pageCursors[k] = false; });
       const status = document.getElementById('statusText');
       if (status) status.innerHTML = allResults.length
-        ? `<span class="sync-dot pulsing"></span>Showing ${allResults.length} matches received so far • slower sources are still responding…`
-        : `<span class="sync-dot pulsing"></span>Still checking connected sources • no matches received yet…`;
+        ? `<span class="sync-dot"></span>${allResults.length} records received • some sources timed out; use Load More or retry later.`
+        : `<span class="sync-dot"></span>Sources did not return results in time • please retry the search.`;
+      const more = document.getElementById('loadMoreBtn');
+      if (more) { more.disabled = false; more.textContent = 'Retry / Load More Studies & Trials'; }
       renderResults();
-    }, 8000);
+    }, 18000);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
