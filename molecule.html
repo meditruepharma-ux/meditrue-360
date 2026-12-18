@@ -32,7 +32,7 @@ button{font:inherit;cursor:pointer}.primary{border:0;border-radius:11px;backgrou
 </style>
 </head>
 <body>
-<header class="top"><div class="topnav"><a href="./index.html">← Meditrue 360 Home</a><div class="brand">MEDITRUE 360<small>REPRODUCTIVE MEDICINE RESEARCH INTELLIGENCE</small></div><a href="./trials.html">Clinical Evidence Desk →</a></div></header>
+<header class="top"><div class="topnav"><a href="./index.html">← Meditrue 360 Home</a><div class="brand">MEDITRUE 360<small>REPRODUCTIVE MEDICINE RESEARCH INTELLIGENCE</small></div><a href="./disease.html" id="diseaseLink">Disease Research →</a><a href="./trials.html">Clinical Evidence Desk →</a></div></header>
 <section class="hero"><div class="eyebrow">Research workspace 02</div><h1>Molecular Research Intelligence</h1><p class="lead">Investigate molecules and biological systems being studied in reproductive health. Explore published human research, reviews and registered trials—with source links and evidence limitations kept visible.</p></section>
 <main class="wrap">
 <section class="searchbox" aria-label="Molecular research search">
@@ -112,7 +112,7 @@ async function search(){
  catch(e){if(!signal.aborted){$('status').textContent='Search could not complete: '+e.message;$('results').innerHTML='<div class="empty">The source could not be reached. Please try again.</div>'}}
  finally{if(!signal.aborted)$('searchBtn').disabled=false}
 }
-$('searchBtn').addEventListener('click',search);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+const diseaseLink=$('diseaseLink');function syncDiseaseLink(){diseaseLink.href='./disease.html'+($('query').value.trim()?'?q='+encodeURIComponent($('query').value.trim()):'')}\n$('query').addEventListener('input',syncDiseaseLink);syncDiseaseLink();\n$('searchBtn').addEventListener('click',search);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
 document.querySelectorAll('.taxon').forEach(b=>b.addEventListener('click',()=>{$('query').value=b.dataset.example;$('sourceFilter').value='all';search();window.scrollTo({top:0,behavior:'smooth'});}));
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
