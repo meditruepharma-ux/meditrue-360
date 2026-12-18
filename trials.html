@@ -1030,16 +1030,130 @@
     { rx: /\b(?:bromocriptine)\b/i, terms: ['bromocriptine'] },
     { rx: /\b(?:misoprostol)\b/i, terms: ['misoprostol'] },
     { rx: /\b(?:mifepristone)\b/i, terms: ['mifepristone'] }
+    // Gynecology and reproductive-medicine drug classes, generic names and common synonyms.
+    { rx: /\\b(?:clomiphene|clomifene)\\b/i, terms: ['clomiphene', 'clomifene', '"clomiphene citrate"'] },
+    { rx: /\\b(?:letrozole)\\b/i, terms: ['letrozole', 'Femara'] },
+    { rx: /\\b(?:tamoxifen)\\b/i, terms: ['tamoxifen', 'tamoxifen citrate'] },
+    { rx: /\\b(?:anastrozole)\\b/i, terms: ['anastrozole', 'Arimidex'] },
+    { rx: /\\b(?:exemestane)\\b/i, terms: ['exemestane', 'Aromasin'] },
+    { rx: /\\b(?:fulvestrant)\\b/i, terms: ['fulvestrant', 'Faslodex'] },
+    { rx: /\\b(?:metformin)\\b/i, terms: ['metformin', 'metformin hydrochloride'] },
+    { rx: /\\b(?:spironolactone)\\b/i, terms: ['spironolactone', 'Aldactone'] },
+    { rx: /\\b(?:pioglitazone)\\b/i, terms: ['pioglitazone'] },
+    { rx: /\\b(?:liraglutide)\\b/i, terms: ['liraglutide', 'Saxenda', 'Victoza'] },
+    { rx: /\\b(?:semaglutide)\\b/i, terms: ['semaglutide', 'Ozempic', 'Wegovy'] },
+    { rx: /\\b(?:exenatide)\\b/i, terms: ['exenatide', 'Byetta'] },
+    { rx: /\\b(?:dulaglutide)\\b/i, terms: ['dulaglutide', 'Trulicity'] },
+    { rx: /\\b(?:finasteride)\\b/i, terms: ['finasteride'] },
+    { rx: /\\b(?:eflornithine)\\b/i, terms: ['eflornithine', 'eflornithine hydrochloride'] },
+    { rx: /\\b(?:medroxyprogesterone|depo[- ]?provera)\\b/i, terms: ['medroxyprogesterone', '"medroxyprogesterone acetate"', 'MPA'] },
+    { rx: /\\b(?:norethisterone|norethindrone)\\b/i, terms: ['norethisterone', 'norethindrone', '"norethindrone acetate"'] },
+    { rx: /\\b(?:dienogest)\\b/i, terms: ['dienogest', 'Visanne'] },
+    { rx: /\\b(?:drospirenone)\\b/i, terms: ['drospirenone'] },
+    { rx: /\\b(?:desogestrel)\\b/i, terms: ['desogestrel'] },
+    { rx: /\\b(?:levonorgestrel)\\b/i, terms: ['levonorgestrel', 'LNG', '"levonorgestrel intrauterine system"'] },
+    { rx: /\\b(?:etonogestrel)\\b/i, terms: ['etonogestrel', 'etonogestrel implant'] },
+    { rx: /\\b(?:gestodene)\\b/i, terms: ['gestodene'] },
+    { rx: /\\b(?:norgestimate)\\b/i, terms: ['norgestimate'] },
+    { rx: /\\b(?:megestrol)\\b/i, terms: ['megestrol', '"megestrol acetate"'] },
+    { rx: /\\b(?:estradiol|oestradiol)\\b/i, terms: ['estradiol', 'oestradiol', '"17-beta estradiol"', 'E2'] },
+    { rx: /\\b(?:estriol|oestriol)\\b/i, terms: ['estriol', 'oestriol'] },
+    { rx: /\\b(?:ethinyl estradiol|ethinylestradiol)\\b/i, terms: ['"ethinyl estradiol"', 'ethinylestradiol', 'EE'] },
+    { rx: /\\b(?:conjugated estrogens|conjugated oestrogens)\\b/i, terms: ['"conjugated estrogens"', 'CEE'] },
+    { rx: /\\b(?:tibolone)\\b/i, terms: ['tibolone', 'Livial'] },
+    { rx: /\\b(?:raloxifene)\\b/i, terms: ['raloxifene', 'Evista'] },
+    { rx: /\\b(?:bazedoxifene)\\b/i, terms: ['bazedoxifene'] },
+    { rx: /\\b(?:ospemifene)\\b/i, terms: ['ospemifene', 'Osphena'] },
+    { rx: /\\b(?:fezolinetant)\\b/i, terms: ['fezolinetant', 'Veozah'] },
+    { rx: /\\b(?:ulipristal)\\b/i, terms: ['ulipristal', '"ulipristal acetate"'] },
+    { rx: /\\b(?:danazol)\\b/i, terms: ['danazol'] },
+    { rx: /\\b(?:gestrinone)\\b/i, terms: ['gestrinone'] },
+    { rx: /\\b(?:relugolix)\\b/i, terms: ['relugolix', 'Orgovyx', 'Myfembree', 'Ryeqo'] },
+    { rx: /\\b(?:elagolix)\\b/i, terms: ['elagolix', 'Orilissa', 'Oriahnn'] },
+    { rx: /\\b(?:linzagolix)\\b/i, terms: ['linzagolix', 'Yselty'] },
+    { rx: /\\b(?:nafarelin)\\b/i, terms: ['nafarelin', 'Synarel'] },
+    { rx: /\\b(?:buserelin)\\b/i, terms: ['buserelin'] },
+    { rx: /\\b(?:leuprolide|leuprorelin)\\b/i, terms: ['leuprolide', 'leuprorelin', 'Lupron'] },
+    { rx: /\\b(?:goserelin)\\b/i, terms: ['goserelin', 'Zoladex'] },
+    { rx: /\\b(?:triptorelin)\\b/i, terms: ['triptorelin', 'Decapeptyl'] },
+    { rx: /\\b(?:ganirelix)\\b/i, terms: ['ganirelix', 'Orgalutran'] },
+    { rx: /\\b(?:cetrorelix)\\b/i, terms: ['cetrorelix', 'Cetrotide'] },
+    { rx: /\\b(?:follitropin alfa)\\b/i, terms: ['follitropin alfa', 'Gonal-f'] },
+    { rx: /\\b(?:follitropin beta)\\b/i, terms: ['follitropin beta', 'Puregon'] },
+    { rx: /\\b(?:urofollitropin|urofollitrophin)\\b/i, terms: ['urofollitropin', 'urofollitrophin', 'urinary FSH'] },
+    { rx: /\\b(?:lutropin alfa)\\b/i, terms: ['lutropin alfa', 'Luveris'] },
+    { rx: /\\b(?:tranexamic acid)\\b/i, terms: ['tranexamic acid', 'TXA'] },
+    { rx: /\\b(?:mefenamic acid)\\b/i, terms: ['mefenamic acid'] },
+    { rx: /\\b(?:dinoprostone)\\b/i, terms: ['dinoprostone', 'PGE2'] },
+    { rx: /\\b(?:carboprost)\\b/i, terms: ['carboprost', '15-methyl PGF2alpha'] },
+    { rx: /\\b(?:methylergometrine|methylergonovine)\\b/i, terms: ['methylergometrine', 'methylergonovine'] },
+    { rx: /\\b(?:ergometrine|ergonovine)\\b/i, terms: ['ergometrine', 'ergonovine'] },
+    { rx: /\\b(?:terbutaline)\\b/i, terms: ['terbutaline'] },
+    { rx: /\\b(?:metronidazole)\\b/i, terms: ['metronidazole', 'Flagyl'] },
+    { rx: /\\b(?:clindamycin)\\b/i, terms: ['clindamycin', '"clindamycin phosphate"'] },
+    { rx: /\\b(?:fluconazole)\\b/i, terms: ['fluconazole', 'Diflucan'] },
+    { rx: /\\b(?:clotrimazole)\\b/i, terms: ['clotrimazole', 'Canesten'] },
+    { rx: /\\b(?:miconazole)\\b/i, terms: ['miconazole'] },
+    { rx: /\\b(?:terconazole)\\b/i, terms: ['terconazole'] },
+    { rx: /\\b(?:tinidazole)\\b/i, terms: ['tinidazole'] },
+    { rx: /\\b(?:secnidazole)\\b/i, terms: ['secnidazole'] },
+    { rx: /\\b(?:boric acid)\\b/i, terms: ['"boric acid"', 'borate'] },
+    { rx: /\\b(?:ceftriaxone)\\b/i, terms: ['ceftriaxone'] },
+    { rx: /\\b(?:doxycycline)\\b/i, terms: ['doxycycline'] },
+    { rx: /\\b(?:azithromycin)\\b/i, terms: ['azithromycin'] },
+    { rx: /\\b(?:hpv vaccine|human papillomavirus vaccine|gardasil|cervarix)\\b/i, terms: ['"HPV vaccine"', '"human papillomavirus vaccine"', 'Gardasil', 'Cervarix'] },
+    { rx: /\\b(?:imiquimod)\\b/i, terms: ['imiquimod', 'Aldara'] },
+    { rx: /\\b(?:podophyllotoxin|podofilox)\\b/i, terms: ['podophyllotoxin', 'podofilox'] },
+    { rx: /\\b(?:clobetasol)\\b/i, terms: ['clobetasol', '"clobetasol propionate"'] },
+    { rx: /\\b(?:carboplatin)\\b/i, terms: ['carboplatin'] },
+    { rx: /\\b(?:cisplatin)\\b/i, terms: ['cisplatin'] },
+    { rx: /\\b(?:paclitaxel)\\b/i, terms: ['paclitaxel', 'Taxol'] },
+    { rx: /\\b(?:docetaxel)\\b/i, terms: ['docetaxel', 'Taxotere'] },
+    { rx: /\\b(?:bevacizumab)\\b/i, terms: ['bevacizumab', 'Avastin'] },
+    { rx: /\\b(?:olaparib)\\b/i, terms: ['olaparib', 'Lynparza'] },
+    { rx: /\\b(?:niraparib)\\b/i, terms: ['niraparib', 'Zejula'] },
+    { rx: /\\b(?:rucaparib)\\b/i, terms: ['rucaparib', 'Rubraca'] },
+    { rx: /\\b(?:pembrolizumab)\\b/i, terms: ['pembrolizumab', 'Keytruda'] },
+    { rx: /\\b(?:dostarlimab)\\b/i, terms: ['dostarlimab', 'Jemperli'] },
+    { rx: /\\b(?:nivolumab)\\b/i, terms: ['nivolumab', 'Opdivo'] },
+    { rx: /\\b(?:ipilimumab)\\b/i, terms: ['ipilimumab', 'Yervoy'] },
+    { rx: /\\b(?:trastuzumab)\\b/i, terms: ['trastuzumab', 'Herceptin'] },
+    { rx: /\\b(?:mirvetuximab soravtansine)\\b/i, terms: ['mirvetuximab soravtansine', 'Elahere'] },
+    { rx: /\\b(?:tisotumab vedotin)\\b/i, terms: ['tisotumab vedotin', 'Tivdak'] },
+    { rx: /\\b(?:everolimus)\\b/i, terms: ['everolimus', 'Afinitor'] },
+    { rx: /\\b(?:prasterone)\\b/i, terms: ['prasterone', 'DHEA vaginal', 'Intrarosa'] },
+    { rx: /\\b(?:vaginal estrogen|vaginal oestrogen)\\b/i, terms: ['"vaginal estrogen"', '"vaginal oestrogen"', 'estradiol vaginal'] },
+    { rx: /\\b(?:lactobacillus crispatus)\\b/i, terms: ['Lactobacillus crispatus', 'L crispatus'] },
+    { rx: /\\b(?:lactobacillus iners)\\b/i, terms: ['Lactobacillus iners', 'L iners'] },
+    { rx: /\\b(?:lactobacillus jensenii)\\b/i, terms: ['Lactobacillus jensenii', 'L jensenii'] },
+    { rx: /\\b(?:lactobacillus gasseri)\\b/i, terms: ['Lactobacillus gasseri', 'L gasseri'] }
   ];
 
   function expandCompoundAliases(rawQuery) {
     const q = String(rawQuery || '').trim();
-    // Use the first (most specific) matching synonym set once. This prevents
-    // overlapping ingredient names from creating deeply nested OR expressions.
-    const entry = COMPOUND_ALIASES.find(candidate => candidate.rx.test(q));
-    if (!entry) return q;
-    const terms = [q, ...entry.terms];
-    return '(' + [...new Set(terms)].join(' OR ') + ')';
+    if (!q) return q;
+    // Expand every distinct ingredient in a multi-ingredient query. Longest
+    // non-overlapping matches win, so a salt/form beats a generic ingredient.
+    const candidates = [];
+    COMPOUND_ALIASES.forEach(entry => {
+      const rx = new RegExp(entry.rx.source, entry.rx.flags.replace(/g/g, ''));
+      const match = rx.exec(q);
+      if (match && match[0]) candidates.push({ start: match.index, end: match.index + match[0].length, text: match[0], terms: entry.terms });
+    });
+    candidates.sort((a,b) => (b.end-b.start) - (a.end-a.start) || a.start-b.start);
+    const chosen = [];
+    candidates.forEach(candidate => {
+      if (!chosen.some(existing => candidate.start < existing.end && candidate.end > existing.start)) chosen.push(candidate);
+    });
+    if (!chosen.length) return q;
+    chosen.sort((a,b) => a.start-b.start);
+    let out = '', cursor = 0;
+    chosen.forEach(match => {
+      out += q.slice(cursor, match.start);
+      out += '(' + [...new Set([match.text, ...match.terms])].join(' OR ') + ')';
+      cursor = match.end;
+    });
+    return out + q.slice(cursor);
   }
 
   function expandClinicalSynonyms(rawQuery, target) {
@@ -1341,9 +1455,9 @@
     const q = String(rawQuery || '').trim();
     if (!q || detectExactIdentifier(q)) return false;
     if (COMPOUND_ALIASES.some(entry => entry.rx.test(q))) return true;
-    // Unknown compound names (including new investigational ingredients) still get
-    // an intervention-field search unless the query is clearly a reproductive diagnosis/topic.
-    return !/\b(pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid|infertility|subfertility|ivf|icsi|iui|ovulation|ovarian reserve|pregnan\w*|gestational|preeclampsia|eclampsia|menstrual|miscarriage|implantation|lactation|postpartum|sperm|semen|varicocele|azoospermia|andrology|preconception|maternal|fetal|foetal)\b/i.test(q);
+    // Unknown intervention names are searched as ingredients; known clinical
+    // diagnoses remain condition searches rather than intervention-only queries.
+    return !/\\b(pcos|pcod|polycystic|endometriosis|adenomyosis|fibroid|leiomyoma|infertil\\w*|subfertil\\w*|ivf|icsi|iui|ovulat\\w*|ovarian reserve|pregnan\\w*|gestational|preeclampsia|eclampsia|menstrual|miscarriage|implantation|lactation|postpartum|sperm|semen|varicocele|azoospermia|andrology|preconception|maternal|fetal|foetal|menopause|perimenopause|amenorrh\\w*|dysmenorrh\\w*|abnormal uterine bleeding|heavy menstrual bleeding|menorrhagia|metrorrhagia|vaginitis|vulvovaginitis|bacterial vaginosis|vaginal candidiasis|vulvodynia|vaginismus|pelvic inflammatory disease|cervical dysplasia|cervical intraepithelial neoplasia|hpv|uterine prolapse|pelvic organ prolapse|urinary incontinence|overactive bladder|ovarian cancer|endometrial cancer|cervical cancer|vulvar cancer|vaginal cancer|ectopic pregnancy|placenta|preterm labor|preterm labour|postpartum hemorrhage|postpartum haemorrhage)\\b/i.test(q);
   }
 
   function passesLocalFilters(item) {
@@ -1820,8 +1934,8 @@
       q += ' AND (randomized OR "meta-analysis" OR "systematic review")';
     }
     if (filters.india) q += ' India';
-    if (mode === 'epmc') {
-      const minYr = filters.recency !== 'all' ? (CURRENT_MAX_YEAR - parseInt(filters.recency, 10)) : 2015;
+    if (mode === 'epmc' && filters.recency !== 'all') {
+      const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
       q += ` AND (PUB_YEAR:[${minYr} TO ${CURRENT_MAX_YEAR}])`;
     }
     return q;
