@@ -2305,33 +2305,63 @@
     pendingEvidenceQuestion = '';
   }
 
+  let reproLensSearchDiagnostics = { completed:0, failed:0, fallback:false };
+
   async function searchReproLensEvidence(question) {
     const base = question.replace(/[()\"]/g,' ').replace(/\s+/g,' ').trim();
     const reproductiveContext = '(pregnancy OR pregnant OR maternal OR prenatal OR antenatal OR fertility OR infertility OR reproductive OR gynecology OR gynaecology OR PCOS OR IVF OR ovulation OR menstrual OR sperm)';
-    const pubQuery = `(${base}) AND ${reproductiveContext}`;
-    const ctQuery = `${base} AND (pregnancy OR fertility OR infertility OR reproductive OR PCOS OR IVF)`;
-    const jobs = await Promise.allSettled([
-      fetchEuropePMC(applyModifiers(pubQuery,'epmc'), '*', false),
-      fetchOpenAlex(applyModifiers(pubQuery,'oa'), 1, null),
-      fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null),
-      fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null),
-      fetchDailySyncedPack(`${base} pregnancy maternal reproductive fertility PCOS IVF`, null),
-      fetchAnzctr(base, 1),
-      fetchCtis(base, 1),
-      fetchIsrctn(base)
-    ]);
+    const pubQuery = '(' + base + ') AND ' + reproductiveContext;
+    const ctQuery = base + ' AND (pregnancy OR fertility OR infertility OR reproductive OR PCOS OR IVF)';
+    const sourceJobs = [
+      ['Europe PMC', () => fetchEuropePMC(applyModifiers(pubQuery,'epmc'), '*', false)],
+      ['OpenAlex', () => fetchOpenAlex(applyModifiers(pubQuery,'oa'), 1, null)],
+      ['ClinicalTrials.gov · ongoing', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null)],
+      ['ClinicalTrials.gov · completed', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null)],
+      ['Curated trial pack', () => fetchDailySyncedPack(base + ' pregnancy maternal reproductive fertility PCOS IVF', null)],
+      ['ANZCTR', () => fetchAnzctr(base, 1)],
+      ['EU CTIS', () => fetchCtis(base, 1)],
+      ['ISRCTN', () => fetchIsrctn(base)]
+    ];
     const records = [];
-    for (const job of jobs) {
-      if (job.status !== 'fulfilled' || !job.value) continue;
-      const items = Array.isArray(job.value.items) ? job.value.items : [];
-      records.push(...items);
+    const seen = new Set();
+    const addItems = value => {
+      const items = Array.isArray(value && value.items) ? value.items : [];
+      for (const item of items) {
+        const key = item.uid || item.regId || item.doi || item.title;
+        if (key && !seen.has(key)) { seen.add(key); records.push(item); }
+      }
+      return items.length;
+    };
+    reproLensSearchDiagnostics = { completed:0, failed:0, fallback:false };
+    const status = document.getElementById('evidenceAnswer');
+    const jobs = sourceJobs.map(async ([name, run]) => {
+      try {
+        const result = await run();
+        const count = addItems(result);
+        reproLensSearchDiagnostics.completed++;
+        if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Searching connected research sources…</strong><p>' + reproLensSearchDiagnostics.completed + ' of ' + sourceJobs.length + ' sources responded; ' + records.length + ' unique records received so far. ' + esc(name) + ': ' + count + ' record(s).</p>';
+      } catch (_) {
+        reproLensSearchDiagnostics.failed++;
+        reproLensSearchDiagnostics.completed++;
+        if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Searching connected research sources…</strong><p>' + reproLensSearchDiagnostics.completed + ' of ' + sourceJobs.length + ' sources responded; ' + records.length + ' unique records received. One source could not be reached.</p>';
+      }
+    });
+    await Promise.all(jobs);
+    if (!records.length && base) {
+      reproLensSearchDiagnostics.fallback = true;
+      if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Trying a broader discovery query…</strong><p>The first pass returned no records. ReproLens is checking term-only results and screening them for reproductive-health relevance.</p>';
+      const fallbackJobs = await Promise.allSettled([
+        fetchEuropePMC(applyModifiers(base,'epmc'), '*', false),
+        fetchOpenAlex(applyModifiers(base,'oa'), 1, null),
+        fetchClinicalTrialsByStatus(applyModifiers(base,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null),
+        fetchClinicalTrialsByStatus(applyModifiers(base,'ct'), 'COMPLETED', 'results', '', null)
+      ]);
+      for (const job of fallbackJobs) if (job.status === 'fulfilled') addItems(job.value);
+      const relevant = records.filter(item => REPRODUCTIVE_SCOPE_REGEX.test((item.title||'') + ' ' + (item.topic||'') + ' ' + (item.interventions||'') + ' ' + (item.fullAbstract||item.shortAbstract||'')));
+      records.length = 0;
+      records.push(...relevant);
     }
-    const unique = new Map();
-    for (const item of records) {
-      const key = item.uid || item.regId || item.doi || item.title;
-      if (key && !unique.has(key)) unique.set(key,item);
-    }
-    return sortNewestFirst([...unique.values()]);
+    return sortNewestFirst(records);
   }
 
   async function askMeditrueEvidence() {
