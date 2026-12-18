@@ -7,6 +7,7 @@ from datetime import datetime, timezone, timedelta
 import re
 import io
 import zipfile
+import time
 
 OBGYN_REGEX = re.compile(
     r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
@@ -318,13 +319,25 @@ def _drks_locale_text(rows, field):
 
 def fetch_drks_cc_by_trials():
     """Fetch DRKS bulk export; redistribute only records covered by CC BY 4.0."""
-    url = "https://drks.de/search/en/download/all-json"
+    url = "https://drks.de/search/de/download/all-json"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Meditrue360-Bot/1.0", "Accept": "application/json, application/zip, */*"})
-        with urllib.request.urlopen(req, timeout=90) as response:
-            raw = response.read(250_000_001)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; Meditrue360/1.0)", "Accept": "application/json, application/zip, */*"})
+        raw = None
+        last_error = None
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=180) as response:
+                    raw = response.read(250_000_001)
+                break
+            except Exception as retry_error:
+                last_error = retry_error
+                print(f"DRKS download attempt {attempt + 1}/3 failed: {retry_error}")
+                if attempt < 2:
+                    time.sleep(5 * (attempt + 1))
+        if raw is None:
+            raise last_error or RuntimeError("DRKS download failed.")
         if len(raw) > 250_000_000:
-            raise ValueError("DRKS bulk export exceeded the 250 MB safety limit.")
+            raise ValueError("DRKS bulk export exceeded the 250 MB safety limit; no partial data was published.")
         docs = _drks_json_documents(raw)
         if not docs:
             raise ValueError("DRKS bulk export was not a readable JSON/ZIP file.")
