@@ -1175,7 +1175,7 @@
     const title = String(item.title || '');
     if (REPRODUCTIVE_SCOPE_REGEX.test(title)) return true;
     const text = [item.topic,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' ');
-    const direct = /\\b(pregnant\\s+(?:women|people|patients|participants|individuals)|pregnancy[- ]related|pregnancy\\s+(?:care|complication\\w*|outcome\\w*|loss|hypertension)|gestational\\s+(?:diabetes|hypertension)|maternal\\s+(?:health|care|outcome\\w*|complication\\w*)|antenatal|prenatal|perinatal|preeclampsia|eclampsia|preterm\\s+birth|fetal\\s+(?:growth|health|development)|foetal\\s+(?:growth|health|development)|placenta\\w*|lactation|breastfeed\\w*|ovulat\\w*|infertil\\w*|subfertil\\w*|ivf|icsi|iui|sperm\\s+(?:quality|motility|dna)|semen\\s+quality|menstrual\\s+(?:cycle|health)|endometriosis|adenomyosis|fibroid\\w*|polycystic\\s+ovary|pcos|pcod|pmos)\\b/i;
+    const direct = /\b(pregnant\\s+(?:women|people|patients|participants|individuals)|pregnancy[- ]related|pregnancy\\s+(?:care|complication\\w*|outcome\\w*|loss|hypertension)|gestational\\s+(?:diabetes|hypertension)|maternal\\s+(?:health|care|outcome\\w*|complication\\w*)|antenatal|prenatal|perinatal|preeclampsia|eclampsia|preterm\\s+birth|fetal\\s+(?:growth|health|development)|foetal\\s+(?:growth|health|development)|placenta\\w*|lactation|breastfeed\\w*|ovulat\\w*|infertil\\w*|subfertil\\w*|ivf|icsi|iui|sperm\\s+(?:quality|motility|dna)|semen\\s+quality|menstrual\\s+(?:cycle|health)|endometriosis|adenomyosis|fibroid\\w*|polycystic\\s+ovary|pcos|pcod|pmos)\b/i;
     return direct.test(text);
   }
 
@@ -2156,7 +2156,7 @@
     const updated=pick('lastEdited','dateApplied','dateRegistered'),start=pick('overallStartDate','startDate');
     const sponsor=pick('sponsorOrganisation','sponsor','primarySponsor'),locations=pick('recruitmentCountry','countries');
     if(!isReproductiveScopeMatch({title,topic:condition,fullAbstract:summary,interventions:intervention,outcomes}))return null;
-    const ev=classifyEvidence(title,summary,'isrctn',phase),yr=String(updated||start).match(/(19|20)\\d{2}/);
+    const ev=classifyEvidence(title,summary,'isrctn',phase),yr=String(updated||start).match(/(19|20)\d{2}/);
     return {uid:'isrctn-'+id.replace(/[^A-Za-z0-9]/g,''),source:'ISRCTN',sourceKey:'isrctn',
       statusGroup:'registry',statusLabel:status,badgeClass:'b-isrctn',hasFullText:false,pmcid:'',doi:pick('doi'),
       tldr:'',evLabel:ev.label,evClass:ev.cls,isLevel1:ev.isLevel1,isGuideline:false,sponsorType:'Registry record',
@@ -2166,8 +2166,8 @@
       interventions:intervention||'Not supplied by registry record',outcomes:outcomes||'Not supplied by registry record',
       eligibility:[pick('inclusion'),pick('exclusion')].filter(Boolean).join(' | ')||'Not supplied by registry record',
       locations:locations||'Not supplied by registry record',shortAbstract:(summary||condition||'ISRCTN trial registration record.').slice(0,240),
-      fullAbstract:[condition?'Condition: '+condition:'',summary,intervention?'Interventions: '+intervention:'',outcomes?'Outcomes: '+outcomes:''].filter(Boolean).join('\\n'),
-      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\\bindia\\b/i.test(locations)};
+      fullAbstract:[condition?'Condition: '+condition:'',summary,intervention?'Interventions: '+intervention:'',outcomes?'Outcomes: '+outcomes:''].filter(Boolean).join('\n'),
+      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\bindia\b/i.test(locations)};
   }
 
   async function fetchIsrctn(query) {
@@ -2598,7 +2598,7 @@
           ['Published', item.publicationDate || item.pubDate],
           ['Publication year', item.year]
         ];
-    const found = candidates.find(entry => entry[1] && /^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(String(entry[1]).trim()));
+    const found = candidates.find(entry => entry[1] && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(entry[1]).trim()));
     if (!found) return 'Date not supplied by source';
     const raw = String(found[1]).trim();
     const date = new Date(raw.length === 4 ? raw + '-01-01T00:00:00Z' : (raw.length === 7 ? raw + '-01T00:00:00Z' : raw + 'T00:00:00Z'));
