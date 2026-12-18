@@ -418,6 +418,25 @@
     .brief-field span { font-size:12px; color:#1e293b; line-height:1.5; display:block; overflow-wrap:anywhere; }
     .brief-caveat { border-left:4px solid #f59e0b; background:#fffbeb; padding:10px 12px; border-radius:8px; color:#78350f; font-size:11.5px; line-height:1.55; }
     @media (max-width:540px) { .card-actions { grid-template-columns:repeat(3,minmax(0,1fr)); } .brief-grid { grid-template-columns:1fr; } }
+    .cme-learning-hero { background:linear-gradient(135deg,#06172b,#0d4660); color:#f8fafc; padding:20px; border-radius:14px; margin-bottom:12px; }
+    .cme-learning-kicker { color:#5eead4; font-size:10px; font-weight:900; letter-spacing:.13em; margin-bottom:8px; }
+    .cme-learning-hero h2 { font-size:19px; line-height:1.35; margin-bottom:8px; }
+    .cme-learning-hero p { color:#cbd5e1; font-size:11.5px; }
+    .cme-learning-meta { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+    .cme-learning-meta span { border:1px solid #42647b; background:#ffffff12; color:#dff7ff; padding:5px 9px; border-radius:99px; font-size:10px; font-weight:750; }
+    .cme-learning-section { background:#fff; border:1px solid #dbe5ef; border-radius:12px; padding:14px; margin:10px 0; }
+    .cme-learning-section h4 { color:#0f766e; font-size:11px; letter-spacing:.07em; text-transform:uppercase; margin-bottom:8px; }
+    .cme-learning-section p,.cme-learning-section li { font-size:12.5px; line-height:1.65; color:#334155; margin:5px 0; overflow-wrap:anywhere; }
+    .cme-learning-section ol { padding-left:20px; }
+    .cme-learning-note { background:#f8fafc; border-left:3px solid #94a3b8; padding:8px 10px; font-size:11px!important; }
+    .cme-pearl { background:#f0fdfa; border-color:#99f6e4; }
+    .cme-question { font-weight:800; color:#0f172a!important; margin-bottom:10px!important; }
+    .cme-quiz-options { display:grid; gap:7px; }
+    .cme-quiz-options button { text-align:left; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fafc; color:#1e293b; font-size:12px; line-height:1.45; cursor:pointer; }
+    .cme-quiz-options button:disabled { cursor:default; opacity:1; }
+    .cme-quiz-options button.correct { background:#dcfce7; border-color:#86efac; color:#166534; }
+    .cme-quiz-options button.incorrect { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
+    .cme-answer { margin-top:9px; padding:10px; border-radius:8px; background:#eff6ff; color:#1e3a8a; font-size:12px; line-height:1.55; }
     .cbtn {
       padding: 8px 3px;
       border-radius: 8px;
@@ -3709,6 +3728,7 @@
             <button type="button" class="cbtn" onclick="downloadRisByUid('${encUid}')">.RIS Export</button>
             <button type="button" class="cbtn cbtn-save ${saved ? 'saved' : ''}" onclick="toggleSaveTrial('${encUid}')">${saved ? '★ Saved' : '☆ Save'}</button>
             <button type="button" class="cbtn cbtn-wa" onclick="generateCmeImageCard('${encUid}')">🖼 CME Card</button>
+            <button type="button" class="cbtn cbtn-brief" onclick="openCmeLearningByUid('${encUid}')">✦ CME Learning</button>
           </div>
         </div>
       `;
@@ -3783,11 +3803,50 @@ Consider sample size, follow-up duration, replication, population diversity, har
       <div class="brief-caveat">Evidence brief generated from fields available in this indexed record. Missing data are explicitly labelled and are not generated. No formal GRADE certainty rating, independent risk-of-bias assessment, or patient-specific recommendation is implied. Open and verify the original source.</div>
       <div class="modal-action-grid" style="margin-top:12px;">
         <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encodeURIComponent(it.uid)}')">Copy CME Summary</button>
+        <button type="button" class="cbtn cbtn-brief" onclick="openCmeLearningByUid('${encodeURIComponent(it.uid)}')">✦ CME Learning</button>
         <a class="cbtn cbtn-read" href="${esc(sourceUrl)}" target="_blank" rel="noopener">Open Original Source ↗</a>
       </div>`;
     document.getElementById('modalSourceTitle').textContent = 'Doctor Brief · Clinical Evidence Appraisal';
     document.getElementById('trialModalBody').innerHTML = briefHtml;
     document.getElementById('trialModal').classList.add('open');
+  }
+
+  function openCmeLearningByUid(encodedUid) {
+    const it = findItemByUid(decodeURIComponent(encodedUid));
+    if (!it) return;
+    const ap = extractAppraisal(it);
+    const sample = ap.sampleText || 'Not reported in the indexed record';
+    const intervention = it.interventions || it.treatment || 'Not reported in the indexed record';
+    const outcomes = it.outcomes || it.primaryOutcome || 'Not reported in the indexed record';
+    const result = it.registryResults || (it.shortAbstract && it.sourceKey !== 'ctgov' ? it.shortAbstract : '') || 'No results are available in this indexed record. Open the original source before drawing conclusions.';
+    const design = [it.evLabel, ...extractMethodBadges(it)].filter(Boolean).join(' · ') || 'Study design not clearly classified';
+    const mechanism = it.mechanism || it.biologicalRationale || 'The indexed record does not provide a verified mechanism. Do not infer a mechanism from the intervention name.';
+    const sourceUrl = it.url || '';
+    let html = '<div class="cme-learning-hero"><div class="cme-learning-kicker">MEDITRUE 360 · STUDY-LINKED CME</div><h2>' + esc(it.title) + '</h2><p>' + esc(it.journal || it.source || 'Source details not supplied') + ' · ' + esc(evidenceDateLabel(it)) + '</p><div class="cme-learning-meta"><span>' + esc(design) + '</span><span>Approx. 3–5 min</span></div></div>';
+    html += '<div class="cme-learning-section"><h4>01 · Learning objectives</h4><ol><li>Identify the population, intervention and outcomes evaluated in this study.</li><li>Interpret the reported findings without overstating their clinical meaning.</li><li>Recognise key limitations and evidence gaps before applying the findings.</li></ol></div>';
+    html += '<div class="cme-learning-section"><h4>02 · The clinical question</h4><p><strong>Population / sample:</strong> ' + esc(sample) + '</p><p><strong>Intervention:</strong> ' + esc(intervention) + '</p><p><strong>Primary outcome(s):</strong> ' + esc(outcomes) + '</p></div>';
+    html += '<div class="cme-learning-section"><h4>03 · Biological concept</h4><p>' + esc(mechanism) + '</p><p class="cme-learning-note">Mechanistic explanation is included only when explicitly available in the indexed record. A plausible pathway is not proof of clinical benefit.</p></div>';
+    html += '<div class="cme-learning-section"><h4>04 · What did the study report?</h4><p>' + esc(result) + '</p><p><strong>Indexed interpretation:</strong> ' + esc(ap.conclusion || 'No verified interpretation is available in this record.') + '</p></div>';
+    html += '<div class="cme-learning-section"><h4>05 · Critical appraisal</h4><p><strong>Limitations:</strong> ' + esc(it.limitations || it.studyLimitations || 'Not separately reported in the indexed record. Review the full publication or protocol.') + '</p><p><strong>Evidence boundary:</strong> Consider study design, sample size and outcomes together. This module does not assign a formal GRADE rating or make a treatment recommendation.</p></div>';
+    html += '<div class="cme-learning-section cme-pearl"><h4>06 · Clinical pearl</h4><p>Before translating a study into practice, check whether its population matches your patient, whether the endpoint is clinically meaningful, and whether the result is supported by adequately powered, replicated human evidence.</p></div>';
+    html += '<div class="cme-learning-section"><h4>07 · Knowledge check</h4><p class="cme-question">Can this single indexed study, by itself, establish that the intervention should be recommended for every patient in the relevant clinical group?</p><div class="cme-quiz-options"><button type="button" onclick="checkCmeAnswer(this,false)">A · Yes, any positive result is sufficient.</button><button type="button" onclick="checkCmeAnswer(this,true)">B · No, assess design, population, effect size, safety and replication.</button><button type="button" onclick="checkCmeAnswer(this,false)">C · Yes, if the biological mechanism is plausible.</button></div><div class="cme-answer" hidden></div></div>';
+    html += '<div class="cme-learning-section"><h4>08 · Further reading &amp; verification</h4><p><strong>Record ID:</strong> ' + esc(it.regId || 'Not supplied') + '</p><p><strong>Source:</strong> ' + esc(it.source || 'Not supplied') + ' · <strong>Publication:</strong> ' + esc(it.journal || 'Not supplied') + '</p>' + (sourceUrl ? '<a class="cbtn cbtn-read" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener">Open original study ↗</a>' : '<p>Original source link not supplied in this record.</p>') + '</div>';
+    html += '<div class="brief-caveat">Educational appraisal only. This is not an accredited CME activity and does not award CME credit. Verify findings in the original publication or registry record before clinical use.</div>';
+    document.getElementById('modalSourceTitle').textContent = 'CME Learning · Study-based module';
+    document.getElementById('trialModalBody').innerHTML = html;
+    document.getElementById('trialModal').classList.add('open');
+  }
+
+  function checkCmeAnswer(button, correct) {
+    const box = button.closest('.cme-learning-section');
+    if (!box) return;
+    box.querySelectorAll('.cme-quiz-options button').forEach(b => { b.disabled = true; b.classList.remove('correct','incorrect'); });
+    button.classList.add(correct ? 'correct' : 'incorrect');
+    const answer = box.querySelector('.cme-answer');
+    answer.hidden = false;
+    answer.textContent = correct
+      ? 'Correct. A single study cannot establish universal clinical recommendations. Consider design, population, effect size and precision, safety, clinical relevance, bias and independent replication.'
+      : 'Not quite. A positive result or plausible mechanism is not enough. Assess population, design, effect size, safety, limitations and independent confirmation.';
   }
 
   function buildSlideSummaryText(it) {
@@ -4135,6 +4194,7 @@ Consider sample size, follow-up duration, replication, population diversity, har
         <button type="button" class="cbtn cbtn-slide" onclick="copySlideSummaryByUid('${encodedUid}')">Slide Bullets</button>
         <button type="button" class="cbtn" onclick="downloadRisByUid('${encodedUid}')">Download .RIS</button>
         <button type="button" class="cbtn cbtn-wa" onclick="generateCmeImageCard('${encodedUid}')">🖼 CME Card</button>
+        <button type="button" class="cbtn cbtn-brief" onclick="openCmeLearningByUid('${encodedUid}')">✦ CME Learning</button>
         <a class="cbtn cbtn-read" href="${esc(it.url)}" target="_blank" rel="noopener">Publisher / PDF ↗</a>
       </div>
     `;
