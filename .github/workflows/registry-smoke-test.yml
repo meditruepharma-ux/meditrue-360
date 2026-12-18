@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/registry-smoke-test.py'
       - '.github/workflows/registry-smoke-test.yml'
+      - 'cloudflare/worker.js'
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
