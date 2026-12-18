@@ -1760,6 +1760,26 @@
     return { items, nextCursor, hasMore };
   }
 
+  // ICMR and ICMR-NIN institutional research streams via Europe PMC's indexed affiliation field.
+  // These are publication/evidence sources, not clinical-trial registries.
+  async function fetchInstituteResearch(q, cursor, institute) {
+    const affiliation = institute === 'nin'
+      ? '(AFFILIATION:"National Institute of Nutrition" OR AFFILIATION:"ICMR-NIN" OR AFFILIATION:"National Institute of Nutrition Hyderabad")'
+      : '(AFFILIATION:ICMR OR AFFILIATION:"Indian Council of Medical Research")';
+    const res = await fetchEuropePMC('(' + q + ') AND ' + affiliation, cursor, false);
+    const label = institute === 'nin' ? 'ICMR-NIN' : 'ICMR';
+    return {
+      ...res,
+      items: res.items.map(it => ({
+        ...it,
+        uid: label.toLowerCase() + '-' + it.uid,
+        source: institute === 'nin' ? 'ICMR-NIN • Europe PMC' : 'ICMR • Europe PMC',
+        sourceKey: institute === 'nin' ? 'nin' : 'icmr',
+        locations: it.locations || label
+      }))
+    };
+  }
+
   async function fetchOpenAlex(q, pageNum, exactId) {
     let filterStr = `publication_year:<=${CURRENT_MAX_YEAR}`; // no single-topic restriction: reproductive studies are indexed across specialties
     if (filters.recency !== 'all' && !exactId) {
@@ -2461,7 +2481,9 @@
         ctisPage: 1,
         ctisHasMore: true,
         crisPage: 1,
-        crisHasMore: true
+        crisHasMore: true,
+        icmrCursor: '*', icmrHasMore: true,
+        ninCursor: '*', ninHasMore: true
       };
       pagerBox.style.display = 'none';
     } else {
@@ -2480,8 +2502,10 @@
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
     const runIsrctn = !exactId && !pageCursors.isrctnDone && !isLoadMore && (activeView === 'ALL' || activeView === 'isrctn');
     const runCris = !exactId && pageCursors.crisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'cris');
+    const runIcmr = !exactId && pageCursors.icmrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'icmr');
+    const runNin = !exactId && pageCursors.ninHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'nin');
 
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0) + (runIcmr ? 1 : 0) + (runNin ? 1 : 0);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
@@ -2517,6 +2541,19 @@
       fetchIsrctn(plainBase)
         .then(res => { if (epoch !== searchEpoch) return; appendUniqueItems(res.items); })
         .catch(() => {})
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (runIcmr) {
+      fetchInstituteResearch(pubQ, pageCursors.icmrCursor, 'icmr')
+        .then(res => { if (epoch !== searchEpoch) return; pageCursors.icmrCursor = res.nextCursor; pageCursors.icmrHasMore = res.hasMore; appendUniqueItems(res.items); })
+        .catch(() => { pageCursors.icmrHasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
+    if (runNin) {
+      fetchInstituteResearch(pubQ, pageCursors.ninCursor, 'nin')
+        .then(res => { if (epoch !== searchEpoch) return; pageCursors.ninCursor = res.nextCursor; pageCursors.ninHasMore = res.hasMore; appendUniqueItems(res.items); })
+        .catch(() => { pageCursors.ninHasMore = false; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -2707,7 +2744,7 @@
 
     let visible = rankByEvidenceAndRecency((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
     if (activeView !== 'saved') visible = visible.filter(matchesTypedSearchWording);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore;
+    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore || pageCursors.icmrHasMore || pageCursors.ninHasMore;
 
     const viewNames = {
       ALL: 'All Connected Sources',
@@ -2720,6 +2757,8 @@
       results: 'Completed Trials • Registry Results',
       isrctn: 'ISRCTN Registry',
       cris: 'CRiS Korea Registry',
+      icmr: 'ICMR Research',
+      nin: 'ICMR-NIN Research',
       drks: 'DRKS • CC BY 4.0 records',
       s2: 'Semantic Scholar',
       openalex: 'OpenAlex',
@@ -2757,6 +2796,10 @@
     } else if (activeView === 's2') {
       visible = visible.filter(x => x.sourceKey === 's2');
       hasMoreInStream = false;
+    } else if (activeView === 'icmr') {
+      visible = visible.filter(x => x.sourceKey === 'icmr'); hasMoreInStream = pageCursors.icmrHasMore;
+    } else if (activeView === 'nin') {
+      visible = visible.filter(x => x.sourceKey === 'nin'); hasMoreInStream = pageCursors.ninHasMore;
     } else if (activeView === 'openalex') {
       visible = visible.filter(x => x.sourceKey === 'openalex');
       hasMoreInStream = pageCursors.oaHasMore;
