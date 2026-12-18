@@ -1,6 +1,10 @@
 name: Daily OB/GYN Trials Auto-Sync
 
 on:
+  push:
+    paths:
+      - 'update_trials.py'
+      - '.github/workflows/update-trials.yml'
   schedule:
     - cron: '30 20 * * *'
   workflow_dispatch:
