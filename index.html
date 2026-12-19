@@ -404,86 +404,6 @@
   </div>
 
 
-  <section class="daily-desk" aria-labelledby="dailyDeskTitle">
-    <div class="daily-head">
-      <div>
-        <div class="daily-kicker">Your daily research starting point</div>
-        <h2 class="daily-title" id="dailyDeskTitle">Doctor's Daily Evidence Desk</h2>
-        <p class="daily-sub">Follow the topics you care about, check matching registered trials, or ask a focused research question. Your topic choices stay on this device.</p>
-      </div>
-      <span class="daily-fresh" id="dailyFreshness">Checking trial snapshot…</span>
-    </div>
-    <div class="daily-grid">
-      <section class="daily-panel" aria-label="Follow research topics">
-        <h3>Your followed topics</h3>
-        <div class="daily-topics" id="dailyTopics">
-          <button class="daily-topic" type="button" data-topic="PCOS" aria-pressed="true">PCOS</button>
-          <button class="daily-topic" type="button" data-topic="IVF" aria-pressed="true">IVF &amp; fertility</button>
-          <button class="daily-topic" type="button" data-topic="pregnancy" aria-pressed="true">Pregnancy</button>
-          <button class="daily-topic" type="button" data-topic="endometriosis" aria-pressed="false">Endometriosis</button>
-          <button class="daily-topic" type="button" data-topic="male infertility" aria-pressed="false">Male infertility</button>
-          <button class="daily-topic" type="button" data-topic="pregnancy loss" aria-pressed="false">Pregnancy loss</button>
-        </div>
-        <div class="daily-question">
-          <input id="dailyQuestion" type="search" maxlength="240" placeholder="Ask a research question… e.g. evidence for myo-inositol in PCOS" aria-label="Clinical research question">
-          <button type="button" id="dailyAskBtn">Ask ReproLens →</button>
-        </div>
-        <p class="daily-status" id="dailyStatus" aria-live="polite">Choose topics to personalise the trial snapshot. No patient-identifiable information should be entered.</p>
-        <div class="daily-actions">
-          <a class="daily-link" href="./trials.html#resultsList">Browse evidence &amp; Doctor Briefs</a>
-          <a class="daily-link" style="background:#0f766e" href="./trials.html#picoBox">Build a PICO question</a>
-          <a class="daily-link" style="background:#334155" href="./trials.html#btnGuide">Guidelines search</a>
-          <a class="daily-link" style="background:#475569" href="./trials.html#resultsList">Compare studies</a>
-          <a class="daily-link" style="background:#64748b" href="./disease.html">Disease research</a>
-        </div>
-      </section>
-      <section class="daily-panel" aria-label="Latest research for followed topics">
-        <h3>Latest indexed literature for your topics</h3>
-        <div class="daily-status" id="dailyLitStatus" aria-live="polite">Connecting to Europe PMC…</div>
-        <div class="daily-results" id="dailyLitResults"><div class="daily-empty">Retrieving source-linked publications…</div></div>
-        <div style="height:1px;background:#e2eaf1;margin:12px 0"></div>
-        <h3>Matching records in the current trial snapshot</h3>
-        <div class="daily-results" id="dailyResults"><div class="daily-empty">Loading the latest available registry snapshot…</div></div>
-      </section>
-    </div>
-  </section>
-
-
-  <section class="intel-suite" aria-labelledby="intelTitle">
-    <div class="intel-head">
-      <div>
-        <div class="intel-eyebrow">Proactive evidence intelligence</div>
-        <h2 class="intel-title" id="intelTitle">Research Updates &amp; Guideline Watch</h2>
-        <p class="intel-sub">A scheduled literature digest, official guideline-source monitoring and a reference identifier checker. Each result links back to its source.</p>
-      </div>
-      <span class="daily-fresh" id="intelGeneratedAt">Waiting for daily update…</span>
-    </div>
-    <div class="intel-grid">
-      <section class="intel-card" aria-label="Daily reproductive health research digest">
-        <h3>New research — last 7 days</h3>
-        <p class="intel-meta" id="digestMeta">The scheduled digest is being prepared.</p>
-        <div class="intel-list" id="digestItems"><div class="intel-empty">The first scheduled research collection will populate this area. The live topic search above remains available.</div></div>
-        <p class="citation-note" id="digestLimitations">Discovery only — not a systematic review or clinical recommendation.</p>
-      </section>
-      <section class="intel-card" aria-label="Official guideline source watch">
-        <h3>Official guideline watch</h3>
-        <p class="intel-meta" id="guidelineMeta">Monitoring official source pages for changes.</p>
-        <div id="guidelineItems"><div class="intel-empty">Loading selected WHO and PAHO reference documents…</div></div>
-        <p class="citation-note">A source-page change triggers human review. It does not automatically mean a guideline recommendation has changed.</p>
-      </section>
-    </div>
-    <section class="intel-card citation-card" aria-label="Citation identifier verification">
-      <h3>Verify a research reference</h3>
-      <p class="intel-meta">Check whether a DOI, PubMed ID or PubMed Central ID resolves to a matching Europe PMC record.</p>
-      <div class="citation-form">
-        <input id="citationIdentifier" type="text" maxlength="180" placeholder="Paste DOI, PMID or PMCID" aria-label="DOI, PMID or PMCID">
-        <button type="button" id="verifyCitationBtn">Verify reference</button>
-      </div>
-      <div class="citation-result" id="citationResult" aria-live="polite"></div>
-      <p class="citation-note">This checks identifier-to-record matching only. It does not verify the study's methods, conclusions, retraction status or whether a claim is supported by the paper.</p>
-    </section>
-  </section>
-
   <div class="modules-intro">
     <span class="eyebrow">YOUR CLINICAL WORKSPACE</span>
     <h2>Your specialist workspace</h2>
@@ -495,14 +415,14 @@
     <a class="module-card m1" href="./trials.html">
       <div>
         <div class="mod-top">
-          <span class="mod-num">1 • Reproductive Health</span>
+          <span class="mod-num">1 • Clinical Trials</span>
           <span class="mod-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
             </svg>
           </span>
         </div>
-        <div class="mod-title">Reproductive &amp; Pregnancy Evidence Desk</div>
+        <div class="mod-title">Clinical Trials &amp; Reproductive Health Evidence</div>
         <div class="mod-desc">Independent trial and research discovery, original source records, doctor-ready study briefs and side-by-side appraisal. Optional ReproLens AI is a separate research assistant.</div>
         <div class="feat-list">
           <span class="fpill">Independent Trial Search</span>
@@ -519,14 +439,14 @@
     <a class="module-card m2" href="./clinic.html#nutrition">
       <div>
         <div class="mod-top">
-          <span class="mod-num">2 • Patient Care</span>
+          <span class="mod-num">2 • Diet &amp; Patient Care</span>
           <span class="mod-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
             </svg>
           </span>
         </div>
-        <div class="mod-title">NutriCare 360</div>
+        <div class="mod-title">Diet &amp; NutriCare 360</div>
         <div class="mod-desc">Personalised Women’s Clinical Nutrition &amp; Patient Education for pregnancy, GDM, PCOS, fertility and beyond.</div>
         <div class="feat-list">
           <span class="fpill">3 Languages</span>
@@ -622,6 +542,87 @@
     </a>
 
   </div>
+
+
+  <section class="daily-desk" aria-labelledby="dailyDeskTitle">
+    <div class="daily-head">
+      <div>
+        <div class="daily-kicker">Your daily research starting point</div>
+        <h2 class="daily-title" id="dailyDeskTitle">Doctor's Daily Evidence Desk</h2>
+        <p class="daily-sub">Follow the topics you care about, check matching registered trials, or ask a focused research question. Your topic choices stay on this device.</p>
+      </div>
+      <span class="daily-fresh" id="dailyFreshness">Checking trial snapshot…</span>
+    </div>
+    <div class="daily-grid">
+      <section class="daily-panel" aria-label="Follow research topics">
+        <h3>Your followed topics</h3>
+        <div class="daily-topics" id="dailyTopics">
+          <button class="daily-topic" type="button" data-topic="PCOS" aria-pressed="true">PCOS</button>
+          <button class="daily-topic" type="button" data-topic="IVF" aria-pressed="true">IVF &amp; fertility</button>
+          <button class="daily-topic" type="button" data-topic="pregnancy" aria-pressed="true">Pregnancy</button>
+          <button class="daily-topic" type="button" data-topic="endometriosis" aria-pressed="false">Endometriosis</button>
+          <button class="daily-topic" type="button" data-topic="male infertility" aria-pressed="false">Male infertility</button>
+          <button class="daily-topic" type="button" data-topic="pregnancy loss" aria-pressed="false">Pregnancy loss</button>
+        </div>
+        <div class="daily-question">
+          <input id="dailyQuestion" type="search" maxlength="240" placeholder="Ask a research question… e.g. evidence for myo-inositol in PCOS" aria-label="Clinical research question">
+          <button type="button" id="dailyAskBtn">Ask ReproLens →</button>
+        </div>
+        <p class="daily-status" id="dailyStatus" aria-live="polite">Choose topics to personalise the trial snapshot. No patient-identifiable information should be entered.</p>
+        <div class="daily-actions">
+          <a class="daily-link" href="./trials.html#resultsList">Browse evidence &amp; Doctor Briefs</a>
+          <a class="daily-link" style="background:#0f766e" href="./trials.html#picoBox">Build a PICO question</a>
+          <a class="daily-link" style="background:#334155" href="./trials.html#btnGuide">Guidelines search</a>
+          <a class="daily-link" style="background:#475569" href="./trials.html#resultsList">Compare studies</a>
+          <a class="daily-link" style="background:#64748b" href="./disease.html">Disease research</a>
+        </div>
+      </section>
+      <section class="daily-panel" aria-label="Latest research for followed topics">
+        <h3>Latest indexed literature for your topics</h3>
+        <div class="daily-status" id="dailyLitStatus" aria-live="polite">Connecting to Europe PMC…</div>
+        <div class="daily-results" id="dailyLitResults"><div class="daily-empty">Retrieving source-linked publications…</div></div>
+        <div style="height:1px;background:#e2eaf1;margin:12px 0"></div>
+        <h3>Matching records in the current trial snapshot</h3>
+        <div class="daily-results" id="dailyResults"><div class="daily-empty">Loading the latest available registry snapshot…</div></div>
+      </section>
+    </div>
+  </section>
+
+
+  <section class="intel-suite" aria-labelledby="intelTitle">
+    <div class="intel-head">
+      <div>
+        <div class="intel-eyebrow">Proactive evidence intelligence</div>
+        <h2 class="intel-title" id="intelTitle">Research Updates &amp; Guideline Watch</h2>
+        <p class="intel-sub">A scheduled literature digest, official guideline-source monitoring and a reference identifier checker. Each result links back to its source.</p>
+      </div>
+      <span class="daily-fresh" id="intelGeneratedAt">Waiting for daily update…</span>
+    </div>
+    <div class="intel-grid">
+      <section class="intel-card" aria-label="Daily reproductive health research digest">
+        <h3>New research — last 7 days</h3>
+        <p class="intel-meta" id="digestMeta">The scheduled digest is being prepared.</p>
+        <div class="intel-list" id="digestItems"><div class="intel-empty">The first scheduled research collection will populate this area. The live topic search above remains available.</div></div>
+        <p class="citation-note" id="digestLimitations">Discovery only — not a systematic review or clinical recommendation.</p>
+      </section>
+      <section class="intel-card" aria-label="Official guideline source watch">
+        <h3>Official guideline watch</h3>
+        <p class="intel-meta" id="guidelineMeta">Monitoring official source pages for changes.</p>
+        <div id="guidelineItems"><div class="intel-empty">Loading selected WHO and PAHO reference documents…</div></div>
+        <p class="citation-note">A source-page change triggers human review. It does not automatically mean a guideline recommendation has changed.</p>
+      </section>
+    </div>
+    <section class="intel-card citation-card" aria-label="Citation identifier verification">
+      <h3>Verify a research reference</h3>
+      <p class="intel-meta">Check whether a DOI, PubMed ID or PubMed Central ID resolves to a matching Europe PMC record.</p>
+      <div class="citation-form">
+        <input id="citationIdentifier" type="text" maxlength="180" placeholder="Paste DOI, PMID or PMCID" aria-label="DOI, PMID or PMCID">
+        <button type="button" id="verifyCitationBtn">Verify reference</button>
+      </div>
+      <div class="citation-result" id="citationResult" aria-live="polite"></div>
+      <p class="citation-note">This checks identifier-to-record matching only. It does not verify the study's methods, conclusions, retraction status or whether a claim is supported by the paper.</p>
+    </section>
+  </section>
 
   <div class="trust-strip">
     <div class="trust-box">
