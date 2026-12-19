@@ -46,11 +46,12 @@ def main():
 
     p = PageParser()
     p.feed(index)
-    for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults"):
+    for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults", "dailyLitResults", "dailyLitStatus"):
         check(required in p.ids, f"home page contains {required}")
     check("./trials.html" in p.links and "./disease.html" in p.links, "daily desk links to existing research modules")
     check("trials-db.json?daily=" in index and "cache:'no-store'" in index, "daily snapshot request bypasses stale browser cache")
     check("m360_daily_topics_v1" in index, "topic watchlist is stored locally on the device")
+    check("europepmc/webservices/rest/search" in index and "sort_date:y" in index, "daily literature feed queries Europe PMC by publication date")
 
     t = PageParser()
     t.feed(trials)
