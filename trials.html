@@ -331,6 +331,7 @@
     .b-s2 { background: #e0e7ff; color: #3730a3; }
     .b-ct { background: #ccfbf1; color: #0f766e; }
     .b-isrctn { background: #fae8ff; color: #86198f; }
+    .b-rebec { background: #dcfce7; color: #166534; }
     .b-full { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .b-ongoing { background: #dcfce7; color: #15803d; }
     .b-future { background: #fef3c7; color: #b45309; }
@@ -754,6 +755,7 @@
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
       <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
       <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
+      <button type="button" class="src-pill" data-view="rebec" onclick="quickStream('rebec')">ReBEC (Brazil)</button>
       <button type="button" class="src-pill" data-view="icmr" onclick="quickStream('icmr')">ICMR Research</button>
       <button type="button" class="src-pill" data-view="nin" onclick="quickStream('nin')">ICMR-NIN</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
@@ -1877,7 +1879,7 @@
     if (GUIDELINE_REGEX.test(title || '')) {
       return { label: 'Guideline / Consensus', cls: 'b-guide', isLevel1: true, isGuideline: true };
     }
-    const isRegistryRecord = ['ctgov','isrctn','anzctr','ctis','cris'].includes(sourceKey);
+    const isRegistryRecord = ['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(sourceKey);
     if (!isRegistryRecord && /meta-analysis|systematic\s+review|cochrane/i.test(txt)) {
       return { label: 'Level 1A • Meta-Analysis', cls: 'b-lvl1a', isLevel1: true, isGuideline: false };
     }
@@ -3327,7 +3329,7 @@
       else if (/systematic review|meta-analysis/i.test(String(it.evLabel || '') + ' ' + title)) quality += 8;
       if (it.hasRegistryResults) quality += 16;
       else if (it.registryResults || it.primaryOutcomeResults) quality += 8;
-      if (['ctgov','isrctn','anzctr','ctis','cris'].includes(it.sourceKey)) quality += 3;
+      if (['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(it.sourceKey)) quality += 3;
       const date = latestFirstTimestamp(it);
       return {it,index,relevance,coverage,quality,date};
     });
@@ -3724,7 +3726,7 @@
       panel.style.cssText = 'margin:0 0 14px;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc;color:#0f172a;';
       host.parentNode.insertBefore(panel, host);
     }
-    const trialSources = new Set(['ctgov','isrctn','anzctr','ctis','cris','drks']);
+    const trialSources = new Set(['ctgov','isrctn','anzctr','ctis','cris','drks','rebec']);
     const trials = items.filter(x => trialSources.has(String(x.sourceKey || '').toLowerCase()));
     const publications = items.filter(x => ['epmc','openalex','s2','icmr','nin'].includes(String(x.sourceKey || '').toLowerCase()));
     const ongoing = trials.filter(x => x.statusGroup === 'ongoing').length;
@@ -3771,6 +3773,7 @@
       anzctr: 'ANZCTR Registry',
       ctis: 'EU CTIS Registry',
       isrctn: 'ISRCTN Registry',
+      rebec: 'ReBEC • Brazilian Clinical Trials Registry',
       ongoing: 'Ongoing Trials',
       future: 'Upcoming Trials',
       results: 'Completed Trials • Registry Results',
@@ -3803,6 +3806,9 @@
     } else if (activeView === 'ctis') {
       visible = visible.filter(x => x.sourceKey === 'ctis');
       hasMoreInStream = pageCursors.ctisHasMore;
+    } else if (activeView === 'rebec') {
+      visible = visible.filter(x => x.sourceKey === 'rebec');
+      hasMoreInStream = false;
     } else if (activeView === 'isrctn') {
       visible = visible.filter(x => x.sourceKey === 'isrctn');
       hasMoreInStream = false;
