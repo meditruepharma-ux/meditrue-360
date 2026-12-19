@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "status": "awaiting_first_scheduled_run",
+  "generatedAt": null,
+  "windowStart": null,
+  "windowEnd": null,
+  "windowLabel": "First publication date within the last 7 days",
+  "source": "Europe PMC REST API",
+  "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+  "count": 0,
+  "items": [],
+  "topicSearchFailures": [],
+  "limitations": [
+    "This is a discovery digest, not a systematic review or clinical recommendation.",
+    "Publication dates and indexing may be delayed or corrected by the source.",
+    "Preprints and different publication types must be appraised separately.",
+    "Absence from this digest does not mean no relevant research exists."
+  ]
+}
