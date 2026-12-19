@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#041d3b" />
-  <title>Meditrue 360™ | Pregnancy Clinical Evidence Desk</title>
+  <title>Meditrue 360™ | Global Reproductive Health Clinical Evidence Desk</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -940,9 +940,9 @@
   window.REPROLENS_API_URL = 'https://reprolens-evidence.wani-vijay.workers.dev';
 
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
-  const DEFAULT_PUB_QUERY = '(pregnancy OR pregnant OR gestation OR maternal OR antenatal OR prenatal OR obstetric OR preeclampsia OR eclampsia OR "gestational diabetes" OR preterm OR fetal growth OR placenta)';
-  const DEFAULT_CT_QUERY = 'pregnancy OR pregnant OR gestation OR maternal OR antenatal OR prenatal OR obstetric OR preeclampsia OR eclampsia OR gestational diabetes OR preterm OR fetal growth OR placenta';
-  const DEFAULT_PLAIN_QUERY = 'pregnancy maternal fetal obstetric gestational diabetes preeclampsia preterm birth placental';
+  const DEFAULT_PUB_QUERY = '(pregnancy OR maternal OR obstetric OR fertility OR infertility OR reproductive OR IVF OR ICSI OR IUI OR PCOS OR endometriosis OR "ovarian reserve" OR sperm OR semen OR andrology OR preconception OR postpartum)';
+  const DEFAULT_CT_QUERY = 'pregnancy OR maternal OR obstetric OR fertility OR infertility OR reproductive OR IVF OR ICSI OR IUI OR PCOS OR endometriosis OR ovarian reserve OR sperm OR semen OR andrology OR preconception OR postpartum';
+  const DEFAULT_PLAIN_QUERY = 'pregnancy maternal obstetric fertility infertility IVF ICSI IUI PCOS endometriosis ovarian reserve sperm semen andrology reproductive';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
   const CACHE_PREFIX = 'm360_qcache_v3_';
   // Search results are always fetched live; remove legacy query-result snapshots.
@@ -1685,12 +1685,16 @@
   }
 
   const TOPICS = [
+    { label: 'IVF, ICSI & Assisted Reproduction', pub: 'IVF ICSI IUI assisted reproductive technology embryo transfer', ct: 'IVF ICSI IUI assisted reproduction embryo transfer', plain: 'IVF ICSI IUI assisted reproduction embryo transfer' },
+    { label: 'Female Infertility & Ovarian Reserve', pub: 'female infertility diminished ovarian reserve AMH ovulation', ct: 'female infertility ovarian reserve AMH ovulation', plain: 'female infertility ovarian reserve AMH ovulation' },
+    { label: 'Male Factor & Sperm Health', pub: 'male infertility sperm semen quality andrology azoospermia oligospermia varicocele', ct: 'male infertility sperm semen andrology varicocele', plain: 'male factor infertility sperm quality semen andrology' },
+    { label: 'PCOS & Ovulation', pub: 'PCOS PCOD polycystic ovary ovulation insulin resistance', ct: 'PCOS PCOD ovulation', plain: 'PCOS polycystic ovary ovulation' },
+    { label: 'Endometriosis & Adenomyosis', pub: 'endometriosis adenomyosis fertility pain', ct: 'endometriosis adenomyosis', plain: 'endometriosis adenomyosis fertility' },
+    { label: 'Uterine & Endometrial Health', pub: 'uterine fibroid endometrial receptivity thin endometrium implantation', ct: 'uterine fibroid endometrial receptivity implantation', plain: 'uterine endometrium implantation fibroid' },
+    { label: 'Reproductive Hormones & Ovarian Function', pub: 'AMH FSH LH progesterone estradiol ovarian function reproductive hormones', ct: 'AMH FSH LH progesterone estradiol', plain: 'reproductive hormones ovarian function AMH FSH LH' },
     { label: 'Pregnancy & Maternal Complications', pub: 'pregnancy maternal complications antenatal obstetric', ct: 'pregnancy maternal complications', plain: 'pregnancy maternal obstetric complications' },
-    { label: 'Gestational Diabetes (GDM)', pub: '"gestational diabetes" pregnancy GDM maternal glucose', ct: 'gestational diabetes pregnancy', plain: 'gestational diabetes pregnancy maternal glucose' },
-    { label: 'Hypertension & Preeclampsia', pub: 'pregnancy hypertension preeclampsia eclampsia HELLP', ct: 'pregnancy hypertension preeclampsia', plain: 'pregnancy hypertension preeclampsia eclampsia' },
-    { label: 'Preterm Birth & Fetal Growth', pub: 'pregnancy preterm birth fetal growth restriction placenta', ct: 'pregnancy preterm birth fetal growth', plain: 'pregnancy preterm birth fetal growth placenta' },
-    { label: 'Maternal Nutrition & Micronutrients', pub: 'pregnancy maternal nutrition micronutrient iron folate vitamin D iodine choline DHA', ct: 'pregnancy maternal nutrition micronutrients', plain: 'pregnancy maternal nutrition iron folate micronutrients' },
-    { label: 'Pregnancy Loss & Placental Disorders', pub: 'pregnancy miscarriage pregnancy loss placental disorders stillbirth', ct: 'pregnancy loss placental disorders', plain: 'pregnancy miscarriage pregnancy loss placenta' }
+    { label: 'Gestational Diabetes & Preeclampsia', pub: '"gestational diabetes" pregnancy GDM preeclampsia hypertension', ct: 'gestational diabetes preeclampsia pregnancy', plain: 'gestational diabetes preeclampsia pregnancy' },
+    { label: 'Preconception, Postpartum & Lactation', pub: 'preconception postpartum lactation breastfeeding reproductive health', ct: 'preconception postpartum lactation', plain: 'preconception postpartum lactation' }
   ];
 
   // No synthetic starter studies: show only records retrieved from connected sources.
@@ -1699,7 +1703,7 @@
   let filters = { obgyn: true, rct: false, guidelines: false, india: false, resultsOnly: false, recency: 'all', phaseSponsor: 'all' };
   let activeTopicObj = null;
   let activeView = 'ALL';
-  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'Pregnancy Clinical Evidence Feed' };
+  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'Global Reproductive Health Evidence Feed' };
   let allResults = [...INSTANT_SEED_STUDIES];
   let seenUids = new Set(INSTANT_SEED_STUDIES.map(x => x.uid));
   let savedTrials = JSON.parse(localStorage.getItem(SAVED_CME_KEY) || '[]');
@@ -1977,9 +1981,9 @@
   const PREGNANCY_INGREDIENT_CONTEXT_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis|amniotic|chorioamnionitis|birth\s+outcome|perinatal\s+outcome)\b/i;
 
   function isPregnancyIngredientContextMatch(item) {
-    const text = [item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes]
-      .filter(Boolean).join(' ');
-    return PREGNANCY_INGREDIENT_CONTEXT_REGEX.test(text);
+    // Legacy function name retained for compatibility; ingredient hits must match
+    // the complete reproductive-health scope, not pregnancy alone.
+    return isReproductiveScopeMatch(item);
   }
 
   function isIngredientSearchQuery(rawQuery) {
