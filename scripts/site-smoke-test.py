@@ -65,6 +65,7 @@ def main():
     t.feed(trials)
     check("evidenceQuestion" in t.ids, "ReproLens question field exists")
     check("incomingQuestion" in trials and "askMeditrueEvidence()" in trials, "one-tap daily questions are handed to ReproLens")
+    check("Evidence disagreement review" in trials and "not an automated contradiction verdict" in trials, "study comparison includes a cautious disagreement-review checklist")
     check(isinstance(db.get("items"), list) and bool(db.get("updatedAt")), "trial snapshot has records and a retrieval timestamp")
     check(all(not row.get("url") or str(row["url"]).startswith("https://") for row in db["items"]), "snapshot source links use HTTPS")
     check(digest.get("schemaVersion") == 1 and isinstance(digest.get("items"), list), "daily research digest has a valid schema")
