@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Static smoke tests for the doctor-facing Meditrue 360 experience."""
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.scripts = []
+        self._script = None
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
+        if tag == "script":
+            self._script = {"src": attrs.get("src"), "type": attrs.get("type"), "text": ""}
+    def handle_data(self, data):
+        if self._script is not None:
+            self._script["text"] += data
+    def handle_endtag(self, tag):
+        if tag == "script" and self._script is not None:
+            self.scripts.append(self._script)
+            self._script = None
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+    print("PASS:", message)
+
+def main():
+    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    trials = (ROOT / "trials.html").read_text(encoding="utf-8")
+    sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+    db = json.loads((ROOT / "trials-db.json").read_text(encoding="utf-8"))
+
+    p = PageParser()
+    p.feed(index)
+    for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults"):
+        check(required in p.ids, f"home page contains {required}")
+    check("./trials.html" in p.links and "./disease.html" in p.links, "daily desk links to existing research modules")
+    check("trials-db.json?daily=" in index and "cache:'no-store'" in index, "daily snapshot request bypasses stale browser cache")
+    check("m360_daily_topics_v1" in index, "topic watchlist is stored locally on the device")
+
+    t = PageParser()
+    t.feed(trials)
+    check("evidenceQuestion" in t.ids, "ReproLens question field exists")
+    check("incomingQuestion" in trials and "askMeditrueEvidence()" in trials, "one-tap daily questions are handed to ReproLens")
+    check(isinstance(db.get("items"), list) and bool(db.get("updatedAt")), "trial snapshot has records and a retrieval timestamp")
+    check(all(not row.get("url") or str(row["url"]).startswith("https://") for row in db["items"]), "snapshot source links use HTTPS")
+
+    node = shutil.which("node")
+    check(node is not None, "Node.js is available for inline JavaScript syntax checks")
+    for filename, parser in (("index.html", p), ("trials.html", t)):
+        for i, script in enumerate(parser.scripts, 1):
+            if script["src"] or (script["type"] and script["type"] not in ("text/javascript", "application/javascript", "module")):
+                continue
+            if not script["text"].strip():
+                continue
+            with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as temp:
+                temp.write(script["text"])
+                temp_path = temp.name
+            try:
+                subprocess.run([node, "--check", temp_path], check=True, capture_output=True, text=True)
+            except subprocess.CalledProcessError as exc:
+                raise AssertionError(f"{filename} inline script {i} failed syntax check:\\n{exc.stderr}") from exc
+            finally:
+                Path(temp_path).unlink(missing_ok=True)
+            print(f"PASS: {filename} inline script {i} parses")
+    check("fetch(event.request)" in sw, "service worker uses network-first requests")
+    print(f"PASS: parsed {len(db['items'])} registry records (snapshot: {db['updatedAt']})")
+
+if __name__ == "__main__":
+    main()
