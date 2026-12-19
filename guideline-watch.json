@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "monitorMeaning": "A changed source page is a human-review signal only. It is not proof that a clinical recommendation or guideline version changed.",
+  "curatedListMeaning": "Selected official reference documents, not an exhaustive guideline catalogue. Confirm the live source before clinical use.",
+  "curatedGuidelines": [
+    {
+      "title": "Guideline for the prevention, diagnosis and treatment of infertility",
+      "publisher": "WHO",
+      "publicationDate": "2025-11-28",
+      "scope": "Infertility prevention, diagnosis and treatment, including male and female factors",
+      "url": "https://www.who.int/publications/i/item/9789240115774",
+      "recordType": "Guideline"
+    },
+    {
+      "title": "WHO guidelines on expanding contraceptive options",
+      "publisher": "WHO",
+      "publicationDate": "2026-09-23",
+      "scope": "Additional contraceptive methods and practices",
+      "url": "https://www.who.int/publications/i/item/9789240124578",
+      "recordType": "Guideline"
+    },
+    {
+      "title": "Abortion care guideline, second edition",
+      "publisher": "WHO",
+      "publicationDate": "2025-08-24",
+      "scope": "WHO recommendations and best-practice statements for abortion care",
+      "url": "https://www.who.int/publications/i/item/9789240104204",
+      "recordType": "Guideline"
+    },
+    {
+      "title": "WHO maternal and perinatal health guidelines on MAGICapp",
+      "publisher": "WHO",
+      "publicationDate": "2025-04-09",
+      "scope": "Living recommendations and evidence supporting maternal and perinatal care",
+      "url": "https://app.magicapp.org/",
+      "recordType": "Living guideline platform"
+    },
+    {
+      "title": "BIGG-REC — structured WHO/PAHO evidence-informed recommendations",
+      "publisher": "PAHO / WHO",
+      "publicationDate": "2026-12-04",
+      "scope": "Searchable recommendations, strength and certainty where available, and links to source guidelines",
+      "url": "https://sites.bvsalud.org/bigg/en/",
+      "recordType": "Recommendation database"
+    }
+  ],
+  "sources": [
+    {
+      "id": "who-srh-guidelines",
+      "name": "WHO Sexual and Reproductive Health and Research — Guidelines",
+      "url": "https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/guidelines",
+      "publisher": "World Health Organization",
+      "lastCheckedAt": null,
+      "monitorStatus": "awaiting_first_scheduled_run",
+      "reviewRequired": false
+    },
+    {
+      "id": "who-guidelines-index",
+      "name": "WHO Guidelines index and planned guideline programme",
+      "url": "https://www.who.int/publications/who-guidelines",
+      "publisher": "World Health Organization",
+      "lastCheckedAt": null,
+      "monitorStatus": "awaiting_first_scheduled_run",
+      "reviewRequired": false
+    },
+    {
+      "id": "who-guidelines-review",
+      "name": "WHO Guidelines Review Committee — approved guidelines",
+      "url": "https://www.who.int/groups/guidelines-review-committee/",
+      "publisher": "World Health Organization",
+      "lastCheckedAt": null,
+      "monitorStatus": "awaiting_first_scheduled_run",
+      "reviewRequired": false
+    },
+    {
+      "id": "paho-bigg-rec",
+      "name": "PAHO/WHO BIGG-REC recommendations database",
+      "url": "https://sites.bvsalud.org/bigg/en/",
+      "publisher": "Pan American Health Organization / WHO",
+      "lastCheckedAt": null,
+      "monitorStatus": "awaiting_first_scheduled_run",
+      "reviewRequired": false
+    }
+  ]
+}
