@@ -4,7 +4,7 @@ Last reviewed: 19 December 2026.
 
 ## Module 1 scope
 
-Module 1 is the **Pregnancy Clinical Evidence Desk**. It is restricted to pregnancy, maternal, fetal and obstetric evidence. PCOS, IVF, infertility, preconception and unrelated specialties are out of scope. The default search, topic chips, PICO examples, local record filter and ReproLens system prompt are aligned to this boundary.
+Module 1 is the **Pregnancy Clinical Evidence Desk**. It is restricted to pregnancy, maternal, fetal and obstetric evidence. PCOS, IVF, infertility, preconception and unrelated specialties are out of scope. The default search, home-page topic watchlist, scheduled literature digest, guideline watch, topic chips, PICO examples, local record filter and ReproLens frontend guard are aligned to this boundary.
 
 ## Connected sources in the current implementation
 
@@ -12,7 +12,7 @@ Module 1 is the **Pregnancy Clinical Evidence Desk**. It is restricted to pregna
 - **Europe PMC / PubMed** — public literature API for indexed publications and abstracts.
 - **OpenAlex** — public scholarly works API.
 - **EU CTIS** — public search API accessed through the Meditrue Cloudflare Worker.
-- **ISRCTN** — WHO-format XML API accessed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allowing low-volume sequential queries and display of selected metadata, provided each record links back to its original ISRCTN record and source attribution is shown. Do not run parallel bulk downloads.
+- **ISRCTN** — WHO-format XML API accessed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allowing low-volume sequential queries and display of selected metadata, provided each record links back to its original ISRCTN record and source attribution is shown. The browser enforces a single in-flight ISRCTN request with at least a two-second interval; concurrent requests are skipped. Do not run parallel bulk downloads.
 - **Curated ClinicalTrials.gov trial pack** — local snapshot is loaded and filtered by the same pregnancy-only relevance gate.
 
 Source identity and original-record links must remain visible. A registry record without posted results must never be presented as evidence of efficacy. A failed or empty source must not be represented as a successful search.
