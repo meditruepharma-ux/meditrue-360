@@ -2749,6 +2749,9 @@
     const filtered = list.filter(it => {
       if (filters.rct && (!it.isLevel1 || it.isGuideline)) return false;
       if (filters.india && !it.isIndia) return false;
+      // Use the same synonym-aware ingredient matcher as live source results.
+      // A curated record may spell out pyrroloquinoline-quinone without the acronym PQQ.
+      if (isIngredientSearchQuery(plainBase)) return matchesIngredientSearch(it, plainBase);
       if (!tokens.length) return true;
       const hay = `${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`.toLowerCase();
       return tokens.some(tok => hay.includes(tok));
