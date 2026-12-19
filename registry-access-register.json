@@ -104,8 +104,8 @@
       "status": "configured_not_verified",
       "accessMethod": "Authorised ICTRP XML API",
       "apiVerified": true,
-      "reusePermission": "API access was previously authorised; live daily job still needs credential and run verification",
-      "nextStep": "Confirm REBEC_API_TOKEN secret is configured and inspect a successful workflow run without exposing the token."
+      "reusePermission": "Written, named institutional API access issued by ReBEC on 19 Dec 2026; confidential credential and integration manual supplied; access expires 1 Mar 2027.",
+      "nextStep": "Add the issued credential to GitHub Actions as the protected REBEC_API_TOKEN secret, then verify a successful authenticated status check and XML import. Never expose the token in source, logs or chat."
     },
     {
       "id": "isrctn",
