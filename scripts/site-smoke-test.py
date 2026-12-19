@@ -63,7 +63,7 @@ def main():
     daily_topic_block = index.split('<div class="daily-topics" id="dailyTopics">', 1)[1].split("</div>", 1)[0]
     check("PCOS" not in daily_topic_block and "IVF" not in daily_topic_block and "gestational diabetes" in daily_topic_block and "preeclampsia" in daily_topic_block, "home daily evidence watchlist is restricted to pregnancy topics")
     check("europepmc/webservices/rest/search" in index and "sort_date:y" in index, "daily literature feed queries Europe PMC by publication date")
-    builder_topics = research_builder.split("TOPICS = {", 1)[1].split("\\n}", 1)[0]
+    builder_topics = research_builder.split("TOPICS = {", 1)[1].split("\n}", 1)[0]
     check("PCOS" not in builder_topics and "IVF" not in builder_topics and "Pregnancy & maternal health" in builder_topics, "scheduled research digest is restricted to pregnancy topics")
 
     t = PageParser()
