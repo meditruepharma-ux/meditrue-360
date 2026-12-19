@@ -369,6 +369,43 @@
     @media(max-width:720px){.intel-grid{grid-template-columns:1fr}.intel-head{align-items:flex-start;flex-direction:column}}
     @media(max-width:420px){.intel-suite{padding:0 12px}.intel-card{padding:11px}.citation-form{flex-direction:column}.citation-form button{width:100%}}
 
+  
+    /* Accessibility and small-screen usability refinements */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #0f766e;
+      outline-offset: 3px;
+    }
+    .qjump, .daily-topic, .daily-question button, .daily-link, .citation-form button,
+    .edit-hdr-btn, .module-card .cta-bar {
+      min-height: 40px;
+    }
+    .qjump { display: inline-flex; align-items: center; font-size: 12px; padding: 8px 12px; }
+    .daily-topic { font-size: 12px; padding: 8px 11px; }
+    @media (max-width: 560px) {
+      .mod-title { font-size: 15px; }
+      .mod-desc { font-size: 12px; line-height: 1.5; }
+      .mod-num { font-size: 10px; }
+      .fpill { font-size: 10px; }
+      .cta-bar { font-size: 11.5px; }
+      .trust-box strong { font-size: 11px; }
+      .trust-box span { font-size: 10px; }
+      .clinic-strip span { font-size: 11px; }
+      .edit-hdr-btn { font-size: 11px; min-height: 40px; }
+      .daily-sub, .intel-sub { font-size: 12px; line-height: 1.5; }
+      .daily-status, .citation-note { font-size: 11px; }
+    }
+    @media (max-width: 360px) {
+      .modules-grid { grid-template-columns: 1fr; }
+      .module-card { min-height: 0; padding: 16px; }
+      .mod-title { font-size: 17px; }
+      .mod-desc { font-size: 13px; }
+      .fpill { font-size: 10.5px; }
+      .cta-bar { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -422,10 +459,10 @@
             </svg>
           </span>
         </div>
-        <div class="mod-title">Pregnancy Clinical Evidence Desk</div>
-        <div class="mod-desc">Pregnancy, maternal, fetal and obstetric trials with original source records, concise doctor-ready study briefs, CME evidence cards and side-by-side appraisal.</div>
+        <div class="mod-title">Clinical Trials &amp; Reproductive Health Evidence</div>
+        <div class="mod-desc">Find pregnancy, IVF, infertility, PCOS, male-factor and wider reproductive-health studies with original registry records, doctor-ready briefs, CME evidence cards and side-by-side appraisal.</div>
         <div class="feat-list">
-          <span class="fpill">Pregnancy-only Trial Search</span>
+          <span class="fpill">Reproductive Health Trial Search</span>
           <span class="fpill">CME Evidence Cards</span>
         </div>
       </div>
@@ -439,7 +476,7 @@
     <a class="module-card m2" href="#" aria-disabled="true" onclick="return false;">
       <div>
         <div class="mod-top">
-          <span class="mod-num">2 • Coming Soon</span>
+          <span class="mod-num">2 • Diet &amp; Patient Care</span>
           <span class="mod-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
