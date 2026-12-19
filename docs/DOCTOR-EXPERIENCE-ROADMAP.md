@@ -14,6 +14,7 @@ It is an independent research discovery and education service. It must not make 
 
 - Added the Doctor's Daily Evidence Desk to the home page.
 - Added on-device topic preferences for PCOS, IVF/fertility, pregnancy, endometriosis, male infertility and pregnancy loss.
+- Added a live, topic-based latest-publication feed from Europe PMC, sorted by publication date and linked to the original record. Results are relevance-screened for reproductive-health terms and show source metadata.
 - Added a source-linked view of records matching followed topics in the current trial database snapshot.
 - Shows the snapshot's own retrieval timestamp; does not label old records as newly published.
 - Added one-tap handoff of a typed research question to the existing ReproLens workspace.
@@ -51,7 +52,7 @@ These capabilities must be usability-tested; their presence in source code is no
 - Make missing fields explicit rather than inferred.
 
 ### P2 — Daily doctor workflow
-- Build an opt-in daily briefing from verified, dated records.
+- Add an opt-in scheduled digest from verified, dated records; the current home-page feed is on-demand when opened.
 - Add a guideline watchlist using official, permitted sources and visible version/date information.
 - Let doctors save topics and questions on-device first; add account sync only with a clear privacy model.
 - Add a concise "what changed / why it matters / evidence limitations / original source" format.
