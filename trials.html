@@ -745,23 +745,17 @@
       <span class="open-pill">✦ SMART EVIDENCE ENGINE</span>
     </div>
     <h1>Clinical Evidence Desk</h1>
-    <p class="hdr-sub">The evidence-discovery core of Meditrue 360 Research Intelligence • Global reproductive-health studies • Original source records • Doctor-ready appraisal</p>
+    <p class="hdr-sub">Pregnancy Clinical Evidence Desk • Maternal, fetal and obstetric studies • Original source records • Doctor-ready appraisal</p>
     <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span><i>•</i><span>ISRCTN</span><i>•</i><span>CRiS Korea</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
       <button type="button" class="src-pill" data-view="ongoing" onclick="quickStream('ongoing')">Recruiting / Readouts</button>
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
-      <button type="button" class="src-pill" data-view="anzctr" onclick="quickStream('anzctr')">ANZCTR</button>
       <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
       <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
-      <button type="button" class="src-pill" data-view="cris" onclick="quickStream(&quot;cris&quot;)">CRiS Korea</button>
       <button type="button" class="src-pill" data-view="icmr" onclick="quickStream('icmr')">ICMR Research</button>
       <button type="button" class="src-pill" data-view="nin" onclick="quickStream('nin')">ICMR-NIN</button>
-      <button type="button" class="src-pill" onclick="openExternalRegistry('umin')">UMIN-CTR ↗</button>
-      <button type="button" class="src-pill" onclick="openExternalRegistry('who')">WHO ICTRP ↗</button>
-      <button type="button" class="src-pill" onclick="openExternalRegistry('nci')">NCI Cancer Trials ↗</button>
-      <button type="button" class="src-pill" data-view="drks" onclick="quickStream('drks')">DRKS</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
   </div>
@@ -773,13 +767,13 @@
         <button type="button" id="modeStdBtn" class="mode-tab active" onclick="setSearchMode('std')">Standard Search</button>
         <button type="button" id="modePicoBtn" class="mode-tab" onclick="setSearchMode('pico')">⚔ Compare A vs B (PICO)</button>
       </div>
-      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Reproductive &amp; Pregnancy Scope • Connected Sources</span>
+      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Pregnancy-only scope • Connected and permission-cleared sources</span>
     </div>
 
     <div class="search-ai-layout">
       <div class="trial-search-column">
         <div class="search-row" id="stdSearchRow">
-          <input type="search" id="qInput" class="search-input" placeholder="Search a condition or medicine/ingredient: letrozole, metformin, clomiphene, PCOS, IVF..." oninput="scheduleLiveTrialSearch(this.value)" onkeydown="if(event.key==='Enter') runManualSearch()" />
+          <input type="search" id="qInput" class="search-input" placeholder="Search a pregnancy condition or medicine/ingredient: GDM, preeclampsia, iron, folate, DHA..." oninput="scheduleLiveTrialSearch(this.value)" onkeydown="if(event.key==='Enter') runManualSearch()" />
           <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
         </div>
         <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Search a generic ingredient or medicine to find related reproductive-health trials, including intervention-name matches and known synonyms. Use Load More for additional records.</div>
@@ -908,9 +902,9 @@
   window.REPROLENS_API_URL = 'https://reprolens-evidence.wani-vijay.workers.dev';
 
   const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
-  const DEFAULT_PUB_QUERY = '(reproductive health OR women health OR menstrual cycle OR ovulation OR PCOS OR infertility OR fertility OR IVF OR ICSI OR male infertility OR sperm OR preconception OR pregnancy OR maternal OR postpartum)';
-  const DEFAULT_CT_QUERY = 'reproductive health OR menstrual cycle OR ovulation OR PCOS OR infertility OR IVF OR ICSI OR male infertility OR sperm OR preconception OR pregnancy OR maternal OR postpartum';
-  const DEFAULT_PLAIN_QUERY = 'women reproductive health menstrual cycle ovulation PCOS infertility IVF ICSI male fertility sperm preconception pregnancy maternal postpartum';
+  const DEFAULT_PUB_QUERY = '(pregnancy OR pregnant OR gestation OR maternal OR antenatal OR prenatal OR obstetric OR preeclampsia OR eclampsia OR "gestational diabetes" OR preterm OR fetal growth OR placenta)';
+  const DEFAULT_CT_QUERY = 'pregnancy OR pregnant OR gestation OR maternal OR antenatal OR prenatal OR obstetric OR preeclampsia OR eclampsia OR gestational diabetes OR preterm OR fetal growth OR placenta';
+  const DEFAULT_PLAIN_QUERY = 'pregnancy maternal fetal obstetric gestational diabetes preeclampsia preterm birth placental';
   const SAVED_CME_KEY = 'm360_saved_trials_v1';
   const CACHE_PREFIX = 'm360_qcache_v3_';
   // Search results are always fetched live; remove legacy query-result snapshots.
@@ -935,7 +929,7 @@
 
   // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
   // records are included only when they concern fertility, gonadal function or reproduction.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(women'?s?\s+health|female\s+reproduct\w*|reproduct\w*\s+health|gynaecolog\w*|gynecolog\w*|menstrual|menstruat\w*|period\s+regulat\w*|cycle\s+regulat\w*|oligomenorrh\w*|amenorrh\w*|dysmenorrh\w*|polymenorrh\w*|ovulat\w*|anovulat\w*|pcos|pcod|pmos|polycystic|endometriosis|adenomyosis|fibroid\w*|leiomyoma\w*|uterine\s+polyp\w*|endometrial|cervical\s+cancer|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+cancer|uterine\s+cancer|menopaus\w*|perimenopaus\w*|climacteric|vasomotor\s+symptom\w*|hot\s+flash\w*|abnormal\s+uterine\s+bleed\w*|heavy\s+menstrual\s+bleed\w*|menorrhagia|metrorrhagia|uterine\s+bleed\w*|vaginal\s+bleed\w*|vaginitis|vulvovaginitis|bacterial\s+vaginosis|vaginal\s+candidiasis|vulvodynia|vaginismus|dyspareunia|pelvic\s+inflammatory\s+disease|cervicitis|vaginal\s+atrophy|genitourinary\s+syndrome\s+of\s+menopause|GSM|contracept\w*|birth\s+control|intrauterine\s+device|IUD|contraceptive\s+implant|pelvic\s+organ\s+prolapse|uterine\s+prolapse|pelvic\s+floor|chronic\s+pelvic\s+pain|endometrial\s+hyperplasia|endometrial\s+polyp\w*|uterine\s+polyp\w*|Asherman\s+syndrome|intrauterine\s+adhesion\w*|cervical\s+dysplasia|cervical\s+intraepithelial\s+neoplasia|CIN[ -]?\d|HPV|vulvar\s+lichen\s+sclerosus|lichen\s+sclerosus|ovarian\s+cyst\w*|ovarian\s+torsion|gestational\s+trophoblastic|vulvar\s+cancer|vaginal\s+cancer|ovarian\s+reserve|amh|diminished\s+ovarian|egg\s+quality|oocyte|follic\w*|infertil\w*|subfertil\w*|fertil\w*|fertility\s+preserv\w*|sperm\s+bank\w*|conception|preconception|implantation|embryo\w*|ivf|icsi|assisted\s+reproduction|iui|recurrent\s+implantation|luteal\s+phase|sperm|semen|spermat\w*|male\s+factor|varicocele|azoospermia|oligozoospermia|teratozoospermia|asthenozoospermia|sperm\s+dna|androlog\w*|testicular\s+function|testicular\s+failure|testicular\s+atrophy|cryptorchid\w*|undescended\s+testis|epididym\w*|ejaculat\w*|erectile\s+dysfunction|sexual\s+dysfunction|hypogonad\w*|gonadotrop\w*|gonadal|hypothalamic[-\s]+pituitary[-\s]+gonadal|hpg\s+axis|reproductive\s+endocrin\w*|prolactin|hyperprolactin\w*|male\s+infertil\w*|reproductive\s+urolog\w*|male\s+reproductive\s+tract|female\s+reproductive\s+tract|postpartum\s+pelvic\s+floor|pelvic\s+floor\s+in\s+pregnancy|pregnan\w*|gestation\w*|gestational|obstetric\w*|maternal|fetal|foetal|antenatal|prenatal|perinatal|trimester|preeclampsia|eclampsia|placenta\w*|preterm\s+birth|prematur\w*|intrauterine\s+growth|fetal\s+growth|stillbirth|miscarriage|recurrent\s+pregnancy\s+loss|hyperemesis|postpartum|lactation|breastfeed\w*|puerper\w*|gestational\s+diabetes|maternal\s+diabetes|pregnancy\s+hypertension|thyroid\s+in\s+pregnancy|maternal\s+thyroid|obesity\s+in\s+pregnancy|thrombophil\w*|antiphospholipid|autoimmune\s+pregnancy|renal\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|maternal\s+infection|congenital\s+anomal\w*|birth\s+defect\w*|fetal\s+medicine|maternal[-\s]+fetal|abortion|termination\s+of\s+pregnancy|medical\s+abortion|induced\s+abortion|sexually\s+transmitted\s+infection|genital\s+herpes|genital\s+warts|chlamydia|gonorrh\w*|trichomoniasis|syphilis|vaginal\s+microbiom\w*|cervicovaginal\s+microbiom\w*|endometrial\s+microbiom\w*|uterine\s+microbiom\w*|seminal\s+microbiom\w*|placental\s+microbiom\w*|reproductive\s+tract\s+microbiom\w*|gut\s+microbiom\w*.*(PCOS|pregnan\w*|fertility|infertil\w*|IVF)|microbiot\w*.*(vaginal|endometrial|uterine|seminal|placental|reproduct\w*|PCOS|pregnan\w*|fertility|infertil\w*|IVF)|bacterial\s+vaginosis|vaginal\s+dysbiosis|ectopic\s+pregnan\w*|extrauterine\s+pregnan\w*|molar\s+pregnan\w*|hydatidiform\s+mole|placenta\s+previa|placenta\s+accreta|placenta\s+increta|placenta\s+percreta|placental\s+abruption|placental\s+insufficien\w*|placental\s+disorder\w*|placenta\s+ accreta\s+ spectrum|cervical\s+insufficien\w*|short\s+cervix|preterm\s+labor|premature\s+labou?r|preterm\s+premature\s+rupture|PPROM|premature\s+rupture\s+of\s+membranes|PROM|oligohydramnios|polyhydramnios|intrauterine\s+growth\s+restrict\w*|fetal\s+growth\s+restrict\w*|small\s+for\s+gestational\s+age|large\s+for\s+gestational\s+age|macrosomia|fetal\s+distress|non[-\s]+reassuring\s+fetal|umbilical\s+cord\s+prolaps\w*|cord\s+accident|vasa\s+previa|velamentous\s+cord|multiple\s+pregnan\w*|twin\s+pregnan\w*|triplet\s+pregnan\w*|vanishing\s+twin|twin[-\s]+to[-\s]+twin\s+transfusion|TTTS|selective\s+fetal\s+growth|intrahepatic\s+cholestasis\s+of\s+pregnancy|obstetric\s+cholestasis|HELLP\s+syndrome|hemolysis.*elevated\s+liver|acute\s+fatty\s+liver\s+of\s+pregnancy|amniotic\s+fluid\s+embol\w*|obstetric\s+hemorrhag\w*|postpartum\s+hemorrhag\w*|uterine\s+atony|retained\s+placenta|uterine\s+rupture|shoulder\s+dystocia|obstructed\s+labou?r|eclampsia|preeclampsia|pre[-\s]+eclampsia|gestational\s+hypertension|pregnancy[-\s]+induced\s+hypertension|chronic\s+hypertension\s+in\s+pregnancy|gestational\s+diabetes|diabetes\s+in\s+pregnancy|type\s+[12]\s+diabetes\s+in\s+pregnancy|thyroid\s+disease\s+in\s+pregnancy|hypothyroid\w*.*pregnan\w*|hyperthyroid\w*.*pregnan\w*|maternal\s+obesity|obesity\s+in\s+pregnancy|renal\s+disease\s+in\s+pregnancy|chronic\s+kidney\s+disease\s+in\s+pregnancy|cardiac\s+disease\s+in\s+pregnancy|heart\s+disease\s+in\s+pregnancy|asthma\s+in\s+pregnancy|epilepsy\s+in\s+pregnancy|autoimmune\s+disease\s+in\s+pregnancy|lupus\s+in\s+pregnancy|SLE\s+in\s+pregnancy|rheumatoid\s+arthritis\s+in\s+pregnancy|antiphospholipid\s+syndrome\s+in\s+pregnancy|thrombocytopenia\s+in\s+pregnancy|anemia\s+in\s+pregnancy|iron\s+deficiency\s+in\s+pregnancy|hemoglobinopath\w*\s+in\s+pregnancy|sickle\s+cell\s+disease\s+in\s+pregnancy|thalassemia\s+in\s+pregnancy|HIV\s+in\s+pregnancy|hepatitis\s+[bc]\s+in\s+pregnancy|malaria\s+in\s+pregnancy|dengue\s+in\s+pregnancy|tuberculosis\s+in\s+pregnancy|urinary\s+tract\s+infection\s+in\s+pregnancy|pyelonephritis\s+in\s+pregnancy|COVID[-\s]*19\s+in\s+pregnancy|influenza\s+in\s+pregnancy|perinatal\s+depression|postpartum\s+depression|postpartum\s+anxiety|perinatal\s+anxiety|postpartum\s+psychosis|perinatal\s+mental\s+health|pregnancy[-\s]+related\s+pelvic\s+girdle\s+pain|symphysis\s+pubis\s+dysfunction|pregnancy[-\s]+related\s+low\s+back\s+pain|pregnancy[-\s]+related\s+carpal\s+tunnel|hyperemesis\s+gravidarum|nausea\s+and\s+vomiting\s+of\s+pregnancy|pregnancy[-\s]+related\s+anemia|maternal\s+sepsis|puerperal\s+sepsis|postpartum\s+endometritis|mastitis|lactational\s+mastitis|breast\s+engorgement|lactation\s+insufficien\w*|ovarian\s+stimulation|controlled\s+ovarian\s+stimulation|controlled\s+ovarian\s+hyperstimulation|gonadotropin\s+stimulation|oocyte\s+retrieval|egg\s+retrieval|embryo\s+transfer|frozen\s+embryo\s+transfer|FET\b|blastocyst\s+transfer|embryo\s+culture|embryo\s+cryopreserv\w*|oocyte\s+cryopreserv\w*|egg\s+freezing|embryo\s+freezing|preimplantation\s+genetic\s+testing|PGT[-\s]?[AMSR]?|preimplantation\s+genetic\s+diagnos\w*|PGD\b|in\s+vitro\s+maturation|IVM\b|intracytoplasmic\s+sperm\s+injection|ICSI\b|intrauterine\s+insemination|IUI\b|ovarian\s+hyperstimulation\s+syndrome|OHSS\b|luteal\s+phase\s+support|donor\s+oocyte|egg\s+donation|sperm\s+donation|gestational\s+carrier|surrogacy|assisted\s+reproductive\s+technology|ART\s+cycle|pregnancy\s+of\s+unknown\s+location|PUL\b|pregnancy\s+of\s+uncertain\s+viability|threatened\s+miscarriage|missed\s+miscarriage|incomplete\s+miscarriage|complete\s+miscarriage|inevitable\s+miscarriage|septic\s+miscarriage|cervical\s+ectopic|cesarean\s+scar\s+pregnan\w*|cornual\s+pregnan\w*|interstitial\s+pregnan\w*|heterotopic\s+pregnan\w*|pregnancy\s+loss|early\s+pregnancy\s+loss|recurrent\s+miscarriage|recurrent\s+spontaneous\s+abortion|threatened\s+abortion|placenta\s+accreta\s+spectrum|placental\s+mesenchymal\s+dysplasia|circumvallate\s+placenta|vasa\s+previa|velamentous\s+insertion|placental\s+infarct\w*|maternal\s+vascular\s+malperfusion|fetal\s+vascular\s+malperfusion|fetal\s+anemia|alloimmuni[sz]\w*|Rh\s+isoimmuni[sz]\w*|rhesus\s+disease|hemolytic\s+disease\s+of\s+the\s+fetus|HDFN\b|fetomaternal\s+hemorrhag\w*|fetal\s+hydrops|hydrops\s+fetalis|nonimmune\s+hydrops|immune\s+hydrops|fetal\s+arrhythmia|fetal\s+cardiomyopathy|fetal\s+congenital\s+heart|congenital\s+heart\s+defect\w*.*fetal|fetal\s+anomal\w*|congenital\s+anomal\w*.*prenatal|neural\s+tube\s+defect\w*.*pregnan\w*|spina\s+bifida.*prenatal|anencephaly.*pregnan\w*|TORCH\s+infection\w*|congenital\s+cytomegalovirus|CMV\s+in\s+pregnancy|toxoplasmosis\s+in\s+pregnancy|rubella\s+in\s+pregnancy|varicella\s+in\s+pregnancy|parvovirus\s+B19\s+in\s+pregnancy|Zika\s+in\s+pregnancy|group\s+B\s+streptococc\w*.*pregnan\w*|maternal\s+vaccin\w*|vaccin\w*.*pregnan\w*|peripartum\s+cardiomyopathy|peripartum\s+cardiac|pregnancy[-\s]+associated\s+stroke|stroke\s+in\s+pregnancy|cerebral\s+venous\s+thrombosis\s+in\s+pregnancy|venous\s+thromboembol\w*.*pregnan\w*|pulmonary\s+embol\w*.*pregnan\w*|deep\s+vein\s+thrombosis\s+in\s+pregnancy|obstetric\s+antiphospholipid|inherited\s+thrombophil\w*.*pregnan\w*|pregnancy[-\s]+associated\s+acute\s+kidney|acute\s+kidney\s+injury\s+in\s+pregnancy|glomerular\s+disease\s+in\s+pregnancy|liver\s+disease\s+in\s+pregnancy|viral\s+hepatitis\s+in\s+pregnancy|inflammatory\s+bowel\s+disease\s+in\s+pregnancy|IBD\s+in\s+pregnancy|Crohn\w*.*pregnan\w*|ulcerative\s+colitis.*pregnan\w*|celiac\s+disease\s+in\s+pregnancy|systemic\s+sclerosis\s+in\s+pregnancy|myasthenia\s+gravis\s+in\s+pregnancy|multiple\s+sclerosis\s+in\s+pregnancy|migraine\s+in\s+pregnancy|sleep\s+disorder\w*.*pregnan\w*|obstructive\s+sleep\s+apnea\s+in\s+pregnancy|eating\s+disorder\w*.*pregnan\w*|substance\s+use\s+in\s+pregnancy|opioid\s+use\s+in\s+pregnancy|smoking\s+cessation\s+in\s+pregnancy|maternal\s+nutrition|maternal\s+undernutrition|maternal\s+malnutrition|vitamin\s+D\s+deficien\w*.*pregnan\w*|iodine\s+deficien\w*.*pregnan\w*|folate\s+deficien\w*.*pregnan\w*|hyperemesis\s+and\s+dehydration|pregnancy[-\s]+related\s+pruritus|pruritic\s+urticarial\s+papules|PUPPP|pemphigoid\s+gestationis|intrahepatic\s+cholestasis\s+of\s+pregnancy|vulvovaginal\s+candidiasis\s+in\s+pregnancy|bacterial\s+vaginosis\s+in\s+pregnancy|periodontal\s+disease\s+in\s+pregnancy|dental\s+caries\s+in\s+pregnancy|pelvic\s+girdle\s+pain\s+in\s+pregnancy|diastasis\s+recti\s+in\s+pregnancy|birth\s+trauma|obstetric\s+anal\s+sphincter\s+injury|OASIS\b|third[-\s]+degree\s+tear|fourth[-\s]+degree\s+tear|postpartum\s+thyroiditis|postpartum\s+thyroid\s+dysfunction|postpartum\s+cardiomyopathy|postpartum\s+venous\s+thromboembol\w*|postpartum\s+anemia|postpartum\s+urinary\s+incontinence|postpartum\s+pelvic\s+organ\s+prolapse|postpartum\s+sexual\s+dysfunction|postpartum\s+post[-\s]+traumatic\s+stress|postpartum\s+PTSD|perinatal\s+obsessive\s+compulsive|postpartum\s+OCD|pregnancy\s+after\s+bariatric\s+surgery|bariatric\s+surgery\s+in\s+pregnancy|pregnancy\s+after\s+transplant|solid\s+organ\s+transplant\s+in\s+pregnancy|cancer\s+in\s+pregnancy|malignancy\s+in\s+pregnancy|chemotherapy\s+in\s+pregnancy|poor\s+ovarian\s+response|POSEIDON\s+classification|diminished\s+ovarian\s+reserve|premature\s+ovarian\s+insufficien\w*|primary\s+ovarian\s+insufficien\w*|ovarian\s+aging|recurrent\s+implantation\s+failure|repeated\s+implantation\s+failure|implantation\s+failure|thin\s+endometrium|endometrial\s+receptivity|endometrial\s+scratch\w*|luteal\s+phase\s+deficien\w*|luteal\s+phase\s+insufficien\w*|embryo\s+aneuploid\w*|embryo\s+mosaicism|embryo\s+development\s+arrest|poor\s+embryo\s+quality|poor\s+oocyte\s+quality|oocyte\s+matur\w*|sperm\s+DNA\s+fragmentation|sperm\s+oxidative\s+stress|sperm\s+mitochondrial|testicular\s+sperm\s+extraction|micro[-\s]?TESE|surgical\s+sperm\s+retrieval|nonobstructive\s+azoospermia|obstructive\s+azoospermia|fertility\s+preservation\s+in\s+cancer)\b/i;
+  const REPRODUCTIVE_SCOPE_REGEX = /\\b(pregnan\\w*|gestation\\w*|antenatal|prenatal|perinatal|obstetric\\w*|maternal|fetal|foetal|preeclampsia|pre\\s*eclampsia|eclampsia|HELLP|gestational\\s+diabet\\w*|GDM|preterm\\s+(?:birth|labor|labour)|preterm|placent\\w*|intrauterine\\s+growth\\s+restriction|IUGR|fetal\\s+growth|stillbirth|miscarriage|pregnancy\\s+loss|recurrent\\s+pregnancy\\s+loss|ectopic\\s+pregnancy|hyperemesis\\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\\s+mortality|maternal\\s+morbidity|birth\\s+outcome|perinatal\\s+outcome)\\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -1650,19 +1644,12 @@
   }
 
   const TOPICS = [
-    { label: 'Menstrual & Cycle Regulation', pub: 'menstrual irregularity cycle regulation oligomenorrhea amenorrhea', ct: 'menstrual irregularity cycle regulation', plain: 'women menstrual cycle regulation irregular periods' },
-    { label: 'PCOS / PCOD', pub: 'polycystic ovary syndrome PCOS PCOD ovulation metabolic fertility', ct: 'PCOS polycystic ovary syndrome', plain: 'women PCOS PCOD ovulation fertility' },
-    { label: 'Ovulation & Hormonal Health', pub: 'ovulation anovulation luteal phase hormonal disorders women', ct: 'ovulation anovulation women', plain: 'women ovulation hormonal health cycle' },
-    { label: 'Endometriosis & Adenomyosis', pub: 'endometriosis adenomyosis fertility reproductive outcomes', ct: 'endometriosis adenomyosis fertility', plain: 'women endometriosis adenomyosis fertility' },
-    { label: 'Ovarian Reserve & Egg Quality', pub: 'ovarian reserve AMH oocyte quality diminished ovarian reserve', ct: 'ovarian reserve AMH egg quality', plain: 'women ovarian reserve AMH egg quality' },
-    { label: 'Female Infertility & Conception', pub: 'female infertility subfertility conception reproductive medicine', ct: 'female infertility conception', plain: 'female infertility conception' },
-    { label: 'Male Fertility & Sperm Health', pub: 'male infertility semen analysis sperm motility morphology DNA fragmentation', ct: 'male infertility sperm semen', plain: 'male fertility sperm health semen analysis' },
-    { label: 'Male Reproductive Urology & Endocrinology', pub: 'male reproductive urology andrology varicocele azoospermia hypogonadism gonadal hormones reproductive endocrinology fertility preservation', ct: 'male reproductive urology andrology fertility hypogonadism', plain: 'male reproductive urology andrology endocrine infertility sperm fertility preservation' },
-    { label: 'IVF, ICSI & Assisted Reproduction', pub: 'IVF ICSI assisted reproductive technology embryo transfer implantation', ct: 'IVF ICSI assisted reproduction', plain: 'IVF ICSI assisted reproduction embryo transfer' },
-    { label: 'Implantation & Recurrent Loss', pub: 'implantation recurrent implantation failure recurrent pregnancy loss miscarriage', ct: 'implantation recurrent pregnancy loss', plain: 'implantation recurrent pregnancy loss miscarriage' },
-    { label: 'Preconception Care & Nutrition', pub: 'preconception care nutrition folate micronutrients fertility both partners', ct: 'preconception care fertility', plain: 'preconception nutrition male female fertility' },
-    { label: 'Pregnancy & Maternal Complications', pub: 'pregnancy gestational diabetes preeclampsia preterm birth fetal growth', ct: 'pregnancy maternal complications', plain: 'pregnancy maternal fetal complications' },
-    { label: 'Postpartum & Lactation', pub: 'postpartum maternal health breastfeeding lactation', ct: 'postpartum lactation breastfeeding', plain: 'postpartum maternal health lactation' }
+    { label: 'Pregnancy & Maternal Complications', pub: 'pregnancy maternal complications antenatal obstetric', ct: 'pregnancy maternal complications', plain: 'pregnancy maternal obstetric complications' },
+    { label: 'Gestational Diabetes (GDM)', pub: '"gestational diabetes" pregnancy GDM maternal glucose', ct: 'gestational diabetes pregnancy', plain: 'gestational diabetes pregnancy maternal glucose' },
+    { label: 'Hypertension & Preeclampsia', pub: 'pregnancy hypertension preeclampsia eclampsia HELLP', ct: 'pregnancy hypertension preeclampsia', plain: 'pregnancy hypertension preeclampsia eclampsia' },
+    { label: 'Preterm Birth & Fetal Growth', pub: 'pregnancy preterm birth fetal growth restriction placenta', ct: 'pregnancy preterm birth fetal growth', plain: 'pregnancy preterm birth fetal growth placenta' },
+    { label: 'Maternal Nutrition & Micronutrients', pub: 'pregnancy maternal nutrition micronutrient iron folate vitamin D iodine choline DHA', ct: 'pregnancy maternal nutrition micronutrients', plain: 'pregnancy maternal nutrition iron folate micronutrients' },
+    { label: 'Pregnancy Loss & Placental Disorders', pub: 'pregnancy miscarriage pregnancy loss placental disorders stillbirth', ct: 'pregnancy loss placental disorders', plain: 'pregnancy miscarriage pregnancy loss placenta' }
   ];
 
   // No synthetic starter studies: show only records retrieved from connected sources.
@@ -2323,15 +2310,15 @@
 
   async function searchReproLensEvidence(question) {
     const base = question.replace(/[()\"]/g,' ').replace(/\s+/g,' ').trim();
-    const reproductiveContext = '(pregnancy OR pregnant OR maternal OR prenatal OR antenatal OR fertility OR infertility OR reproductive OR gynecology OR gynaecology OR PCOS OR IVF OR ovulation OR menstrual OR sperm)';
+    const reproductiveContext = '(pregnancy OR pregnant OR gestation OR maternal OR prenatal OR antenatal OR obstetric OR fetal OR foetal OR preeclampsia OR eclampsia OR "gestational diabetes" OR preterm OR placenta)';
     const pubQuery = '(' + base + ') AND ' + reproductiveContext;
-    const ctQuery = base + ' AND (pregnancy OR fertility OR infertility OR reproductive OR PCOS OR IVF)';
+    const ctQuery = base + ' AND (pregnancy OR pregnant OR gestation OR maternal OR obstetric OR fetal OR preeclampsia OR "gestational diabetes")';
     const sourceJobs = [
       ['Europe PMC', () => fetchEuropePMC(applyModifiers(pubQuery,'epmc'), '*', false)],
       ['OpenAlex', () => fetchOpenAlex(applyModifiers(pubQuery,'oa'), 1, null)],
       ['ClinicalTrials.gov · ongoing', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null)],
       ['ClinicalTrials.gov · completed', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null)],
-      ['Curated trial pack', () => fetchDailySyncedPack(base + ' pregnancy maternal reproductive fertility PCOS IVF', null)],
+      ['Curated trial pack', () => fetchDailySyncedPack(base + ' pregnancy maternal fetal obstetric', null)],
       ['ANZCTR', () => fetchAnzctr(base, 1)],
       ['EU CTIS', () => fetchCtis(base, 1)],
       ['ISRCTN', () => fetchIsrctn(base)]
@@ -2402,7 +2389,7 @@
   function runManualSearch(reproLensQuery = null) {
     const typed = (reproLensQuery !== null ? reproLensQuery : document.getElementById('qInput').value).trim();
     const liveStatus = document.getElementById('liveSearchStatus');
-    if (liveStatus && reproLensQuery === null) liveStatus.textContent = typed ? 'Searching connected sources… results will appear below as they arrive.' : 'Showing global reproductive-health discovery results.';
+    if (liveStatus && reproLensQuery === null) liveStatus.textContent = typed ? 'Searching connected sources… results will appear below as they arrive.' : 'Showing global pregnancy and maternal evidence results.';
     if (activeView === 'saved') {
       activeView = 'ALL';
       syncPillStates();
@@ -2413,7 +2400,7 @@
       activeView = 'ALL';
       syncPillStates();
       renderChips();
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Reproductive Health Evidence • Global Discovery', false);
+      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Pregnancy Evidence • Global Discovery', false);
   // Accept a pre-filled research question from the Doctor's Daily Evidence Desk.
   const incomingQuestion = new URLSearchParams(window.location.search).get('ask');
   if (incomingQuestion) {
@@ -3385,10 +3372,10 @@
     const runResults = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'results') && pageCursors.resultsHasMore;
     const runOther = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'other') && pageCursors.otherHasMore;
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
-    const runAnzctr = !exactId && pageCursors.anzctrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'anzctr');
+    const runAnzctr = false; // pending written registry authorisation
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
     const runIsrctn = !exactId && !pageCursors.isrctnDone && !isLoadMore && (activeView === 'ALL' || activeView === 'isrctn');
-    const runCris = !exactId && pageCursors.crisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'cris');
+    const runCris = false; // approved CRiS API key/use pending
     const runIcmr = !exactId && pageCursors.icmrHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'icmr');
     const runNin = !exactId && pageCursors.ninHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'nin');
 
