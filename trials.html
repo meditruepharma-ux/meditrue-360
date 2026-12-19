@@ -2734,7 +2734,13 @@
     const rawList = Array.isArray(data.items) ? data.items : [];
     const list = rawList
       .filter(it => it && it.regId && !/^ISRCTN-0$/i.test(String(it.regId).trim()))
-      .filter(it => isReproductiveScopeMatch(it))
+      .filter(it => {
+        // The curated reproductive-health pack is included in all-specialty
+        // ingredient searches too; only apply reproductive scope when the clinician
+        // explicitly switches an ingredient search to Reproductive Only.
+        const ingredientSearch = isIngredientSearchQuery(plainBase);
+        return !ingredientSearch || filters.allMedical || isReproductiveScopeMatch(it);
+      })
       .map(it => ({
         ...it,
         sponsorType: it.sponsorType || detectSponsorClass(it.authors, ''),
