@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T09:27:37+00:00",
+  "generatedAt": "2026-12-19T11:28:50+00:00",
   "windowStart": "2026-12-12",
   "windowEnd": "2026-12-19",
   "windowLabel": "First publication date within the last 7 days",
@@ -27,24 +27,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43207094/"
     },
     {
-      "key": "10.64898/2026.12.17.774887",
-      "topic": "Male infertility",
-      "title": "Widespread clonal lineages in the pine bark beetle Ips acuminatus revealed by a conspecific genome",
-      "authors": "Krovi RS, Dziuk A, Amer NR, Wierzbicka A, Plewa R, Kadej M, Jaworski T, Smolis A, Oczkowicz M, Kajtoch L.",
-      "journal": "",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.64898/2026.12.17.774887",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract In some insects, asexual females persist alongside sexual relatives by using their sperm to trigger egg development, a system called sperm-dependent parthenogenesis or pseudogamy. How such clones are distributed in nature is rarely known. The pine bark beetle Ips acuminatus has diploid sexual and triploid pseudogamous females, known from chromosome counts and sex ratios but never studied with genome-wide mar",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.64898/2026.12.17.774887"
-    },
-    {
       "key": "43209251",
       "topic": "Pregnancy & maternal health",
       "title": "Well-being in high-risk pregnancy: Associations with intolerance of uncertainty, depression, anxiety, and stress.",
@@ -64,7 +46,7 @@
     },
     {
       "key": "PMC:PMC13879264",
-      "topic": "Pregnancy & maternal health",
+      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
       "title": "Updated Management Options for Sickle Cell Disease in Pregnancy: A Narrative Review",
       "authors": "Amara U, Nashrah U, Ummunnisa F, Shaikh N.",
       "journal": "Cureus",
@@ -83,8 +65,26 @@
       "url": "https://europepmc.org/article/PMC/PMC13879264"
     },
     {
-      "key": "43209158",
+      "key": "10.21203/rs.3.rs-12131589/v1",
       "topic": "Pregnancy & maternal health",
+      "title": "Unplanned Out-of-Hospital Delivery in Mbuji-Mayi, Democratic Republic of the Congo: Prevalence, Circumstances and Associated Factors in a Community-Based Cross-Sectional Study",
+      "authors": "Dianda KM, Zongwe EK, Kangulu IB, Mutombo CK, Nzaji MK.",
+      "journal": "",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-12131589/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Unplanned out-of-hospital delivery (UOHD)—an unexpected birth occurring outside a health facility without skilled assistance—exposes mothers and newborns to preventable complications. Community-based data on UOHD in Mbuji-Mayi, one of the largest cities of the Democratic Republic of the Congo (DRC), are lacking. This study estimated the prevalence of UOHD, described its circumstances and identifie",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-12131589/v1"
+    },
+    {
+      "key": "43209158",
+      "topic": "Pregnancy & maternal health; Gestational diabetes",
       "title": "Universal versus risk factor-based screening for the diagnosis of gestational diabetes or diabetes in pregnancy.",
       "authors": "Banda S, Reyes-Neyra GE, Sirwani B, Meza N, Tiller S, Carlsson Y, Wróblewska-Seniuk K, Corcoy R, Noel-Storr AH, Skoetz N, Franco JV, Madrid E.",
       "journal": "The Cochrane database of systematic reviews",
@@ -123,7 +123,7 @@
     },
     {
       "key": "PMC:PMC13877548",
-      "topic": "Pregnancy & maternal health",
+      "topic": "Hypertension & preeclampsia",
       "title": "Umbilical cord blood cardiac biomarkers and early neonatal outcomes in infants born at ≥36 weeks: an exploratory study",
       "authors": "Hansen K, Østen I, Michelsen T, Sitras V, Rønnestad A, Solevåg A.",
       "journal": "Frontiers in pediatrics",
@@ -214,42 +214,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43210268/"
     },
     {
-      "key": "43209163",
-      "topic": "Male infertility",
-      "title": "The people behind the papers - Mohammad Shayan Samavat, Sadra Afra and Mariano Stornaiuolo.",
-      "authors": "",
-      "journal": "Development (Cambridge, England)",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1242/dev.206313",
-      "pmid": "43209163",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "For a long time, the father's contribution to the embryo was thought to end with DNA delivery. In their study, Mohammad Shayan Samavat, Sadra Afra, Mariano Stornaiuolo and colleagues show that some lipids carried by sperm persist in the embryo through the morula stage and appear to be actively used during development. To learn more about this work, we spoke to co-first authors Mohammad Shayan Samavat and Sadra Afra, ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43209163/"
-    },
-    {
-      "key": "10.21203/rs.3.rs-11606058/v1",
-      "topic": "Endometriosis",
-      "title": "Tailored Enhanced Recovery After Surgery Pathway for PUSH Surgery in Diffuse Adenomyosis: A Controlled Intervention Study",
-      "authors": "Liu B, Qin JX, Chen J, Chen YH, Yu YJ.",
-      "journal": "",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11606058/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background PUSH (protection of uterine structure for healing) surgery is a fertility-preserving procedure for severe diffuse adenomyosis; however, its extensive lesion excision and complex uterine reconstruction may contribute to substantial surgical stress and delayed postoperative recovery. This study evaluated the feasibility, safety, and short-term clinical effectiveness of a procedure-specific enhanced ",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11606058/v1"
-    },
-    {
       "key": "43207564",
       "topic": "Pregnancy & maternal health",
       "title": "Supporting Families Before Separation: Pregnancy as a Window to Prevent Foster Care Entry.",
@@ -286,26 +250,8 @@
       "url": "https://doi.org/10.22541/authorea.15014368/v1"
     },
     {
-      "key": "10.21203/rs.3.rs-11758541/v1",
-      "topic": "PCOS",
-      "title": "Relationship Between Adipokines, Sex Hormones, and Body Mass Index Across Lean, Overweight, and Obese Women with Polycystic Ovary Syndrome",
-      "authors": "Van-lere TO, Ojo AY, Obasuyi GE, Agbonlahor OJ, Emokpae MA.",
-      "journal": "",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11758541/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background/Objective Polycystic Ovary Syndrome (PCOS) is a common endocrine and metabolic disorder among women of reproductive age. Obesity in women with PCOS may contribute significantly to disease severity. The relationship between adipokines, sex hormones, and body mass index (BMI) in women with PCOS remains incompletely understood, especially among African populations. This study seeks to compare the rel",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11758541/v1"
-    },
-    {
       "key": "43209770",
-      "topic": "Pregnancy & maternal health",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
       "title": "Recurrent severe hypertriglyceridemia during enteral nutrition in an extremely preterm infant.",
       "authors": "Shehzad I.",
       "journal": "Journal of neonatal-perinatal medicine",
@@ -322,22 +268,23 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43209770/"
     },
     {
-      "key": "10.21203/rs.3.rs-11725867/v1",
-      "topic": "Male infertility",
-      "title": "Protective Effects of Isoliquiritigenin on Human Spermatozoa During In Vitro Incubation: Involvement of Nrf2-Related Antioxidant Signaling",
-      "authors": "Geng Z, Chen X, Wang J, Wang D, Wang W, Shi Y.",
-      "journal": "",
+      "key": "PMC:PMC13879168",
+      "topic": "Maternal nutrition",
+      "title": "Quantifying Macromolecular Transport and Retention Kinetics of Folate-Targeted Polymers in Breast Cancer: A Physics-Informed Differentiable Digital Twin Approach",
+      "authors": "Jamshidi M, Jamshidi M, Moztarzadeh O, Yaghoubi Naei V, Yates B.",
+      "journal": "ACS omega",
       "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11725867/v1",
+      "year": null,
+      "doi": "",
       "pmid": "",
-      "pmcid": "",
+      "pmcid": "PMC13879168",
       "publicationTypes": [
-        "Preprint"
+        "research-article",
+        "Journal Article"
       ],
-      "abstractExcerpt": "Abstract Purpose This study aimed to assess the protective effects of isoliquiritigenin (ISL) on human spermatozoa during in vitro incubation and to explore the potential role of Nrf2-mediated antioxidant signaling in these effects. Methods Semen samples were collected from 40 donors, comprising 20 asthenozoospermic and 20 normozoospermic individuals. Samples were divided into donor-matched aliquots and treated with ",
+      "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11725867/v1"
+      "url": "https://europepmc.org/article/PMC/PMC13879168"
     },
     {
       "key": "10.21203/rs.3.rs-11808768/v1",
@@ -358,8 +305,45 @@
       "url": "https://doi.org/10.21203/rs.3.rs-11808768/v1"
     },
     {
-      "key": "43207381",
+      "key": "43209681",
       "topic": "Pregnancy & maternal health",
+      "title": "Prenatal diagnosis, associated anomalies, and long-term outcomes in fetuses with hemivertebra: a 15-year cohort study.",
+      "authors": "Ünver G, Kadıoğlu IR, Serin S, Türedi S, Ekici H, Önal M, Çelik H, Tosun M.",
+      "journal": "Revista da Associacao Medica Brasileira (1992)",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.1590/1806-9282.20260910",
+      "pmid": "43209681",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Objective The objective of this study was to evaluate prenatal findings, associated anomalies, postnatal magnetic resonance imaging, and long-term outcomes of fetuses with hemivertebra. Methods This study included a retrospective cohort of 36 fetuses prenatally diagnosed with hemivertebra (2010-2025). All underwent detailed ultrasound and echocardiography; fetal magnetic resonance imaging was performed in selected ca",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43209681/"
+    },
+    {
+      "key": "PMC:PMC13877579",
+      "topic": "Pregnancy & maternal health",
+      "title": "Prenatal and early-life environmental exposures and autism spectrum disorder: a systematic review and meta-analysis with harmonized exposure increments",
+      "authors": "Amanullah M, Firdos S, Tehsin F, Majzoub R, Al Saeed O, Abid N.",
+      "journal": "Frontiers in pediatrics",
+      "publicationDate": "2026-12-18",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13877579",
+      "publicationTypes": [
+        "systematic-review",
+        "Review"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13877579"
+    },
+    {
+      "key": "43207381",
+      "topic": "Pregnancy & maternal health; Maternal nutrition",
       "title": "Predictors of mother-child malnutrition profiles in the Brazilian Amazon during the first 2 years of life.",
       "authors": "Rodrigues CZ, Cogo-Moreira H, Damasceno AAA, Cardoso MA, Lourenço BH.",
       "journal": "The British journal of nutrition",
@@ -412,24 +396,6 @@
       "url": "https://doi.org/10.21203/rs.3.rs-11864233/v1"
     },
     {
-      "key": "43207309",
-      "topic": "IVF & fertility",
-      "title": "Perceived provider communication and reflections on fertility preservation after cancer in adolescence and young adulthood (AYA).",
-      "authors": "von Estorff F, van Wely M, Beerendonk CCM, Waterman L, Lehmann V.",
-      "journal": "Human reproduction (Oxford, England)",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1093/humrep/deag187",
-      "pmid": "43207309",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Study question What are perceptions of fertility-related communication and fertility preservation (FP) decision-making at diagnosis, as well as fertility assessments post-treatment of adolescent and young adult (AYA) cancer survivors? Summary answer Although most survivors discussed infertility risks at diagnosis, fertility-related counseling was unspecific and insufficiently tailored, and while one-third completed p",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43207309/"
-    },
-    {
       "key": "43209769",
       "topic": "Pregnancy & maternal health",
       "title": "No child thrives alone: making caregiver well-being a child-health priority in Somalia and resource-constrained settings.",
@@ -446,6 +412,63 @@
       "abstractExcerpt": "Child-health systems rely on caregivers to sustain feeding, treatment adherence, illness recognition, protection, responsive care, and timely access to services, yet caregiver well-being is rarely treated as an explicit child-health responsibility. This gap is particularly important in Somalia and other low- and middle-income countries, where conflict, displacement, poverty, food insecurity, limited mental-health ser",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43209769/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11355350/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Neuroinflammatory Vulnerability Windows in Trisomy 21: A Hypothesis for Preclinical Investigation of IL-13/TSLP Modulation During Fetal Neurodevelopment",
+      "authors": "Sandler L.",
+      "journal": "",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11355350/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Trisomy 21 (Down syndrome) affects approximately 1 in 700 live births and produces a strikingly variable neurodevelopmental profile that chromosomal dosage alone does not explain. A growing body of work points to chronic interferon, interleukin-13 (IL-13), and thymic stromal lymphopoietin (TSLP) hyperactivity—driven by the overexpression of several chromosome 21 immune genes—as a secondary, potentially modif",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11355350/v1"
+    },
+    {
+      "key": "43205459",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; Maternal nutrition",
+      "title": "Multiple micronutrient supplementation for women during pregnancy in low- and middle-income countries.",
+      "authors": "Dominguez G, Lee Him R, Keats EC, Bhutta ZA.",
+      "journal": "The Cochrane database of systematic reviews",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.1002/14651858.cd004905.pub7",
+      "pmid": "43205459",
+      "pmcid": "PMC13881400",
+      "publicationTypes": [
+        "Meta-Analysis",
+        "Systematic Review",
+        "systematic-review",
+        "Review"
+      ],
+      "abstractExcerpt": "Rationale Pregnancy increases the micronutrient requirements of mothers and their developing fetuses, often exacerbating micronutrient deficiencies already experienced by women in low- and middle-income countries (LMICs). In 2020, the World Health Organization (WHO) recommended antenatal multiple micronutrient supplementation (MMS) in the context of rigorous research. Since then, there have been new MMS trials and th",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43205459/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11979590/v1",
+      "topic": "Maternal nutrition",
+      "title": "Micronutrient-Associated Single Nucleotide Polymorphism and Atrial Fibrillation and Atrial Flutter: A Mendelian Randomization Study",
+      "authors": "han C, wang J, wang S, luo f.",
+      "journal": "",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11979590/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Emerging evidence suggests that micronutrients may influence atrial fibrillation (AF) or atrial flutter (AFL) risk, but causal relationships remain unclear. This study employs Mendelian randomization (MR) to investigate the potential causal effects of Micronutrients on AF/AFL. Methods We evaluated the potential causal effects of 14 essential micronutrients on AF/AFL risk using a two-sample MR anal",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11979590/v1"
     },
     {
       "key": "43210267",
@@ -502,25 +525,6 @@
       "url": "https://doi.org/10.21203/rs.3.rs-11872338/v1"
     },
     {
-      "key": "43208859",
-      "topic": "IVF & fertility",
-      "title": "Lipid nanoparticles-mediated gene delivery in preimplantation embryo and assisted reproduction.",
-      "authors": "Ahir R, Thakkar A, Patel R, Patel S, Bagatharia S, Patel A.",
-      "journal": "Nanomedicine (London, England)",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1080/17435889.2026.2777878",
-      "pmid": "43208859",
-      "pmcid": "",
-      "publicationTypes": [
-        "Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Global implementation of assisted reproductive technology (ART) has significantly enhanced reproductive outcomes for individuals experiencing infertility. However, preimplantation failure and suboptimal early embryonic development remain persistent challenges. To address these limitations, molecular interventions involving transient gene expression have emerged as promising approaches. Lipid nanoparticles (LNPs) offe",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43208859/"
-    },
-    {
       "key": "43209775",
       "topic": "Pregnancy & maternal health",
       "title": "Length of stay after facility birth and the content of postnatal care for newborns in 29 African countries: a cross-sectional analysis of Demographic and Health Survey data.",
@@ -558,7 +562,7 @@
     },
     {
       "key": "10.64898/2026.12.17.775042",
-      "topic": "Pregnancy & maternal health",
+      "topic": "Pregnancy & maternal health; Pregnancy loss",
       "title": "Integrated transcriptomic and microRNA analyses characterize embryonic and extraembryonic layers of porcine conceptuses during peri-implantation",
       "authors": "Montgomery T, Gu W, Driver J, Lee K.",
       "journal": "",
@@ -611,22 +615,22 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43210076/"
     },
     {
-      "key": "10.21203/rs.3.rs-11743341/v1",
-      "topic": "Male infertility",
-      "title": "Flagellar-dominant proteomic remodeling in abnormal semen phenotypes: a cross-cohort integrative analysis with limited sperm RNA reproducibility",
-      "authors": "Yu J, Huang x.",
-      "journal": "",
+      "key": "43208853",
+      "topic": "Maternal nutrition",
+      "title": "Hemoglobin, Serum Ferritin, and Vitamin B12 Status in Newly Diagnosed Gastric Carcinoma: A Matched Cross-sectional Study from Eastern India.",
+      "authors": "Mukherjee R, Kushwaha AK, Niraj MK, Ekka BR.",
+      "journal": "Annals of African medicine",
       "publicationDate": "2026-12-18",
       "year": "2026",
-      "doi": "10.21203/rs.3.rs-11743341/v1",
-      "pmid": "",
+      "doi": "10.4103/aam.aam_1536_26",
+      "pmid": "43208853",
       "pmcid": "",
       "publicationTypes": [
-        "Preprint"
+        "Journal Article"
       ],
-      "abstractExcerpt": "Abstract Background Whether mitochondrial molecular signatures in spermatozoa relate to abnormal semen phenotypes at the RNA versus the protein level is unclear. Methods We derived RNA-level signatures from a sperm transcriptome cohort (GSE160749, 12 abnormal semen vs 12 controls) and tested them in three independent datasets (GSE26881, n = 18 with continuous motility; GSE34514, 4 vs 4; pooled GSE22331). We then anal",
+      "abstractExcerpt": "Background Anemia, iron deficiency, and Vitamin B12 deficiency are common in gastric carcinoma, but their pretreatment status remains inadequately characterized. Our study compared hemoglobin, serum ferritin, and Vitamin B12 levels in newly diagnosed gastric carcinoma patients with age- and sex-matched healthy controls and evaluated the association of serum ferritin and Vitamin B12 with hemoglobin. Materials and meth",
       "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11743341/v1"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43208853/"
     },
     {
       "key": "43207513",
@@ -648,7 +652,7 @@
     },
     {
       "key": "PMC:PMC13877596",
-      "topic": "Pregnancy & maternal health",
+      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
       "title": "Elevated blood pressure and stage 1 hypertension in pregnancy: Experiences in a South African setting",
       "authors": "Ngene N, Moodley J, Khaliq O.",
       "journal": "Frontiers in reproductive health",
@@ -666,26 +670,8 @@
       "url": "https://europepmc.org/article/PMC/PMC13877596"
     },
     {
-      "key": "43209298",
-      "topic": "Endometriosis",
-      "title": "Draft genome sequences of <i>Porphyromonas somerae s</i>trains R45 and R10 isolated from the endometrium of a patient with adenomyosis.",
-      "authors": "Thomas A, Jimenez NR, Hurwitz B, Herbst-Kralovetz MM.",
-      "journal": "Microbiology resource announcements",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1128/mra.00903-26",
-      "pmid": "43209298",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "This report describes the draft genome sequences of Porphyromonas somerae strains R10 (2.4 Mb) and R45 (2.4 Mb) isolated from the endometrium of a patient with adenomyosis. These genome sequences expand the available genomic resources for P. somerae and support comparative genomic analyses of strain diversity within the endometrium.",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43209298/"
-    },
-    {
       "key": "43208851",
-      "topic": "Pregnancy & maternal health; Pregnancy loss",
+      "topic": "Pregnancy & maternal health; Gestational diabetes; Preterm birth & fetal growth; Pregnancy loss",
       "title": "Does Real-Time Continuous Glucose Monitoring Provide Better Glycemic Control Than Self-Monitoring of Blood Glucose in Women With Gestational Diabetes Mellitus? A Systematic Review and Meta-Analysis.",
       "authors": "Akhtar R, Shah H, Tabassum S, Farooq A, Khan BW, Iftikhar M, Ahmad I.",
       "journal": "The science of diabetes self-management and care",
@@ -700,25 +686,6 @@
       "abstractExcerpt": "Purpose This study compared real-time continuous glucose monitoring (rt-CGM) with self-monitoring of blood glucose (SMBG) in gestational diabetes mellitus (GDM). Methods Cochrane Library, PubMed, and ClinicalTrials.gov were searched to identify pertinent randomized controlled trials (RCTs). The outcomes included interstitial glucose concentration, A1C in third trimester, insulin therapy during pregnancy, large for ge",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43208851/"
-    },
-    {
-      "key": "PMC:PMC13877555",
-      "topic": "Endometriosis",
-      "title": "Differences in circulating plasma AXIN1 between endometriosis, IBS, and controls. A cross-sectional study",
-      "authors": "Petersson A, Roth B, Jokubkiene L, Sladkevicius P, Ohlsson B.",
-      "journal": "Frontiers in reproductive health",
-      "publicationDate": "2026-12-18",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13877555",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13877555"
     },
     {
       "key": "43209793",
@@ -738,6 +705,42 @@
       "abstractExcerpt": "Background Despite increasing access to health services and coverage of life-saving interventions in low- and middle-income countries (LMICs), quality of care remains a critical gap. To support better measurement of health system performance, the World Health Organization and United Nations Children's Fund recommended the use of the effective coverage (EC) cascade, as defined by EC Think Tank Group. In this review, w",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43209793/"
+    },
+    {
+      "key": "43205438",
+      "topic": "Pregnancy & maternal health",
+      "title": "Correction to \"COVID-19 Vaccination During Pregnancy and Major Structural Birth Defects\".",
+      "authors": "",
+      "journal": "Pediatrics",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.1542/peds.2026-079453",
+      "pmid": "43205438",
+      "pmcid": "",
+      "publicationTypes": [
+        "Published Erratum"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43205438/"
+    },
+    {
+      "key": "10.64898/2026.12.15.26370563",
+      "topic": "Pregnancy & maternal health",
+      "title": "Consistent associations between rare exonic variant burden and child development and cognition in African and European populations",
+      "authors": "O'Hare MA, Wootton O, Shadwell R, Donald KA, Eberhardt RY, Mayho M, Mufford MS, Ovchinnikov V, Plowman D, Widaa S, Zar HJ, Stein DJ, Martin HC, Malawsky DS.",
+      "journal": "",
+      "publicationDate": "2026-12-18",
+      "year": "2026",
+      "doi": "10.64898/2026.12.15.26370563",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Child development is shaped by genetic and environmental factors, whose contributions can be difficult to disentangle. Although rare genetic variants contribute to general cognitive development in European-ancestry cohorts, their role in African populations and in populations living in adverse environmental contexts remain underexplored. Here, we examined associations between damaging rare exonic variant burden (RVB)",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.64898/2026.12.15.26370563"
     }
   ],
   "topicSearchFailures": [],
