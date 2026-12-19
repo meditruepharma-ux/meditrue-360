@@ -1719,7 +1719,11 @@
       if (!chosen.some(existing => candidate.start < existing.end && candidate.end > existing.start)) chosen.push(candidate);
     });
     const dynamicTerms = dynamicInterventionAliases.get(q.toLowerCase()) || [];
-    if (!chosen.length && !dynamicTerms.length) return q;
+    if (!chosen.length) {
+      return dynamicTerms.length
+        ? '(' + [q, ...dynamicTerms].map(term => '"' + String(term).replace(/"/g, '') + '"').join(' OR ') + ')'
+        : q;
+    }
     chosen.sort((a,b) => a.start-b.start);
     let out = '', cursor = 0;
     chosen.forEach(match => {
@@ -1728,7 +1732,6 @@
       cursor = match.end;
     });
     out += q.slice(cursor);
-    if (dynamicTerms.length) out += ' (' + [...new Set(dynamicTerms)].map(term => '"' + term.replace(/"/g, '') + '"').join(' OR ') + ')';
     return out;
   }
 
