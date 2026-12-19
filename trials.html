@@ -2022,7 +2022,7 @@
     if (['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(source)) return 'Registered human trial';
     if (/\b(systematic review|meta-analysis|scoping review|narrative review)\b/i.test(text)) return 'Reviews & meta-analyses';
     if (/\b(in vitro|in-vitro|cell line|cell culture|granulosa cells|oocyte culture|follicle culture|ex vivo|ex-vivo)\b/i.test(text)) return 'Laboratory / mechanistic';
-    if (/\b(mice|mouse model|rats|rat model|murine|rodents?|animal model|in vivo|zebrafish|rabbits?|sheep|cows|porcine|bovine|ovine)\b/i.test(text)) return 'Animal / preclinical';
+    if (/\b(mice|mouse model|rats|rat model|murine|rodents?|animal model|in vivo|zebrafish|rabbits?|sheep|cows|pigs?|sows?|porcine|bovine|ovine)\b/i.test(text)) return 'Animal / preclinical';
     if (/\b(human|women|woman|men|patients|participants|volunteers|clinical trial|prospective study|cohort study|case-control)\b/i.test(text)) return 'Published human research';
     return 'Study model not reported';
   }
