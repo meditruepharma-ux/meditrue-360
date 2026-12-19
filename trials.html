@@ -999,8 +999,8 @@
   // Broad reproductive, fertility, pregnancy, maternal and lactation ingredient vocabulary.
   // Alias expansion is additive: the exact user-entered name is always retained.
   const COMPOUND_ALIASES = [
-    { rx: /\b(?:pqq|pyrroloquinoline quinone|methoxatin)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', 'methoxatin'] },
-    { rx: /\b(?:coq\s*10|coenzyme\s*q\s*10|q\s*10|ubidecarenone|ubiquinone|ubiquinol)\b/i, terms: ['"Coenzyme Q10"', 'CoQ10', 'ubiquinone', 'ubiquinol', 'ubidecarenone'] },
+    { rx: /\b(?:pqq|pyrroloquinoline[- ]?quinone|methoxatin)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', '"pyrroloquinoline-quinone"', '"pyrroloquinoline quinone disodium salt"', 'methoxatin'] },
+    { rx: /\b(?:coq\s*[- ]?10|coenzyme\s*q\s*[- ]?10|q\s*[- ]?10|ubidecarenone|ubiquinone|ubiquinol)\b/i, terms: ['"Coenzyme Q10"', '"coenzyme Q-10"', '"CoQ 10"', '"CoQ-10"', 'CoQ10', '"Q 10"', 'Q10', 'ubiquinone', 'ubiquinol', 'ubidecarenone'] },
     { rx: /\b(?:myo[- ]?inositol|d[- ]?chiro[- ]?inositol|inositol)\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
     { rx: /\b(?:l[- ]?carnitine|levocarnitine|acetyl[- ]?l[- ]?carnitine)\b/i, terms: ['"L-carnitine"', 'levocarnitine', '"acetyl-L-carnitine"'] },
     { rx: /\b(?:n[- ]?acetylcysteine|nac)\b/i, terms: ['"N-acetylcysteine"', 'acetylcysteine', 'NAC'] },
@@ -1008,7 +1008,7 @@
     { rx: /\b(?:melatonin)\b/i, terms: ['melatonin', '"N-acetyl-5-methoxytryptamine"'] },
     { rx: /\b(?:vitamin\s*d3?|cholecalciferol|ergocalciferol)\b/i, terms: ['"vitamin D"', 'cholecalciferol', 'ergocalciferol', 'calcidiol', 'calcitriol'] },
     { rx: /\b(?:omega[- ]?3|fish oil|eicosapentaenoic acid|docosahexaenoic acid)\b/i, terms: ['"omega-3"', 'EPA', 'DHA', '"fish oil"', '"eicosapentaenoic acid"', '"docosahexaenoic acid"'] },
-    { rx: /\b(?:quatrefolic|6s[- ]?5[- ]?mthf|6s[- ]?5[- ]?methyltetrahydrofolate|5[- ]?mthf|methylfolate|levomefolate)\b/i, terms: ['Quatrefolic', '"6S-5-MTHF"', '"(6S)-5-methyltetrahydrofolate"', '"5-methyltetrahydrofolate glucosamine salt"', '"glucosamine salt of 5-MTHF"', 'levomefolate glucosamine'] },
+    { rx: /\b(?:quatrefolic|6s[- ]?5[- ]?mthf|6s[- ]?5[- ]?methyltetrahydrofolate|5[- ]?mthf|methylfolate|levomefolate|5[- ]?methyltetrahydrofolate)\b/i, terms: ['Quatrefolic', '"6S-5-MTHF"', '"(6S)-5-methyltetrahydrofolate"', '"6S 5 MTHF"', '"5-methyltetrahydrofolate"', '"5-methyltetrahydrofolate glucosamine salt"', '"glucosamine salt of 5-MTHF"', 'methylfolate', 'levomefolate', 'levomefolate glucosamine'] },
     { rx: /\b(?:vitamin b12|cobalamin|methylcobalamin|cyanocobalamin)\b/i, terms: ['"vitamin B12"', 'cobalamin', 'methylcobalamin', 'cyanocobalamin', 'hydroxocobalamin'] },
     { rx: /\b(?:magnesium bisglycinate|magnesium glycinate|magnesium citrate|magnesium)\b/i, terms: ['"magnesium bisglycinate"', '"magnesium glycinate"', '"magnesium citrate"', 'magnesium oxide', 'magnesium sulfate'] },
     { rx: /\b(?:alpha[- ]?lipoic acid|thioctic acid|ala)\b/i, terms: ['"alpha-lipoic acid"', 'thioctic acid'] },
@@ -1272,7 +1272,7 @@
     { rx: /\b(?:cabergoline)\b/i, terms: ['cabergoline', 'Dostinex'] },
     { rx: /\b(?:bromocriptine)\b/i, terms: ['bromocriptine', 'Parlodel'] },
     { rx: /\b(?:pqq|pyrroloquinoline quinone)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', 'methoxatin'] },
-    { rx: /\b(?:quercetin|quercetol)\b/i, terms: ['quercetin', 'quercetol', 'quercetin dihydrate'] },
+    { rx: /\b(?:quercetin|quercetol|quercetin[- ]?dihydrate)\b/i, terms: ['quercetin', 'quercetol', '"quercetin dihydrate"', 'quercetin aglycone', 'quercetin glucoside', 'isoquercetin'] },
     { rx: /\b(?:coenzyme q10|coq10|ubiquinol|ubiquinone)\b/i, terms: ['"Coenzyme Q10"', 'CoQ10', 'ubiquinol', 'ubiquinone'] },
     { rx: /\b(?:idebenone)\b/i, terms: ['idebenone'] },
     { rx: /\b(?:pterostilbene)\b/i, terms: ['pterostilbene'] },
@@ -2014,11 +2014,17 @@
     const hay = normalize([item.title,item.interventions,item.topic,item.condition,item.fullAbstract,item.shortAbstract,item.outcomes]
       .filter(Boolean).join(' '));
     const paddedHay = ' ' + hay + ' ';
-    const candidates = [...new Set([query, ...matched.flatMap(entry => entry.terms)])]
-      .map(term => normalize(String(term).replace(/["']/g, '')))
-      // Keep short, established clinical ingredient abbreviations (PQQ, NAC, NMN, P5P, B12).
-      // Exact token boundaries below prevent these short forms matching inside unrelated words.
-      .filter(term => term.length >= 3);
+    const rawCandidates = [...new Set([query, ...matched.flatMap(entry => entry.terms)])];
+    // Indexes variously store chemical names with hyphens, spaces, or joined
+    // letter/number forms (e.g. CoQ-10, CoQ 10, CoQ10; 5-MTHF, 5 MTHF).
+    // Test both the normalized spelling and its letter-number spacing variant.
+    const candidates = [...new Set(rawCandidates.flatMap(value => {
+      const term = normalize(String(value).replace(/["']/g, ''));
+      if (term.length < 3) return [];
+      const spaced = term.replace(/([a-z])([0-9])/gi, '$1 $2');
+      return [term, spaced];
+    }))].filter(term => term.length >= 3);
+    // Keep short, established clinical abbreviations bounded to whole tokens.
     return candidates.some(term => paddedHay.includes(' ' + term + ' '));
   }
   function passesLocalFilters(item) {
