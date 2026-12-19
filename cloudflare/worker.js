@@ -3,6 +3,9 @@
 const MODEL = "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_EVIDENCE = 10;
+// Serialize ISRCTN calls within each Worker isolate and keep at least 2 seconds between requests.
+let isrctnQueue = Promise.resolve();
+let isrctnLastRequestAt = 0;
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -40,8 +43,17 @@ export default {
      if(query.length<3) return json({error:"Enter at least 3 characters for ISRCTN search."},400,origin);
      try {
        const url="https://www.isrctn.com/api/query/format/who?q="+encodeURIComponent(query)+"&limit="+limit;
-       const upstream=await fetch(url,{headers:{"accept":"application/xml,text/xml"},signal:AbortSignal.timeout(12000)});
-       const raw=await upstream.text();
+       const run=async()=>{
+         const wait=Math.max(0,2000-(Date.now()-isrctnLastRequestAt));
+         if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
+         isrctnLastRequestAt=Date.now();
+         const upstream=await fetch(url,{headers:{"accept":"application/xml,text/xml"},signal:AbortSignal.timeout(12000)});
+         const raw=await upstream.text();
+         return {upstream,raw};
+       };
+       const task=isrctnQueue.then(run,run);
+       isrctnQueue=task.then(()=>undefined,()=>undefined);
+       const {upstream,raw}=await task;
        if(!upstream.ok) return json({error:"ISRCTN search returned HTTP "+upstream.status+".",registry:"ISRCTN"},502,origin);
        if(!raw||raw.length>2000000||!/<\w[\s\S]*>/.test(raw)) return json({error:"ISRCTN returned an empty or unreadable XML response.",registry:"ISRCTN"},502,origin);
        return json({registry:"ISRCTN",raw},200,origin);
