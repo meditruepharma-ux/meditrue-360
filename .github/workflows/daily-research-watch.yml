@@ -14,24 +14,35 @@ permissions:
 
 concurrency:
   group: meditrue-daily-research
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-daily-research:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Retrieve dated literature and monitor official guideline pages
-        run: python scripts/build-daily-research.py
-      - name: Validate generated JSON and source links
+      - name: Generate, validate and safely publish the latest research data
         run: |
-          python - <<'PY'
+          set -euo pipefail
+          git config user.name "Meditrue360 AutoResearch"
+          git config user.email "bot@meditruepharma.local"
+
+          for attempt in 1 2 3; do
+            echo "Publication attempt $attempt: sync with the latest main branch."
+            git fetch origin main
+            git reset --hard origin/main
+
+            python scripts/build-daily-research.py
+
+            python - <<'PY'
           import json
           from pathlib import Path
           digest = json.loads(Path("daily-research.json").read_text())
@@ -44,17 +55,20 @@ jobs:
           assert all(x.get("url", "").startswith("https://") for x in watch["sources"])
           print("Validated", len(digest["items"]), "digest records and", len(watch["sources"]), "monitored guideline pages.")
           PY
-      - name: Commit updated research briefing
-        run: |
-          git config user.name "Meditrue360 AutoResearch"
-          git config user.email "bot@meditruepharma.local"
-          git add daily-research.json guideline-watch.json
-          git diff --cached --quiet || git commit -m "Auto-update daily research and guideline watch"
-          git pull --rebase origin main
-          for attempt in 1 2 3; do
-            git push && exit 0
-            git pull --rebase origin main
-            sleep $((attempt * 3))
+
+            git add daily-research.json guideline-watch.json
+            if git diff --cached --quiet; then
+              echo "Research data is unchanged; nothing to publish."
+              exit 0
+            fi
+            git commit -m "Auto-update daily research and guideline watch"
+            if git push origin HEAD:main; then
+              echo "Research data published successfully."
+              exit 0
+            fi
+            echo "Push raced with another update; retrying from the newest main."
+            sleep $((attempt * 4))
           done
-          echo 'Unable to push daily research update after 3 attempts' >&2
+
+          echo "Unable to publish research data after 3 fresh-generation attempts." >&2
           exit 1
