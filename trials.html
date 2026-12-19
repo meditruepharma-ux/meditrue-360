@@ -2138,7 +2138,6 @@
   function matchesIngredientSearch(item, rawQuery) {
     const query = String(rawQuery || '').trim();
     const matched = COMPOUND_ALIASES.filter(entry => entry.rx.test(query));
-    if (!matched.length) return true;
     const normalize = value => String(value || '').toLowerCase()
       .replace(/[‐‑‒–—]/g, '-')
       .replace(/[^a-z0-9]+/g, ' ')
