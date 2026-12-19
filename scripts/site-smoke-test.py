@@ -71,7 +71,7 @@ def main():
     check(all(row.get("title") and row.get("url", "").startswith("https://") for row in digest["items"]), "daily digest records have titles and HTTPS source links")
     check(guideline_watch.get("schemaVersion") == 1 and guideline_watch.get("curatedGuidelines"), "guideline watch contains curated official references")
     check(all(row.get("url", "").startswith("https://") for row in guideline_watch["curatedGuidelines"] + guideline_watch["sources"]), "guideline references and monitored pages use HTTPS")
-    check("not proof that a clinical recommendation" in research_builder, "guideline monitor distinguishes page changes from guideline changes")
+    check("not proof that a clinical recommendation" in guideline_watch.get("monitorMeaning", ""), "guideline monitor distinguishes page changes from guideline changes")
     subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "scripts" / "build-daily-research.py")], check=True)
 
     node = shutil.which("node")
