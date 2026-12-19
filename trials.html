@@ -2014,6 +2014,19 @@
     return { label: 'Clinical Study • Design not confirmed', cls: 'b-lvl2', isLevel1: false, isGuideline: false };
   }
 
+  // Separate evidence by study population/model; evidence level is not
+  // inferred from publication type alone. Ambiguous records remain unclassified.
+  function classifyResearchType(item) {
+    const text = [item.title,item.fullAbstract,item.shortAbstract,item.interventions,item.eligibility,item.evLabel].filter(Boolean).join(' ');
+    const source = String(item.sourceKey || '');
+    if (['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(source)) return 'Registered human trial';
+    if (/\b(systematic review|meta-analysis|scoping review|narrative review)\b/i.test(text)) return 'Reviews & meta-analyses';
+    if (/\b(in vitro|in-vitro|cell line|cell culture|granulosa cells|oocyte culture|follicle culture|ex vivo|ex-vivo)\b/i.test(text)) return 'Laboratory / mechanistic';
+    if (/\b(mice|mouse model|rats|rat model|murine|rodents?|animal model|in vivo|zebrafish|rabbits?|sheep|cows|porcine|bovine|ovine)\b/i.test(text)) return 'Animal / preclinical';
+    if (/\b(human|women|woman|men|patients|participants|volunteers|clinical trial|prospective study|cohort study|case-control)\b/i.test(text)) return 'Published human research';
+    return 'Study model not reported';
+  }
+
   function extractAppraisal(item) {
     const abs = item.fullAbstract || '';
     let sampleText = item.enrollment || 'Not specified';
@@ -3958,6 +3971,15 @@
     }
 
     renderReproductiveEvidenceOverview(visible, listEl);
+    if (isIngredientSearchQuery(lastQueryState.pub) && visible.length) {
+      const evidenceTypes = ['Registered human trial','Published human research','Animal / preclinical','Laboratory / mechanistic','Reviews & meta-analyses','Study model not reported'];
+      const counts = evidenceTypes.map(type => ({type,count:visible.filter(item => classifyResearchType(item) === type).length})).filter(row => row.count);
+      const summary = document.createElement('div');
+      summary.className = 'evidence-type-summary';
+      summary.style.cssText = 'display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px;padding:10px;background:#f8fafc;border:1px solid #dbe4ee;border-radius:10px;';
+      summary.innerHTML = '<strong style="width:100%;font-size:13px;">Evidence by study type</strong>' + counts.map(row => '<span style="font-size:12px;padding:5px 8px;border-radius:14px;background:#e2e8f0;color:#1e293b;">' + esc(row.type) + ': <b>' + row.count + '</b></span>').join('');
+      listEl.prepend(summary);
+    }
 
     if (activeView !== 'saved' && visible.length > 0 && hasMoreInStream) {
       pagerBox.style.display = 'block';
@@ -4022,6 +4044,7 @@
             <div class="badges">
               ${it.year ? `<span class="badge b-yr">${esc(it.year)}</span>` : ''}
               <span class="badge ${it.evClass || 'b-lvl2'}">${esc(it.evLabel || 'Clinical Study')}</span>
+              <span class="badge" style="background:#e0f2fe;color:#075985;">${esc(classifyResearchType(it))}</span>
               <span class="badge ${it.badgeClass}">${esc(it.source)}</span>
               ${it.hasFullText ? `<span class="badge b-full">Full Text</span>` : ''}
               <span class="badge ${statusBadgeClass}">${esc(it.statusLabel)}</span>
