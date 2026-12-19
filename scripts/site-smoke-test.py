@@ -75,7 +75,7 @@ def main():
     check("function getPregnancyScopeMessage" in trials and "return '';" in trials, "standard, PICO and ReproLens searches are not blocked by a pregnancy-only gate")
     check("COMPOUND_ALIASES" in trials and "isIngredientSearchQuery" in trials, "ingredient names and scientific aliases are accepted across reproductive-health searches")
     check("function isPregnancyIngredientContextMatch(item)" in trials and "return isReproductiveScopeMatch(item);" in trials, "ingredient results use the full reproductive-health relevance filter")
-    check("pyrroloquinoline quinone" in trials and "Ingredient searches return only records" in trials, "PQQ alias and doctor-facing ingredient search guidance are present")
+    check("pyrroloquinoline quinone" in trials and "INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX" in trials, "PQQ alias and reproductive-context ingredient matching are present")
     check("No AI synthesis will be generated without relevant source records." in trials, "ReproLens does not generate an ungrounded answer when no reproductive-health records are found")
     check("const runAnzctr = false" in trials and "const runCris = false" in trials and "anzctrHasMore: false" in trials and "crisHasMore: false" in trials, "unapproved registries remain disabled without phantom pagination")
     check("isrctnRequestInFlight" in trials and "2000-(Date.now()-isrctnLastRequestAt)" in trials, "ISRCTN requests are throttled and kept sequential")
