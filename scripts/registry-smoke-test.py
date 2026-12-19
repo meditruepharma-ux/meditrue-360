@@ -11,9 +11,9 @@ WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://reprolens-evidence.wani
 ORIGIN = os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://meditruepharma-ux.github.io")
 
 checks = [
-    ("ISRCTN", {"action": "isrctn_search", "query": "PCOS", "limit": 2},
+    ("ISRCTN", {"action": "isrctn_search", "query": "pregnancy", "limit": 2},
      lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"]),
-    ("EU CTIS", {"action": "ctis_search", "query": "polycystic ovary", "page": 1},
+    ("EU CTIS", {"action": "ctis_search", "query": "pregnancy", "page": 1},
      lambda d: isinstance(d.get("data"), dict)
      and isinstance(d["data"].get("data"), list)
      and isinstance(d["data"].get("pagination"), dict)),
