@@ -305,6 +305,35 @@
       .trust-box span { font-size: 8.8px; }
     }
 
+  
+    /* Doctor-first daily research desk */
+    .daily-desk{background:#fff;border:1px solid #cbdde9;border-radius:18px;padding:16px;margin:0 0 22px;box-shadow:0 10px 26px rgba(6,40,80,.07)}
+    .daily-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+    .daily-kicker{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#0f766e;text-transform:uppercase}
+    .daily-title{font-size:20px;line-height:1.2;color:#08284a;margin:3px 0 4px}
+    .daily-sub{font-size:12px;color:#64748b;max-width:650px}
+    .daily-fresh{font-size:10px;color:#475569;background:#f1f5f9;border:1px solid #dbe4ee;border-radius:99px;padding:5px 9px;white-space:nowrap}
+    .daily-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);gap:12px}
+    .daily-panel{background:#f8fbfd;border:1px solid #e2eaf1;border-radius:13px;padding:12px;min-width:0}
+    .daily-panel h3{font-size:12px;color:#123452;margin-bottom:7px}
+    .daily-topics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+    .daily-topic{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:99px;padding:6px 9px;font-size:10.5px;font-weight:750;cursor:pointer}
+    .daily-topic[aria-pressed="true"]{background:#e6fffb;border-color:#0d9488;color:#0f766e}
+    .daily-question{display:flex;gap:7px}
+    .daily-question input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;font-size:12px;margin:0}
+    .daily-question button,.daily-link{border:0;border-radius:9px;background:#075985;color:#fff;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .daily-status{font-size:10px;color:#64748b;margin-top:8px}
+    .daily-results{display:grid;gap:7px}
+    .daily-result{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:9px}
+    .daily-result strong{display:block;font-size:11px;line-height:1.4;color:#123452}
+    .daily-result span{display:block;font-size:9.5px;color:#64748b;margin-top:4px}
+    .daily-result a{display:inline-block;margin-top:5px;font-size:10px;font-weight:800;color:#087b79;text-decoration:none}
+    .daily-empty{font-size:11px;color:#64748b;padding:8px 0;line-height:1.5}
+    .daily-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+    .daily-actions a{font-size:10.5px}
+    @media(max-width:680px){.daily-grid{grid-template-columns:1fr}.daily-head{flex-direction:column}.daily-title{font-size:18px}}
+    @media(max-width:420px){.daily-desk{padding:12px}.daily-question{flex-direction:column}.daily-question button{width:100%}.daily-fresh{white-space:normal}}
+
   </style>
 </head>
 <body>
@@ -338,6 +367,44 @@
     </div>
     <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Personalize</button>
   </div>
+
+
+  <section class="daily-desk" aria-labelledby="dailyDeskTitle">
+    <div class="daily-head">
+      <div>
+        <div class="daily-kicker">Your daily research starting point</div>
+        <h2 class="daily-title" id="dailyDeskTitle">Doctor's Daily Evidence Desk</h2>
+        <p class="daily-sub">Follow the topics you care about, check matching registered trials, or ask a focused research question. Your topic choices stay on this device.</p>
+      </div>
+      <span class="daily-fresh" id="dailyFreshness">Checking trial snapshot…</span>
+    </div>
+    <div class="daily-grid">
+      <section class="daily-panel" aria-label="Follow research topics">
+        <h3>Your followed topics</h3>
+        <div class="daily-topics" id="dailyTopics">
+          <button class="daily-topic" type="button" data-topic="PCOS" aria-pressed="true">PCOS</button>
+          <button class="daily-topic" type="button" data-topic="IVF" aria-pressed="true">IVF &amp; fertility</button>
+          <button class="daily-topic" type="button" data-topic="pregnancy" aria-pressed="true">Pregnancy</button>
+          <button class="daily-topic" type="button" data-topic="endometriosis" aria-pressed="false">Endometriosis</button>
+          <button class="daily-topic" type="button" data-topic="male infertility" aria-pressed="false">Male infertility</button>
+          <button class="daily-topic" type="button" data-topic="pregnancy loss" aria-pressed="false">Pregnancy loss</button>
+        </div>
+        <div class="daily-question">
+          <input id="dailyQuestion" type="search" maxlength="240" placeholder="Ask a research question… e.g. evidence for myo-inositol in PCOS" aria-label="Clinical research question">
+          <button type="button" id="dailyAskBtn">Ask ReproLens →</button>
+        </div>
+        <p class="daily-status" id="dailyStatus" aria-live="polite">Choose topics to personalise the trial snapshot. No patient-identifiable information should be entered.</p>
+        <div class="daily-actions">
+          <a class="daily-link" href="./trials.html">Open full Evidence Desk</a>
+          <a class="daily-link" style="background:#0f766e" href="./disease.html">Explore disease research</a>
+        </div>
+      </section>
+      <section class="daily-panel" aria-label="Matching clinical trial records">
+        <h3>Matching records in the current trial snapshot</h3>
+        <div class="daily-results" id="dailyResults"><div class="daily-empty">Loading the latest available registry snapshot…</div></div>
+      </section>
+    </div>
+  </section>
 
   <div class="modules-intro">
     <span class="eyebrow">YOUR CLINICAL WORKSPACE</span>
@@ -578,6 +645,60 @@
     renderHeader(lic);
     closeProfileModal();
   }
+
+  // Daily Evidence Desk: local topic preferences and source-linked registry snapshot.
+  (function initDailyEvidenceDesk(){
+    const topicKey='m360_daily_topics_v1';
+    const topicWrap=document.getElementById('dailyTopics');
+    const results=document.getElementById('dailyResults');
+    const status=document.getElementById('dailyStatus');
+    const freshness=document.getElementById('dailyFreshness');
+    const question=document.getElementById('dailyQuestion');
+    if(!topicWrap||!results)return;
+    const defaults=['PCOS','IVF','pregnancy'];
+    let topics=defaults;
+    try{const saved=JSON.parse(localStorage.getItem(topicKey)||'null');if(Array.isArray(saved))topics=saved.filter(x=>typeof x==='string').slice(0,8)}catch(_){}
+    let records=[];
+    const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    function activeTopics(){return [...topicWrap.querySelectorAll('[data-topic][aria-pressed="true"]')].map(b=>b.dataset.topic)}
+    function saveTopics(){topics=activeTopics();try{localStorage.setItem(topicKey,JSON.stringify(topics))}catch(_){};renderRecords()}
+    function renderRecords(){
+      topics=activeTopics();
+      if(!topics.length){results.innerHTML='<div class="daily-empty">Select at least one topic to see matching registry records.</div>';return}
+      const terms=topics.map(norm);
+      const matches=records.filter(it=>{
+        const hay=norm([it.title,it.shortAbstract,it.fullAbstract,it.interventions,it.outcomes,it.topic].join(' '));
+        return terms.some(t=>t&&hay.includes(t));
+      }).slice(0,4);
+      if(!matches.length){results.innerHTML='<div class="daily-empty">No records matching these topics were found in this snapshot. This does not mean no research exists. Open the live Evidence Desk to search broader sources.</div>';return}
+      results.innerHTML=matches.map(it=>{
+        const title=String(it.title||'Untitled registry record').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        const meta=[it.source,it.statusLabel||it.statusGroup,it.regId].filter(Boolean).join(' • ').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        const url=/^https:\/\//i.test(it.url||'')?it.url:'#';
+        return '<article class="daily-result"><strong>'+title+'</strong><span>'+meta+'</span><a href="'+url.replace(/"/g,'%22')+'" target="_blank" rel="noopener noreferrer">Open original registry record ↗</a></article>';
+      }).join('');
+    }
+    topicWrap.querySelectorAll('[data-topic]').forEach(btn=>{
+      btn.setAttribute('aria-pressed',String(topics.includes(btn.dataset.topic)));
+      btn.addEventListener('click',()=>{btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'));saveTopics()});
+    });
+    fetch('./trials-db.json?daily='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Registry snapshot unavailable');return r.json()}).then(data=>{
+      records=Array.isArray(data.items)?data.items:[];
+      freshness.textContent='Snapshot: '+(data.updatedAt||'date not supplied');
+      renderRecords();
+    }).catch(()=>{
+      freshness.textContent='Snapshot unavailable';
+      results.innerHTML='<div class="daily-empty">The local trial snapshot could not be loaded. Use the live Evidence Desk for current searches.</div>';
+      if(status)status.textContent='Trial snapshot unavailable; live search remains available.';
+    });
+    document.getElementById('dailyAskBtn')?.addEventListener('click',()=>{
+      const q=question.value.trim();
+      if(!q){question.focus();if(status)status.textContent='Enter a research question first.';return}
+      location.href='./trials.html?ask='+encodeURIComponent(q)+'#reprolens-workspace';
+    });
+    question?.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('dailyAskBtn')?.click()});
+  })();
+
 </script>
 </body>
 </html>
