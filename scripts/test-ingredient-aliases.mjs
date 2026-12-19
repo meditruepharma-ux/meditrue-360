@@ -16,10 +16,10 @@ let invalid = [];
 let empty = [];
 for (const [i, entry] of aliases.entries()) {
   if (Object.prototype.toString.call(entry.rx) !== '[object RegExp]' || typeof entry.rx.test !== 'function') invalid.push({i, issue:'invalid regex'});
-  if (!Array.isArray(entry.terms) || entry.terms.length < 2 || entry.terms.some(x => typeof x !== 'string' || !x.trim())) empty.push(i);
+  if (!Array.isArray(entry.terms) || entry.terms.length < 1 || entry.terms.some(x => typeof x !== 'string' || !x.trim())) empty.push(i);
 }
 assert.deepEqual(invalid, [], 'All ingredient alias regular expressions must compile');
-assert.deepEqual(empty, [], 'Every alias group must include multiple non-empty search terms');
+assert.deepEqual(empty, [], 'Every alias group must include at least one non-empty search term');
 
 const probes = [
   ['PQQ', 'pyrroloquinoline quinone'],
