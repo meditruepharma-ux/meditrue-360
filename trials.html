@@ -1930,6 +1930,17 @@
     return REPRODUCTIVE_SCOPE_REGEX.test(text);
   }
 
+  // Ingredient searches use a narrower pregnancy-only context gate. "Women" or
+  // "female" alone is not enough: the record must mention pregnancy, gestation,
+  // antenatal/perinatal care, maternal/fetal/obstetric outcomes or a pregnancy disorder.
+  const PREGNANCY_INGREDIENT_CONTEXT_REGEX = /\\b(pregnan\\w*|gestation\\w*|antenatal|prenatal|perinatal|obstetric\\w*|maternal|fetal|foetal|preeclampsia|pre\\s*eclampsia|eclampsia|HELLP|gestational\\s+diabet\\w*|GDM|preterm|placent\\w*|intrauterine\\s+growth\\s+restriction|IUGR|fetal\\s+growth|stillbirth|miscarriage|pregnancy\\s+loss|recurrent\\s+pregnancy\\s+loss|ectopic\\s+pregnancy|hyperemesis|amniotic|chorioamnionitis|birth\\s+outcome|perinatal\\s+outcome)\\b/i;
+
+  function isPregnancyIngredientContextMatch(item) {
+    const text = [item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes]
+      .filter(Boolean).join(' ');
+    return PREGNANCY_INGREDIENT_CONTEXT_REGEX.test(text);
+  }
+
   function isIngredientSearchQuery(rawQuery) {
     const q = String(rawQuery || '').trim();
     if (!q || detectExactIdentifier(q)) return false;
@@ -1970,8 +1981,10 @@
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''} ${item.topic || ''} ${item.condition || ''} ${item.eligibility || ''} ${item.shortAbstract || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
-    const reproductiveMatch = isReproductiveScopeMatch(item);
     const ingredientSearch = isIngredientSearchQuery(lastQueryState.pub);
+    const reproductiveMatch = ingredientSearch
+      ? isPregnancyIngredientContextMatch(item)
+      : isReproductiveScopeMatch(item);
     if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;
     if (!reproductiveMatch) return false;
     if (filters.guidelines) {
@@ -2380,8 +2393,12 @@
     if (OUT_OF_SCOPE_PREGNANCY_DESK_REGEX.test(query)) {
       return 'This desk is restricted to pregnancy, maternal, fetal and obstetric evidence. PCOS, IVF, infertility, preconception, postpartum and other non-pregnancy topics are outside Module 1.';
     }
+    // Ingredient searches are valid in this pregnancy-only desk. The ingredient itself
+    // is searched at source level; only records explicitly linked to pregnancy/maternal/
+    // fetal/obstetric context are retained below.
+    if (isIngredientSearchQuery(query)) return '';
     if (!REPRODUCTIVE_SCOPE_REGEX.test(query)) {
-      return 'Please include a pregnancy-related condition, population or outcome (for example pregnancy, GDM, preeclampsia, preterm birth or fetal growth) so the search stays within Module 1.';
+      return 'This desk searches pregnancy, maternal, fetal and obstetric evidence. You can search a pregnancy condition (e.g. GDM or preeclampsia) OR an ingredient (e.g. PQQ, DHA, choline, magnesium); ingredient results are limited to pregnancy-related studies.';
     }
     return '';
   }
