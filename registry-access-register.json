@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "title": "Meditrue 360 registry access and integration register",
+  "lastReviewed": "2026-12-19",
+  "policy": "A registry is counted as connected only after an authorised access method is confirmed, data reuse terms are documented, an end-to-end fetch succeeds, and records retain registry identifiers, source links and attribution. Public visibility alone is not permission for automated extraction or redistribution.",
+  "statuses": {
+    "connected": "Authorised feed implemented and tested end-to-end",
+    "configured_not_verified": "Code/configuration exists but credentials or a successful live run are not yet confirmed",
+    "permission_review": "Public registry access exists; automated extraction or redistribution permission is not established",
+    "link_only": "Official website is linked; no automated feed is implemented",
+    "restricted": "Terms prohibit the proposed automated collection without prior authorisation"
+  },
+  "registries": [
+    {
+      "id": "ctri",
+      "name": "Clinical Trials Registry - India",
+      "country": "India",
+      "url": "https://ctri.nic.in/Clinicaltrials/pubview.php",
+      "whoDataProvider": true,
+      "status": "permission_review",
+      "accessMethod": "Public keyword-search interface",
+      "apiVerified": false,
+      "reusePermission": "Not verified",
+      "nextStep": "Ask CTRI/ICMR-NIMS for an official API or scheduled export and written permission for non-commercial display of selected metadata."
+    },
+    {
+      "id": "chictr",
+      "name": "Chinese Clinical Trial Registry",
+      "country": "China",
+      "url": "https://www.chictr.org.cn/",
+      "whoDataProvider": true,
+      "status": "permission_review",
+      "accessMethod": "Public bilingual registry website",
+      "apiVerified": false,
+      "reusePermission": "Not verified",
+      "nextStep": "Request official data export/API documentation and reuse conditions from ChiCTR."
+    },
+    {
+      "id": "cris",
+      "name": "Clinical Research Information Service",
+      "country": "South Korea",
+      "url": "https://cris.nih.go.kr/cris/en/",
+      "whoDataProvider": true,
+      "status": "permission_review",
+      "accessMethod": "Public registry website",
+      "apiVerified": false,
+      "reusePermission": "Not verified",
+      "nextStep": "Request official search API/export documentation and written metadata reuse permission."
+    },
+    {
+      "id": "irct",
+      "name": "Iranian Registry of Clinical Trials",
+      "country": "Iran",
+      "url": "https://www.irct.ir/",
+      "whoDataProvider": true,
+      "status": "permission_review",
+      "accessMethod": "Public registry website",
+      "apiVerified": false,
+      "reusePermission": "Not verified",
+      "nextStep": "Request official bulk/API access and redistribution terms; do not use unofficial third-party gateways as a substitute."
+    },
+    {
+      "id": "tctr",
+      "name": "Thai Clinical Trials Register",
+      "country": "Thailand",
+      "url": "https://www.thaiclinicaltrials.org/",
+      "whoDataProvider": true,
+      "status": "permission_review",
+      "accessMethod": "Public registry website; current technical access route requires confirmation",
+      "apiVerified": false,
+      "reusePermission": "Not verified",
+      "nextStep": "Confirm current registry operator and obtain official feed/export documentation and written reuse permission."
+    },
+    {
+      "id": "slctr",
+      "name": "Sri Lanka Clinical Trials Registry",
+      "country": "Sri Lanka",
+      "url": "https://www.slctr.lk/",
+      "whoDataProvider": true,
+      "status": "permission_review",
+      "accessMethod": "Public website and searchable records",
+      "apiVerified": false,
+      "reusePermission": "Not verified",
+      "nextStep": "Request a permitted export/API route and written permission for selected metadata display."
+    },
+    {
+      "id": "anzctr",
+      "name": "Australian New Zealand Clinical Trials Registry",
+      "country": "Australia and New Zealand",
+      "url": "https://www.anzctr.org.au/",
+      "whoDataProvider": true,
+      "status": "restricted",
+      "accessMethod": "Public website offers user-initiated result downloads",
+      "apiVerified": false,
+      "reusePermission": "Terms restrict unauthorised third-party software access/collection",
+      "nextStep": "Obtain explicit written authorisation before any automated collector is developed."
+    },
+    {
+      "id": "rebec",
+      "name": "Brazilian Clinical Trials Registry",
+      "country": "Brazil",
+      "url": "https://ensaiosclinicos.gov.br/",
+      "whoDataProvider": true,
+      "status": "configured_not_verified",
+      "accessMethod": "Authorised ICTRP XML API",
+      "apiVerified": true,
+      "reusePermission": "API access was previously authorised; live daily job still needs credential and run verification",
+      "nextStep": "Confirm REBEC_API_TOKEN secret is configured and inspect a successful workflow run without exposing the token."
+    },
+    {
+      "id": "isrctn",
+      "name": "ISRCTN",
+      "country": "International",
+      "url": "https://www.isrctn.com/",
+      "whoDataProvider": true,
+      "status": "configured_not_verified",
+      "accessMethod": "Low-volume sequential API queries",
+      "apiVerified": true,
+      "reusePermission": "Selected metadata display and low-volume sequential requests previously approved",
+      "nextStep": "Verify successful workflow run and preserve minimum request spacing."
+    },
+    {
+      "id": "drks",
+      "name": "German Clinical Trials Register",
+      "country": "Germany",
+      "url": "https://drks.de/",
+      "whoDataProvider": true,
+      "status": "configured_not_verified",
+      "accessMethod": "Official bulk JSON export",
+      "apiVerified": true,
+      "reusePermission": "Code filters to records eligible under CC BY 4.0; live job still needs test",
+      "nextStep": "Verify feed run and ensure only records meeting the licence date rule are published."
+    }
+  ],
+  "nonRegistrySources": [
+    {
+      "id": "clinicaltrials-gov",
+      "name": "ClinicalTrials.gov",
+      "country": "United States / international",
+      "url": "https://clinicaltrials.gov/data-api/api",
+      "type": "registry",
+      "status": "connected_in_collector",
+      "accessMethod": "Official REST API v2",
+      "note": "Collector code exists; monitor daily API refresh and workflow success."
+    },
+    {
+      "id": "europe-pmc",
+      "name": "Europe PMC",
+      "url": "https://europepmc.org/RestfulWebService",
+      "type": "literature-index",
+      "status": "connected_in_collector",
+      "note": "Literature records, not trial registry records."
+    },
+    {
+      "id": "semantic-scholar",
+      "name": "Semantic Scholar",
+      "url": "https://api.semanticscholar.org/",
+      "type": "literature-index",
+      "status": "connected_in_collector",
+      "note": "Literature records, not trial registry records."
+    }
+  ],
+  "references": [
+    "https://www.who.int/tools/clinical-trials-registry-platform/network/data-providers",
+    "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set/downloading-records-from-the-ictrp-database",
+    "https://ctri.nic.in/Clinicaltrials/faq.php",
+    "https://www.chictr.org.cn/aboutEN.html",
+    "https://www.slctr.lk/faq",
+    "https://www.anzctr.org.au/TrialSearch.aspx"
+  ]
+}
