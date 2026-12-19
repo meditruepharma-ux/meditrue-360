@@ -1698,6 +1698,29 @@
           });
         })(),
         (async () => {
+          // NIH ODS Dietary Supplement Label Database (DSLD) resolves
+          // supplement ingredient groups and their recognised alternate names.
+          // This is a label/ingredient ontology, not a clinical-trial source.
+          const url = 'https://api.ods.od.nih.gov/dsld/v9/ingredient-groups/?method=factsheet&term=' + encodeURIComponent(q) + '&size=12';
+          const data = await safeFetchJson(url);
+          const hits = Array.isArray(data?.hits) ? data.hits : [];
+          const collectNames = (value, depth = 0) => {
+            if (depth > 3 || value == null) return;
+            if (typeof value === 'string') {
+              const term = value.trim();
+              if (term.length >= 3 && term.length <= 90 && !/[<>]/.test(term) &&
+                  !/^https?:|^[0-9a-f-]{12,}$/i.test(term)) found.add(term);
+            } else if (Array.isArray(value)) {
+              value.slice(0, 30).forEach(item => collectNames(item, depth + 1));
+            } else if (typeof value === 'object') {
+              Object.entries(value).forEach(([name, item]) => {
+                if (/name|label|synonym|ingredient|term|common/i.test(name)) collectNames(item, depth + 1);
+              });
+            }
+          };
+          hits.slice(0, 8).forEach(hit => collectNames(hit?._source || hit));
+        })(),
+        (async () => {
           // RxNorm approximate matching resolves generic and brand drug names;
           // retrieve related concept names for the best matching concepts.
           const data = await safeFetchJson('https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=' + encodeURIComponent(q) + '&maxEntries=3');
