@@ -626,7 +626,7 @@
   <div class="panel active" id="panel-nutrition">
     <div class="diet-header-banner">
       <h2>NutriCare 360</h2>
-      <p>Personalised Women’s Clinical Nutrition &amp; Patient Education • Pregnancy, Preconception, GDM, PCOS, Infertility &amp; Postpartum</p>
+      <p>Personalised Women’s Clinical Nutrition &amp; Patient Education • Indian pregnancy, preconception, GDM, PCOS, fertility &amp; postpartum care</p>
     </div>
 
     <div class="card" id="nutritionAssessmentCard">
@@ -1899,6 +1899,55 @@
     navigator.clipboard.writeText(lastWellnessText).then(() => alert('Wellness guide copied.')).catch(() => alert(lastWellnessText));
   }
 
+  // India-first clinical notes: educational references, never individualized prescriptions.
+  function getIndiaClinicalNote(key) {
+    const notes = {
+      en: 'ICMR-NIN 2024 emphasizes a diverse Indian diet with cereals/millets, pulses, nuts/seeds, vegetables, green leafy vegetables, fruits and dairy; include eggs/fish/meat if acceptable. Energy and protein needs vary with trimester, pre-pregnancy BMI, weight gain, activity and clinical status. The guideline describes an additional 350 kcal/day in the second and third trimesters for a normal-weight reference diet; do not apply this as a universal fixed target.',
+      mr: 'ICMR-NIN २०२४ नुसार धान्य/भरड धान्य, डाळी, कडधान्ये, सुका मेवा/बिया, भाज्या, पालेभाज्या, फळे व दूध-दुग्धजन्य पदार्थांचा विविधतेने समावेश करावा. ऊर्जा व प्रथिनांची गरज गर्भावस्थेचा टप्पा, गर्भधारणेपूर्वीचा BMI, वजनातील बदल, हालचाल व वैद्यकीय स्थितीनुसार बदलते. दुसऱ्या व तिसऱ्या तिमाहीतील ३५० kcal ही संदर्भ माहिती आहे; प्रत्येक रुग्णाला तशीच लागू करू नये.',
+      hi: 'ICMR-NIN 2024 के अनुसार अनाज/मिलेट, दालें, मेवे/बीज, सब्जियां, हरी पत्तेदार सब्जियां, फल और दूध-दुग्ध पदार्थ विविधता से शामिल करें। ऊर्जा और प्रोटीन की जरूरत गर्भावस्था के चरण, गर्भधारणापूर्व BMI, वजन में बदलाव, गतिविधि और चिकित्सकीय स्थिति पर निर्भर करती है। दूसरी और तीसरी तिमाही के लिए 350 kcal अतिरिक्त एक संदर्भ मात्रा है, हर रोगी के लिए निश्चित लक्ष्य नहीं।'
+    };
+    return notes[dietLang] || notes.en;
+  }
+  function getIndiaFoodGuidance(key) {
+    const sets = {
+      general: {
+        include: 'घर का ताजा, विविध भोजन: पोळी/भाकरी/भात, डाळी/उसळ, हंगामी भाज्या व पालेभाज्या, फळे, दूध/दही किंवा योग्य पर्याय, सुका मेवा/बिया. स्वच्छ पाणी आणि सुरक्षित पद्धतीने तयार केलेले अन्न.',
+        caution: 'मद्य व तंबाखू टाळा. कच्चे/अर्धवट शिजलेले मांस/अंडी/मासे, अपाश्चरित दूध आणि असुरक्षित/अस्वच्छ अन्न टाळा. चहा-कॉफीचे प्रमाण व वेळ डॉक्टरांच्या सल्ल्यानुसार ठेवा; आयर्नच्या गोळी/जेवणाच्या अगदी जवळ चहा घेऊ नका.'
+      },
+      gdm: {
+        include: 'नियमित वेळेवर संतुलित जेवण; कार्बोहायड्रेटचे प्रमाण व विभागणी वैयक्तिक glucose readings, औषध/इन्सुलिन आणि आहारतज्ज्ञांच्या योजनेनुसार. पूर्ण धान्य, डाळी, भाज्या, योग्य प्रथिने आणि पूर्ण फळाचे मोजून प्रमाण.',
+        caution: 'सर्व रुग्णांसाठी भात, पोळी, बटाटा किंवा फळे पूर्ण बंद करू नका. गूळ/मधही साखरेचेच स्रोत आहेत. कार्बोहायड्रेटचे प्रमाण, रात्रीचा आहार व चालण्याचा सल्ला glucose profile आणि उपचारानुसार ठरवा; औषध/इन्सुलिन स्वतः बदलू नका.'
+      },
+      anemia: {
+        include: 'डाळी/कडधान्ये, हिरव्या पालेभाज्या, तीळ/बिया आणि योग्य असल्यास अंडी/मांस/मासे; वनस्पतीजन्य आयर्नसोबत आवळा, पेरू, लिंबू किंवा इतर vitamin-C स्रोत.',
+        caution: 'आहार हा anaemia च्या तपासणी व उपचारांचा पर्याय नाही. Hb, ferritin, कारण, गर्भावस्थेचा टप्पा आणि उपचार डॉक्टरांनी ठरवावेत. चहा/कॉफी आयर्नयुक्त जेवण किंवा IFA च्या अगदी जवळ घेऊ नका; IFA/iron dose स्वतः बदलू नका.'
+      },
+      pcos: {
+        include: 'नियमित, टिकाऊ घरगुती आहार: भाज्या, डाळी/कडधान्ये, पूर्ण धान्य, योग्य प्रथिने, फळे व मोजून सुका मेवा; रुग्णाच्या आवडी व आर्थिक उपलब्धतेनुसार.',
+        caution: 'सर्व PCOS रुग्णांसाठी एकच calorie target किंवा एकच निषिद्ध अन्न नसते. वजन, metabolic profile, fertility goals, औषधे आणि खाण्याच्या सवयी पाहून योजना ठरवा; crash diet किंवा अन्नगट पूर्ण बंद करू नका.'
+      },
+      ivf: {
+        include: 'विविध घरगुती अन्न, पुरेशी प्रथिने, डाळी/कडधान्ये, भाज्या, फळे, सुका मेवा/बिया आणि सुरक्षित अन्न हाताळणी.',
+        caution: 'विशिष्ट अन्न/juice/supplement मुळे IVF यश निश्चित होते असा दावा करू नका. औषधे, supplements व वजनातील बदल fertility team सोबत तपासा.'
+      },
+      lactation: {
+        include: 'भूक व वैयक्तिक गरजेनुसार संतुलित अतिरिक्त आहार, प्रथिने, डाळी/कडधान्ये, भाज्या, फळे, दूध/दही किंवा योग्य पर्याय; तहानेनुसार पुरेसे द्रव.',
+        caution: 'दूध वाढवण्यासाठी एखादा लाडू/मसाला/विशिष्ट पदार्थ आवश्यक किंवा हमखास परिणामकारक नाही. जबरदस्तीने ठरावीक लिटर पाणी पिण्याची गरज सांगू नका; तहान, हवामान व वैद्यकीय स्थितीनुसार द्रव घ्या. औषधे/स्तनपान समस्या यासाठी clinical review घ्या.'
+      }
+    };
+    const lang = dietLang;
+    const english = {
+      general:{include:'Use varied, freshly prepared home foods: roti/bhakri/rice, dal/usळ, seasonal vegetables and leafy greens, fruit, milk/curd or suitable alternatives, nuts/seeds. Prefer safe drinking water and hygienic preparation.',caution:'Avoid alcohol and tobacco. Avoid raw/undercooked meat, eggs or fish, unpasteurized milk and unsafe food. Keep tea/coffee moderate and away from iron-rich meals or IFA as advised; do not impose blanket bans on ordinary foods based on myths.'},
+      gdm:{include:'Regular balanced meals; individualize carbohydrate portions and distribution using glucose readings, medication/insulin and a qualified dietitian’s plan. Include whole grains, pulses, vegetables, suitable protein and measured portions of whole fruit.',caution:'Do not automatically ban rice, roti, potato or all fruit for every patient. Jaggery and honey also raise glucose. Set portions, bedtime intake and activity advice using the glucose profile and treatment plan; never change medication/insulin here.'},
+      anemia:{include:'Pulses/legumes, green leafy vegetables, seeds and, if acceptable, eggs/meat/fish; pair plant iron sources with vitamin-C foods such as amla, guava or lemon.',caution:'Food is not a substitute for investigating or treating anaemia. Interpret Hb, ferritin, cause and gestational stage clinically. Keep tea/coffee away from iron-rich meals and IFA; do not change iron/IFA dose based on this menu.'},
+      pcos:{include:'A sustainable home-food pattern with vegetables, pulses, whole grains, suitable protein, fruit and measured nuts/seeds, adapted to preference and affordability.',caution:'There is no single calorie target or universally forbidden food for all people with PCOS. Individualize around weight, metabolic profile, fertility goals, medicines and eating patterns; avoid crash diets and blanket food-group bans.'},
+      ivf:{include:'A varied home-food pattern with adequate protein, pulses, vegetables, fruit, nuts/seeds and safe food handling.',caution:'Do not claim any particular food, juice or supplement guarantees IVF success. Review medicines, supplements and weight changes with the fertility team.'},
+      lactation:{include:'A balanced diet with additional food according to appetite and individual needs, including protein, pulses, vegetables, fruit and milk/curd or suitable alternatives; drink to thirst and maintain adequate fluids.',caution:'No single laddu, herb or spice is required or guaranteed to increase milk supply. Do not prescribe a fixed high fluid volume to everyone; consider thirst, climate and medical conditions. Refer breastfeeding difficulties for clinical support.'}
+    };
+    const keyType = key==='gdm'?'gdm':key==='anemia'?'anemia':key==='pcos'?'pcos':key==='ivf'?'ivf':key==='lactation'?'lactation':'general';
+    return lang==='en' ? english[keyType] : sets[keyType] || sets.general;
+  }
+
   function setDietLang(lang) {
     dietLang = lang;
     document.querySelectorAll('.lbtn[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
@@ -1933,15 +1982,23 @@
       </div>
 
       <div class="macro-grid">
-        <div class="macro-tile"><span>Daily Energy</span><strong>${d.kcal}</strong></div>
-        <div class="macro-tile"><span>Target Protein</span><strong>${d.protein}</strong></div>
-        <div class="macro-tile"><span>Dietary Folate</span><strong>${d.folate}</strong></div>
-        <div class="macro-tile"><span>Dietary Iron</span><strong>${d.iron}</strong></div>
+        <div class="macro-tile"><span>Energy &amp; protein</span><strong>Individualize</strong></div>
+        <div class="macro-tile"><span>Micronutrients</span><strong>Clinical protocol</strong></div>
+        <div class="macro-tile"><span>Menu type</span><strong>Indian sample menu</strong></div>
+        <div class="macro-tile"><span>Final portions</span><strong>Doctor / dietitian review</strong></div>
       </div>
 
       <div class="sci-rationale">
-        <strong>${lblSci}</strong>
-        ${sci}
+        <strong>Indian clinical reference • ICMR-NIN Dietary Guidelines 2024</strong>
+        ${getIndiaClinicalNote(key)}
+      </div>
+      <div class="sci-rationale" style="margin-top:8px;">
+        <strong>Indicative Indian food-group reference for normal pregnancy</strong>
+        Cereals/millets 240 g; pulses 80 g; nuts/oilseeds 40 g; vegetables/roots 300 g; green leafy vegetables 150 g; fruits 150 g; dairy about 400 ml; edible oil/fats about 20 ml. Non-vegetarian foods may replace part of the pulse portion where appropriate. These are reference quantities, not a prescription; adjust for body size, pre-pregnancy BMI, weight trend, activity, food access and clinical conditions.
+      </div>
+      <div class="sci-rationale" style="margin-top:8px;">
+        <strong>Important for the treating team</strong>
+        This is a sample meal framework, not a calculated diet prescription. Do not use the fixed menu to infer calorie, protein, iron or folate adequacy. Confirm portions, weight trajectory, laboratory results, allergies and current ANC/supplement plan before issuing a patient handout.
       </div>
 
       <table class="meal-table">
@@ -1955,8 +2012,8 @@
       </table>
 
       <div class="avoid-grid">
-        <div class="do-box"><strong>${lblDo}</strong>${d.do_list}</div>
-        <div class="dont-box"><strong>${lblDont}</strong>${d.dont_list}</div>
+        <div class="do-box"><strong>${lblDo}</strong>${getIndiaFoodGuidance(key).include}</div>
+        <div class="dont-box"><strong>${lblDont}</strong>${getIndiaFoodGuidance(key).caution}</div>
       </div>
     `;
   }
@@ -1974,15 +2031,17 @@
       ``,
       `*${title}*`,
       pat ? `*Patient:* ${pat}` : '',
-      `*Targets:* ${d.kcal} | Protein: ${d.protein}`,
+      `*Important:* Sample Indian meal framework only. Portions and nutrient requirements are not calculated for this patient.`,
+      `*Clinical review:* Confirm pre-pregnancy BMI, weight trend, gestational age, BP, relevant Hb/ferritin/glucose/OGTT/TSH results, allergies and current ANC/supplement plan.`,
       ``,
       ...meals.map(m => `• *${m[0]}:* ${m[1]}`),
-      dietType === 'nonveg' ? `• *Non-Veg:* ${d.nonveg_note}` : '',
+      dietType === 'nonveg' ? `• *Non-Veg option:* ${d.nonveg_note}` : '',
       ``,
-      `✓ *Include:* ${d.do_list}`,
-      `✕ *Avoid:* ${d.dont_list}`,
+      `✓ *Include:* ${getIndiaFoodGuidance(key).include}`,
+      `✕ *Caution:* ${getIndiaFoodGuidance(key).caution}`,
+      `*Supplements/medicines:* Follow the treating clinician and applicable Government of India/state protocol; this food menu does not replace prescribed IFA, calcium, folate or treatment.`,
       ``,
-      `_Patient Nutrition Handout • Meditrue 360™_`
+      `_Illustrative patient education handout • Meditrue 360™ • Clinician review required_`
     ].filter(Boolean).join('\n');
   }
 
