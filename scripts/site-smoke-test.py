@@ -111,7 +111,7 @@ def main():
                 Path(temp_path).unlink(missing_ok=True)
             print(f"PASS: {filename} inline script {i} parses")
     check("fetch(event.request)" in sw, "service worker uses network-first requests")
-    check("meditrue-360-v49" in sw and "./daily-research.json" in sw and "./guideline-watch.json" in sw, "service worker refreshes its cache and includes current research data")
+    check("meditrue-360-v50" in sw and "./daily-research.json" in sw and "./guideline-watch.json" in sw, "service worker refreshes its cache and includes current research data")
     check("q10:[" in molecule and "coenzyme q10" in molecule and "ubiquinol" in molecule, "molecular search expands Q10, CoQ10 and ubiquinol synonyms")
     m = PageParser()
     m.feed(molecule)
