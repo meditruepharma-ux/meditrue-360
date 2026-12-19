@@ -29,7 +29,7 @@ const probes = [
   ['NAC', 'N-acetylcysteine'],
   ['acetylcysteine', 'NAC'],
   ['DHA', 'docosahexaenoic acid'],
-  ['EPA', 'omega-3'],
+  ['EPA', 'eicosapentaenoic acid'],
   ['5-MTHF', 'Quatrefolic'],
   ['levomefolate', '5-MTHF'],
   ['cholecalciferol', 'vitamin D'],
