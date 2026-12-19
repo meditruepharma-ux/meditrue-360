@@ -928,7 +928,9 @@
 
   // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
   // records are included only when they concern fertility, gonadal function or reproduction.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm\s+(?:birth|labor|labour)|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\s+mortality|maternal\s+morbidity|birth\s+outcome|perinatal\s+outcome)\b/i;
+  // Broad reproductive-health scope for every portal search: pregnancy, infertility/IVF,
+  // female and male fertility, reproductive endocrinology, sexual/reproductive health.
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm\s+(?:birth|labor|labour)|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\s+mortality|maternal\s+morbidity|birth\s+outcome|perinatal\s+outcome|fertilit\w*|infertilit\w*|subfertil\w*|reproduct\w*|preconception|ivf|icsi|iui|assisted\s+reproduction|embryo\w*|implantation|ovarian\s+reserve|ovarian\s+stimulation|oocyte\w*|ovul\w*|follic\w*|pcos|pcod|polycystic\s+ovary|endometriosis|adenomyosis|uter\w*|endometr\w*|cervic\w*|menstrual|menstruat\w*|dysmenorrh\w*|amenorrh\w*|fibroid\w*|leiomyoma\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|astenozoospermia|teratozoospermia|male\s+factor|androlog\w*|testicular|gonadal|varicocele|erectile\s+dysfunction|sexual\s+health|sexually\s+transmitted|contracept\w*|menopaus\w*|vaginal|vulv\w*|pelvic\s+inflammatory\s+disease|hpv|cervical\s+dysplasia|lactat\w*|breastfeed\w*)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -1932,9 +1934,7 @@
     return REPRODUCTIVE_SCOPE_REGEX.test(text);
   }
 
-  // Ingredient searches use a narrower pregnancy-only context gate. "Women" or
-  // "female" alone is not enough: the record must mention pregnancy, gestation,
-  // antenatal/perinatal care, maternal/fetal/obstetric outcomes or a pregnancy disorder.
+  // Retained for pregnancy-specific topic cards and future optional filters.
   const PREGNANCY_INGREDIENT_CONTEXT_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis|amniotic|chorioamnionitis|birth\s+outcome|perinatal\s+outcome)\b/i;
 
   function isPregnancyIngredientContextMatch(item) {
@@ -1985,7 +1985,7 @@
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
     const ingredientSearch = isIngredientSearchQuery(lastQueryState.pub);
     const reproductiveMatch = ingredientSearch
-      ? isPregnancyIngredientContextMatch(item)
+      ? INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test([item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' '))
       : isReproductiveScopeMatch(item);
     if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;
     if (!reproductiveMatch) return false;
