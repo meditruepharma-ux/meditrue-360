@@ -81,6 +81,9 @@ def main():
     check("function isPregnancyIngredientContextMatch(item)" in trials and "return isReproductiveScopeMatch(item);" in trials, "legacy reproductive relevance helper remains available")
     check("allMedical: true" in trials and "All Clinical Evidence • Ingredients" in trials and "Reproductive Only • Ingredients" in trials, "ingredient and drug searches default to all specialties with a reproductive-only toggle")
     check("const reproductiveMatch = !ingredientSearch || !filters.allMedical" in trials and "if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;" in trials, "all-specialty mode removes only the reproductive filter while retaining ingredient-name matching")
+    check("return INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test(recordText) && matchesIngredientSearch(it, plainBase);" in trials, "curated reproductive ingredient records use the same synonym and context filter as live results")
+    for alias in ("alpha-lipoic acid", "Quatrefolic", "5-MTHF", "quercetin", "L-carnitine", "N-acetylcysteine", "L-arginine", "L-citrulline", "melatonin", "probiotic", "metformin", "letrozole", "progesterone", "levothyroxine"):
+        check(alias.lower() in trials.lower(), f"ingredient/drug alias coverage includes {alias}")
     check("pyrroloquinoline quinone" in trials and "INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX" in trials, "PQQ alias and reproductive-context ingredient matching are present")
     check("function classifyResearchType(item)" in trials, "ingredient evidence has a dedicated study-model classifier")
     for label in ("Registered human trial", "Published human research", "Animal / preclinical", "Laboratory / mechanistic", "Reviews & meta-analyses"):
