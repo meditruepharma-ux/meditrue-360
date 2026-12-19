@@ -1,6 +1,6 @@
 {
-  "updatedAt": "19 Dec 2026 • CoQ10 reproductive evidence added",
-  "count": 47,
+  "updatedAt": "19 Dec 2026, 09:18 PM IST",
+  "count": 58,
   "items": [
     {
       "uid": "epmc-29587861-coq10-ivf-rct",
@@ -255,7 +255,7 @@
     },
     {
       "uid": "ct-NCT07626359",
-      "topic": "India OB/GYN Trials",
+      "topic": "Upcoming OB/GYN Trials",
       "source": "ClinicalTrials.gov",
       "sourceKey": "ctgov",
       "statusGroup": "future",
