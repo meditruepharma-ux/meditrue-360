@@ -81,7 +81,7 @@ def main():
     check("function isPregnancyIngredientContextMatch(item)" in trials and "return isReproductiveScopeMatch(item);" in trials, "ingredient results use the full reproductive-health relevance filter")
     check("pyrroloquinoline quinone" in trials and "INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX" in trials, "PQQ alias and reproductive-context ingredient matching are present")
     check("function classifyResearchType(item)" in trials, "ingredient evidence has a dedicated study-model classifier")
-    for label in ("Registered human trial", "Published human research", "Animal / preclinical", "Laboratory / mechanistic", "Reviews &amp; meta-analyses"):
+    for label in ("Registered human trial", "Published human research", "Animal / preclinical", "Laboratory / mechanistic", "Reviews & meta-analyses"):
         check(label in trials, f"ingredient evidence taxonomy includes {label}")
     check("Evidence by study type" in trials and "classifyResearchType(it)" in trials, "ingredient searches display evidence counts and per-record evidence-type badges")
     check('"CoQ-10"' in trials and '"Q 10"' in trials and '"coenzyme Q-10"' in trials, "Q10 and CoQ10 spelling variants share one ingredient alias group")
