@@ -30,6 +30,10 @@ public_checks = [
     ("OpenAlex",
      "https://api.openalex.org/works?" + urlencode({"search":"pregnancy","per-page":2}),
      lambda d: isinstance(d.get("results"), list)),
+    ("NIH DSLD ingredient-group factsheet API",
+     "https://api.ods.od.nih.gov/dsld/v9/ingredient-groups/?" + urlencode({"method":"factsheet","term":"Folic Acid","size":10}),
+     lambda d: isinstance(d.get("hits"), list)
+     and all(isinstance(hit, dict) and isinstance(hit.get("_source", {}), dict) for hit in d.get("hits", []))),
 ]
 for name, url, validate in public_checks:
     req = urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
@@ -66,6 +70,6 @@ for name, payload, validate in checks:
     passed += int(ok)
 
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed")
-print(f"RESULT: {passed}/5 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
+print(f"RESULT: {passed}/6 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
 if passed != 5:
     raise SystemExit(1)
