@@ -8,6 +8,8 @@ import re
 import io
 import zipfile
 import time
+import os
+import urllib.error
 
 OBGYN_REGEX = re.compile(
     r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|fertil\w*|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
@@ -60,10 +62,11 @@ def get_xml(url, timeout=15):
         return resp.read().decode("utf-8", errors="ignore")
 
 def fetch_isrctn_topic(topic_label, query):
+    """Use the ISRCTN API only for low-volume, sequential, approved metadata queries."""
     results = []
     try:
-        url = f"https://www.isrctn.com/api/query/format/who?q={urllib.parse.quote(query + ' pregnancy gynecology')}&limit=10"
-        xml_data = get_xml(url)
+        url = f"https://www.isrctn.com/api/query/format/who?q={urllib.parse.quote(query)}&limit=10"
+        xml_data = get_xml(url, timeout=20)
         root = ET.fromstring(xml_data)
         for tr in root.findall(".//Trial") + root.findall(".//trial"):
             def tag(names):
@@ -78,23 +81,12 @@ def fetch_isrctn_topic(topic_label, query):
             title = tag(["Public_title", "Scientific_title", "title"]) or tid
             status = tag(["Recruitment_status", "recruitmentStatus"]) or "Registered"
             start_dt = tag(["Date_enrollement", "overallStartDate", "Registration_date"]) or "Not listed"
-            yr_m = re.search(r'\b(20\d{2})\b', start_dt)
-            yr = yr_m.group(1) if yr_m else ""
-            sponsor = tag(["Primary_sponsor", "sponsor"]) or "ISRCTN Sponsor"
-            cond = tag(["Condition", "condition"])
-            interv = tag(["Intervention", "intervention"]) or "See protocol details"
-            prim = tag(["Primary_outcome", "primaryOutcome"]) or "See registry"
-            sec = tag(["Secondary_outcome", "secondaryOutcome"])
-            incl = tag(["Inclusion_Criteria", "inclusionCriteria"])
-            excl = tag(["Exclusion_Criteria", "exclusionCriteria"])
-            countries = tag(["Countries", "countries"]) or "UK / International"
-            target = tag(["Target_size", "targetEnrollment"]) or "Not specified"
-            hay = f"{title} {cond} {interv}"
+            description = tag(["Brief_description", "briefDescription", "Condition", "condition", "Intervention", "intervention"])
+            hay = f"{title} {description}"
             if not OBGYN_REGEX.search(hay):
                 continue
             is_ongoing = bool(re.search(r'recruit|ongoing|active', status, re.I))
-            ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "isrctn", tag(["Phase", "phase"]))
-            full_abs = "\n\n".join([x for x in [f"Condition: {cond}" if cond else "", f"Interventions:\n{interv}" if interv else ""] if x])
+            ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "isrctn")
             results.append({
                 "uid": f"isrctn-{tid}",
                 "topic": topic_label,
@@ -103,7 +95,7 @@ def fetch_isrctn_topic(topic_label, query):
                 "statusGroup": "ongoing" if is_ongoing else "published",
                 "statusLabel": f"ISRCTN: {status}",
                 "badgeClass": "b-isrctn",
-                "hasFullText": True,
+                "hasFullText": False,
                 "pmcid": "",
                 "doi": "",
                 "tldr": "",
@@ -112,23 +104,24 @@ def fetch_isrctn_topic(topic_label, query):
                 "isLevel1": is_l1,
                 "regId": tid,
                 "title": title,
-                "authors": sponsor,
+                "authors": "ISRCTN Registry",
                 "journal": f"{tid} • Date: {start_dt}",
                 "startDt": start_dt,
-                "year": f"Year {yr}" if yr else "",
+                "year": (re.search(r'\b(20\d{2})\b', start_dt).group(1) if re.search(r'\b(20\d{2})\b', start_dt) else ""),
                 "phase": ev_lbl,
-                "enrollment": f"Target: {target}",
-                "interventions": interv,
-                "outcomes": "\n\n".join([x for x in [f"PRIMARY OUTCOMES:\n{prim}" if prim else "", f"SECONDARY OUTCOMES:\n{sec}" if sec else ""] if x]),
-                "eligibility": "\n\n".join([x for x in [f"INCLUSION:\n{incl}" if incl else "", f"EXCLUSION:\n{excl}" if excl else ""] if x]) or "See ISRCTN registry link",
-                "locations": countries,
-                "shortAbstract": f"{cond + ' — ' if cond else ''}{interv}"[:220] + "...",
-                "fullAbstract": full_abs,
+                "enrollment": "",
+                "interventions": "",
+                "outcomes": "",
+                "eligibility": "",
+                "locations": "",
+                "shortAbstract": description[:350] if description else "Open the original ISRCTN record for the registered study description.",
+                "fullAbstract": description,
                 "url": f"https://www.isrctn.com/{urllib.parse.quote(tid)}",
-                "isIndia": bool(re.search(r'\bindia\b|\bindian\b', f"{countries} {sponsor} {title}", re.I))
+                "dataAttribution": "Source: ISRCTN Registry. Selected metadata retrieved via the ISRCTN API; see the original record for the authoritative details.",
+                "isIndia": bool(re.search(r'\bindia\b', f"{title} {description}", re.I))
             })
     except Exception as e:
-        print("ISRCTN skip:", topic_label, e)
+        print("ISRCTN skip:", topic_label, type(e).__name__)
     return results
 
 def fetch_s2_topic(topic_label, query):
@@ -436,6 +429,117 @@ def fetch_drks_cc_by_trials():
         print("DRKS feed unavailable; keeping other sources:", exc)
         return []
 
+def fetch_rebec_trials():
+    """Fetch ReBEC's authorised XML feed once per daily run; never log the bearer token."""
+    token = os.environ.get("REBEC_API_TOKEN", "").strip()
+    if not token:
+        print("ReBEC skipped: repository secret REBEC_API_TOKEN is not configured.")
+        return []
+    base = "https://ensaiosclinicos.gov.br/api2/api/ictrp"
+    headers = {
+        "Authorization": "Bearer " + token,
+        "User-Agent": "ReBEC-ICTRP-Client/1.0",
+        "Accept": "application/xml"
+    }
+    try:
+        status_req = urllib.request.Request(base + "/status", headers=headers)
+        with urllib.request.urlopen(status_req, timeout=20) as response:
+            status_data = json.loads(response.read().decode("utf-8", errors="replace"))
+        if status_data.get("status") != "ok":
+            raise RuntimeError("ReBEC status endpoint did not confirm service availability.")
+        req = urllib.request.Request(base + "/xml/all", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=300) as response:
+                raw = response.read(250_000_001)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                wait = int(exc.headers.get("Retry-After", "60"))
+                time.sleep(min(max(wait, 1), 180))
+                with urllib.request.urlopen(req, timeout=300) as response:
+                    raw = response.read(250_000_001)
+            else:
+                raise
+        if len(raw) > 250_000_000:
+            raise ValueError("ReBEC XML feed exceeded the 250 MB safety limit.")
+        root = ET.fromstring(raw)
+        candidates = []
+        trial_tags = {"trial", "record", "clinicaltrial", "clinical_trial", "study"}
+        for node in root.iter():
+            local = node.tag.split("}")[-1].lower().replace("-", "_")
+            if local in trial_tags:
+                candidates.append(node)
+        if not candidates:
+            candidates = [root]
+        out = []
+        seen_ids = set()
+        for node in candidates:
+            fields = {}
+            for child in node.iter():
+                key = child.tag.split("}")[-1].lower().replace("-", "_")
+                value = clean_text(child.text or "")
+                if value and key not in fields:
+                    fields[key] = value
+            def pick(*names):
+                return next((fields[n] for n in names if fields.get(n)), "")
+            trial_id = pick("primary_registry_trial_id", "trial_id", "trialid", "registration_number",
+                            "registrationnumber", "registry_id", "id", "main_id", "rbr")
+            title = pick("public_title", "publictitle", "scientific_title", "scientifictitle", "title")
+            if not trial_id or not title or trial_id in seen_ids:
+                continue
+            description = pick("brief_description", "briefdescription", "scientific_title", "scientifictitle",
+                               "condition", "health_condition", "healthcondition")
+            intervention = pick("intervention", "interventions", "intervention_name")
+            condition = pick("condition", "health_condition", "healthcondition")
+            hay = " ".join([title, description, condition, intervention])
+            if not OBGYN_REGEX.search(hay):
+                continue
+            seen_ids.add(trial_id)
+            status = pick("recruitment_status", "recruitmentstatus", "overall_status", "status") or "Registered"
+            start_dt = pick("date_of_first_enrolment", "date_first_enrolment", "start_date", "startdate",
+                            "registration_date", "registrationdate") or "Not listed"
+            is_ongoing = bool(re.search(r"recruit|ongoing|active", status, re.I))
+            ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "rebec")
+            brief = description or " ".join(x for x in [condition, intervention] if x)
+            out.append({
+                "uid": "rebec-" + re.sub(r"[^A-Za-z0-9_-]", "", trial_id),
+                "topic": "ReBEC Reproductive Health Trials",
+                "source": "ReBEC • Brazilian Clinical Trials Registry",
+                "sourceKey": "rebec",
+                "statusGroup": "ongoing" if is_ongoing else "published",
+                "statusLabel": "ReBEC: " + status,
+                "badgeClass": "b-rebec",
+                "hasFullText": False,
+                "pmcid": "",
+                "doi": "",
+                "tldr": "",
+                "evLabel": ev_lbl,
+                "evClass": ev_cls,
+                "isLevel1": is_l1,
+                "regId": trial_id,
+                "title": title,
+                "authors": "ReBEC Registry",
+                "journal": f"ReBEC • Date: {start_dt}",
+                "startDt": start_dt,
+                "year": (re.search(r"\b(20\d{2})\b", start_dt).group(1) if re.search(r"\b(20\d{2})\b", start_dt) else ""),
+                "phase": ev_lbl,
+                "enrollment": "",
+                "interventions": "",
+                "outcomes": "",
+                "eligibility": "",
+                "locations": "Brazil / International",
+                "shortAbstract": brief[:350],
+                "fullAbstract": brief,
+                "url": "https://ensaiosclinicos.gov.br/rg/" + urllib.parse.quote(trial_id),
+                "dataAttribution": "Source: ReBEC – Brazilian Clinical Trials Registry (Fiocruz). Retrieved from the authorised ReBEC ICTRP XML API; consult the original registry record for authoritative details.",
+                "isIndia": False
+            })
+        print(f"ReBEC: retrieved {len(out)} reproductive-health records from the authorised XML feed.")
+        return out
+    except Exception as exc:
+        print("ReBEC feed unavailable; keeping other sources:", type(exc).__name__)
+        return []
+
+
 def main():
     seen = set()
     all_items = []
@@ -448,8 +552,10 @@ def main():
 
     add_batch(fetch_ctgov_india_and_future())
     add_batch(fetch_drks_cc_by_trials())
+    add_batch(fetch_rebec_trials())
     for label, pub_q, ct_q in TOPICS:
         add_batch(fetch_isrctn_topic(label, ct_q))
+        time.sleep(2)  # ISRCTN permission: low-volume sequential requests only.
         add_batch(fetch_s2_topic(label, ct_q))
 
     ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p IST")
