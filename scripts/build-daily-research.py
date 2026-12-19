@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a dated reproductive-health literature digest and monitor official guideline index pages.
+"""Build a dated pregnancy and maternal-health literature digest and monitor official guideline index pages.
 
 The script stores bibliographic metadata and short abstract excerpts only. It does not
 re-host full text, infer clinical recommendations, or label an index-page change as a
@@ -24,62 +24,76 @@ WATCH_PATH = ROOT / "guideline-watch.json"
 API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 USER_AGENT = "Meditrue360ResearchBrief/1.0 (public research discovery; contact: meditruepharma@gmail.com)"
 TOPICS = {
-    "PCOS": '"polycystic ovary syndrome" OR PCOS',
-    "IVF & fertility": 'IVF OR "in vitro fertilization" OR "in vitro fertilisation" OR infertility OR ICSI',
-    "Pregnancy & maternal health": 'pregnancy OR pregnant OR maternal OR obstetric OR preeclampsia',
-    "Endometriosis": 'endometriosis OR adenomyosis',
-    "Male infertility": '"male infertility" OR sperm OR spermatogenesis OR azoospermia',
-    "Pregnancy loss": '"recurrent pregnancy loss" OR miscarriage OR stillbirth'
+    "Pregnancy & maternal health": 'pregnancy OR pregnant OR maternal OR obstetric OR antenatal OR prenatal',
+    "Gestational diabetes": '"gestational diabetes" OR GDM',
+    "Hypertension & preeclampsia": 'preeclampsia OR eclampsia OR "gestational hypertension" OR HELLP',
+    "Preterm birth & fetal growth": 'preterm OR "fetal growth restriction" OR IUGR OR placenta',
+    "Maternal nutrition": '"maternal nutrition" OR "pregnancy nutrition" OR "iron deficiency" OR folate OR micronutrient',
+    "Pregnancy loss": '"pregnancy loss" OR miscarriage OR stillbirth OR "recurrent pregnancy loss"'
 }
 GUIDELINE_SOURCES = [
     {
-        "id": "who-srh-guidelines",
-        "name": "WHO Sexual and Reproductive Health and Research — Guidelines",
-        "url": "https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/guidelines",
+        "id": "who-anc",
+        "name": "WHO recommendations on antenatal care for a positive pregnancy experience",
+        "url": "https://www.who.int/publications/i/item/9789241549912",
         "publisher": "World Health Organization"
     },
     {
-        "id": "who-guidelines-index",
-        "name": "WHO Guidelines index and planned guideline programme",
-        "url": "https://www.who.int/publications/who-guidelines",
+        "id": "who-preeclampsia",
+        "name": "WHO recommendations for prevention and treatment of pre-eclampsia and eclampsia",
+        "url": "https://www.who.int/publications/i/item/9789241548335",
         "publisher": "World Health Organization"
     },
     {
-        "id": "who-guidelines-review",
-        "name": "WHO Guidelines Review Committee — approved guidelines",
-        "url": "https://www.who.int/groups/guidelines-review-committee/",
+        "id": "who-intrapartum",
+        "name": "WHO recommendations: intrapartum care for a positive childbirth experience",
+        "url": "https://www.who.int/publications/i/item/9789241550215",
         "publisher": "World Health Organization"
     },
     {
-        "id": "paho-bigg-rec",
-        "name": "PAHO/WHO BIGG-REC recommendations database",
-        "url": "https://bigg-rec.bvsalud.org/en",
-        "publisher": "Pan American Health Organization / WHO"
+        "id": "who-maternal-perinatal",
+        "name": "WHO maternal and perinatal health guidelines on MAGICapp",
+        "url": "https://app.magicapp.org/",
+        "publisher": "World Health Organization"
+    },
+    {
+        "id": "icmr-nin-dietary-guidelines",
+        "name": "ICMR–NIN Dietary Guidelines for Indians 2024",
+        "url": "https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf",
+        "publisher": "ICMR–National Institute of Nutrition"
     }
 ]
 CURATED_GUIDELINES = [
     {
-        "title": "Guideline for the prevention, diagnosis and treatment of infertility",
+        "title": "WHO recommendations on antenatal care for a positive pregnancy experience",
         "publisher": "WHO",
-        "publicationDate": "2025-11-28",
-        "scope": "Infertility prevention, diagnosis and treatment, including male and female factors",
-        "url": "https://www.who.int/publications/i/item/9789240115774",
+        "publicationDate": "2016-11-28",
+        "scope": "Evidence-based antenatal care recommendations for a positive pregnancy experience",
+        "url": "https://www.who.int/publications/i/item/9789241549912",
         "recordType": "Guideline"
     },
     {
-        "title": "WHO guidelines on expanding contraceptive options",
+        "title": "WHO recommendations for prevention and treatment of pre-eclampsia and eclampsia",
         "publisher": "WHO",
-        "publicationDate": "2026-09-23",
-        "scope": "Additional contraceptive methods and practices",
-        "url": "https://www.who.int/publications/i/item/9789240124578",
+        "publicationDate": "2011-01-01",
+        "scope": "Prevention, detection and management recommendations for hypertensive disorders of pregnancy",
+        "url": "https://www.who.int/publications/i/item/9789241548335",
         "recordType": "Guideline"
     },
     {
-        "title": "Abortion care guideline, second edition",
+        "title": "WHO recommendations: intrapartum care for a positive childbirth experience",
         "publisher": "WHO",
-        "publicationDate": "2025-08-24",
-        "scope": "WHO recommendations and best-practice statements for abortion care",
-        "url": "https://www.who.int/publications/i/item/9789240104204",
+        "publicationDate": "2018-02-07",
+        "scope": "Evidence-based recommendations for care during labour and childbirth",
+        "url": "https://www.who.int/publications/i/item/9789241550215",
+        "recordType": "Guideline"
+    },
+    {
+        "title": "ICMR–NIN Dietary Guidelines for Indians 2024",
+        "publisher": "ICMR–National Institute of Nutrition",
+        "publicationDate": "2024-06-24",
+        "scope": "Indian food-based dietary guidance including normal pregnancy reference quantities",
+        "url": "https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf",
         "recordType": "Guideline"
     },
     {
@@ -89,14 +103,6 @@ CURATED_GUIDELINES = [
         "scope": "Living recommendations and evidence supporting maternal and perinatal care",
         "url": "https://app.magicapp.org/",
         "recordType": "Living guideline platform"
-    },
-    {
-        "title": "BIGG-REC — structured WHO/PAHO evidence-informed recommendations",
-        "publisher": "PAHO / WHO",
-        "publicationDate": "2026-12-04",
-        "scope": "Searchable recommendations, strength and certainty where available, and links to source guidelines",
-        "url": "https://bigg-rec.bvsalud.org/en",
-        "recordType": "Recommendation database"
     }
 ]
 
