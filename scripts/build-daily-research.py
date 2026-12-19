@@ -53,7 +53,7 @@ GUIDELINE_SOURCES = [
     {
         "id": "paho-bigg-rec",
         "name": "PAHO/WHO BIGG-REC recommendations database",
-        "url": "https://sites.bvsalud.org/bigg/en/",
+        "url": "https://bigg-rec.bvsalud.org/en",
         "publisher": "Pan American Health Organization / WHO"
     }
 ]
@@ -95,7 +95,7 @@ CURATED_GUIDELINES = [
         "publisher": "PAHO / WHO",
         "publicationDate": "2026-12-04",
         "scope": "Searchable recommendations, strength and certainty where available, and links to source guidelines",
-        "url": "https://sites.bvsalud.org/bigg/en/",
+        "url": "https://bigg-rec.bvsalud.org/en",
         "recordType": "Recommendation database"
     }
 ]
