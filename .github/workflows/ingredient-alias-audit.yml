@@ -1,0 +1,23 @@
+name: Ingredient alias audit
+on:
+  push:
+    paths:
+      - 'trials.html'
+      - 'scripts/test-ingredient-aliases.mjs'
+      - '.github/workflows/ingredient-alias-audit.yml'
+  pull_request:
+    paths:
+      - 'trials.html'
+      - 'scripts/test-ingredient-aliases.mjs'
+      - '.github/workflows/ingredient-alias-audit.yml'
+  workflow_dispatch:
+jobs:
+  ingredient-alias-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate ingredient aliases and alternate names
+        run: node scripts/test-ingredient-aliases.mjs
