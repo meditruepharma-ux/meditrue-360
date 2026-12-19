@@ -53,7 +53,7 @@ def main():
     p.feed(index)
     for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults", "dailyLitResults", "dailyLitStatus"):
         check(required in p.ids, f"home page contains {required}")
-    check("./trials.html" in p.links and "./disease.html" in p.links, "daily desk links to existing research modules")
+    check("./trials.html" in p.links and "./disease.html" not in p.links, "daily desk links to the active pregnancy evidence module while future modules remain gated")
     for required in ("intelTitle", "digestItems", "guidelineItems", "citationIdentifier", "verifyCitationBtn", "citationResult"):
         check(required in p.ids, f"home page contains {required}")
     check("daily-research.json?refresh=" in index and "guideline-watch.json?refresh=" in index, "home page fetches generated research and guideline data without stale cache")
