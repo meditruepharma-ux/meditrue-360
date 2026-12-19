@@ -133,21 +133,36 @@ def article_url(record):
         return "https://doi.org/" + str(record["doi"])
     return "https://europepmc.org/article/" + str(record.get("source", "MED")) + "/" + str(record.get("id", ""))
 
-def fetch_topic(topic, expression, start_date, end_date):
-    query = "(" + expression + ") AND FIRST_PDATE:[" + start_date + " TO " + end_date + "] sort_date:y"
-    params = urlencode({"query": query, "format": "json", "pageSize": 30, "resultType": "core"})
+def build_digest(now):
+    end_date = now.date()
+    start_date = end_date - timedelta(days=7)
+    start, end = start_date.isoformat(), end_date.isoformat()
+    combined_expression = " OR ".join("(" + expression + ")" for expression in TOPICS.values())
+    query = "(" + combined_expression + ") AND FIRST_PDATE:[" + start + " TO " + end + "] sort_date:y"
+    params = urlencode({"query": query, "format": "json", "pageSize": 100, "resultType": "core"})
     payload = get_json(API + "?" + params)
     records = payload.get("resultList", {}).get("result", [])
-    output = []
+    found = {}
     for record in records:
         title = clean(record.get("title"), 600)
         if not title:
             continue
+        abstract = clean(record.get("abstractText"), 1800)
+        keywords = " ".join((record.get("keywordList") or {}).get("keyword", []))
+        search_text = (title + " " + abstract + " " + keywords).lower()
+        topic_tags = []
+        for topic, expression in TOPICS.items():
+            terms = re.findall(r'"([^"]+)"|([A-Za-z][A-Za-z0-9-]+)', expression)
+            if any((phrase and phrase.lower() in search_text) or (word and re.search(r"\b" + re.escape(word.lower()) + r"\b", search_text)) for phrase, word in terms):
+                topic_tags.append(topic)
+        if not topic_tags:
+            continue
         journal_info = record.get("journalInfo") or {}
         journal = journal_info.get("journal") or {}
-        output.append({
-            "key": str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", "")))),
-            "topic": topic,
+        key = str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", ""))))
+        found[key] = {
+            "key": key,
+            "topic": "; ".join(topic_tags),
             "title": title,
             "authors": clean(record.get("authorString"), 240),
             "journal": clean(record.get("journalTitle") or journal.get("title"), 180),
@@ -157,31 +172,10 @@ def fetch_topic(topic, expression, start_date, end_date):
             "pmid": clean(record.get("pmid"), 30),
             "pmcid": clean(record.get("pmcid"), 30),
             "publicationTypes": [clean(x, 80) for x in (record.get("pubTypeList") or {}).get("pubType", [])[:4]],
-            "abstractExcerpt": clean(record.get("abstractText"), 420),
+            "abstractExcerpt": abstract[:420],
             "source": "Europe PMC",
             "url": article_url(record)
-        })
-    return output
-
-def build_digest(now):
-    end_date = now.date()
-    start_date = end_date - timedelta(days=7)
-    start, end = start_date.isoformat(), end_date.isoformat()
-    found = {}
-    failures = []
-    for topic, expression in TOPICS.items():
-        try:
-            for item in fetch_topic(topic, expression, start, end):
-                key = item["key"]
-                if key not in found:
-                    found[key] = item
-                elif topic not in found[key]["topic"]:
-                    found[key]["topic"] += "; " + topic
-        except Exception as exc:
-            failures.append({"topic": topic, "error": str(exc)[:240]})
-        time.sleep(0.25)
-    if failures and not found:
-        raise RuntimeError("All literature searches failed: " + json.dumps(failures))
+        }
     items = sorted(found.values(), key=lambda x: (x.get("publicationDate", ""), x.get("title", "")), reverse=True)[:40]
     return {
         "schemaVersion": 1,
@@ -193,7 +187,7 @@ def build_digest(now):
         "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
         "count": len(items),
         "items": items,
-        "topicSearchFailures": failures,
+        "topicSearchFailures": [],
         "limitations": [
             "This is a discovery digest, not a systematic review or clinical recommendation.",
             "Publication dates and indexing may be delayed or corrected by the source.",
