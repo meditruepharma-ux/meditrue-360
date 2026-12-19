@@ -929,7 +929,7 @@
 
   // Scope boundary: reproductive relevance, not specialty labels. Urology/endocrinology
   // records are included only when they concern fertility, gonadal function or reproduction.
-  const REPRODUCTIVE_SCOPE_REGEX = /\\b(pregnan\\w*|gestation\\w*|antenatal|prenatal|perinatal|obstetric\\w*|maternal|fetal|foetal|preeclampsia|pre\\s*eclampsia|eclampsia|HELLP|gestational\\s+diabet\\w*|GDM|preterm\\s+(?:birth|labor|labour)|preterm|placent\\w*|intrauterine\\s+growth\\s+restriction|IUGR|fetal\\s+growth|stillbirth|miscarriage|pregnancy\\s+loss|recurrent\\s+pregnancy\\s+loss|ectopic\\s+pregnancy|hyperemesis\\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\\s+mortality|maternal\\s+morbidity|birth\\s+outcome|perinatal\\s+outcome)\\b/i;
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm\s+(?:birth|labor|labour)|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\s+mortality|maternal\s+morbidity|birth\s+outcome|perinatal\s+outcome)\b/i;
 
   const NOISE_EXCLUDE_REGEX = /\b(glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -2319,7 +2319,6 @@
       ['ClinicalTrials.gov · ongoing', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null)],
       ['ClinicalTrials.gov · completed', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null)],
       ['Curated trial pack', () => fetchDailySyncedPack(base + ' pregnancy maternal fetal obstetric', null)],
-      ['ANZCTR', () => fetchAnzctr(base, 1)],
       ['EU CTIS', () => fetchCtis(base, 1)],
       ['ISRCTN', () => fetchIsrctn(base)]
     ];
