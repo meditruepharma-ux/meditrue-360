@@ -1637,6 +1637,61 @@
 
   ];
 
+  // Dynamic name resolution complements the curated alias list. This covers
+  // arbitrary compounds, generic drugs and brand names without requiring a
+  // hand-written alias entry for every intervention.
+  const dynamicInterventionAliases = new Map();
+  const dynamicAliasInFlight = new Map();
+
+  async function resolveDynamicInterventionAliases(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    const key = q.toLowerCase();
+    if (!q || q.length < 3 || detectExactIdentifier(q) || !isIngredientSearchQuery(q)) return [];
+    if (dynamicInterventionAliases.has(key)) return dynamicInterventionAliases.get(key);
+    if (dynamicAliasInFlight.has(key)) return dynamicAliasInFlight.get(key);
+    const task = (async () => {
+      const found = new Set();
+      const safeFetchJson = async url => {
+        const response = await fetchWithTimeout(url, 3500);
+        if (!response.ok) return null;
+        return response.json();
+      };
+      const jobs = [
+        (async () => {
+          // PubChem returns chemical synonyms, alternate spellings and some
+          // marketed names for a resolved compound.
+          const data = await safeFetchJson('https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/' + encodeURIComponent(q) + '/synonyms/JSON');
+          const synonyms = data?.InformationList?.Information?.[0]?.Synonym || [];
+          synonyms.slice(0, 40).forEach(value => {
+            const term = String(value || '').trim();
+            if (term.length >= 3 && term.length <= 90 && !/[<>]/.test(term)) found.add(term);
+          });
+        })(),
+        (async () => {
+          // RxNorm approximate matching resolves generic and brand drug names;
+          // retrieve related concept names for the best matching concepts.
+          const data = await safeFetchJson('https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=' + encodeURIComponent(q) + '&maxEntries=3');
+          const candidates = data?.approximateGroup?.candidate || [];
+          for (const candidate of candidates.slice(0, 2)) {
+            if (!candidate.rxcui || Number(candidate.score || 0) < 70) continue;
+            const related = await safeFetchJson('https://rxnav.nlm.nih.gov/REST/rxcui/' + encodeURIComponent(candidate.rxcui) + '/allrelated.json');
+            const groups = related?.allRelatedGroup?.conceptGroup || [];
+            groups.forEach(group => (group.concept || []).forEach(concept => {
+              const term = String(concept.name || '').trim();
+              if (term.length >= 3 && term.length <= 90) found.add(term);
+            }));
+          }
+        })()
+      ];
+      await Promise.allSettled(jobs);
+      const terms = [...found].filter(term => term.toLowerCase() !== q.toLowerCase()).slice(0, 12);
+      dynamicInterventionAliases.set(key, terms);
+      return terms;
+    })().finally(() => dynamicAliasInFlight.delete(key));
+    dynamicAliasInFlight.set(key, task);
+    return task;
+  }
+
   function expandCompoundAliases(rawQuery) {
     const q = String(rawQuery || '').trim();
     if (!q) return q;
@@ -1663,7 +1718,8 @@
     grouped.forEach(candidate => {
       if (!chosen.some(existing => candidate.start < existing.end && candidate.end > existing.start)) chosen.push(candidate);
     });
-    if (!chosen.length) return q;
+    const dynamicTerms = dynamicInterventionAliases.get(q.toLowerCase()) || [];
+    if (!chosen.length && !dynamicTerms.length) return q;
     chosen.sort((a,b) => a.start-b.start);
     let out = '', cursor = 0;
     chosen.forEach(match => {
@@ -1671,7 +1727,9 @@
       out += '(' + [...new Set([match.text, ...match.terms])].join(' OR ') + ')';
       cursor = match.end;
     });
-    return out + q.slice(cursor);
+    out += q.slice(cursor);
+    if (dynamicTerms.length) out += ' (' + [...new Set(dynamicTerms)].map(term => '"' + term.replace(/"/g, '') + '"').join(' OR ') + ')';
+    return out;
   }
 
   function expandClinicalSynonyms(rawQuery, target) {
@@ -2471,7 +2529,7 @@
     if (requestId === reproLensRequestId) renderEvidenceAnswer();
   }
 
-  function runManualSearch(reproLensQuery = null) {
+  async function runManualSearch(reproLensQuery = null) {
     const typed = (reproLensQuery !== null ? reproLensQuery : document.getElementById('qInput').value).trim();
     const liveStatus = document.getElementById('liveSearchStatus');
     if (liveStatus && reproLensQuery === null) liveStatus.textContent = typed ? 'Searching connected sources… results will appear below as they arrive.' : 'Showing global reproductive-health evidence results.';
@@ -2508,6 +2566,15 @@
     activeTopicObj = null;
     renderChips();
     const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim();
+    // Resolve names from public chemical/drug vocabularies before dispatching
+    // to registries and literature indexes. Failure is non-blocking: the exact
+    // clinician-entered term is always searched.
+    if (isIngredientSearchQuery(typed)) {
+      const liveStatus = document.getElementById('liveSearchStatus');
+      if (liveStatus) liveStatus.textContent = 'Checking compound and medicine synonyms, then searching connected sources…';
+      await resolveDynamicInterventionAliases(typed);
+    }
+    if (document.getElementById('qInput') && reproLensQuery === null && document.getElementById('qInput').value.trim() !== typed) return;
     const scopedQuery = typed;
     executeSearch(scopedQuery, scopedQuery, plainClean, `Reproductive Health Evidence: "${typed}"`, false);
   }
