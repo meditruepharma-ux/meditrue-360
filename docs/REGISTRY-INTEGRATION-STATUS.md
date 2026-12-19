@@ -4,16 +4,28 @@ Last reviewed: 19 December 2026.
 
 ## Module 1 scope
 
-Module 1 is the **Pregnancy Clinical Evidence Desk**. It is restricted to pregnancy, maternal, fetal and obstetric evidence. PCOS, IVF, infertility, preconception and unrelated specialties are out of scope. The default search, home-page topic watchlist, scheduled literature digest, guideline watch, topic chips, PICO examples, local record filter and ReproLens frontend guard are aligned to this boundary.
+Module 1 is the **Clinical Evidence Desk** with a deliberately split search scope:
+- Ingredient, nutraceutical, compound and drug-name searches default to **all medical specialties**.
+- The clinician can switch those ingredient searches to **Reproductive Only**, covering pregnancy, maternal/fetal/obstetric health, preconception, female and male fertility, infertility, IVF/ICSI/IUI, PCOS/PCOD, ovulation, ovarian reserve, endometriosis, uterine/endometrial conditions, sperm/semen and andrology.
+- Condition/topic searches remain within the reproductive-health remit.
+- ReproLens remains a separate evidence-question assistant and does not replace the trial search.
+- Module 2 and the later modules remain marked Coming Soon unless separately approved.
 
-## Connected sources in the current implementation
+## Connected sources and enrichment APIs
 
-- **ClinicalTrials.gov API v2** — direct public API search for registered trials and posted results.
-- **Europe PMC / PubMed** — public literature API for indexed publications and abstracts.
-- **OpenAlex** — public scholarly works API.
-- **EU CTIS** — public search API accessed through the Meditrue Cloudflare Worker.
-- **ISRCTN** — WHO-format XML API accessed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allowing low-volume sequential queries and display of selected metadata, provided each record links back to its original ISRCTN record and source attribution is shown. The browser enforces a single in-flight ISRCTN request with at least a two-second interval; concurrent requests are skipped. Do not run parallel bulk downloads.
-- **Curated ClinicalTrials.gov trial pack** — local snapshot is loaded and filtered by the same pregnancy-only relevance gate.
+Clinical-trial and publication sources currently implemented in the search pipeline:
+- **ClinicalTrials.gov API v2** — public registry API.
+- **Europe PMC / PubMed** — publication and abstract index; literature records are not registry records.
+- **OpenAlex** — scholarly works index; literature records are not registry records.
+- **EU CTIS** — public search API relayed through the Meditrue Cloudflare Worker.
+- **ISRCTN** — WHO-format XML API relayed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allows low-volume sequential queries and selected metadata display with original-record links and attribution. Keep requests sequential with at least two seconds between them; no parallel bulk downloads.
+- **Curated local trial snapshot** — supplemental cached records, visibly distinguished from live retrieval and subject to local relevance filters.
+
+Ingredient-name enrichment APIs (not clinical-trial sources):
+- **PubChem PUG REST** — chemical names and synonyms.
+- **ChEBI OLS** — curated chemical entity labels and synonyms.
+- **RxNorm** — generic/brand drug concept resolution.
+- **NIH ODS DSLD** — US dietary-supplement ingredient groups and factsheet synonyms. It is not a worldwide ingredient master and does not provide clinical-trial records. The v9 ingredient-groups endpoint supports factsheet search by term; a live schema smoke test is being added.
 
 Source identity and original-record links must remain visible. A registry record without posted results must never be presented as evidence of efficacy. A failed or empty source must not be represented as a successful search.
 
