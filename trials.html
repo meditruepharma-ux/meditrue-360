@@ -747,7 +747,7 @@
     </div>
     <h1>Pregnancy Clinical Evidence Desk</h1>
     <p class="hdr-sub">Pregnancy Clinical Evidence Desk • Maternal, fetal and obstetric studies • Original source records • Doctor-ready appraisal</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov API</span><i>•</i><span>Europe PMC / PubMed</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated trial records</span><i>•</i><span>EU CTIS public API</span><i>•</i><span>ISRCTN API • permission confirmed</span></div>
+    <div class="hero-meta"><span>ClinicalTrials.gov API</span><i>•</i><span>Europe PMC / PubMed</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated trial records</span><i>•</i><span>EU CTIS public API</span><i>•</i><span>ISRCTN API • permission confirmed</span><i>•</i><span>ReBEC authorised XML API</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -3118,16 +3118,16 @@
     if (!isReproductiveScopeMatch({title,topic:condition,fullAbstract:summary,interventions:intervention,outcomes})) return null;
     const ev = classifyEvidence(title,summary,'isrctn',phase), yr = String(updated || start).match(/(19|20)\\d{2}/);
     return {uid:'isrctn-'+id.replace(/[^A-Za-z0-9]/g,''),source:'ISRCTN',sourceKey:'isrctn',
-      statusGroup:'registry',statusLabel:status,badgeClass:'b-isrctn',hasFullText:false,pmcid:'',doi:pick('doi'),
+      statusGroup:'registry',statusLabel:status,badgeClass:'b-isrctn',hasFullText:false,pmcid:'',doi:'',
       tldr:'',evLabel:ev.label,evClass:ev.cls,isLevel1:ev.isLevel1,isGuideline:false,sponsorType:'Registry record',
-      regId:id,title,authors:sponsor||'Sponsor not supplied',journal:'ISRCTN Registry',journalRaw:'ISRCTN',
+      regId:id,title,authors:'ISRCTN Registry',journal:'ISRCTN Registry',journalRaw:'ISRCTN',
       year:yr?yr[0]:'',publicationDate:updated||start,lastUpdateDt:updated,startDt:start,
-      phase:phase||'Not supplied by registry record',enrollment:pick('target_size','targetSampleSize','sampleSize')||'Not supplied by registry record',
-      interventions:intervention||'Not supplied by registry record',outcomes:outcomes||'Not supplied by registry record',
-      eligibility:eligibility||'Not supplied by registry record',locations:locations||'Not supplied by registry record',
-      shortAbstract:(summary||condition||'ISRCTN trial registration record.').slice(0,240),
-      fullAbstract:[condition?'Condition: '+condition:'',summary,intervention?'Interventions: '+intervention:'',outcomes?'Outcomes: '+outcomes:''].filter(Boolean).join('\\n'),
-      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),isIndia:/\\bindia\\b/i.test(locations)};
+      phase:'',enrollment:'',interventions:'',outcomes:'',eligibility:'',locations:'',
+      shortAbstract:(summary||condition||'ISRCTN trial registration record.').slice(0,350),
+      fullAbstract:(summary||condition||'Brief description not supplied in indexed metadata.'),
+      url:'https://www.isrctn.com/'+encodeURIComponent(id.replace(/^ISRCTN[- ]?/i,'')),
+      dataAttribution:'Source: ISRCTN Registry. Selected metadata displayed under written permission; open the original record for full details.',
+      isIndia:/\\bindia\\b/i.test(locations)};
   }
 
   function mapCrisRecord(row,retrievedAt) {
