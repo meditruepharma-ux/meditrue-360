@@ -21,7 +21,7 @@
       "accessMethod": "Public keyword-search interface",
       "apiVerified": false,
       "reusePermission": "Not verified",
-      "nextStep": "Ask CTRI/ICMR-NIMS for an official API or scheduled export and written permission for non-commercial display of selected metadata."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "chictr",
@@ -33,7 +33,7 @@
       "accessMethod": "Public bilingual registry website",
       "apiVerified": false,
       "reusePermission": "Not verified",
-      "nextStep": "Request official data export/API documentation and reuse conditions from ChiCTR."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "cris",
@@ -45,7 +45,7 @@
       "accessMethod": "Public registry website",
       "apiVerified": false,
       "reusePermission": "Not verified",
-      "nextStep": "Request official search API/export documentation and written metadata reuse permission."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "irct",
@@ -57,7 +57,7 @@
       "accessMethod": "Public registry website",
       "apiVerified": false,
       "reusePermission": "Not verified",
-      "nextStep": "Request official bulk/API access and redistribution terms; do not use unofficial third-party gateways as a substitute."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "tctr",
@@ -69,7 +69,7 @@
       "accessMethod": "Public registry website; current technical access route requires confirmation",
       "apiVerified": false,
       "reusePermission": "Not verified",
-      "nextStep": "Confirm current registry operator and obtain official feed/export documentation and written reuse permission."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "slctr",
@@ -81,7 +81,7 @@
       "accessMethod": "Public website and searchable records",
       "apiVerified": false,
       "reusePermission": "Not verified",
-      "nextStep": "Request a permitted export/API route and written permission for selected metadata display."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "anzctr",
@@ -93,7 +93,7 @@
       "accessMethod": "Public website offers user-initiated result downloads",
       "apiVerified": false,
       "reusePermission": "Terms restrict unauthorised third-party software access/collection",
-      "nextStep": "Obtain explicit written authorisation before any automated collector is developed."
+      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
     },
     {
       "id": "rebec",
@@ -167,5 +167,65 @@
     "https://www.chictr.org.cn/aboutEN.html",
     "https://www.slctr.lk/faq",
     "https://www.anzctr.org.au/TrialSearch.aspx"
-  ]
+  ],
+  "permissionOutreach": {
+    "status": "sent",
+    "date": "2026-12-19",
+    "purpose": "Request official API/feed or export access, selected metadata display and caching permissions, attribution and rate-limit requirements; no fees or obligations accepted.",
+    "sentTo": [
+      {
+        "registryId": "ctri",
+        "email": [
+          "ctri@gov.in"
+        ]
+      },
+      {
+        "registryId": "chictr",
+        "email": [
+          "chictr@scu.edu.cn",
+          "chictr-s7@wchscu.cn"
+        ]
+      },
+      {
+        "registryId": "cris",
+        "email": [
+          "criskorea@korea.kr"
+        ]
+      },
+      {
+        "registryId": "irct",
+        "email": [
+          "admin@irct.ir"
+        ]
+      },
+      {
+        "registryId": "tctr",
+        "email": [
+          "waseetulvatana@gmail.com",
+          "pyatat@gmail.com"
+        ],
+        "note": "Contact addresses sourced from WHO registry profile; older profile, awaiting confirmation of current contact."
+      },
+      {
+        "registryId": "slctr",
+        "email": [
+          "srilankactr@gmail.com",
+          "slctr@sltnet.lk"
+        ]
+      },
+      {
+        "registryId": "anzctr",
+        "email": [
+          "info@anzctr.org.au"
+        ]
+      },
+      {
+        "registryId": "who-ictrp",
+        "email": [
+          "ictrpinfo@who.int"
+        ],
+        "note": "Requested ICTRP crawler/institutional data access instructions."
+      }
+    ]
+  }
 }
