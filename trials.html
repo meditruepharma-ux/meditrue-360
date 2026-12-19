@@ -755,45 +755,22 @@
       <button type="button" class="src-pill" data-view="future" onclick="quickStream('future')">Upcoming</button>
       <button type="button" class="src-pill" data-view="ctis" onclick="quickStream('ctis')">EU CTIS</button>
       <button type="button" class="src-pill" data-view="isrctn" onclick="quickStream('isrctn')">ISRCTN</button>
-      <button type="button" class="src-pill" data-view="rebec" onclick="quickStream('rebec')">ReBEC (Brazil)</button>
       <button type="button" class="src-pill" data-view="icmr" onclick="quickStream('icmr')">ICMR Research</button>
       <button type="button" class="src-pill" data-view="nin" onclick="quickStream('nin')">ICMR-NIN</button>
       <button type="button" class="src-pill" data-view="saved" onclick="quickStream('saved')">★ Saved</button>
     </div>
   </div>
 </header>
-<section aria-label="International trial registry directory" style="max-width:1040px;margin:14px auto;padding:0 16px;">
+<section aria-label="Connected clinical trial registry sources" style="max-width:1040px;margin:14px auto;padding:0 16px;">
   <details style="background:#fff;border:1px solid #dbe5ef;border-radius:14px;padding:12px 15px;box-shadow:0 4px 14px rgba(7,25,48,.04);">
-    <summary style="cursor:pointer;font-weight:850;color:#123b56;">🌍 Global Registry Network • Country and regional trial sources <span style="font-weight:600;color:#64748b;">(directory; live feeds are labelled separately)</span></summary>
-    <p style="font-size:12px;line-height:1.6;color:#526779;margin:10px 0;">WHO currently lists 20 data providers for its ICTRP search portal and maintains a separate directory of additional national registries. These are registry destinations, not 500 independent authorised APIs. Meditrue 360 will connect sources individually after access, technical and reuse checks.</p>
+    <summary style="cursor:pointer;font-weight:850;color:#123b56;">Connected clinical-trial registry feeds <span style="font-weight:600;color:#64748b;">(only verified live sources)</span></summary>
+    <p style="font-size:12px;line-height:1.6;color:#526779;margin:10px 0;">Only sources with an implemented and verified permitted search feed are listed here. Literature indexes and curated records are identified separately; pending registry permissions and directory-only links are not presented as connected.</p>
     <div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;">
-      <a class="src-pill" href="https://trialsearch.who.int/" target="_blank" rel="noopener noreferrer">WHO ICTRP Global Search ↗</a>
-      <a class="src-pill" href="https://www.who.int/tools/clinical-trials-registry-platform/network/primary-registries" target="_blank" rel="noopener noreferrer">WHO Primary Registries ↗</a>
-      <a class="src-pill" href="https://www.who.int/tools/clinical-trials-registry-platform/network/other-registries" target="_blank" rel="noopener noreferrer">WHO Other Country Registries ↗</a>
-      <a class="src-pill" href="https://www.who.int/tools/clinical-trials-registry-platform/network/data-providers" target="_blank" rel="noopener noreferrer">WHO Data Providers ↗</a>
+      <a class="src-pill" href="https://clinicaltrials.gov/" target="_blank" rel="noopener noreferrer">ClinicalTrials.gov • API connected ↗</a>
+      <a class="src-pill" href="https://euclinicaltrials.eu/" target="_blank" rel="noopener noreferrer">EU CTIS • API connected ↗</a>
+      <a class="src-pill" href="https://www.isrctn.com/" target="_blank" rel="noopener noreferrer">ISRCTN • authorised feed ↗</a>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;font-size:12px;">
-      <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;"><b>Americas</b><br><a href="https://clinicaltrials.gov/" target="_blank" rel="noopener noreferrer">United States • ClinicalTrials.gov</a><br><a href="https://ensaiosclinicos.gov.br/" target="_blank" rel="noopener noreferrer">Brazil • ReBEC</a><br><a href="https://registroclinico.sld.cu/" target="_blank" rel="noopener noreferrer">Cuba • RPCEC</a><br><a href="https://ensayosclinicos-repec.ins.gob.pe/" target="_blank" rel="noopener noreferrer">Peru • REPEC</a></div>
-      <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;"><b>Europe</b><br><a href="https://euclinicaltrials.eu/" target="_blank" rel="noopener noreferrer">EU/EEA • CTIS</a><br><a href="https://www.clinicaltrialsregister.eu/" target="_blank" rel="noopener noreferrer">EU • EU-CTR</a><br><a href="https://drks.de/" target="_blank" rel="noopener noreferrer">Germany • DRKS</a><br><a href="https://onderzoekmetmensen.nl/en" target="_blank" rel="noopener noreferrer">Netherlands • OMON / CCMO</a><br><a href="https://www.isrctn.com/" target="_blank" rel="noopener noreferrer">International • ISRCTN</a></div>
-      <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;"><b>East &amp; South Asia</b><br><a href="https://www.chictr.org.cn/" target="_blank" rel="noopener noreferrer">China • ChiCTR</a><br><a href="https://cris.nih.go.kr/cris/en/" target="_blank" rel="noopener noreferrer">South Korea • CRiS</a><br><a href="https://ctri.nic.in/" target="_blank" rel="noopener noreferrer">India • CTRI</a><br><a href="https://www.irct.ir/" target="_blank" rel="noopener noreferrer">Iran • IRCT</a><br><a href="https://www.thaiclinicaltrials.org/" target="_blank" rel="noopener noreferrer">Thailand • TCTR</a><br><a href="https://slctr.lk/" target="_blank" rel="noopener noreferrer">Sri Lanka • SLCTR</a></div>
-      <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;"><b>Africa &amp; Middle East</b><br><a href="https://pactr.samrc.ac.za/" target="_blank" rel="noopener noreferrer">Pan-Africa • PACTR</a><br><a href="https://lbctr.gov.lb/" target="_blank" rel="noopener noreferrer">Lebanon • LBCTR</a></div>
-      <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;"><b>Oceania</b><br><a href="https://www.anzctr.org.au/" target="_blank" rel="noopener noreferrer">Australia &amp; New Zealand • ANZCTR</a></div>
-      <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;"><b>Specialist / additional registries</b><br><a href="https://www.itmctr.org.cn/" target="_blank" rel="noopener noreferrer">China • ITMCTR (Traditional Medicine)</a><br><a href="https://www.clinicaltrials.jp/" target="_blank" rel="noopener noreferrer">Japan • JapicCTI</a><br><a href="https://www.jmacct.med.or.jp/" target="_blank" rel="noopener noreferrer">Japan • JMACCT</a><br><a href="https://www.chinadrugtrials.org.cn/" target="_blank" rel="noopener noreferrer">China • Drug Trials Registry</a></div>
-    </div>
-    <p style="font-size:11px;color:#64748b;margin:10px 0 0;">Directory links let clinicians reach the original registry. A link does not mean Meditrue 360 has imported that registry's records or has an automated feed connected.</p>
-    <div style="margin-top:12px;padding:12px;border:1px solid #bfdbfe;border-radius:11px;background:#f8fbff;">
-      <b style="display:block;color:#123b56;margin-bottom:5px;">Automated registry-feed status</b><a href="./registry-access-register.json" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-size:11px;color:#075985;margin:0 0 8px;">Open the detailed source-access register (JSON) ↗</a>
-      <p style="font-size:11px;line-height:1.55;color:#526779;margin:0 0 9px;">Status is shown honestly: a public search page is not the same as an authorised API or reusable data feed. These seven registries are under access review; none is counted as connected until a permitted feed is tested end-to-end.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;font-size:11px;">
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>India • CTRI</b><br><span style="color:#9a3412;font-weight:800;">Permission / export review</span><br>Public keyword search confirmed; no authorised public API verified.</div>
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>China • ChiCTR</b><br><span style="color:#9a3412;font-weight:800;">Permission / export review</span><br>Official public registry; bulk/API reuse route not verified.</div>
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>South Korea • CRiS</b><br><span style="color:#9a3412;font-weight:800;">Permission / export review</span><br>WHO data provider; direct automated feed terms not verified.</div>
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>Iran • IRCT</b><br><span style="color:#9a3412;font-weight:800;">Permission / export review</span><br>No official reusable API verified.</div>
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>Thailand • TCTR</b><br><span style="color:#9a3412;font-weight:800;">Permission / export review</span><br>Registry transition noted by WHO; current feed route needs confirmation.</div>
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>Sri Lanka • SLCTR</b><br><span style="color:#9a3412;font-weight:800;">Permission / export review</span><br>Free public access confirmed; automated reuse not confirmed.</div>
-        <div style="padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><b>Australia / NZ • ANZCTR</b><br><span style="color:#9a3412;font-weight:800;">Permission required</span><br>Public exports exist; terms restrict unauthorised automated collection.</div>
-      </div>
-    </div>
+    <p style="font-size:11px;color:#64748b;margin:10px 0 0;">A registry is shown as connected only after its permitted feed returns records successfully and original-record links and attribution are retained.</p>
   </details>
 </section>
 <div class="container">
