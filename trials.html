@@ -3630,7 +3630,7 @@
   // Sort by actual update/post/publication dates only. A planned future trial start
   // is not evidence recency and must never push a 2027/2028 study above newer results.
   function latestFirstTimestamp(item) {
-    const isRegistry = ['ctgov','isrctn','anzctr','ctis','cris'].includes(item.sourceKey);
+    const isRegistry = ['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(item.sourceKey);
     const candidates = isRegistry
       ? [item.lastUpdateDt, item.lastUpdateDate, item.postedDt, item.firstPostDt]
       : [item.publicationDate, item.pubDate, item.year];
@@ -3650,7 +3650,7 @@
 
   // Display the actual source date available; do not manufacture a day/month when only a year is supplied.
   function evidenceDateLabel(item) {
-    const isRegistry = ['ctgov','isrctn','anzctr','ctis'].includes(item.sourceKey);
+    const isRegistry = ['ctgov','isrctn','anzctr','ctis','rebec'].includes(item.sourceKey);
     const candidates = isRegistry
       ? [
           ['Registry last updated', item.lastUpdateDt || item.lastUpdateDate],
@@ -3883,7 +3883,7 @@
       const sponsorBadge = it.sponsorType === 'Academic'
         ? '<span class="badge b-spon-acad">Academic</span>'
         : (it.sponsorType === 'Industry' ? '<span class="badge b-spon-ind">Industry</span>' : '');
-      const isTrial = ['ctgov','isrctn','anzctr','ctis','cris'].includes(it.sourceKey);
+      const isTrial = ['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(it.sourceKey);
       const outcomeLine = isTrial
         ? `<strong>Primary Endpoint:</strong> ${esc((it.outcomes || '').replace(/^PRIMARY OUTCOMES:\s*/i, '').split('\n')[0] || 'See protocol')}`
         : `<strong>Clinical Outcome:</strong> ${highlightEndpoints(ap.conclusion)}`;
