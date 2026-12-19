@@ -1681,6 +1681,7 @@
   let searchEpoch = 0;
   let pendingStreams = 0;
   let loadingWatchdog = null;
+  let emptyStateTimer = null;
   const fullTextCache = new Map();
   let currentCmeBlob = null;
   let currentCmeFilename = 'Meditrue360_CME_Card.png';
@@ -3777,12 +3778,30 @@
     }
 
     if (!visible.length) {
-      if (pendingStreams > 0 && activeView !== 'saved') return;
-      listEl.innerHTML = activeView === 'saved'
-        ? `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`
-        : `<div class="empty-state">No records matched these filters. Try a broader search or adjust the Year and Phase filters.</div>`;
+      if (pendingStreams > 0 && activeView !== 'saved') {
+        listEl.innerHTML = `<div class="empty-state"><span class="sync-dot pulsing"></span>Still checking connected sources… results will appear here as they arrive.</div>`;
+        return;
+      }
+      if (activeView !== 'saved') {
+        // Brief settling window prevents a temporary zero-result snapshot from
+        // being presented as a final "no records" answer while late UI updates settle.
+        if (emptyStateTimer) clearTimeout(emptyStateTimer);
+        const emptyEpoch = searchEpoch;
+        listEl.innerHTML = `<div class="empty-state"><span class="sync-dot pulsing"></span>Checking final results before confirming no matches…</div>`;
+        emptyStateTimer = setTimeout(() => {
+          if (emptyEpoch !== searchEpoch || pendingStreams > 0) return;
+          const latest = rankByEvidenceAndRecency([...allResults].filter(passesLocalFilters).filter(matchesSelectedTopic).filter(matchesTypedSearchWording));
+          if (!latest.length) {
+            listEl.innerHTML = `<div class="empty-state">No relevant records were returned by the connected sources for this search. Try an alternate ingredient name or broaden the search.</div>`;
+          }
+          emptyStateTimer = null;
+        }, 3000);
+        return;
+      }
+      listEl.innerHTML = `<div class="empty-state">No bookmarked CME papers yet. Tap <strong>☆ Save</strong> on any study to keep it offline here.</div>`;
       return;
     }
+    if (emptyStateTimer) { clearTimeout(emptyStateTimer); emptyStateTimer = null; }
 
     listEl.innerHTML = visible.map(it => {
       const statusBadgeClass = it.statusGroup === 'ongoing' ? 'b-ongoing' : (it.statusGroup === 'future' ? 'b-future' : 'b-pmc');
