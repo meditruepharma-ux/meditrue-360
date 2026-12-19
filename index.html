@@ -855,10 +855,15 @@
       const failed=sources.filter(s=>s.monitorStatus==='check_failed').length;
       $('guidelineMeta').textContent=guidelines.length+' selected official references • '+sources.length+' source pages monitored • '+needsReview+' review flags • '+failed+' checks failed';
       guidelineItems.innerHTML=guidelines.map(g=>{
-        const src=sources.find(s=>s.url===g.url);
-        const status=src?.reviewRequired?'<span class="intel-status review">Review source</span>':'<span class="intel-status">Reference</span>';
-        return '<div class="intel-guideline"><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'<small>'+esc(g.publisher)+' • '+esc(g.publicationDate)+' • '+esc(g.recordType)+'</small></a>'+status+'</div>';
+        return '<div class="intel-guideline"><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'<small>'+esc(g.publisher)+' • '+esc(g.publicationDate)+' • '+esc(g.recordType)+'</small></a><span class="intel-status">Reference</span></div>';
       }).join('');
+      const monitorHeading=document.createElement('h4');monitorHeading.textContent='Monitored official index pages';monitorHeading.style.cssText='font-size:10px;color:#475569;margin:12px 0 4px';guidelineItems.appendChild(monitorHeading);
+      sources.forEach(source=>{
+        const status=source.reviewRequired?'<span class="intel-status review">Review source</span>':(source.monitorStatus==='check_failed'?'<span class="intel-status review">Check failed</span>':(source.monitorStatus==='baseline_established'?'<span class="intel-status">Baseline set</span>':'<span class="intel-status">No page change</span>'));
+        const row=document.createElement('div');row.className='intel-guideline';
+        row.innerHTML='<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.name)+'<small>'+esc(source.publisher)+' • checked '+esc(source.lastCheckedAt||'not checked yet')+'</small></a>'+status;
+        guidelineItems.appendChild(row);
+      });
       const changed=sources.filter(s=>s.reviewRequired).map(s=>s.name);
       const failedNames=sources.filter(s=>s.monitorStatus==='check_failed').map(s=>s.name);
       if(changed.length||failedNames.length){
