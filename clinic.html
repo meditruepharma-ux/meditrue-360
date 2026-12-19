@@ -301,7 +301,7 @@
     <div class="hdr-top">
       <div>
         <h1 id="wsTitle">NutriCare 360</h1>
-        <div class="hdr-sub" id="wsSub">Personalised Women’s Clinical Nutrition &amp; Patient Education</div>
+        <div class="hdr-sub" id="wsSub">Clinical Nutrition, Movement &amp; Maternal Wellness Education</div>
       </div>
       <button type="button" class="hdr-btn" onclick="editHeaderInline()">✎ Letterhead</button>
     </div>
@@ -666,6 +666,52 @@
       <p style="font-size:11px;color:#475569;margin-top:8px;">Privacy: this assessment is processed in this browser page only; it is not uploaded to Meditrue 360 or saved to a patient record. Do not enter identifying details unless needed for the clinic handout.</p>
     </div>
 
+
+    <div class="card" id="movementWellnessCard">
+      <div class="card-title">Movement, Prenatal Yoga &amp; Maternal Wellness</div>
+      <div class="card-sub">A safety-first education and discussion aid. Generate guidance only after reviewing activity history and clinician clearance.</div>
+      <div class="grid-3">
+        <div><label for="mwClearance">Has the obstetric clinician cleared activity?</label><select id="mwClearance"><option value="">Not yet confirmed</option><option value="yes">Yes — clinician has cleared activity</option><option value="no">No / activity restricted</option></select></div>
+        <div><label for="mwBaseline">Activity before pregnancy</label><select id="mwBaseline"><option value="">Select</option><option value="inactive">Mostly inactive</option><option value="light">Light activity / occasional walks</option><option value="regular">Regular moderate exercise</option><option value="vigorous">Vigorous training / athlete</option></select></div>
+        <div><label for="mwGoal">Main interest</label><select id="mwGoal"><option value="balanced">General movement and wellbeing</option><option value="walking">Walking routine</option><option value="yoga">Modified prenatal yoga</option><option value="pelvic">Pelvic-floor education</option><option value="relax">Relaxation, breathing and sleep</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label for="mwHistory">Relevant conditions, complications or restrictions</label><textarea id="mwHistory" rows="3" placeholder="e.g. placenta concerns, cervical concerns, hypertension, heart/lung condition, bleeding, multiple pregnancy, clinician restrictions"></textarea></div>
+        <div><label for="mwSymptoms">Current symptoms or warning signs</label><textarea id="mwSymptoms" rows="3" placeholder="e.g. bleeding, fluid leakage, painful contractions, dizziness, chest pain, breathlessness before exertion, calf pain/swelling"></textarea></div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="generateMovementWellnessGuide()">Review &amp; Generate Wellness Guidance</button>
+      <div class="result-box" id="movementWellnessResult" aria-live="polite"></div>
+      <div class="action-bar-3" style="margin-top:10px;">
+        <button type="button" class="btn btn-primary" onclick="printCurrentSheet('wellness')">🖨 Print Wellness Guide</button>
+        <button type="button" class="btn btn-wa" onclick="shareWellnessWhatsApp()">📲 Share on WhatsApp</button>
+        <button type="button" class="btn btn-out" onclick="copyWellnessText()">📋 Copy Guide</button>
+      </div>
+      <p style="font-size:11px;color:#475569;margin-top:8px;">No hot yoga, contact/fall-risk activity or forced stretching. Avoid prolonged flat-on-back positions later in pregnancy. Stop activity and seek obstetric advice for warning symptoms. This tool does not clear a patient for exercise.</p>
+    </div>
+
+    <div class="card" id="sleepRelaxationCard">
+      <div class="card-title">Sleep, Stress &amp; Daily Recovery</div>
+      <div class="card-sub">Patient education prompts; adapt to symptoms, culture, routine and clinician advice.</div>
+      <ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.7;">
+        <li>Encourage a consistent sleep and wake routine where practical.</li>
+        <li>Use comfortable rest positions and pillows; discuss persistent sleep disruption with the care team.</li>
+        <li>Offer gentle, comfortable breathing or relaxation practice; stop if dizzy or uncomfortable.</li>
+        <li>Break up long periods of sitting with comfortable movement when clinically appropriate.</li>
+        <li>Escalate persistent low mood, severe anxiety, insomnia or other concerning symptoms for appropriate clinical support.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="wellnessFollowupCard">
+      <div class="card-title">Wellness Follow-up Check-in</div>
+      <div class="card-sub">A visit-by-visit prompt for the clinic team. This check-in is not saved as a patient record.</div>
+      <div class="grid-3">
+        <div><label for="wfDate">Review date</label><input id="wfDate" type="date"></div>
+        <div><label for="wfActivity">Activity since last visit</label><select id="wfActivity"><option value="">Select</option><option>Not started</option><option>1–2 days/week</option><option>3–4 days/week</option><option>5+ days/week</option><option>Paused on clinician advice</option></select></div>
+        <div><label for="wfTolerance">Tolerance</label><select id="wfTolerance"><option value="">Select</option><option>Comfortable</option><option>Needs modification</option><option>Symptoms / concerns reported</option></select></div>
+      </div>
+      <label for="wfNotes">Patient feedback / clinician plan</label>
+      <textarea id="wfNotes" rows="2" placeholder="Record patient-reported barriers, comfort, questions and agreed follow-up in the clinic's approved record system."></textarea>
+    </div>
     <div class="card">
       <div class="lang-bar">
         <div class="lang-btns">
@@ -1781,6 +1827,78 @@
     return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
 
+
+  // ==================== MOVEMENT & MATERNAL WELLNESS EDUCATION ====================
+  let lastWellnessText = '';
+  function generateMovementWellnessGuide() {
+    const clearance = document.getElementById('mwClearance').value;
+    const baseline = document.getElementById('mwBaseline').value;
+    const goal = document.getElementById('mwGoal').value;
+    const history = document.getElementById('mwHistory').value.trim();
+    const symptoms = document.getElementById('mwSymptoms').value.trim();
+    const weeks = Number(document.getElementById('naWeeks').value || 0);
+    const box = document.getElementById('movementWellnessResult');
+    const cautionPattern = /bleed|spotting|fluid leak|leaking fluid|water break|contraction|cramp|dizz|faint|chest pain|breathless|shortness of breath|calf pain|calf swelling|severe headache|weakness|reduced fetal movement/i;
+    const conditionPattern = /placenta previa|placental|cervical insuff|short cervix|cerclage|preterm labor|preterm labour|preeclampsia|pre-eclampsia|severe anemia|severe anaemia|heart disease|cardiac|lung disease|restrict|bed rest|multiple pregnancy|twins|triplets/i;
+    const urgentSymptoms = cautionPattern.test(symptoms);
+    const complexHistory = conditionPattern.test(history);
+    const flags = [];
+    if (urgentSymptoms) flags.push('Symptoms entered may require prompt obstetric assessment. Stop exercise and contact the obstetric care team now; seek urgent/emergency care for severe symptoms.');
+    if (complexHistory) flags.push('The history includes a condition or restriction that can change exercise safety. Do not generate an exercise routine until the treating obstetric clinician has assessed and documented an individualized plan.');
+    if (clearance !== 'yes') flags.push(clearance === 'no' ? 'Activity is reported as restricted. Follow the treating clinician’s restriction; do not start yoga, strengthening or an exercise programme from this page.' : 'Clinician clearance is not confirmed. This page can provide safety education only; obtain individualized advice from the obstetric clinician before starting or changing exercise.');
+    if (weeks > 0 && weeks >= 16) flags.push('At this gestation, avoid prolonged flat-on-back exercise positions; use comfortable side-lying, seated, standing or inclined modifications as appropriate.');
+    if (!baseline) flags.push('Baseline activity is not recorded. Ask about prior exercise, current tolerance and any symptoms before discussing progression.');
+    const safeToDiscuss = clearance === 'yes' && !urgentSymptoms && !complexHistory && !!baseline;
+    const goalText = {
+      balanced:'Discuss comfortable walking or another low-impact aerobic activity, gentle mobility and light muscle-strengthening appropriate to the patient’s experience.',
+      walking:'If cleared and tolerated, begin at a comfortable pace. Previously inactive patients should start with short bouts (for example, 5–10 minutes) and build gradually rather than immediately targeting a full programme.',
+      yoga:'Discuss a qualified prenatal-yoga instructor and modified, comfortable positions. Avoid hot yoga, forceful/deep stretches, balance-risk poses and prolonged flat-on-back positions later in pregnancy.',
+      pelvic:'Discuss pelvic-floor muscle training with a trained clinician/physiotherapist. Technique and relaxation matter; avoid prescribing repetitive strengthening when pelvic pain, overactivity or symptoms need assessment.',
+      relax:'Offer gentle comfortable breathing, relaxation and a regular sleep routine. Do not use breath-holding, forceful breathing or any practice that causes dizziness or discomfort.'
+    }[goal] || '';
+    const base = safeToDiscuss ? [
+      'A clinician has been recorded as clearing activity; this is not an independent medical clearance by Meditrue.',
+      'For uncomplicated pregnancies, WHO guidance supports working toward at least 150 minutes of moderate-intensity aerobic activity across the week, with muscle strengthening; start gradually and individualize. The talk test is a practical intensity check.',
+      goalText,
+      'Hydrate, avoid overheating and high-heat/humid conditions, use stable surfaces and comfortable clothing, and adjust as pregnancy and balance change.',
+      'Avoid contact sports, activities with a high risk of falling or abdominal trauma, scuba diving and hot yoga. Modify or avoid any movement that causes pain, dizziness or discomfort.',
+      'Pelvic-floor training and gentle stretching may be discussed; tailor to symptoms and physiotherapy advice.'
+    ] : [
+      'Do not issue a patient-specific exercise prescription from the information entered.',
+      'The clinician should review obstetric history, symptoms, blood pressure/medical conditions, pregnancy complications, baseline fitness and any activity restrictions before approving a plan.',
+      'Until reviewed, provide only routine safety education and follow the treating team’s instructions.'
+    ];
+    const stopSigns = 'Stop activity and seek obstetric advice for vaginal bleeding, fluid leakage, regular painful contractions, chest pain, dizziness/fainting, headache, unusual shortness of breath before exertion, muscle weakness affecting balance, calf pain/swelling or reduced fetal movement.';
+    const lines = [
+      'MEDITRUE 360 — MOVEMENT & MATERNAL WELLNESS',
+      weeks ? 'Pregnancy week: ' + weeks : 'Pregnancy week: not entered',
+      'Activity before pregnancy: ' + (baseline || 'Not recorded'),
+      'Clinician clearance: ' + (clearance === 'yes' ? 'Recorded as cleared' : clearance === 'no' ? 'Restricted' : 'Not confirmed'),
+      '',
+      'Guidance:',
+      ...base.map(x => '• ' + x),
+      '',
+      'Stop signs: ' + stopSigns,
+      '',
+      'Clinical review required. This is education and a discussion aid, not diagnosis, clearance or a prescribed exercise plan.'
+    ];
+    lastWellnessText = lines.join('\n');
+    box.className = 'result-box show' + (safeToDiscuss ? '' : ' warn-box');
+    box.innerHTML = '<strong>' + (safeToDiscuss ? 'Movement education ready for clinician review' : 'Safety review required before exercise planning') + '</strong>' +
+      (flags.length ? '<ul style="margin:6px 0 8px 18px;">' + flags.map(x => '<li>' + escapeNutritionText(x) + '</li>').join('') + '</ul>' : '') +
+      '<ul style="margin:6px 0 8px 18px;">' + base.map(x => '<li>' + escapeNutritionText(x) + '</li>').join('') + '</ul>' +
+      '<p><strong>Stop signs:</strong> ' + escapeNutritionText(stopSigns) + '</p>' +
+      '<p style="font-size:11px;color:#475569;">WHO physical-activity guidance is for pregnant/postpartum women without contraindications. A clinician must individualize this advice.</p>';
+  }
+  function shareWellnessWhatsApp() {
+    if (!lastWellnessText) { alert('Generate the wellness guide first.'); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(lastWellnessText), '_blank');
+  }
+  function copyWellnessText() {
+    if (!lastWellnessText) { alert('Generate the wellness guide first.'); return; }
+    navigator.clipboard.writeText(lastWellnessText).then(() => alert('Wellness guide copied.')).catch(() => alert(lastWellnessText));
+  }
+
   function setDietLang(lang) {
     dietLang = lang;
     document.querySelectorAll('.lbtn[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
@@ -1945,7 +2063,10 @@
     const printEl = document.getElementById('printArea');
     let bodyHtml = '';
 
-    if (mode === 'diet') {
+    if (mode === 'wellness') {
+      if (!lastWellnessText) { alert('Generate the wellness guide first.'); return; }
+      bodyHtml = '<h2>Movement &amp; Maternal Wellness Guide</h2><pre style="white-space:pre-wrap;font:12px/1.55 Arial,sans-serif;">' + escapeNutritionText(lastWellnessText) + '</pre>';
+    } else if (mode === 'diet') {
       bodyHtml = document.getElementById('dietRenderArea').innerHTML;
     } else if (mode === 'anc') {
       bodyHtml = document.getElementById('ancRoadmapArea').innerHTML;
