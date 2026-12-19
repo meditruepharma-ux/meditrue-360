@@ -3152,11 +3152,18 @@
       return {items:unique,hasMore:page*50<total};
     } finally {clearTimeout(timer);}
   }
+  let isrctnRequestInFlight = false;
+  let isrctnLastRequestAt = 0;
   async function fetchIsrctn(query) {
     const endpoint=window.REPROLENS_API_URL;
     if(!endpoint)throw new Error('ISRCTN relay is not configured.');
+    if(isrctnRequestInFlight)return {items:[],hasMore:false,skipped:true};
+    isrctnRequestInFlight=true;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
     try {
+      const waitMs=Math.max(0,2000-(Date.now()-isrctnLastRequestAt));
+      if(waitMs)await new Promise(resolve=>setTimeout(resolve,waitMs));
+      isrctnLastRequestAt=Date.now();
       const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({action:'isrctn_search',query:expandCompoundAliases(query).slice(0,180),limit:15}),signal:controller.signal});
       const payload=await response.json();
@@ -3173,7 +3180,7 @@
       const items=nodes.map(mapIsrctnRecord).filter(Boolean);
       const unique=[...new Map(items.map(x=>[x.uid,x])).values()];
       return {items:unique,hasMore:false};
-    } finally {clearTimeout(timer);}
+    } finally {clearTimeout(timer);isrctnRequestInFlight=false;}
   }
   async function fetchAnzctr(query, page = 1) {
     const endpoint = window.REPROLENS_API_URL;
