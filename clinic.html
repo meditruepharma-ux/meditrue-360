@@ -639,7 +639,7 @@
       </div>
       <div class="grid-3">
         <div><label for="naPreWeight">Pre-pregnancy weight (kg, if applicable)</label><input id="naPreWeight" type="number" min="20" max="300" step="0.1" placeholder="Optional"></div>
-        <div><label for="naWeeks">Pregnancy week (if pregnant)</label><input id="naWeeks" type="number" min="1" max="45" placeholder="e.g. 24"></div>
+        <div><label for="naWeeks">Pregnancy week (if pregnant)</label><input id="naWeeks" type="number" min="1" max="40" placeholder="e.g. 24" oninput="syncDietStageFromWeeks()"></div>
         <div><label for="naDiet">Diet pattern</label><select id="naDiet"><option value="">Select</option><option>Vegetarian</option><option>Vegan</option><option>Vegetarian + eggs</option><option>Non-vegetarian</option><option>Other / culturally specific</option></select></div>
       </div>
       <div class="grid-2">
@@ -1733,6 +1733,18 @@
       dont_list: 'Crash dieting within 6 months postpartum, alcohol, excess caffeine.'
     }
   };
+
+  function syncDietStageFromWeeks() {
+    const field = document.getElementById('naWeeks');
+    const weeks = Number(field.value);
+    if (!field.value || !Number.isFinite(weeks) || weeks < 1 || weeks > 40) return;
+    const month = Math.min(9, Math.ceil(weeks / 4));
+    const selector = document.getElementById('dietStageSel');
+    if (selector) {
+      selector.value = 'm' + month;
+      renderDietChart();
+    }
+  }
 
   function reviewNutritionProfile() {
     const ids = ['naAge','naHeight','naWeight','naPreWeight','naWeeks','naDiet','naConditions','naSymptoms','naAllergies','naRoutine','naHb','naFerritin','naGlucose','naTsh','naB12D','naOtherLabs'];
