@@ -60,6 +60,8 @@ def main():
     check("EXT_ID:" in index and "PMCID:" in index and "DOI:" in index, "citation checker supports PMID, PMCID and DOI identifiers")
     check("trials-db.json?daily=" in index and "cache:'no-store'" in index, "daily snapshot request bypasses stale browser cache")
     check("m360_daily_topics_v1" in index, "topic watchlist is stored locally on the device")
+    daily_topic_block = index.split('<div class="daily-topics" id="dailyTopics">', 1)[1].split("</div>", 1)[0]
+    check("PCOS" not in daily_topic_block and "IVF" not in daily_topic_block and "gestational diabetes" in daily_topic_block and "preeclampsia" in daily_topic_block, "home daily evidence watchlist is restricted to pregnancy topics")
     check("europepmc/webservices/rest/search" in index and "sort_date:y" in index, "daily literature feed queries Europe PMC by publication date")
 
     t = PageParser()
