@@ -3446,13 +3446,15 @@
     // Never leave the desk looking frozen while slower registries are still responding.
     loadingWatchdog = setTimeout(() => {
       if (epoch !== searchEpoch || pendingStreams === 0) return;
-      // End the visible loading state even if a third-party source never settles.
+      // Do not mark sources exhausted merely because they were slow. Preserve each
+      // cursor: completed sources have advanced; timed-out sources can be retried
+      // from the same page when the clinician presses Load More.
       pendingStreams = 0;
-      ['epmcHasMore','oaHasMore','ongoingHasMore','futureHasMore','resultsHasMore','otherHasMore','anzctrHasMore','ctisHasMore','crisHasMore','icmrHasMore','ninHasMore'].forEach(k => { pageCursors[k] = false; });
+      searchEpoch += 1; // Ignore late responses from this timed-out batch.
       const status = document.getElementById('statusText');
       if (status) status.innerHTML = allResults.length
-        ? `<span class="sync-dot"></span>${allResults.length} records received • some sources timed out; use Load More or retry later.`
-        : `<span class="sync-dot"></span>Sources did not return results in time • please retry the search.`;
+        ? `<span class="sync-dot"></span>${allResults.length} relevant records received • some sources are slow; Load More will retry unfinished pages.`
+        : `<span class="sync-dot"></span>Sources are taking too long • Load More will retry the unfinished pages.`;
       const more = document.getElementById('loadMoreBtn');
       if (more) { more.disabled = false; more.textContent = 'Retry / Load More Studies & Trials'; }
       renderResults();
