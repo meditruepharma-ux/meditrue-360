@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": null,
+  "generatedAt": "2026-12-19T08:34:35+00:00",
   "monitorMeaning": "A changed source page is a human-review signal only. It is not proof that a clinical recommendation or guideline version changed.",
   "curatedListMeaning": "Selected official reference documents, not an exhaustive guideline catalogue. Confirm the live source before clinical use.",
   "curatedGuidelines": [
@@ -51,36 +51,47 @@
       "name": "WHO Sexual and Reproductive Health and Research — Guidelines",
       "url": "https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/guidelines",
       "publisher": "World Health Organization",
-      "lastCheckedAt": null,
-      "monitorStatus": "awaiting_first_scheduled_run",
-      "reviewRequired": false
+      "httpStatus": 200,
+      "contentHash": "cf2d430e2d162b0b9d981210d43a5484c283f9dc7fcf40e12b5fc4e77df29402",
+      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
+      "monitorStatus": "baseline_established",
+      "reviewRequired": false,
+      "lastChangedAt": null
     },
     {
       "id": "who-guidelines-index",
       "name": "WHO Guidelines index and planned guideline programme",
       "url": "https://www.who.int/publications/who-guidelines",
       "publisher": "World Health Organization",
-      "lastCheckedAt": null,
-      "monitorStatus": "awaiting_first_scheduled_run",
-      "reviewRequired": false
+      "httpStatus": 200,
+      "contentHash": "fa79cda843a3b24838a545e0fdb434da346718061562f931fec9d2ca3b5cc710",
+      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
+      "monitorStatus": "baseline_established",
+      "reviewRequired": false,
+      "lastChangedAt": null
     },
     {
       "id": "who-guidelines-review",
       "name": "WHO Guidelines Review Committee — approved guidelines",
       "url": "https://www.who.int/groups/guidelines-review-committee/",
       "publisher": "World Health Organization",
-      "lastCheckedAt": null,
-      "monitorStatus": "awaiting_first_scheduled_run",
-      "reviewRequired": false
+      "httpStatus": 200,
+      "contentHash": "75c9c59895ab45b356821c5ac6a371c7288a2c816340c73bf7369b70f520d0f8",
+      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
+      "monitorStatus": "baseline_established",
+      "reviewRequired": false,
+      "lastChangedAt": null
     },
     {
       "id": "paho-bigg-rec",
       "name": "PAHO/WHO BIGG-REC recommendations database",
       "url": "https://sites.bvsalud.org/bigg/en/",
       "publisher": "Pan American Health Organization / WHO",
-      "lastCheckedAt": null,
-      "monitorStatus": "awaiting_first_scheduled_run",
-      "reviewRequired": false
+      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
+      "monitorStatus": "check_failed",
+      "reviewRequired": false,
+      "lastChangedAt": null,
+      "error": "HTTP Error 403: Forbidden"
     }
   ]
 }
