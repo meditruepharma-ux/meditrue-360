@@ -1635,6 +1635,10 @@
     { rx: /\b(?:coenzyme q10|coq10|ubiquinone|ubiquinol)\b/i, terms: ['Coenzyme Q10','CoQ10','ubiquinone','ubiquinol'] },
     { rx: /\b(?:probiotic|prebiotic|synbiotic|postbiotic)\b/i, terms: ['probiotic','prebiotic','synbiotic','postbiotic','paraprobiotic','microbial metabolites'] },
 
+    // Additional reproductive-medicine and male-factor medicines.
+    { rx: /\\b(?:tadalafil|cialis)\\b/i, terms: ['tadalafil', 'Cialis', 'PDE5 inhibitor'] },
+    { rx: /\\b(?:sildenafil|viagra)\\b/i, terms: ['sildenafil', 'Viagra', 'PDE5 inhibitor'] },
+    { rx: /\\b(?:prednisolone|prednisone)\\b/i, terms: ['prednisolone', 'prednisone', 'corticosteroid'] },
   ];
 
   // Dynamic name resolution complements the curated alias list. This covers
