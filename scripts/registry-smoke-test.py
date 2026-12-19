@@ -71,5 +71,5 @@ for name, payload, validate in checks:
 
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed")
 print(f"RESULT: {passed}/6 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
-if passed != 5:
+if passed != 6:
     raise SystemExit(1)
