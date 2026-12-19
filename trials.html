@@ -919,7 +919,7 @@
   let reproLensRequestId = 0;
   let liveTrialSearchTimer = null;
   let liveTrialSearchValue = '';
-  const PAGE_SIZE = 25;
+  const PAGE_SIZE = 25; // Keep clinician-facing first-page payload compact; paginate additional records.
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
   if ('serviceWorker' in navigator) {
@@ -1847,8 +1847,8 @@
   function fetchWithTimeout(url, ms) {
     const c = new AbortController();
     // Fail a stalled public endpoint promptly so other sources can still populate results.
-    const timer = setTimeout(() => c.abort(), ms || 6500);
-    return fetch(url, { signal: c.signal }).finally(() => clearTimeout(timer));
+    const timer = setTimeout(() => c.abort(), ms || 5000);
+    return fetch(url, { signal: c.signal, cache: 'no-store' }).finally(() => clearTimeout(timer));
   }
 
   function cleanAbstractText(raw) {
@@ -2489,7 +2489,7 @@
     liveTrialSearchTimer = setTimeout(() => {
       if (document.getElementById('qInput').value.trim() !== liveTrialSearchValue) return;
       runManualSearch();
-    }, 350);
+    }, 220);
   }
 
   function clearReproLensAnswer() {
@@ -3457,7 +3457,7 @@
       const more = document.getElementById('loadMoreBtn');
       if (more) { more.disabled = false; more.textContent = 'Retry / Load More Studies & Trials'; }
       renderResults();
-    }, 18000);
+    }, 12000);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
