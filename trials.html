@@ -854,7 +854,7 @@
 
     <div class="filter-row">
       <div class="filter-left">
-        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Reproductive-health evidence scope is locked">Reproductive Health Evidence • Locked</button>
+        <button type="button" id="btnObgyn" class="toggle-btn active" onclick="toggleFilter('allMedical')" aria-label="Toggle all-medical or reproductive-only ingredient evidence">All Clinical Evidence • Ingredients</button>
         <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
@@ -1774,7 +1774,7 @@
   // No synthetic starter studies: show only records retrieved from connected sources.
   const INSTANT_SEED_STUDIES = [];
 
-  let filters = { obgyn: true, rct: false, guidelines: false, india: false, resultsOnly: false, recency: 'all', phaseSponsor: 'all' };
+  let filters = { obgyn: true, allMedical: true, rct: false, guidelines: false, india: false, resultsOnly: false, recency: 'all', phaseSponsor: 'all' };
   let activeTopicObj = null;
   let activeView = 'ALL';
   let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'Global Reproductive Health Evidence Feed' };
@@ -2128,9 +2128,14 @@
     const hay = `${item.title || ''} ${item.journal || ''} ${item.fullAbstract || ''} ${item.interventions || ''} ${item.topic || ''} ${item.condition || ''} ${item.eligibility || ''} ${item.shortAbstract || ''}`;
     if (NOISE_EXCLUDE_REGEX.test(hay)) return false;
     const ingredientSearch = isIngredientSearchQuery(lastQueryState.pub);
-    const reproductiveMatch = ingredientSearch
-      ? INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test([item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' '))
-      : isReproductiveScopeMatch(item);
+    // Ingredient/drug searches default to all medical specialties. Clinicians can
+    // switch to reproductive-only evidence with the scope toggle. Diagnosis/topic
+    // searches remain within the portal's reproductive-health remit.
+    const reproductiveMatch = !ingredientSearch || !filters.allMedical
+      ? (ingredientSearch
+          ? INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test([item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' '))
+          : isReproductiveScopeMatch(item))
+      : true;
     if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;
     if (!reproductiveMatch) return false;
     if (filters.guidelines) {
@@ -2666,7 +2671,12 @@
 
   function toggleFilter(key) {
     filters[key] = !filters[key];
-    document.getElementById('btnObgyn').classList.toggle('active', filters.obgyn);
+    const scopeButton = document.getElementById('btnObgyn');
+    if (scopeButton) {
+      scopeButton.classList.toggle('active', filters.allMedical);
+      scopeButton.textContent = filters.allMedical ? 'All Clinical Evidence • Ingredients' : 'Reproductive Only • Ingredients';
+      scopeButton.setAttribute('aria-pressed', String(filters.allMedical));
+    }
     document.getElementById('btnRct').classList.toggle('active', filters.rct);
     document.getElementById('btnGuide').classList.toggle('guide-active', filters.guidelines);
     document.getElementById('btnIndia').classList.toggle('active', filters.india);
