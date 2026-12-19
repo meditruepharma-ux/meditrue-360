@@ -89,6 +89,8 @@ def main():
     check("rxnav.nlm.nih.gov/REST/approximateTerm.json" in trials and "/allrelated.json" in trials, "generic and brand drug names are dynamically resolved through RxNorm")
     check("dynamicInterventionAliases" in trials and "dynamicAliasInFlight" in trials, "dynamic synonym lookups are cached and duplicate in-flight lookups are shared")
     check("await resolveDynamicInterventionAliases(typed)" in trials and "isIngredientSearchQuery(typed)" in trials, "manual ingredient and medicine searches resolve synonyms before source queries")
+    check("async function runPicoSearch()" in trials and "map(term => resolveDynamicInterventionAliases(term))" in trials, "PICO interventions and comparators also resolve dynamic medicine and compound synonyms")
+    check("dynamicInterventionAliases.forEach((terms, key)" in trials and "candidates.push({ start, end: start + match[2].length" in trials, "resolved aliases are applied inside multi-part PICO and compound queries")
     check("dynamicTerms.length" in trials and "join(' OR ')" in trials, "dynamic synonyms broaden search with OR instead of narrowing it")
     check("No AI synthesis will be generated without relevant source records." in trials, "ReproLens does not generate an ungrounded answer when no reproductive-health records are found")
     check("const runAnzctr = false" in trials and "const runCris = false" in trials and "anzctrHasMore: false" in trials and "crisHasMore: false" in trials, "unapproved registries remain disabled without phantom pagination")
