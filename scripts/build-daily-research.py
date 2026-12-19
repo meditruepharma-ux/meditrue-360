@@ -56,12 +56,6 @@ GUIDELINE_SOURCES = [
         "url": "https://app.magicapp.org/",
         "publisher": "World Health Organization"
     },
-    {
-        "id": "icmr-nin-dietary-guidelines",
-        "name": "ICMR–NIN Dietary Guidelines for Indians 2024",
-        "url": "https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf",
-        "publisher": "ICMR–National Institute of Nutrition"
-    }
 ]
 CURATED_GUIDELINES = [
     {
