@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Build a dated reproductive-health literature digest and monitor official guideline index pages.
+
+The script stores bibliographic metadata and short abstract excerpts only. It does not
+re-host full text, infer clinical recommendations, or label an index-page change as a
+guideline change. Any monitored-page change is a manual-review signal.
+"""
+import hashlib
+import html
+import json
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.error import URLError, HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+DIGEST_PATH = ROOT / "daily-research.json"
+WATCH_PATH = ROOT / "guideline-watch.json"
+API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+USER_AGENT = "Meditrue360ResearchBrief/1.0 (public research discovery; contact: meditruepharma@gmail.com)"
+TOPICS = {
+    "PCOS": '"polycystic ovary syndrome" OR PCOS',
+    "IVF & fertility": 'IVF OR "in vitro fertilization" OR "in vitro fertilisation" OR infertility OR ICSI',
+    "Pregnancy & maternal health": 'pregnancy OR pregnant OR maternal OR obstetric OR preeclampsia',
+    "Endometriosis": 'endometriosis OR adenomyosis',
+    "Male infertility": '"male infertility" OR sperm OR spermatogenesis OR azoospermia',
+    "Pregnancy loss": '"recurrent pregnancy loss" OR miscarriage OR stillbirth'
+}
+GUIDELINE_SOURCES = [
+    {
+        "id": "who-srh-guidelines",
+        "name": "WHO Sexual and Reproductive Health and Research — Guidelines",
+        "url": "https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/guidelines",
+        "publisher": "World Health Organization"
+    },
+    {
+        "id": "who-guidelines-index",
+        "name": "WHO Guidelines index and planned guideline programme",
+        "url": "https://www.who.int/publications/who-guidelines",
+        "publisher": "World Health Organization"
+    },
+    {
+        "id": "who-guidelines-review",
+        "name": "WHO Guidelines Review Committee — approved guidelines",
+        "url": "https://www.who.int/groups/guidelines-review-committee/",
+        "publisher": "World Health Organization"
+    },
+    {
+        "id": "paho-bigg-rec",
+        "name": "PAHO/WHO BIGG-REC recommendations database",
+        "url": "https://sites.bvsalud.org/bigg/en/",
+        "publisher": "Pan American Health Organization / WHO"
+    }
+]
+CURATED_GUIDELINES = [
+    {
+        "title": "Guideline for the prevention, diagnosis and treatment of infertility",
+        "publisher": "WHO",
+        "publicationDate": "2025-11-28",
+        "scope": "Infertility prevention, diagnosis and treatment, including male and female factors",
+        "url": "https://www.who.int/publications/i/item/9789240115774",
+        "recordType": "Guideline"
+    },
+    {
+        "title": "WHO guidelines on expanding contraceptive options",
+        "publisher": "WHO",
+        "publicationDate": "2026-09-23",
+        "scope": "Additional contraceptive methods and practices",
+        "url": "https://www.who.int/publications/i/item/9789240124578",
+        "recordType": "Guideline"
+    },
+    {
+        "title": "Abortion care guideline, second edition",
+        "publisher": "WHO",
+        "publicationDate": "2025-08-24",
+        "scope": "WHO recommendations and best-practice statements for abortion care",
+        "url": "https://www.who.int/publications/i/item/9789240104204",
+        "recordType": "Guideline"
+    },
+    {
+        "title": "WHO maternal and perinatal health guidelines on MAGICapp",
+        "publisher": "WHO",
+        "publicationDate": "2025-04-09",
+        "scope": "Living recommendations and evidence supporting maternal and perinatal care",
+        "url": "https://app.magicapp.org/",
+        "recordType": "Living guideline platform"
+    },
+    {
+        "title": "BIGG-REC — structured WHO/PAHO evidence-informed recommendations",
+        "publisher": "PAHO / WHO",
+        "publicationDate": "2026-12-04",
+        "scope": "Searchable recommendations, strength and certainty where available, and links to source guidelines",
+        "url": "https://sites.bvsalud.org/bigg/en/",
+        "recordType": "Recommendation database"
+    }
+]
+
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.hidden = 0
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "noscript", "svg"):
+            self.hidden += 1
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "noscript", "svg") and self.hidden:
+            self.hidden -= 1
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+def get_json(url, timeout=30):
+    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with urlopen(req, timeout=timeout) as response:
+        if response.status != 200:
+            raise RuntimeError("HTTP " + str(response.status))
+        return json.loads(response.read().decode("utf-8"))
+
+def clean(value, limit=900):
+    value = html.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
+    return re.sub(r"\s+", " ", value).strip()[:limit]
+
+def article_url(record):
+    if record.get("pmid"):
+        return "https://pubmed.ncbi.nlm.nih.gov/" + str(record["pmid"]) + "/"
+    if record.get("doi"):
+        return "https://doi.org/" + str(record["doi"])
+    return "https://europepmc.org/article/" + str(record.get("source", "MED")) + "/" + str(record.get("id", ""))
+
+def fetch_topic(topic, expression, start_date, end_date):
+    query = "(" + expression + ") AND FIRST_PDATE:[" + start_date + " TO " + end_date + "] sort_date:y"
+    params = urlencode({"query": query, "format": "json", "pageSize": 30, "resultType": "core"})
+    payload = get_json(API + "?" + params)
+    records = payload.get("resultList", {}).get("result", [])
+    output = []
+    for record in records:
+        title = clean(record.get("title"), 600)
+        if not title:
+            continue
+        output.append({
+            "key": str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", "")))),
+            "topic": topic,
+            "title": title,
+            "authors": clean(record.get("authorString"), 240),
+            "journal": clean(record.get("journalTitle") or (record.get("journalInfo") or {}).get("journal", {}).get("title"), 180),
+            "publicationDate": record.get("firstPublicationDate") or record.get("firstIndexDate") or (str(record.get("pubYear", "")) if record.get("pubYear") else ""),
+            "year": record.get("pubYear"),
+            "doi": clean(record.get("doi"), 160),
+            "pmid": clean(record.get("pmid"), 30),
+            "pmcid": clean(record.get("pmcid"), 30),
+            "publicationTypes": [clean(x, 80) for x in (record.get("pubTypeList") or {}).get("pubType", [])[:4]],
+            "abstractExcerpt": clean(record.get("abstractText"), 420),
+            "source": "Europe PMC",
+            "url": article_url(record)
+        })
+    return output
+
+def build_digest(now):
+    end_date = now.date()
+    start_date = end_date - timedelta(days=7)
+    start, end = start_date.isoformat(), end_date.isoformat()
+    found = {}
+    failures = []
+    for topic, expression in TOPICS.items():
+        try:
+            for item in fetch_topic(topic, expression, start, end):
+                key = item["key"]
+                if key not in found:
+                    found[key] = item
+                elif topic not in found[key]["topic"]:
+                    found[key]["topic"] += "; " + topic
+        except Exception as exc:
+            failures.append({"topic": topic, "error": str(exc)[:240]})
+        time.sleep(0.25)
+    if failures and not found:
+        raise RuntimeError("All literature searches failed: " + json.dumps(failures))
+    items = sorted(found.values(), key=lambda x: (x.get("publicationDate", ""), x.get("title", "")), reverse=True)[:40]
+    return {
+        "schemaVersion": 1,
+        "generatedAt": now.isoformat(timespec="seconds"),
+        "windowStart": start,
+        "windowEnd": end,
+        "windowLabel": "First publication date within the last 7 days",
+        "source": "Europe PMC REST API",
+        "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+        "count": len(items),
+        "items": items,
+        "topicSearchFailures": failures,
+        "limitations": [
+            "This is a discovery digest, not a systematic review or clinical recommendation.",
+            "Publication dates and indexing may be delayed or corrected by the source.",
+            "Preprints and different publication types must be appraised separately.",
+            "Absence from this digest does not mean no relevant research exists."
+        ]
+    }
+
+def build_guideline_watch(now):
+    previous = {}
+    if WATCH_PATH.exists():
+        try:
+            previous = json.loads(WATCH_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            previous = {}
+    previous_sources = {x.get("id"): x for x in previous.get("sources", [])}
+    sources = []
+    for source in GUIDELINE_SOURCES:
+        old = previous_sources.get(source["id"], {})
+        item = dict(source)
+        try:
+            req = Request(source["url"], headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+            with urlopen(req, timeout=30) as response:
+                raw = response.read(3_000_000).decode("utf-8", errors="replace")
+                status = response.status
+            parser = VisibleText()
+            parser.feed(raw)
+            visible = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
+            digest = hashlib.sha256(visible.encode("utf-8")).hexdigest()
+            changed = bool(old.get("contentHash") and old.get("contentHash") != digest)
+            item.update({
+                "httpStatus": status,
+                "contentHash": digest,
+                "lastCheckedAt": now.isoformat(timespec="seconds"),
+                "monitorStatus": "changed_review_required" if changed or old.get("reviewRequired") else ("baseline_established" if not old.get("contentHash") else "no_page_change_detected"),
+                "reviewRequired": bool(changed or old.get("reviewRequired")),
+                "lastChangedAt": now.isoformat(timespec="seconds") if changed else old.get("lastChangedAt")
+            })
+        except (HTTPError, URLError, TimeoutError, RuntimeError, UnicodeError) as exc:
+            item.update({
+                "lastCheckedAt": now.isoformat(timespec="seconds"),
+                "monitorStatus": "check_failed",
+                "reviewRequired": bool(old.get("reviewRequired")),
+                "lastChangedAt": old.get("lastChangedAt"),
+                "error": str(exc)[:240]
+            })
+            if old.get("contentHash"):
+                item["contentHash"] = old["contentHash"]
+        sources.append(item)
+        time.sleep(0.2)
+    return {
+        "schemaVersion": 1,
+        "generatedAt": now.isoformat(timespec="seconds"),
+        "monitorMeaning": "A changed source page is a human-review signal only. It is not proof that a clinical recommendation or guideline version changed.",
+        "curatedListMeaning": "Selected official reference documents, not an exhaustive guideline catalogue. Confirm the live source before clinical use.",
+        "curatedGuidelines": CURATED_GUIDELINES,
+        "sources": sources
+    }
+
+def write_json(path, payload):
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def main():
+    now = datetime.now(timezone.utc)
+    digest = build_digest(now)
+    watch = build_guideline_watch(now)
+    write_json(DIGEST_PATH, digest)
+    write_json(WATCH_PATH, watch)
+    print("Daily digest:", digest["count"], "publications", digest["windowStart"], "to", digest["windowEnd"])
+    print("Topic search failures:", len(digest["topicSearchFailures"]))
+    print("Guideline source pages:", len(watch["sources"]))
+    print("Pages requiring human review:", sum(1 for x in watch["sources"] if x.get("reviewRequired")))
+    print("Guideline monitor errors:", sum(1 for x in watch["sources"] if x.get("monitorStatus") == "check_failed"))
+
+if __name__ == "__main__":
+    main()
