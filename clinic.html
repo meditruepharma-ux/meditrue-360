@@ -629,6 +629,43 @@
       <p>Personalised Women’s Clinical Nutrition &amp; Patient Education • Pregnancy, Preconception, GDM, PCOS, Infertility &amp; Postpartum</p>
     </div>
 
+    <div class="card" id="nutritionAssessmentCard">
+      <div class="card-title">Patient Nutrition Assessment</div>
+      <div class="card-sub">Capture the context that may affect nutrition planning. Complete what is relevant; unknown or unavailable information can be left blank.</div>
+      <div class="grid-3">
+        <div><label for="naAge">Age (years)</label><input id="naAge" type="number" min="12" max="100" placeholder="e.g. 29"></div>
+        <div><label for="naHeight">Height (cm)</label><input id="naHeight" type="number" min="80" max="230" step="0.1" placeholder="e.g. 158"></div>
+        <div><label for="naWeight">Current weight (kg)</label><input id="naWeight" type="number" min="20" max="300" step="0.1" placeholder="e.g. 62"></div>
+      </div>
+      <div class="grid-3">
+        <div><label for="naPreWeight">Pre-pregnancy weight (kg, if applicable)</label><input id="naPreWeight" type="number" min="20" max="300" step="0.1" placeholder="Optional"></div>
+        <div><label for="naWeeks">Pregnancy week (if pregnant)</label><input id="naWeeks" type="number" min="1" max="45" placeholder="e.g. 24"></div>
+        <div><label for="naDiet">Diet pattern</label><select id="naDiet"><option value="">Select</option><option>Vegetarian</option><option>Vegan</option><option>Vegetarian + eggs</option><option>Non-vegetarian</option><option>Other / culturally specific</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label for="naConditions">Relevant conditions / history</label><textarea id="naConditions" rows="3" placeholder="e.g. GDM, PCOS, thyroid disorder, hypertension, kidney/liver disease, anaemia, previous pregnancy complications"></textarea></div>
+        <div><label for="naSymptoms">Current symptoms / eating difficulties</label><textarea id="naSymptoms" rows="3" placeholder="e.g. nausea, vomiting, reflux, constipation, poor appetite, food aversions"></textarea></div>
+      </div>
+      <div class="grid-2">
+        <div><label for="naAllergies">Food allergy / intolerance / foods avoided</label><textarea id="naAllergies" rows="2" placeholder="Include the food and reaction if known"></textarea></div>
+        <div><label for="naRoutine">Meal routine, activity and food access</label><textarea id="naRoutine" rows="2" placeholder="Work timings, meal timing, activity, cooking access, budget or food availability"></textarea></div>
+      </div>
+      <div class="card-sub" style="margin:4px 0 8px;font-weight:800;color:#0f4c81;">Optional clinical information (enter only values available in the patient record)</div>
+      <div class="grid-3">
+        <div><label for="naHb">Haemoglobin (g/dL)</label><input id="naHb" type="number" min="2" max="25" step="0.1" placeholder="Optional"></div>
+        <div><label for="naFerritin">Ferritin (ng/mL)</label><input id="naFerritin" type="number" min="0" step="0.1" placeholder="Optional"></div>
+        <div><label for="naGlucose">Glucose / OGTT summary</label><input id="naGlucose" type="text" placeholder="Value, test and date"></div>
+      </div>
+      <div class="grid-3">
+        <div><label for="naTsh">TSH (with unit/date)</label><input id="naTsh" type="text" placeholder="Optional"></div>
+        <div><label for="naB12D">B12 / Vitamin D (with unit/date)</label><input id="naB12D" type="text" placeholder="Optional"></div>
+        <div><label for="naOtherLabs">Other relevant findings</label><input id="naOtherLabs" type="text" placeholder="Optional; include units/date"></div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="reviewNutritionProfile()">Review Patient Nutrition Profile</button>
+      <div class="result-box" id="nutritionAssessmentResult" aria-live="polite"></div>
+      <p style="font-size:11px;color:#475569;margin-top:8px;">Privacy: this assessment is processed in this browser page only; it is not uploaded to Meditrue 360 or saved to a patient record. Do not enter identifying details unless needed for the clinic handout.</p>
+    </div>
+
     <div class="card">
       <div class="lang-bar">
         <div class="lang-btns">
@@ -1696,6 +1733,41 @@
       dont_list: 'Crash dieting within 6 months postpartum, alcohol, excess caffeine.'
     }
   };
+
+  function reviewNutritionProfile() {
+    const ids = ['naAge','naHeight','naWeight','naPreWeight','naWeeks','naDiet','naConditions','naSymptoms','naAllergies','naRoutine','naHb','naFerritin','naGlucose','naTsh','naB12D','naOtherLabs'];
+    const v = Object.fromEntries(ids.map(id => [id, (document.getElementById(id)?.value || '').trim()]));
+    const entered = Object.values(v).some(Boolean);
+    const box = document.getElementById('nutritionAssessmentResult');
+    if (!entered) {
+      box.classList.add('show','warn-box');
+      box.innerHTML = '<strong>More information needed</strong><p>Enter at least some patient context before reviewing the profile. Missing optional details can remain blank.</p>';
+      return;
+    }
+    const flags = [];
+    if (v.naWeeks && Number(v.naWeeks) > 0 && Number(v.naWeeks) <= 45 && !v.naPreWeight) flags.push('Pre-pregnancy weight is not recorded; avoid estimating pregnancy weight-gain context from current weight alone.');
+    if (/gdm|gestational diabetes|diabetes/i.test(v.naConditions + ' ' + v.naGlucose)) flags.push('Glucose-related condition or result entered: use the clinician’s documented targets and individualized carbohydrate plan; the generic chart is not a GDM prescription.');
+    if (/kidney|renal|liver|hepatic/i.test(v.naConditions)) flags.push('Kidney/liver history entered: require clinician or qualified dietitian review before applying protein, mineral or fluid targets.');
+    if (/allerg|intoler/i.test(v.naAllergies)) flags.push('Food allergy/intolerance entered: verify every suggested food and substitution against the recorded reaction.');
+    if (/vomit|nausea|poor appetite|reflux|constipat/i.test(v.naSymptoms)) flags.push('Eating symptoms entered: meal texture, timing, hydration and tolerance may need individual adjustment.');
+    if (/anaemia|anemia|low hb|iron/i.test(v.naConditions) || v.naHb || v.naFerritin) flags.push('Haemoglobin/ferritin or anaemia context entered: interpret results with units, date and clinical history; food advice does not replace investigation or treatment.');
+    const rows = [
+      ['Age',v.naAge],['Height',v.naHeight ? v.naHeight+' cm' : ''],['Current weight',v.naWeight ? v.naWeight+' kg' : ''],
+      ['Pre-pregnancy weight',v.naPreWeight ? v.naPreWeight+' kg' : ''],['Pregnancy week',v.naWeeks],['Diet pattern',v.naDiet],
+      ['Conditions/history',v.naConditions],['Symptoms',v.naSymptoms],['Allergies/avoided foods',v.naAllergies],['Routine/food access',v.naRoutine],
+      ['Hb',v.naHb],['Ferritin',v.naFerritin],['Glucose/OGTT',v.naGlucose],['TSH',v.naTsh],['B12/Vitamin D',v.naB12D],['Other findings',v.naOtherLabs]
+    ].filter(x => x[1]).map(x => '<li><strong>'+x[0]+':</strong> '+escapeNutritionText(x[1])+'</li>').join('');
+    box.classList.remove('warn-box');
+    box.classList.add('show');
+    box.innerHTML = '<strong>Profile captured for clinician review</strong><ul style="margin:6px 0 8px 18px;">'+rows+'</ul>'+
+      (flags.length ? '<strong>Review flags</strong><ul style="margin:6px 0 8px 18px;">'+flags.map(x => '<li>'+x+'</li>').join('')+'</ul>' : '<p>No automatic flags were triggered by the limited information entered. This does not establish that the profile is low risk.</p>')+
+      '<p><strong>Next step:</strong> clinician/qualified dietitian to verify history, interpret dated laboratory results, assess energy and nutrient needs, and approve any patient-specific plan.</p>'+
+      '<p style="font-size:11px;color:#475569;">This is a structured intake summary, not a diagnosis, nutrient calculation or automated prescription. Existing meal charts remain general templates.</p>';
+  }
+
+  function escapeNutritionText(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
 
   function setDietLang(lang) {
     dietLang = lang;
