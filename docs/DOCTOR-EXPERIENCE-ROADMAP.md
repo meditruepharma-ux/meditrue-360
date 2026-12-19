@@ -18,7 +18,11 @@ It is an independent research discovery and education service. It must not make 
 - Added a source-linked view of records matching followed topics in the current trial database snapshot.
 - Shows the snapshot's own retrieval timestamp; does not label old records as newly published.
 - Added one-tap handoff of a typed research question to the existing ReproLens workspace.
-- Added automated site smoke tests for home-page controls, registry snapshot structure, HTTPS source links and inline JavaScript syntax.
+- Added a scheduled seven-day literature digest built from Europe PMC records, with publication dates, identifiers, publication types, short abstracts and original-source links.
+- Added a daily official-source page monitor for selected WHO and PAHO guideline indexes. Page changes create a manual-review flag; they are not treated as proof of a guideline recommendation change.
+- Added a curated, explicitly non-exhaustive set of selected WHO/PAHO reproductive-health guideline and recommendation resources.
+- Added a DOI / PMID / PMCID identifier checker that requires an exact Europe PMC record match. It does not verify methods, claims or retraction status.
+- Added automated site smoke tests for the new controls, generated JSON schemas, HTTPS source links and Python / inline JavaScript syntax.
 - Added a GitHub Actions workflow to run those checks on relevant pushes.
 
 ## Existing capabilities to validate with doctors
@@ -44,6 +48,7 @@ These capabilities must be usability-tested; their presence in source code is no
 - Confirm data-use terms before enabling new automated retrieval or redistribution.
 
 ### P1 — Evidence quality
+- Extend identifier checking to registry IDs and publisher DOI metadata; add independent retraction / correction checks before describing a citation as fully verified.
 - Add citation validation: source identifier, DOI/registry ID, URL reachability and metadata consistency.
 - Improve relevance ranking without treating search rank as evidence certainty.
 - Compare studies only when population, intervention, comparator, outcome and follow-up are sufficiently comparable.
@@ -52,8 +57,9 @@ These capabilities must be usability-tested; their presence in source code is no
 - Make missing fields explicit rather than inferred.
 
 ### P2 — Daily doctor workflow
-- Add an opt-in scheduled digest from verified, dated records; the current home-page feed is on-demand when opened.
-- Add a guideline watchlist using official, permitted sources and visible version/date information.
+- The scheduled digest currently refreshes the portal's shared seven-day discovery feed once daily; it does not yet send email, WhatsApp or push notifications.
+- The guideline watch currently monitors selected official index pages for page changes and flags them for manual review. It does not yet extract or compare recommendation text or guarantee complete version tracking.
+- Add an opt-in personal digest delivery mechanism only after a privacy-safe notification channel and user controls are implemented.
 - Let doctors save topics and questions on-device first; add account sync only with a clear privacy model.
 - Add a concise "what changed / why it matters / evidence limitations / original source" format.
 - Make mobile OPD use fast, accessible and low-friction.
