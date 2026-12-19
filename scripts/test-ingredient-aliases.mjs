@@ -43,11 +43,11 @@ for (const [query, expected] of probes) {
     'Alias group for ' + query + ' does not expand to ' + expected);
 }
 
-const pregnancyGate = source.match(/const PREGNANCY_INGREDIENT_CONTEXT_REGEX = (\/.*\/[a-z]*);/);
-assert.ok(pregnancyGate, 'Pregnancy evidence relevance regex must exist');
-const pregnancyRx = vm.runInNewContext(pregnancyGate[1]);
-for (const term of ['pregnant women','antenatal care','maternal outcomes','gestational diabetes','fetal growth']) {
-  assert.ok(pregnancyRx.test(term), 'Pregnancy context matcher missed: ' + term);
+const reproductiveGate = source.match(/const REPRODUCTIVE_SCOPE_REGEX = (\/.*\/[a-z]*);/);
+assert.ok(reproductiveGate, 'Full reproductive-health relevance regex must exist');
+const reproductiveRx = vm.runInNewContext(reproductiveGate[1]);
+for (const term of ['pregnant women','antenatal care','PCOS','IVF embryo transfer','male infertility','sperm quality','semen analysis','varicocele','endometriosis']) {
+  assert.ok(reproductiveRx.test(term), 'Reproductive-health context matcher missed: ' + term);
 }
 
 console.log(JSON.stringify({
@@ -55,5 +55,5 @@ console.log(JSON.stringify({
   aliasGroups:aliases.length,
   regexesCompiled:aliases.length,
   probeCases:probes.length,
-  pregnancyContextCases:5
+  reproductiveContextCases:9
 }, null, 2));
