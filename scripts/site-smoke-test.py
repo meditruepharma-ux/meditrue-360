@@ -63,6 +63,8 @@ def main():
     daily_topic_block = index.split('<div class="daily-topics" id="dailyTopics">', 1)[1].split("</div>", 1)[0]
     check("PCOS" not in daily_topic_block and "IVF" not in daily_topic_block and "gestational diabetes" in daily_topic_block and "preeclampsia" in daily_topic_block, "home daily evidence watchlist is restricted to pregnancy topics")
     check("europepmc/webservices/rest/search" in index and "sort_date:y" in index, "daily literature feed queries Europe PMC by publication date")
+    builder_topics = research_builder.split("TOPICS = {", 1)[1].split("\\n}", 1)[0]
+    check("PCOS" not in builder_topics and "IVF" not in builder_topics and "Pregnancy & maternal health" in builder_topics, "scheduled research digest is restricted to pregnancy topics")
 
     t = PageParser()
     t.feed(trials)
@@ -73,6 +75,7 @@ def main():
     check("function getPregnancyScopeMessage" in trials and "const OUT_OF_SCOPE_PREGNANCY_DESK_REGEX" in trials, "standard, PICO and ReproLens searches enforce pregnancy-only scope")
     check("No AI synthesis will be generated without relevant source records." in trials, "ReproLens does not generate an ungrounded answer when no pregnancy records are found")
     check("const runAnzctr = false" in trials and "const runCris = false" in trials and "anzctrHasMore: false" in trials and "crisHasMore: false" in trials, "unapproved registries remain disabled without phantom pagination")
+    check("isrctnRequestInFlight" in trials and "2000-(Date.now()-isrctnLastRequestAt)" in trials, "ISRCTN requests are throttled and kept sequential")
     check("./disease.html" not in p.links, "upcoming disease module is not linked from the active daily desk")
     for module in ("m3", "m4", "m5", "m6"):
         card = re.search(r'class="module-card ' + module + r'"[\s\S]{0,120}aria-disabled="true"', index)
