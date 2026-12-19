@@ -919,7 +919,7 @@
   let reproLensRequestId = 0;
   let liveTrialSearchTimer = null;
   let liveTrialSearchValue = '';
-  const PAGE_SIZE = 25; // Keep clinician-facing first-page payload compact; paginate additional records.
+  const PAGE_SIZE = 12; // Faster first response; clinicians can progressively load more records.
   const CURRENT_MAX_YEAR = new Date().getFullYear();
 
   if ('serviceWorker' in navigator) {
@@ -2575,7 +2575,7 @@
   }
 
   async function fetchDailySyncedPack(plainBase, exactId) {
-    const res = await fetchWithTimeout('./trials-db.json', 5000);
+    const res = await fetchWithTimeout('./trials-db.json', 3000);
     if (!res.ok) return { items: [] };
     const data = await res.json();
     if (data.updatedAt) dailySyncStamp = data.updatedAt;
@@ -2617,7 +2617,7 @@
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
     const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&synonym=true`;
-    const res = await fetchWithTimeout(url, 6500);
+    const res = await fetchWithTimeout(url, 4500);
     if (!res.ok) throw new Error('EPMC failed');
     const data = await res.json();
     const list = (data.resultList && data.resultList.result) || [];
@@ -2705,7 +2705,7 @@
     } else if (exactId && exactId.type === 'pmid') {
       url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}&sort=publication_date:desc`;
     }
-    const res = await fetchWithTimeout(url, 7000);
+    const res = await fetchWithTimeout(url, 5000);
     if (!res.ok) throw new Error('OpenAlex failed');
     const data = await res.json();
     const items = (data.results || [])
@@ -2773,7 +2773,7 @@
       url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
     }
     if (token) url += `&pageToken=${encodeURIComponent(token)}`;
-    const res = await fetchWithTimeout(url, 9000);
+    const res = await fetchWithTimeout(url, 5500);
     if (!res.ok) throw new Error('CT.gov failed');
     const data = await res.json();
     const mapped = (data.studies || []).map(s => {
@@ -3363,9 +3363,7 @@
     if (pendingStreams === 0) {
       if (loadingWatchdog) clearTimeout(loadingWatchdog);
       loadingWatchdog = null;
-      document.getElementById('statusText').innerHTML = dailySyncStamp
-        ? `<span class="sync-dot"></span>${esc(label)} • Synced ${esc(dailySyncStamp)}`
-        : `<span class="sync-dot"></span>Live source results: ${esc(label)}`;
+      document.getElementById('statusText').innerHTML = `<span class="sync-dot"></span>Live source check complete: ${esc(label)}${dailySyncStamp ? ` • local reference pack updated ${esc(dailySyncStamp)}` : ''}`;
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'Load More Studies & Trials';
@@ -3458,7 +3456,7 @@
       const more = document.getElementById('loadMoreBtn');
       if (more) { more.disabled = false; more.textContent = 'Retry / Load More Studies & Trials'; }
       renderResults();
-    }, 12000);
+    }, 8000);
     if (pendingStreams === 0) {
       moreBtn.disabled = false;
       moreBtn.textContent = 'Load More Studies & Trials';
