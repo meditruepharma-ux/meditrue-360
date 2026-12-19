@@ -22,6 +22,8 @@ It is an independent research discovery and education service. It must not make 
 - Added a daily official-source page monitor for selected WHO and PAHO guideline indexes. Page changes create a manual-review flag; they are not treated as proof of a guideline recommendation change.
 - Added a curated, explicitly non-exhaustive set of selected WHO/PAHO reproductive-health guideline and recommendation resources.
 - Added a DOI / PMID / PMCID identifier checker that requires an exact Europe PMC record match. It does not verify methods, claims or retraction status.
+- Added a structured study-disagreement review checklist to the existing side-by-side comparison, covering population, intervention, comparator, outcomes, effect estimates, bias and follow-up. It is a human-review aid, not an automated contradiction verdict.
+- Added a home-page shortcut to compare up to three studies using the existing evidence comparison tool.
 - Added automated site smoke tests for the new controls, generated JSON schemas, HTTPS source links and Python / inline JavaScript syntax.
 - Added a GitHub Actions workflow to run those checks on relevant pushes.
 
@@ -51,8 +53,8 @@ These capabilities must be usability-tested; their presence in source code is no
 - Extend identifier checking to registry IDs and publisher DOI metadata; add independent retraction / correction checks before describing a citation as fully verified.
 - Add citation validation: source identifier, DOI/registry ID, URL reachability and metadata consistency.
 - Improve relevance ranking without treating search rank as evidence certainty.
-- Compare studies only when population, intervention, comparator, outcome and follow-up are sufficiently comparable.
-- Flag contradictory findings with the exact records and outcomes involved; do not create a conflict alert from superficial keyword overlap.
+- Build a structured cross-study comparison that extracts comparable population, intervention, comparator, outcome, follow-up and effect estimates from verified source text.
+- Only flag a potential contradiction when outcome definitions and populations align and effect directions meaningfully diverge; expose the underlying passages and confidence, and allow human review. Do not create a conflict alert from superficial keyword overlap.
 - Keep protocols, registry results, abstracts and full publications visibly distinct.
 - Make missing fields explicit rather than inferred.
 
