@@ -854,7 +854,7 @@
 
     <div class="filter-row">
       <div class="filter-left">
-        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Pregnancy and maternal evidence scope is locked">Reproductive Health Evidence • Locked</button>
+        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Reproductive-health evidence scope is locked">Reproductive Health Evidence • Locked</button>
         <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
@@ -872,7 +872,7 @@
           <option value="ind">Industry Sponsored</option>
         </select>
       </div>
-      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">6 Pregnancy Evidence Briefings ▾</button>
+      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">6 Reproductive Health Evidence Briefings ▾</button>
     </div>
 
     <div class="chips-wrap" id="topicChips"></div>
@@ -2323,7 +2323,7 @@
     }));
     let html = `<div style="font-weight:900;color:#123b56;margin-bottom:5px;">Evidence map for: “${esc(q)}”</div><p>Retrieved ${ranked.length} closely matching records from the background research search. ${posted} have confirmed registry-posted results${newest ? `; newest year represented: ${newest}` : ''}.</p>`;
     if (!ranked.length) {
-      html += '<p>No matching pregnancy-specific study records were retrieved. No AI synthesis will be generated without relevant source records. Refine the pregnancy-related question or open an original registry record directly.</p>';
+      html += '<p>No matching reproductive-health study records were retrieved. No AI synthesis will be generated without relevant source records. Refine the reproductive-health question or open an original registry record directly.</p>';
       box.innerHTML = html;
       pendingEvidenceQuestion = '';
       return;
@@ -2465,7 +2465,7 @@
   function runManualSearch(reproLensQuery = null) {
     const typed = (reproLensQuery !== null ? reproLensQuery : document.getElementById('qInput').value).trim();
     const liveStatus = document.getElementById('liveSearchStatus');
-    if (liveStatus && reproLensQuery === null) liveStatus.textContent = typed ? 'Searching connected sources… results will appear below as they arrive.' : 'Showing global pregnancy and maternal evidence results.';
+    if (liveStatus && reproLensQuery === null) liveStatus.textContent = typed ? 'Searching connected sources… results will appear below as they arrive.' : 'Showing global reproductive-health evidence results.';
     if (activeView === 'saved') {
       activeView = 'ALL';
       syncPillStates();
@@ -2476,7 +2476,7 @@
       activeView = 'ALL';
       syncPillStates();
       renderChips();
-      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Pregnancy Evidence • Global Discovery', false);
+      executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Reproductive Health Evidence • Global Discovery', false);
   // Accept a pre-filled research question from the Doctor's Daily Evidence Desk.
   const incomingQuestion = new URLSearchParams(window.location.search).get('ask');
   if (incomingQuestion) {
@@ -2500,7 +2500,7 @@
     renderChips();
     const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim();
     const scopedQuery = typed;
-    executeSearch(scopedQuery, scopedQuery, plainClean, `Pregnancy Evidence: "${typed}"`, false);
+    executeSearch(scopedQuery, scopedQuery, plainClean, `Reproductive Health Evidence: "${typed}"`, false);
   }
 
   function scheduleLiveTrialSearch(value) {
@@ -4492,7 +4492,7 @@ Consider sample size, follow-up duration, replication, population diversity, har
   renderChips();
   renderFollowedQuestions();
   renderResults();
-  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Pregnancy Evidence • Global Discovery', false);
+  executeSearch(DEFAULT_PUB_QUERY, DEFAULT_CT_QUERY, DEFAULT_PLAIN_QUERY, 'All Reproductive Health Evidence • Global Discovery', false);
 </script>
 </body>
 </html>
