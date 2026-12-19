@@ -3485,7 +3485,7 @@
           pageCursors.ctisHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.ctisHasMore = false; })
+        .catch(() => { pageCursors.ctisHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3500,13 +3500,13 @@
     if (runIcmr) {
       fetchInstituteResearch(pubQ, pageCursors.icmrCursor, 'icmr')
         .then(res => { if (epoch !== searchEpoch) return; pageCursors.icmrCursor = res.nextCursor; pageCursors.icmrHasMore = res.hasMore; appendUniqueItems(res.items); })
-        .catch(() => { pageCursors.icmrHasMore = false; })
+        .catch(() => { pageCursors.icmrHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
     if (runNin) {
       fetchInstituteResearch(pubQ, pageCursors.ninCursor, 'nin')
         .then(res => { if (epoch !== searchEpoch) return; pageCursors.ninCursor = res.nextCursor; pageCursors.ninHasMore = res.hasMore; appendUniqueItems(res.items); })
-        .catch(() => { pageCursors.ninHasMore = false; })
+        .catch(() => { pageCursors.ninHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3518,7 +3518,7 @@
           pageCursors.crisHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.crisHasMore = false; })
+        .catch(() => { pageCursors.crisHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
     if (runAnzctr) {
@@ -3529,7 +3529,7 @@
           pageCursors.anzctrHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.anzctrHasMore = false; })
+        .catch(() => { pageCursors.anzctrHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3541,7 +3541,7 @@
           pageCursors.epmcHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.epmcHasMore = false; })
+        .catch(() => { pageCursors.epmcHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3553,7 +3553,7 @@
           pageCursors.ongoingHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.ongoingHasMore = false; })
+        .catch(() => { pageCursors.ongoingHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3565,7 +3565,7 @@
           pageCursors.futureHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.futureHasMore = false; })
+        .catch(() => { pageCursors.futureHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3577,7 +3577,7 @@
           pageCursors.resultsHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.resultsHasMore = false; })
+        .catch(() => { pageCursors.resultsHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3589,7 +3589,7 @@
           pageCursors.otherHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.otherHasMore = false; })
+        .catch(() => { pageCursors.otherHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
 
@@ -3601,7 +3601,7 @@
           pageCursors.oaHasMore = res.hasMore;
           appendUniqueItems(res.items);
         })
-        .catch(() => { pageCursors.oaHasMore = false; })
+        .catch(() => { pageCursors.oaHasMore = true; })
         .finally(() => finishStream(epoch, label));
     }
   }
@@ -3763,7 +3763,7 @@
 
     let visible = rankByEvidenceAndRecency((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
     if (activeView !== 'saved') visible = visible.filter(matchesTypedSearchWording);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore || pageCursors.icmrHasMore || pageCursors.ninHasMore;
+    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.otherHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore || pageCursors.crisHasMore || pageCursors.icmrHasMore || pageCursors.ninHasMore;
 
     const viewNames = {
       ALL: 'All Connected Sources',
