@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meditrue-360-v48';
+const CACHE_NAME = 'meditrue-360-v49';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,9 @@ const CORE_ASSETS = [
   './disease.html',
   './connections.html',
   './clinic.html',
-  './trials-db.json'
+  './trials-db.json',
+  './daily-research.json',
+  './guideline-watch.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,12 +36,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Always prefer the live network. Cache is a fallback for offline use only.
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {})
+          );
         }
         return networkResponse;
       })
