@@ -776,8 +776,8 @@
           <input type="search" id="qInput" class="search-input" placeholder="Search a pregnancy condition or medicine/ingredient: GDM, preeclampsia, iron, folate, DHA..." oninput="scheduleLiveTrialSearch(this.value)" onkeydown="if(event.key==='Enter') runManualSearch()" />
           <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
         </div>
-        <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Search a generic ingredient or medicine to find related reproductive-health trials, including intervention-name matches and known synonyms. Use Load More for additional records.</div>
-        <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available reproductive-health trials and research.</div>
+        <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Search a pregnancy-related condition or an ingredient. Ingredient searches return only records with explicit pregnancy, maternal, fetal or obstetric context; unrelated studies are excluded.</div>
+        <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore all available pregnancy, maternal, fetal and obstetric trials and research.</div>
       </div>
       <section class="evidence-assistant" id="reprolens-workspace" aria-label="Separate optional ReproLens AI research workspace">
       <div class="ea-head"><div class="ea-title">✦ ReproLens • Optional AI Research Workspace</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
@@ -811,7 +811,7 @@
       <div class="pico-footer"><div class="pico-note"><strong>Evidence search, not a treatment recommendation.</strong><span>Results retain their source labels and original record links. Review study design, population and outcomes before drawing conclusions.</span></div><button type="button" class="search-btn pico-run" onclick="runPicoSearch()">Search connected evidence <span>→</span></button></div>
     </section>
 
-    <div class="search-hint">Auto-matches reproductive-health terminology, clinical aliases and international spelling variants.</div>
+    <div class="search-hint">Auto-matches pregnancy and maternal terminology, ingredient aliases and international spelling variants.</div>
 
     <div class="filter-row">
       <div class="filter-left">
@@ -958,6 +958,7 @@
   // Broad reproductive, fertility, pregnancy, maternal and lactation ingredient vocabulary.
   // Alias expansion is additive: the exact user-entered name is always retained.
   const COMPOUND_ALIASES = [
+    { rx: /\\b(?:pqq|pyrroloquinoline quinone|methoxatin)\\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', 'methoxatin'] },
     { rx: /\b(?:coq\s*10|coenzyme\s*q\s*10|q\s*10|ubidecarenone|ubiquinone|ubiquinol)\b/i, terms: ['"Coenzyme Q10"', 'CoQ10', 'ubiquinone', 'ubiquinol', 'ubidecarenone'] },
     { rx: /\b(?:myo[- ]?inositol|d[- ]?chiro[- ]?inositol|inositol)\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
     { rx: /\b(?:l[- ]?carnitine|levocarnitine|acetyl[- ]?l[- ]?carnitine)\b/i, terms: ['"L-carnitine"', 'levocarnitine', '"acetyl-L-carnitine"'] },
