@@ -1796,6 +1796,13 @@
       alert('Enter a Population and at least an Intervention or Comparator to build your PICO search.');
       return;
     }
+    const scopeMessage = getPregnancyScopeMessage(cond);
+    if (scopeMessage) {
+      document.getElementById('statusText').textContent = scopeMessage;
+      document.getElementById('resultsList').innerHTML = '<div class="empty-state">' + esc(scopeMessage) + '</div>';
+      document.getElementById('pagerBox').style.display = 'none';
+      return;
+    }
     if (activeView === 'saved') { activeView = 'ALL'; syncPillStates(); }
     activeTopicObj = null;
     renderChips();
@@ -2262,7 +2269,10 @@
     }));
     let html = `<div style="font-weight:900;color:#123b56;margin-bottom:5px;">Evidence map for: “${esc(q)}”</div><p>Retrieved ${ranked.length} closely matching records from the background research search. ${posted} have confirmed registry-posted results${newest ? `; newest year represented: ${newest}` : ''}.</p>`;
     if (!ranked.length) {
-      html += '<p>No matching study records are currently loaded. ReproLens can still provide a clearly labelled general educational explanation, but it will not present that as a research synthesis.</p>';
+      html += '<p>No matching pregnancy-specific study records were retrieved. No AI synthesis will be generated without relevant source records. Refine the pregnancy-related question or open an original registry record directly.</p>';
+      box.innerHTML = html;
+      pendingEvidenceQuestion = '';
+      return;
     }
 
     const apiUrl = window.REPROLENS_API_URL || '';
@@ -2363,16 +2373,37 @@
     return sortNewestFirst(records);
   }
 
+  const OUT_OF_SCOPE_PREGNANCY_DESK_REGEX = /\b(PCOS|PCOD|IVF|ICSI|IUI|infertil\w*|subfertil\w*|fertility|ovulat\w*|menstrual|menstruat\w*|endometriosis|adenomyosis|ovarian\s+reserve|sperm|semen|andrology|preconception|postpartum|lactation|menopaus\w*|contracept\w*|fibroid\w*|endometrial\s+receptivity)\b/i;
+
+  function getPregnancyScopeMessage(query) {
+    if (detectExactIdentifier(query)) return '';
+    if (OUT_OF_SCOPE_PREGNANCY_DESK_REGEX.test(query)) {
+      return 'This desk is restricted to pregnancy, maternal, fetal and obstetric evidence. PCOS, IVF, infertility, preconception, postpartum and other non-pregnancy topics are outside Module 1.';
+    }
+    if (!REPRODUCTIVE_SCOPE_REGEX.test(query)) {
+      return 'Please include a pregnancy-related condition, population or outcome (for example pregnancy, GDM, preeclampsia, preterm birth or fetal growth) so the search stays within Module 1.';
+    }
+    return '';
+  }
+
   async function askMeditrueEvidence() {
     const typed = document.getElementById('evidenceQuestion').value.trim();
     if (!typed) { document.getElementById('evidenceQuestion').focus(); return; }
+    const scopeMessage = getPregnancyScopeMessage(typed);
+    if (scopeMessage) {
+      reproLensRequestId++;
+      pendingEvidenceQuestion = '';
+      activeEvidenceQuestion = typed;
+      document.getElementById('evidenceAnswer').innerHTML = '<p style="color:#92400e;font-weight:750;">' + esc(scopeMessage) + '</p>';
+      return;
+    }
     const requestId = ++reproLensRequestId;
     const oldKept = document.getElementById('evidenceKeptResults');
     if (oldKept) { oldKept.innerHTML = ''; oldKept.style.display = 'none'; }
     activeEvidenceQuestion = typed;
     pendingEvidenceQuestion = typed;
     reproLensRetrievedRecords = [];
-    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected research sources…</strong><p>ReproLens is retrieving relevant reproductive-health studies in the background. Your main trial search and its results will remain unchanged.</p>';
+    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected research sources…</strong><p>ReproLens is retrieving pregnancy, maternal, fetal and obstetric studies in the background. Your main trial search and its results will remain unchanged.</p>';
     try {
       const records = await searchReproLensEvidence(typed);
       if (requestId !== reproLensRequestId) return;
@@ -2408,6 +2439,14 @@
       window.setTimeout(() => askMeditrueEvidence(), 250);
     }
   }
+      return;
+    }
+    const scopeMessage = getPregnancyScopeMessage(typed);
+    if (scopeMessage) {
+      if (liveStatus) liveStatus.textContent = scopeMessage;
+      document.getElementById('statusText').textContent = scopeMessage;
+      document.getElementById('resultsList').innerHTML = '<div class="empty-state">' + esc(scopeMessage) + '</div>';
+      document.getElementById('pagerBox').style.display = 'none';
       return;
     }
     activeTopicObj = null;
