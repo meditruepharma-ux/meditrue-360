@@ -1,0 +1,25 @@
+name: Doctor Experience Smoke Tests
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'trials.html'
+      - 'trials-db.json'
+      - 'sw.js'
+      - 'scripts/site-smoke-test.py'
+      - '.github/workflows/site-smoke-test.yml'
+  workflow_dispatch:
+jobs:
+  site-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check doctor experience, source data and JavaScript syntax
+        run: python scripts/site-smoke-test.py
