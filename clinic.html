@@ -630,7 +630,7 @@
     </div>
 
     <div class="card" id="nutritionAssessmentCard">
-      <div class="card-title">Patient Nutrition Assessment</div>
+      <div class="card-title">Clinical Nutrition Review</div>
       <div class="card-sub">Capture the context that may affect nutrition planning. Complete what is relevant; unknown or unavailable information can be left blank.</div>
       <div class="grid-3">
         <div><label for="naAge">Age (years)</label><input id="naAge" type="number" min="12" max="100" placeholder="e.g. 29"></div>
@@ -663,13 +663,13 @@
       </div>
       <button type="button" class="btn btn-primary" onclick="reviewNutritionProfile()">Review Patient Nutrition Profile</button>
       <div class="result-box" id="nutritionAssessmentResult" aria-live="polite"></div>
-      <p style="font-size:11px;color:#475569;margin-top:8px;">Privacy: this assessment is processed in this browser page only; it is not uploaded to Meditrue 360 or saved to a patient record. Do not enter identifying details unless needed for the clinic handout.</p>
+      <p style="font-size:11px;color:#475569;margin-top:8px;">Privacy: entries are processed in this browser page only; they are not uploaded to Meditrue 360 or saved to a patient record. Use the minimum patient-identifiable information needed for the clinical review.</p>
     </div>
 
 
     <div class="card" id="movementWellnessCard">
       <div class="card-title">Movement, Prenatal Yoga &amp; Maternal Wellness</div>
-      <div class="card-sub">A safety-first education and discussion aid. Generate guidance only after reviewing activity history and clinician clearance.</div>
+      <div class="card-sub">Doctor-facing review aid. Record relevant history, screen for cautions and use clinical judgement before discussing activity.</div>
       <div class="grid-3">
         <div><label for="mwClearance">Has the obstetric clinician cleared activity?</label><select id="mwClearance"><option value="">Not yet confirmed</option><option value="yes">Yes — clinician has cleared activity</option><option value="no">No / activity restricted</option></select></div>
         <div><label for="mwBaseline">Activity before pregnancy</label><select id="mwBaseline"><option value="">Select</option><option value="inactive">Mostly inactive</option><option value="light">Light activity / occasional walks</option><option value="regular">Regular moderate exercise</option><option value="vigorous">Vigorous training / athlete</option></select></div>
@@ -683,8 +683,7 @@
       <div class="result-box" id="movementWellnessResult" aria-live="polite"></div>
       <div class="action-bar-3" style="margin-top:10px;">
         <button type="button" class="btn btn-primary" onclick="printCurrentSheet('wellness')">🖨 Print Wellness Guide</button>
-        <button type="button" class="btn btn-wa" onclick="shareWellnessWhatsApp()">📲 Share on WhatsApp</button>
-        <button type="button" class="btn btn-out" onclick="copyWellnessText()">📋 Copy Guide</button>
+        <span class="card-sub" style="align-self:center;">Clinician review copy only — no patient messaging from this tool.</span>
       </div>
       <p style="font-size:11px;color:#475569;margin-top:8px;">No hot yoga, contact/fall-risk activity or forced stretching. Avoid prolonged flat-on-back positions later in pregnancy. Stop activity and seek obstetric advice for warning symptoms. This tool does not clear a patient for exercise.</p>
     </div>
@@ -750,7 +749,7 @@
           </select>
         </div>
         <div>
-          <label for="dietPatientName">Patient Name (Optional — Prints on Handout)</label>
+          <label for="dietPatientName">Patient reference (optional — clinic print only)</label>
           <input type="text" id="dietPatientName" placeholder="e.g., Mrs. Priya Deshmukh (24 Wks)" oninput="renderDietChart()" />
         </div>
       </div>
@@ -759,8 +758,7 @@
 
       <div class="action-bar-3">
         <button type="button" class="btn btn-primary" onclick="printCurrentSheet('diet')">🖨 Print Clinic Diet Chart</button>
-        <button type="button" class="btn btn-wa" onclick="shareDietWhatsApp()">📲 Send on WhatsApp</button>
-        <button type="button" class="btn btn-out" onclick="copyDietText()">📋 Copy Diet Text</button>
+        <span class="card-sub" style="align-self:center;">Clinic review copy only — approve and adapt before any patient education.</span>
       </div>
     </div>
   </div>
@@ -1870,7 +1868,7 @@
     ];
     const stopSigns = 'Stop activity and seek obstetric advice for vaginal bleeding, fluid leakage, regular painful contractions, chest pain, dizziness/fainting, headache, unusual shortness of breath before exertion, muscle weakness affecting balance, calf pain/swelling or reduced fetal movement.';
     const lines = [
-      'MEDITRUE 360 — MOVEMENT & MATERNAL WELLNESS',
+      'MEDITRUE 360 — CLINICIAN REVIEW: MOVEMENT & MATERNAL WELLNESS',
       weeks ? 'Pregnancy week: ' + weeks : 'Pregnancy week: not entered',
       'Activity before pregnancy: ' + (baseline || 'Not recorded'),
       'Clinician clearance: ' + (clearance === 'yes' ? 'Recorded as cleared' : clearance === 'no' ? 'Restricted' : 'Not confirmed'),
@@ -2000,10 +1998,13 @@
         <strong>Indian clinical reference • ICMR-NIN Dietary Guidelines 2024</strong>
         ${getIndiaClinicalNote(key)}
       </div>
-      <div class="sci-rationale" style="margin-top:8px;">
-        <strong>Indicative Indian food-group reference for normal pregnancy</strong>
-        Cereals/millets 240 g; pulses 80 g; nuts/oilseeds 40 g; vegetables/roots 300 g; green leafy vegetables 150 g; fruits 150 g; dairy about 400 ml; edible oil/fats about 20 ml. Non-vegetarian foods may replace part of the pulse portion where appropriate. These are reference quantities, not a prescription; adjust for body size, pre-pregnancy BMI, weight trend, activity, food access and clinical conditions.
-      </div>
+      <details class="sci-rationale" style="margin-top:8px;padding:12px 14px;">
+        <summary style="cursor:pointer;font-weight:850;">Doctor reference: ICMR–NIN normal-pregnancy food-group guide (2024)</summary>
+        <p style="margin:8px 0 6px;">Figure 2.2, ICMR–NIN Dietary Guidelines for Indians 2024 (p.16): cereals/millets 240 g; pulses 80 g; nuts and oilseeds 40 g; vegetables, roots and tubers 300 g; green leafy vegetables 150 g; fruits 150 g; dairy 400 ml; edible oils/fats 20 ml. The figure is a suggestive reference, not an individualized prescription.</p>
+        <p style="margin:6px 0;">The guideline notes that cereal and pulse quantities may need adjustment according to body weight, total energy requirement and physical activity. It also describes marine fish/lean meat 80 g/day or 250–300 g twice weekly where acceptable; a portion of pulses may be substituted with fish, chicken, meat or egg.</p>
+        <p style="margin:6px 0;">For clinical use, individualize for gestational age, pre-pregnancy nutritional status, weight trajectory, dietary pattern, allergies, comorbidities, laboratory findings and food access. Do not copy these quantities into an individual plan without review.</p>
+        <a href="https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf#page=33" target="_blank" rel="noopener">Open official ICMR–NIN Dietary Guidelines (2024), Figure 2.2</a>
+      </details>
       <div class="sci-rationale" style="margin-top:8px;">
         <strong>Important for the treating team</strong>
         This is a sample meal framework, not a calculated diet prescription. Do not use the fixed menu to infer calorie, protein, iron or folate adequacy. Confirm portions, weight trajectory, laboratory results, allergies and current ANC/supplement plan before issuing a patient handout.
@@ -2049,7 +2050,7 @@
       `✕ *Caution:* ${getIndiaFoodGuidance(key).caution}`,
       `*Supplements/medicines:* Follow the treating clinician and applicable Government of India/state protocol; this food menu does not replace prescribed IFA, calcium, folate or treatment.`,
       ``,
-      `_Illustrative patient education handout • Meditrue 360™ • Clinician review required_`
+      `_Clinician working copy • Not a patient prescription or automatically issued advice • Meditrue 360™_`
     ].filter(Boolean).join('\n');
   }
 
