@@ -958,7 +958,7 @@
   // Broad reproductive, fertility, pregnancy, maternal and lactation ingredient vocabulary.
   // Alias expansion is additive: the exact user-entered name is always retained.
   const COMPOUND_ALIASES = [
-    { rx: /\\b(?:pqq|pyrroloquinoline quinone|methoxatin)\\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', 'methoxatin'] },
+    { rx: /\b(?:pqq|pyrroloquinoline quinone|methoxatin)\b/i, terms: ['PQQ', '"pyrroloquinoline quinone"', 'methoxatin'] },
     { rx: /\b(?:coq\s*10|coenzyme\s*q\s*10|q\s*10|ubidecarenone|ubiquinone|ubiquinol)\b/i, terms: ['"Coenzyme Q10"', 'CoQ10', 'ubiquinone', 'ubiquinol', 'ubidecarenone'] },
     { rx: /\b(?:myo[- ]?inositol|d[- ]?chiro[- ]?inositol|inositol)\b/i, terms: ['"myo-inositol"', '"D-chiro-inositol"', 'inositol'] },
     { rx: /\b(?:l[- ]?carnitine|levocarnitine|acetyl[- ]?l[- ]?carnitine)\b/i, terms: ['"L-carnitine"', 'levocarnitine', '"acetyl-L-carnitine"'] },
@@ -1934,7 +1934,7 @@
   // Ingredient searches use a narrower pregnancy-only context gate. "Women" or
   // "female" alone is not enough: the record must mention pregnancy, gestation,
   // antenatal/perinatal care, maternal/fetal/obstetric outcomes or a pregnancy disorder.
-  const PREGNANCY_INGREDIENT_CONTEXT_REGEX = /\\b(pregnan\\w*|gestation\\w*|antenatal|prenatal|perinatal|obstetric\\w*|maternal|fetal|foetal|preeclampsia|pre\\s*eclampsia|eclampsia|HELLP|gestational\\s+diabet\\w*|GDM|preterm|placent\\w*|intrauterine\\s+growth\\s+restriction|IUGR|fetal\\s+growth|stillbirth|miscarriage|pregnancy\\s+loss|recurrent\\s+pregnancy\\s+loss|ectopic\\s+pregnancy|hyperemesis|amniotic|chorioamnionitis|birth\\s+outcome|perinatal\\s+outcome)\\b/i;
+  const PREGNANCY_INGREDIENT_CONTEXT_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis|amniotic|chorioamnionitis|birth\s+outcome|perinatal\s+outcome)\b/i;
 
   function isPregnancyIngredientContextMatch(item) {
     const text = [item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes]
