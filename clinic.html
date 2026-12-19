@@ -1945,7 +1945,15 @@
       lactation:{include:'A balanced diet with additional food according to appetite and individual needs, including protein, pulses, vegetables, fruit and milk/curd or suitable alternatives; drink to thirst and maintain adequate fluids.',caution:'No single laddu, herb or spice is required or guaranteed to increase milk supply. Do not prescribe a fixed high fluid volume to everyone; consider thirst, climate and medical conditions. Refer breastfeeding difficulties for clinical support.'}
     };
     const keyType = key==='gdm'?'gdm':key==='anemia'?'anemia':key==='pcos'?'pcos':key==='ivf'?'ivf':key==='lactation'?'lactation':'general';
-    return lang==='en' ? english[keyType] : sets[keyType] || sets.general;
+    const hindi = {
+      general:{include:'विविध और ताज़ा घर का भोजन लें: रोटी/भाकरी/चावल, दाल/उसळ, मौसमी सब्जियां व हरी पत्तेदार सब्जियां, फल, दूध/दही या उपयुक्त विकल्प, मेवे/बीज। साफ पानी और स्वच्छ तरीके से बना भोजन चुनें।',caution:'शराब और तंबाकू से बचें। कच्चा/अधपका मांस, अंडे या मछली, बिना पाश्चराइज किया दूध और असुरक्षित भोजन न लें। चाय/कॉफी सीमित रखें और आयरन-युक्त भोजन या IFA के बिल्कुल साथ न लें। सामान्य खाद्य पदार्थों पर मिथकों के आधार पर रोक न लगाएं।'},
+      gdm:{include:'नियमित संतुलित भोजन लें। कार्बोहाइड्रेट की मात्रा और समय glucose readings, दवा/इंसुलिन और dietitian की योजना के अनुसार तय करें। साबुत अनाज, दालें, सब्जियां, उपयुक्त प्रोटीन और मापी हुई मात्रा में साबुत फल शामिल करें।',caution:'हर रोगी के लिए चावल, रोटी, आलू या सभी फल पूरी तरह बंद न करें। गुड़ और शहद भी glucose बढ़ाते हैं। भोजन की मात्रा और गतिविधि glucose profile व उपचार के अनुसार तय करें; दवा/इंसुलिन स्वयं न बदलें।'},
+      anemia:{include:'दालें/कड़धान्य, हरी पत्तेदार सब्जियां, बीज और स्वीकार्य होने पर अंडे/मांस/मछली शामिल करें। वनस्पति आयरन के साथ आंवला, अमरूद या नींबू जैसे vitamin-C स्रोत लें।',caution:'आहार anaemia की जांच या इलाज का विकल्प नहीं है। Hb, ferritin, कारण और गर्भावस्था के चरण की चिकित्सकीय समीक्षा जरूरी है। चाय/कॉफी को आयरन-युक्त भोजन और IFA से अलग रखें; आयरन/IFA की खुराक स्वयं न बदलें।'},
+      pcos:{include:'सब्जियां, दालें, साबुत अनाज, उपयुक्त प्रोटीन, फल और सीमित मेवे/बीज वाला टिकाऊ घरेलू भोजन चुनें; पसंद और बजट के अनुसार ढालें।',caution:'सभी PCOS रोगियों के लिए एक ही calorie लक्ष्य या प्रतिबंधित भोजन नहीं होता। वजन, metabolic profile, fertility goals, दवाओं और खानपान के अनुसार योजना बनाएं; crash diet या पूरे food groups बंद न करें।'},
+      ivf:{include:'पर्याप्त प्रोटीन, दालें, सब्जियां, फल, मेवे/बीज और सुरक्षित food handling वाला विविध घरेलू भोजन लें।',caution:'किसी खास भोजन, जूस या supplement से IVF सफलता की गारंटी न बताएं। दवाओं, supplements और वजन में बदलाव fertility team से जांचें।'},
+      lactation:{include:'भूख और व्यक्तिगत जरूरत के अनुसार संतुलित अतिरिक्त भोजन लें: प्रोटीन, दालें, सब्जियां, फल और दूध/दही या उपयुक्त विकल्प। प्यास के अनुसार पर्याप्त तरल लें।',caution:'दूध बढ़ाने के लिए कोई एक लड्डू, जड़ी-बूटी या मसाला जरूरी या गारंटीशुदा नहीं है। सभी को जबरन एक निश्चित मात्रा में पानी न पिलाएं; प्यास, मौसम और बीमारी के अनुसार तरल लें। स्तनपान की समस्या पर clinical support लें।'}
+    };
+    return lang==='en' ? english[keyType] : (lang==='hi' ? hindi[keyType] : (sets[keyType] || sets.general));
   }
 
   function setDietLang(lang) {
