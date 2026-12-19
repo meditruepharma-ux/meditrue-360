@@ -33,8 +33,18 @@ export default {
    }
    if(request.method!=="POST") return json({error:"POST requests only."},405,origin);
    if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
+   // Bound public request bodies before parsing to reduce memory and abuse risk.
+   const contentType=request.headers.get("Content-Type")||"";
+   if(!/^application\\/json(?:\\s*;|$)/i.test(contentType)) return json({error:"Send a JSON request body."},415,origin);
+   const declaredLength=Number(request.headers.get("Content-Length")||0);
+   if(declaredLength>131072) return json({error:"Request body is too large (maximum 128 KB)."},413,origin);
    let body;
-   try { body=await request.json(); } catch { return json({error:"Invalid request body."},400,origin); }
+   try {
+     const rawBody=await request.text();
+     if(rawBody.length>131072) return json({error:"Request body is too large (maximum 128 KB)."},413,origin);
+     body=JSON.parse(rawBody);
+     if(!body||typeof body!=="object"||Array.isArray(body)) return json({error:"Request body must be a JSON object."},400,origin);
+   } catch { return json({error:"Invalid request body."},400,origin); }
 
    // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
    if(body.action==="isrctn_search") {
@@ -194,7 +204,8 @@ export default {
          ],
          max_tokens:1800,
          temperature:0.2
-       })
+       }),
+       signal:AbortSignal.timeout(30000)
      });
      const payload=await upstream.json().catch(()=>({}));
      if(!upstream.ok) {
