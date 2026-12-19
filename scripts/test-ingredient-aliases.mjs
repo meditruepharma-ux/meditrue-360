@@ -15,7 +15,7 @@ assert.ok(Array.isArray(aliases) && aliases.length >= 500, 'Expected broad ingre
 let invalid = [];
 let empty = [];
 for (const [i, entry] of aliases.entries()) {
-  if (!(entry.rx instanceof RegExp)) invalid.push({i, issue:'invalid regex'});
+  if (Object.prototype.toString.call(entry.rx) !== '[object RegExp]' || typeof entry.rx.test !== 'function') invalid.push({i, issue:'invalid regex'});
   if (!Array.isArray(entry.terms) || entry.terms.length < 2 || entry.terms.some(x => typeof x !== 'string' || !x.trim())) empty.push(i);
 }
 assert.deepEqual(invalid, [], 'All ingredient alias regular expressions must compile');
