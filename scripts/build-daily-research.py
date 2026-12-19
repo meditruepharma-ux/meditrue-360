@@ -148,7 +148,7 @@ def build_digest(now):
         if not title:
             continue
         abstract = clean(record.get("abstractText"), 1800)
-        keywords = " ".join((record.get("keywordList") or {}).get("keyword", []))
+        keywords = " ".join((record.get("keywordList") or {}).get("keyword") or [])
         search_text = (title + " " + abstract + " " + keywords).lower()
         topic_tags = []
         for topic, expression in TOPICS.items():
@@ -160,6 +160,7 @@ def build_digest(now):
         journal_info = record.get("journalInfo") or {}
         journal = journal_info.get("journal") or {}
         key = str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", ""))))
+        pub_types = ((record.get("pubTypeList") or {}).get("pubType") or [])[:4]
         found[key] = {
             "key": key,
             "topic": "; ".join(topic_tags),
@@ -171,7 +172,7 @@ def build_digest(now):
             "doi": clean(record.get("doi"), 160),
             "pmid": clean(record.get("pmid"), 30),
             "pmcid": clean(record.get("pmcid"), 30),
-            "publicationTypes": [clean(x, 80) for x in (record.get("pubTypeList") or {}).get("pubType", [])[:4]],
+            "publicationTypes": [clean(x, 80) for x in pub_types],
             "abstractExcerpt": abstract[:420],
             "source": "Europe PMC",
             "url": article_url(record)
