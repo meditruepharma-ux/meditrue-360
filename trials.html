@@ -2739,7 +2739,13 @@
         // ingredient searches too; only apply reproductive scope when the clinician
         // explicitly switches an ingredient search to Reproductive Only.
         const ingredientSearch = isIngredientSearchQuery(plainBase);
-        return !ingredientSearch || filters.allMedical || isReproductiveScopeMatch(it);
+        if (!ingredientSearch || filters.allMedical) return true;
+        // Use the same ingredient-specific reproductive relevance rule as live
+        // results. The generic portal scope matcher was narrower and could drop
+        // relevant curated studies (e.g. IVF papers described as "women" or
+        // "oocyte" studies without the exact reproductive keywords it expects).
+        const recordText = [it.title,it.topic,it.condition,it.eligibility,it.fullAbstract,it.shortAbstract,it.interventions,it.outcomes].filter(Boolean).join(' ');
+        return INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test(recordText) && matchesIngredientSearch(it, plainBase);
       })
       .map(it => ({
         ...it,
