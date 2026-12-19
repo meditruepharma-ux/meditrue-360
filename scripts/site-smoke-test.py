@@ -67,11 +67,11 @@ def main():
     check("Pregnancy Clinical Evidence Desk" in index and "Pregnancy Clinical Evidence Desk" in trials, "Module 1 is labelled as the pregnancy-only clinical evidence desk")
     topic_block = trials.split("const TOPICS = [", 1)[1].split("];", 1)[0]
     check("PCOS / PCOD" not in topic_block and "IVF, ICSI" not in topic_block and "Pregnancy & Maternal Complications" in topic_block, "Module 1 topic shortcuts stay within pregnancy and maternal evidence")
-    check("const REPRODUCTIVE_SCOPE_REGEX = /\\\\b(pregnan" in trials, "Module 1 applies a pregnancy-specific record relevance gate")
+    check(r"const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan" in trials, "Module 1 applies a pregnancy-specific record relevance gate")
     check("const runAnzctr = false" in trials and "const runCris = false" in trials and "anzctrHasMore: false" in trials and "crisHasMore: false" in trials, "unapproved registries remain disabled without phantom pagination")
     check("./disease.html" not in p.links, "upcoming disease module is not linked from the active daily desk")
     for module in ("m3", "m4", "m5", "m6"):
-        card = re.search(r'class="module-card ' + module + r'"[\\s\\S]{0,120}aria-disabled="true"', index)
+        card = re.search(r'class="module-card ' + module + r'"[\s\S]{0,120}aria-disabled="true"', index)
         check(card is not None, f"module {module[1:]} remains marked Coming Soon")
     check("evidenceQuestion" in t.ids, "ReproLens question field exists")
     check("incomingQuestion" in trials and "askMeditrueEvidence()" in trials, "one-tap daily questions are handed to ReproLens")
