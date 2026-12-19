@@ -3784,7 +3784,6 @@
       saved: 'Saved CME'
     };
     streamLabelEl.textContent = `${viewNames[activeView] || ''} (${visible.length})`;
-    renderReproductiveEvidenceOverview(visible, listEl);
 
     if (activeView === 'ongoing') {
       visible = visible.filter(x => x.statusGroup === 'ongoing');
@@ -3824,6 +3823,8 @@
       visible = visible.filter(x => x.sourceKey === 'openalex');
       hasMoreInStream = pageCursors.oaHasMore;
     }
+
+    renderReproductiveEvidenceOverview(visible, listEl);
 
     if (activeView !== 'saved' && visible.length > 0 && hasMoreInStream) {
       pagerBox.style.display = 'block';
