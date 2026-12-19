@@ -1703,6 +1703,21 @@
       const match = rx.exec(q);
       if (match && match[0]) candidates.push({ start: match.index, end: match.index + match[0].length, text: match[0], terms: entry.terms });
     });
+    // Apply dynamically resolved drug/compound synonyms anywhere in a query,
+    // including PICO intervention and comparator fields.
+    dynamicInterventionAliases.forEach((terms, key) => {
+      if (!terms.length) return;
+      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\    COMPOUND_ALIASES.forEach(entry => {
+      const rx = new RegExp(entry.rx.source, entry.rx.flags.replace(/g/g, ''));
+      const match = rx.exec(q);
+      if (match && match[0]) candidates.push({ start: match.index, end: match.index + match[0].length, text: match[0], terms: entry.terms });
+    });');
+      const match = new RegExp('(^|[^a-z0-9])(' + escaped + ')(?=$|[^a-z0-9])', 'i').exec(q);
+      if (match) {
+        const start = match.index + match[1].length;
+        candidates.push({ start, end: start + match[2].length, text: match[2], terms });
+      }
+    });
     // Merge duplicate alias rows for the same matched ingredient before overlap
     // resolution. Otherwise the first row can silently discard later synonyms.
     const merged = new Map();
@@ -1718,12 +1733,7 @@
     grouped.forEach(candidate => {
       if (!chosen.some(existing => candidate.start < existing.end && candidate.end > existing.start)) chosen.push(candidate);
     });
-    const dynamicTerms = dynamicInterventionAliases.get(q.toLowerCase()) || [];
-    if (!chosen.length) {
-      return dynamicTerms.length
-        ? '(' + [q, ...dynamicTerms].map(term => '"' + String(term).replace(/"/g, '') + '"').join(' OR ') + ')'
-        : q;
-    }
+    if (!chosen.length) return q;
     chosen.sort((a,b) => a.start-b.start);
     let out = '', cursor = 0;
     chosen.forEach(match => {
@@ -1895,7 +1905,7 @@
     runPicoSearch();
   }
 
-  function runPicoSearch() {
+  async function runPicoSearch() {
     const a = document.getElementById('picoA').value.trim();
     const b = document.getElementById('picoB').value.trim();
     const cond = document.getElementById('picoCond').value.trim();
@@ -1914,6 +1924,9 @@
     if (activeView === 'saved') { activeView = 'ALL'; syncPillStates(); }
     activeTopicObj = null;
     renderChips();
+    // Resolve intervention and comparator aliases before building the PICO
+    // source query; failures never block the exact entered terms.
+    await Promise.all([a, b].filter(Boolean).map(term => resolveDynamicInterventionAliases(term)));
     const expP = expandClinicalSynonyms(cond, 'epmc');
     const expA = a ? expandClinicalSynonyms(a, 'epmc') : '';
     const expB = b ? expandClinicalSynonyms(b, 'epmc') : '';
