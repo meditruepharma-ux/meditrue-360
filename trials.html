@@ -3712,6 +3712,49 @@
     return 'Other reproductive-health evidence';
   }
 
+  // Evidence overview is calculated only from unique records currently loaded
+  // for this search; it is not presented as a worldwide registry/literature total.
+  function renderReproductiveEvidenceOverview(items, host) {
+    if (!host) return;
+    let panel = document.getElementById('reproductiveEvidenceOverview');
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'reproductiveEvidenceOverview';
+      panel.setAttribute('aria-live', 'polite');
+      panel.style.cssText = 'margin:0 0 14px;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc;color:#0f172a;';
+      host.parentNode.insertBefore(panel, host);
+    }
+    const trialSources = new Set(['ctgov','isrctn','anzctr','ctis','cris','drks']);
+    const trials = items.filter(x => trialSources.has(String(x.sourceKey || '').toLowerCase()));
+    const publications = items.filter(x => ['epmc','openalex','s2','icmr','nin'].includes(String(x.sourceKey || '').toLowerCase()));
+    const ongoing = trials.filter(x => x.statusGroup === 'ongoing').length;
+    const planned = trials.filter(x => x.statusGroup === 'future').length;
+    const completed = trials.filter(x => ['results','completed'].includes(String(x.statusGroup || '').toLowerCase()) || x.hasRegistryResults).length;
+    const domains = ['IVF & assisted reproduction','Female fertility & gynaecology','Male fertility','Pregnancy & maternal health','Other reproductive-health evidence'];
+    const counts = domains.map(name => [name, items.filter(x => reproductiveEvidenceDomain(x) === name).length]);
+    panel.innerHTML = `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div><div style="font-weight:800;font-size:15px;">Reproductive Evidence Overview</div><div style="font-size:11px;color:#64748b;margin-top:3px;">Currently loaded matching records • updates as sources return results</div></div>
+        <span style="font-size:10px;font-weight:700;color:#0f766e;background:#ccfbf1;padding:5px 8px;border-radius:20px;">LIVE SEARCH SNAPSHOT</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:11px;">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:22px;font-weight:800;">${items.length}</div><div style="font-size:11px;color:#64748b;">Unique records loaded</div></div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:22px;font-weight:800;">${trials.length}</div><div style="font-size:11px;color:#64748b;">Registered trials</div></div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:22px;font-weight:800;">${publications.length}</div><div style="font-size:11px;color:#64748b;">Research publications</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;font-size:11px;">
+        <span style="padding:5px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;">Ongoing trials: <b>${ongoing}</b></span>
+        <span style="padding:5px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;">Not yet recruiting / planned: <b>${planned}</b></span>
+        <span style="padding:5px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;">Completed / results posted: <b>${completed}</b></span>
+      </div>
+      <div style="font-size:12px;font-weight:750;margin:2px 0 7px;">Evidence by reproductive area</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;">
+        ${counts.map(([name,count]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 9px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-size:11px;"><span>${name}</span><b>${count}</b></div>`).join('')}
+      </div>
+      <div style="font-size:10px;color:#64748b;margin-top:9px;">Counts reflect records currently retrieved and deduplicated in this search, not the total number of records held by all registries or journals. A study may be classified in one primary display category.</div>
+    `;
+  }
+
   function renderResults() {
     const listEl = document.getElementById('resultsList');
     const streamLabelEl = document.getElementById('streamLabelText');
@@ -3741,6 +3784,7 @@
       saved: 'Saved CME'
     };
     streamLabelEl.textContent = `${viewNames[activeView] || ''} (${visible.length})`;
+    renderReproductiveEvidenceOverview(visible, listEl);
 
     if (activeView === 'ongoing') {
       visible = visible.filter(x => x.statusGroup === 'ongoing');
