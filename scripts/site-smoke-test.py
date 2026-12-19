@@ -54,6 +54,10 @@ def main():
     for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults", "dailyLitResults", "dailyLitStatus"):
         check(required in p.ids, f"home page contains {required}")
     check("./trials.html" in p.links and "./disease.html" not in p.links, "daily desk links to the active pregnancy evidence module while future modules remain gated")
+    check("Clinical Trials &amp; Reproductive Health Evidence" in index and "Reproductive Health Trial Search" in index, "homepage accurately describes Module 1 as broad reproductive-health evidence")
+    check("2 • Diet &amp; Patient Care" in index and "Diet &amp; NutriCare 360" in index, "Module 2 remains clearly identified as Diet & Patient Care")
+    check("outline: 3px solid #0f766e" in index and "min-height: 40px" in index and "@media (max-width: 360px)" in index, "homepage includes visible keyboard focus and larger mobile touch targets")
+
     for required in ("intelTitle", "digestItems", "guidelineItems", "citationIdentifier", "verifyCitationBtn", "citationResult"):
         check(required in p.ids, f"home page contains {required}")
     check("daily-research.json?refresh=" in index and "guideline-watch.json?refresh=" in index, "home page fetches generated research and guideline data without stale cache")
