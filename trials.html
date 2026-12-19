@@ -2402,11 +2402,11 @@
         const result = await run();
         const count = addItems(result);
         reproLensSearchDiagnostics.completed++;
-        if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Searching connected research sources…</strong><p>' + reproLensSearchDiagnostics.completed + ' of ' + sourceJobs.length + ' sources responded; ' + records.length + ' unique records received so far. ' + esc(name) + ': ' + count + ' record(s).</p>';
+        if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Searching connected reproductive-health research sources…</strong><p>' + reproLensSearchDiagnostics.completed + ' of ' + sourceJobs.length + ' sources responded; ' + records.length + ' unique records received so far. ' + esc(name) + ': ' + count + ' record(s).</p>';
       } catch (_) {
         reproLensSearchDiagnostics.failed++;
         reproLensSearchDiagnostics.completed++;
-        if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Searching connected research sources…</strong><p>' + reproLensSearchDiagnostics.completed + ' of ' + sourceJobs.length + ' sources responded; ' + records.length + ' unique records received. One source could not be reached.</p>';
+        if (status && pendingEvidenceQuestion) status.innerHTML = '<strong>Searching connected reproductive-health research sources…</strong><p>' + reproLensSearchDiagnostics.completed + ' of ' + sourceJobs.length + ' sources responded; ' + records.length + ' unique records received. One source could not be reached.</p>';
       }
     });
     await Promise.all(jobs);
@@ -2427,20 +2427,9 @@
     return sortNewestFirst(records);
   }
 
-  const OUT_OF_SCOPE_PREGNANCY_DESK_REGEX = /\b(PCOS|PCOD|IVF|ICSI|IUI|infertil\w*|subfertil\w*|fertility|ovulat\w*|menstrual|menstruat\w*|endometriosis|adenomyosis|ovarian\s+reserve|sperm|semen|andrology|preconception|postpartum|lactation|menopaus\w*|contracept\w*|fibroid\w*|endometrial\s+receptivity)\b/i;
-
+  // Module 1 covers the full reproductive-health domain, not pregnancy alone.
+  // Query relevance is enforced by the search pipeline and record-level scope filter.
   function getPregnancyScopeMessage(query) {
-    if (detectExactIdentifier(query)) return '';
-    if (OUT_OF_SCOPE_PREGNANCY_DESK_REGEX.test(query)) {
-      return 'This desk is restricted to pregnancy, maternal, fetal and obstetric evidence. PCOS, IVF, infertility, preconception, postpartum and other non-pregnancy topics are outside Module 1.';
-    }
-    // Ingredient searches are valid in this pregnancy-only desk. The ingredient itself
-    // is searched at source level; only records explicitly linked to pregnancy/maternal/
-    // fetal/obstetric context are retained below.
-    if (isIngredientSearchQuery(query)) return '';
-    if (!REPRODUCTIVE_SCOPE_REGEX.test(query)) {
-      return 'This desk searches pregnancy, maternal, fetal and obstetric evidence. You can search a pregnancy condition (e.g. GDM or preeclampsia) OR an ingredient (e.g. PQQ, DHA, choline, magnesium); ingredient results are limited to pregnancy-related studies.';
-    }
     return '';
   }
 
@@ -2461,7 +2450,7 @@
     activeEvidenceQuestion = typed;
     pendingEvidenceQuestion = typed;
     reproLensRetrievedRecords = [];
-    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected research sources…</strong><p>ReproLens is retrieving pregnancy, maternal, fetal and obstetric studies in the background. Your main trial search and its results will remain unchanged.</p>';
+    document.getElementById('evidenceAnswer').innerHTML = '<strong>Searching connected reproductive-health research sources…</strong><p>ReproLens is retrieving reproductive-health studies in the background. Your main trial search and its results will remain unchanged.</p>';
     try {
       const records = await searchReproLensEvidence(typed);
       if (requestId !== reproLensRequestId) return;
