@@ -6,6 +6,7 @@ from collecting data. Automated ANZCTR probing is intentionally disabled
 until the registry grants written permission or provides an approved feed.
 """
 import json, os, urllib.request, urllib.error
+from urllib.parse import urlencode
 
 WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://reprolens-evidence.wani-vijay.workers.dev")
 ORIGIN = os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://meditruepharma-ux.github.io")
@@ -19,6 +20,30 @@ checks = [
      and isinstance(d["data"].get("pagination"), dict)),
 ]
 passed = 0
+public_checks = [
+    ("ClinicalTrials.gov API v2",
+     "https://clinicaltrials.gov/api/v2/studies?" + urlencode({"query.term":"pregnancy","format":"json","pageSize":2}),
+     lambda d: isinstance(d.get("studies"), list)),
+    ("Europe PMC",
+     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urlencode({"query":"pregnancy","format":"json","pageSize":2,"resultType":"core"}),
+     lambda d: isinstance(d.get("resultList", {}).get("result"), list)),
+    ("OpenAlex",
+     "https://api.openalex.org/works?" + urlencode({"search":"pregnancy","per-page":2}),
+     lambda d: isinstance(d.get("results"), list)),
+]
+for name, url, validate in public_checks:
+    req = urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as response:
+            data = json.loads(response.read(2_000_001).decode())
+            ok = response.status == 200 and validate(data)
+            detail = "valid response" if ok else json.dumps(data)[:500]
+    except Exception as error:
+        ok = False
+        detail = f"{type(error).__name__}: {str(error)[:400]}"
+    print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
+    passed += int(ok)
+
 for name, payload, validate in checks:
     req = urllib.request.Request(
         WORKER, data=json.dumps(payload).encode(),
@@ -41,6 +66,6 @@ for name, payload, validate in checks:
     passed += int(ok)
 
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed")
-print(f"RESULT: {passed}/2 approved live relay checks passed; ANZCTR is explicitly pending authorisation.")
-if passed != 2:
+print(f"RESULT: {passed}/5 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
+if passed != 5:
     raise SystemExit(1)
