@@ -3701,6 +3701,17 @@
     return true;
   }
 
+  // Classify retrieved records by reproductive-health population/domain.
+  // Display taxonomy only: it does not change source data or evidence quality.
+  function reproductiveEvidenceDomain(item) {
+    const text = [item.title,item.topic,item.condition,item.interventions,item.outcomes,item.shortAbstract,item.fullAbstract,item.eligibility].filter(Boolean).join(' ');
+    if (/\b(ivf|icsi|iui|assisted reproduction|embryo transfer|embryo quality|blastocyst|oocyte|ovum pickup|fertilization rate|fertilisation rate|implantation rate|controlled ovarian stimulation|ovarian stimulation)\b/i.test(text)) return 'IVF & assisted reproduction';
+    if (/\b(sperm|semen|spermat|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male factor|androlog|testicular|varicocele|male infertilit)\b/i.test(text)) return 'Male fertility';
+    if (/\b(pregnan|gestation|antenatal|prenatal|perinatal|obstetric|maternal|fetal|foetal|preeclampsia|eclampsia|placent|preterm|miscarriage|stillbirth|birth outcome|lactat|breastfeed)\b/i.test(text)) return 'Pregnancy & maternal health';
+    if (/\b(femal|woman|women|infertil|fertilit|ovarian|ovary|oocyte|ovul|follic|pcos|pcod|polycystic|endometriosis|adenomyosis|endometr|uter|cervic|menstrual|menstru|dysmenorrh|amenorrh|fibroid|leiomyoma|reproductive endocrinology)\b/i.test(text)) return 'Female fertility & gynaecology';
+    return 'Other reproductive-health evidence';
+  }
+
   function renderResults() {
     const listEl = document.getElementById('resultsList');
     const streamLabelEl = document.getElementById('streamLabelText');
@@ -3803,7 +3814,15 @@
     }
     if (emptyStateTimer) { clearTimeout(emptyStateTimer); emptyStateTimer = null; }
 
-    listEl.innerHTML = visible.map(it => {
+    const domainOrder = ['IVF & assisted reproduction','Female fertility & gynaecology','Male fertility','Pregnancy & maternal health','Other reproductive-health evidence'];
+    const groupedVisible = visible.map((it,index) => ({it,index,domain:reproductiveEvidenceDomain(it)}))
+      .sort((a,b) => domainOrder.indexOf(a.domain)-domainOrder.indexOf(b.domain) || a.index-b.index);
+    let previousDomain = '';
+    listEl.innerHTML = groupedVisible.map(({it,domain}) => {
+      const sectionHeading = domain !== previousDomain
+        ? `<div class="evidence-domain-heading" style="margin:18px 0 9px;padding:9px 12px;border-left:4px solid #0f766e;background:#f0fdfa;border-radius:8px;font-weight:700;color:#115e59;">${esc(domain)}</div>`
+        : '';
+      previousDomain = domain;
       const statusBadgeClass = it.statusGroup === 'ongoing' ? 'b-ongoing' : (it.statusGroup === 'future' ? 'b-future' : 'b-pmc');
       const saved = isSavedItem(it);
       const compared = compareUids.includes(it.uid);
@@ -3819,6 +3838,7 @@
         : `<strong>Clinical Outcome:</strong> ${highlightEndpoints(ap.conclusion)}`;
 
       return `
+        ${sectionHeading}
         <div class="trial-card ${compared ? 'compared' : ''}">
           <div class="card-head-row">
             <div class="badges">
