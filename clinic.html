@@ -2140,7 +2140,7 @@
     }
     area.innerHTML = rxItems.map((it, i) => `
       <div class="rx-item">
-        <div><strong>${i + 1}. ${it.med}</strong> — ${it.dose} <em>(${it.dur})</em></div>
+        <div><strong>${i + 1}. ${escapeNutritionText(it.med)}</strong> — ${escapeNutritionText(it.dose)} <em>(${escapeNutritionText(it.dur)})</em></div>
         <button type="button" class="del-x" onclick="removeRxItem(${i})">✕</button>
       </div>
     `).join('');
@@ -2193,8 +2193,8 @@
       const notes = document.getElementById('rxNotes').value.trim();
       bodyHtml = `
         <div style="display:flex;justify-content:space-between;margin:10px 0;padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-          <div><strong>Patient:</strong> ${pat}</div>
-          <div><strong>Diagnosis / GA:</strong> ${dx}</div>
+          <div><strong>Patient:</strong> ${escapeNutritionText(pat)}</div>
+          <div><strong>Diagnosis / GA:</strong> ${escapeNutritionText(dx)}</div>
           <div><strong>Date:</strong> ${today}</div>
         </div>
         <h3 style="margin:10px 0 6px;">Rx</h3>
@@ -2211,23 +2211,23 @@
             ${rxItems.map((it, i) => `
               <tr>
                 <td style="border:1px solid #cbd5e1;padding:6px;">${i + 1}</td>
-                <td style="border:1px solid #cbd5e1;padding:6px;"><strong>${it.med}</strong></td>
-                <td style="border:1px solid #cbd5e1;padding:6px;">${it.dose}</td>
-                <td style="border:1px solid #cbd5e1;padding:6px;">${it.dur}</td>
+                <td style="border:1px solid #cbd5e1;padding:6px;"><strong>${escapeNutritionText(it.med)}</strong></td>
+                <td style="border:1px solid #cbd5e1;padding:6px;">${escapeNutritionText(it.dose)}</td>
+                <td style="border:1px solid #cbd5e1;padding:6px;">${escapeNutritionText(it.dur)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
-        ${notes ? `<div style="margin-top:12px;"><strong>Advice / Follow-Up:</strong> ${notes}</div>` : ''}
+        ${notes ? `<div style="margin-top:12px;"><strong>Advice / Follow-Up:</strong> ${escapeNutritionText(notes)}</div>` : ''}
       `;
     }
 
     printEl.innerHTML = `
       <div style="border-bottom:2px solid #041d3b;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
         <div>
-          <div style="font-size:18px;font-weight:800;color:#041d3b;">${h.clinic}</div>
-          <div style="font-size:13px;font-weight:700;color:#0f4c81;">${h.doctor}</div>
-          ${h.reg ? `<div style="font-size:11px;color:#475569;">${h.reg}</div>` : ''}
+          <div style="font-size:18px;font-weight:800;color:#041d3b;">${escapeNutritionText(h.clinic)}</div>
+          <div style="font-size:13px;font-weight:700;color:#0f4c81;">${escapeNutritionText(h.doctor)}</div>
+          ${h.reg ? `<div style="font-size:11px;color:#475569;">${escapeNutritionText(h.reg)}</div>` : ''}
         </div>
         <div style="font-size:11px;color:#475569;text-align:right;">Date: ${today}</div>
       </div>
