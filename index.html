@@ -401,7 +401,11 @@
           <a class="daily-link" style="background:#475569" href="./disease.html">Disease research</a>
         </div>
       </section>
-      <section class="daily-panel" aria-label="Matching clinical trial records">
+      <section class="daily-panel" aria-label="Latest research for followed topics">
+        <h3>Latest indexed literature for your topics</h3>
+        <div class="daily-status" id="dailyLitStatus" aria-live="polite">Connecting to Europe PMC…</div>
+        <div class="daily-results" id="dailyLitResults"><div class="daily-empty">Retrieving source-linked publications…</div></div>
+        <div style="height:1px;background:#e2eaf1;margin:12px 0"></div>
         <h3>Matching records in the current trial snapshot</h3>
         <div class="daily-results" id="dailyResults"><div class="daily-empty">Loading the latest available registry snapshot…</div></div>
       </section>
@@ -661,9 +665,20 @@
     let topics=defaults;
     try{const saved=JSON.parse(localStorage.getItem(topicKey)||'null');if(Array.isArray(saved))topics=saved.filter(x=>typeof x==='string').slice(0,8)}catch(_){}
     let records=[];
+    let literatureController=null;
     const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const escHtml=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const topicTerms={
+      'PCOS':['PCOS','polycystic ovary syndrome'],
+      'IVF':['IVF','in vitro fertilization','in vitro fertilisation','ICSI','fertility'],
+      'pregnancy':['pregnancy','pregnant','maternal health','obstetric'],
+      'endometriosis':['endometriosis','adenomyosis'],
+      'male infertility':['male infertility','sperm','spermatogenesis'],
+      'pregnancy loss':['recurrent pregnancy loss','miscarriage']
+    };
+    const reproductiveScope='(PCOS OR infertility OR fertility OR IVF OR ICSI OR pregnancy OR pregnant OR ovarian OR endometriosis OR implantation OR miscarriage OR sperm OR reproductive OR obstetric)';
     function activeTopics(){return [...topicWrap.querySelectorAll('[data-topic][aria-pressed="true"]')].map(b=>b.dataset.topic)}
-    function saveTopics(){topics=activeTopics();try{localStorage.setItem(topicKey,JSON.stringify(topics))}catch(_){};renderRecords()}
+    function saveTopics(){topics=activeTopics();try{localStorage.setItem(topicKey,JSON.stringify(topics))}catch(_){};renderRecords();loadLiterature()}
     function renderRecords(){
       topics=activeTopics();
       if(!topics.length){results.innerHTML='<div class="daily-empty">Select at least one topic to see matching registry records.</div>';return}
@@ -674,11 +689,46 @@
       }).slice(0,4);
       if(!matches.length){results.innerHTML='<div class="daily-empty">No records matching these topics were found in this snapshot. This does not mean no research exists. Open the live Evidence Desk to search broader sources.</div>';return}
       results.innerHTML=matches.map(it=>{
-        const title=String(it.title||'Untitled registry record').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-        const meta=[it.source,it.statusLabel||it.statusGroup,it.regId].filter(Boolean).join(' • ').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        const title=escHtml(it.title||'Untitled registry record');
+        const meta=escHtml([it.source,it.statusLabel||it.statusGroup,it.regId].filter(Boolean).join(' • '));
         const url=/^https:\/\//i.test(it.url||'')?it.url:'#';
         return '<article class="daily-result"><strong>'+title+'</strong><span>'+meta+'</span><a href="'+url.replace(/"/g,'%22')+'" target="_blank" rel="noopener noreferrer">Open original registry record ↗</a></article>';
       }).join('');
+    }
+    async function loadLiterature(){
+      const lit=document.getElementById('dailyLitResults'),litStatus=document.getElementById('dailyLitStatus');
+      if(!lit||!litStatus)return;
+      if(literatureController)literatureController.abort();
+      if(!topics.length){lit.innerHTML='<div class="daily-empty">Select one or more topics to retrieve recent literature.</div>';litStatus.textContent='No topics selected.';return}
+      literatureController=new AbortController();
+      const signal=literatureController.signal;
+      const terms=[...new Set(topics.flatMap(t=>topicTerms[t]||[t]))];
+      const topicQuery='('+terms.map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')';
+      const query=topicQuery+' AND '+reproductiveScope+' sort_date:y';
+      const url='https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize:'18',resultType:'core'});
+      lit.innerHTML='<div class="daily-empty">Searching Europe PMC for the latest indexed publications…</div>';
+      litStatus.textContent='Live literature retrieval in progress…';
+      try{
+        const response=await fetch(url,{signal,cache:'no-store'});
+        if(!response.ok)throw new Error('Europe PMC HTTP '+response.status);
+        const data=await response.json();
+        const rows=(data.resultList?.result||[]).filter(x=>x.title&&(/pcos|polycystic|infertil|fertil|ivf|icsi|pregnan|ovarian|endometri|implantation|miscarriage|sperm|reproduct|obstetric|maternal/i.test([x.title,x.abstractText||'',(x.keywordList?.keyword||[]).join(' ')].join(' '))));
+        const unique=[...new Map(rows.map(x=>[x.pmid||x.doi||x.id,x])).values()].slice(0,5);
+        if(!unique.length){lit.innerHTML='<div class="daily-empty">No matching publications were returned for these topics. Try a broader topic or use the full Molecular / Disease Research search. This is not evidence that no research exists.</div>';litStatus.textContent='Europe PMC responded; no matching records in this result set.';return}
+        lit.innerHTML=unique.map(x=>{
+          const title=escHtml(x.title);
+          const meta=escHtml([x.firstPublicationDate||x.pubYear,x.authorString,x.journalTitle].filter(Boolean).join(' • '));
+          const abstract=escHtml(String(x.abstractText||'').slice(0,260)+(String(x.abstractText||'').length>260?'…':''));
+          const url=x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(x.pmid)+'/':(x.doi?'https://doi.org/'+encodeURIComponent(x.doi):'https://europepmc.org/article/'+encodeURIComponent(x.source||'MED')+'/'+encodeURIComponent(x.id||''));
+          const types=escHtml((x.pubTypeList?.pubType||[]).slice(0,2).join(' · '));
+          return '<article class="daily-result"><strong>'+title+'</strong><span>'+meta+(types?' • '+types:'')+'</span>'+(abstract?'<span>'+abstract+'</span>':'')+'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Open original publication ↗</a></article>';
+        }).join('');
+        litStatus.textContent='Retrieved '+unique.length+' matching publications from Europe PMC • '+new Date().toLocaleTimeString();
+      }catch(error){
+        if(signal.aborted)return;
+        lit.innerHTML='<div class="daily-empty">Live literature is temporarily unavailable ('+escHtml(error.message)+'). Your saved topics and registry snapshot are still available.</div>';
+        litStatus.textContent='Europe PMC could not be reached.';
+      }
     }
     topicWrap.querySelectorAll('[data-topic]').forEach(btn=>{
       btn.setAttribute('aria-pressed',String(topics.includes(btn.dataset.topic)));
@@ -693,6 +743,7 @@
       results.innerHTML='<div class="daily-empty">The local trial snapshot could not be loaded. Use the live Evidence Desk for current searches.</div>';
       if(status)status.textContent='Trial snapshot unavailable; live search remains available.';
     });
+    loadLiterature();
     document.getElementById('dailyAskBtn')?.addEventListener('click',()=>{
       const q=question.value.trim();
       if(!q){question.focus();if(status)status.textContent='Enter a research question first.';return}
