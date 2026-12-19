@@ -21,7 +21,8 @@ for (const [i, entry] of aliases.entries()) {
 assert.deepEqual(invalid, [], 'All ingredient alias regular expressions must compile');
 assert.deepEqual(empty, [], 'Every alias group must include at least one non-empty search term');
 
-// Expanded regression matrix spans supplements, probiotic strain names and generic/brand medicines.\nconst probes = [
+// Expanded regression matrix spans supplements, probiotic strain names and generic/brand medicines.
+const probes = [
   ['PQQ', 'pyrroloquinoline quinone'],
   ['methoxatin', 'pyrroloquinoline quinone'],
   ['ubiquinol', 'CoQ10'],
