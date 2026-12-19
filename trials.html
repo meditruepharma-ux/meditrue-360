@@ -806,17 +806,17 @@
         <button type="button" id="modeStdBtn" class="mode-tab active" onclick="setSearchMode('std')">Standard Search</button>
         <button type="button" id="modePicoBtn" class="mode-tab" onclick="setSearchMode('pico')">⚔ Compare A vs B (PICO)</button>
       </div>
-      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Reproductive-health scope • Connected and permission-cleared sources</span>
+      <span style="font-size:10.5px;color:#0f766e;font-weight:750;">Reproductive-health specialist portal • Ingredient and drug searches include all medical specialties by default</span>
     </div>
 
     <div class="search-ai-layout">
       <div class="trial-search-column">
         <div class="search-row" id="stdSearchRow">
-          <input type="search" id="qInput" class="search-input" placeholder="Search any reproductive-health condition, fertility topic, medicine or ingredient: IVF, PCOS, sperm health, endometriosis, folate..." oninput="scheduleLiveTrialSearch(this.value)" onkeydown="if(event.key==='Enter') runManualSearch()" />
+          <input type="search" id="qInput" class="search-input" placeholder="Search any ingredient, compound, drug or reproductive-health topic: CoQ10, PQQ, ALA, 5-MTHF, IVF, PCOS..." oninput="scheduleLiveTrialSearch(this.value)" onkeydown="if(event.key==='Enter') runManualSearch()" />
           <button type="button" class="search-btn" onclick="runManualSearch()">Search</button>
         </div>
-        <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Search reproductive health, IVF/infertility, male or female fertility, PCOS, endometriosis, pregnancy, or an ingredient. Results are relevance-filtered and retain source links.</div>
-        <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore the currently connected reproductive-health evidence sources.</div>
+        <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Search an ingredient, nutraceutical, compound or drug to find evidence across ALL medical specialties. Use the scope toggle below to restrict ingredient results to reproductive health. Condition searches remain reproductive-health focused.</div>
+        <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore connected reproductive-health evidence sources. Ingredient and drug searches use all-specialty evidence by default.</div>
       </div>
       <section class="evidence-assistant" id="reprolens-workspace" aria-label="Separate optional ReproLens AI research workspace">
       <div class="ea-head"><div class="ea-title">✦ ReproLens • Optional AI Research Workspace</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
@@ -850,7 +850,7 @@
       <div class="pico-footer"><div class="pico-note"><strong>Evidence search, not a treatment recommendation.</strong><span>Results retain their source labels and original record links. Review study design, population and outcomes before drawing conclusions.</span></div><button type="button" class="search-btn pico-run" onclick="runPicoSearch()">Search connected evidence <span>→</span></button></div>
     </section>
 
-    <div class="search-hint">Auto-matches reproductive-health terminology, ingredient aliases and international spelling variants.</div>
+    <div class="search-hint">Automatically expands ingredient and drug synonyms. Ingredient searches default to all specialties; switch to Reproductive Only when you want fertility and pregnancy evidence.</div>
 
     <div class="filter-row">
       <div class="filter-left">
@@ -879,7 +879,7 @@
   </div>
 
   <div class="status-bar">
-    <span id="statusText"><span class="sync-dot pulsing"></span>Loading current reproductive-health evidence from connected sources...</span>
+    <span id="statusText"><span class="sync-dot pulsing"></span>Loading evidence from connected sources...</span>
     <span id="streamLabelText"></span>
   </div>
 
