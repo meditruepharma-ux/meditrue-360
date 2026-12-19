@@ -43,12 +43,19 @@ def main():
     trials = (ROOT / "trials.html").read_text(encoding="utf-8")
     sw = (ROOT / "sw.js").read_text(encoding="utf-8")
     db = json.loads((ROOT / "trials-db.json").read_text(encoding="utf-8"))
+    digest = json.loads((ROOT / "daily-research.json").read_text(encoding="utf-8"))
+    guideline_watch = json.loads((ROOT / "guideline-watch.json").read_text(encoding="utf-8"))
+    research_builder = (ROOT / "scripts" / "build-daily-research.py").read_text(encoding="utf-8")
 
     p = PageParser()
     p.feed(index)
     for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults", "dailyLitResults", "dailyLitStatus"):
         check(required in p.ids, f"home page contains {required}")
     check("./trials.html" in p.links and "./disease.html" in p.links, "daily desk links to existing research modules")
+    for required in ("intelTitle", "digestItems", "guidelineItems", "citationIdentifier", "verifyCitationBtn", "citationResult"):
+        check(required in p.ids, f"home page contains {required}")
+    check("daily-research.json?refresh=" in index and "guideline-watch.json?refresh=" in index, "home page fetches generated research and guideline data without stale cache")
+    check("EXT_ID:" in index and "PMCID:" in index and "DOI:" in index, "citation checker supports PMID, PMCID and DOI identifiers")
     check("trials-db.json?daily=" in index and "cache:'no-store'" in index, "daily snapshot request bypasses stale browser cache")
     check("m360_daily_topics_v1" in index, "topic watchlist is stored locally on the device")
     check("europepmc/webservices/rest/search" in index and "sort_date:y" in index, "daily literature feed queries Europe PMC by publication date")
@@ -59,6 +66,12 @@ def main():
     check("incomingQuestion" in trials and "askMeditrueEvidence()" in trials, "one-tap daily questions are handed to ReproLens")
     check(isinstance(db.get("items"), list) and bool(db.get("updatedAt")), "trial snapshot has records and a retrieval timestamp")
     check(all(not row.get("url") or str(row["url"]).startswith("https://") for row in db["items"]), "snapshot source links use HTTPS")
+    check(digest.get("schemaVersion") == 1 and isinstance(digest.get("items"), list), "daily research digest has a valid schema")
+    check(all(row.get("title") and row.get("url", "").startswith("https://") for row in digest["items"]), "daily digest records have titles and HTTPS source links")
+    check(guideline_watch.get("schemaVersion") == 1 and guideline_watch.get("curatedGuidelines"), "guideline watch contains curated official references")
+    check(all(row.get("url", "").startswith("https://") for row in guideline_watch["curatedGuidelines"] + guideline_watch["sources"]), "guideline references and monitored pages use HTTPS")
+    check("not proof that a clinical recommendation" in research_builder, "guideline monitor distinguishes page changes from guideline changes")
+    subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "scripts" / "build-daily-research.py")], check=True)
 
     node = shutil.which("node")
     check(node is not None, "Node.js is available for inline JavaScript syntax checks")
