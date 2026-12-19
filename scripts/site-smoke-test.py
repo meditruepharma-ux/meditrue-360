@@ -72,7 +72,7 @@ def main():
 
     t = PageParser()
     t.feed(trials)
-    check("Pregnancy Clinical Evidence Desk" in index and "Global Reproductive Health Clinical Evidence Desk" in trials, "home pregnancy desk remains distinct and Module 1 is labelled for global reproductive health")
+    check("Clinical Trials &amp; Reproductive Health Evidence" in index and "Global Reproductive Health Clinical Evidence Desk" in trials, "home page and Module 1 accurately describe broad reproductive-health evidence")
     topic_block = trials.split("const TOPICS = [", 1)[1].split("];", 1)[0]
     check("PCOS & Ovulation" in topic_block and "IVF, ICSI & Assisted Reproduction" in topic_block and "Male Factor & Sperm Health" in topic_block and "Pregnancy & Maternal Complications" in topic_block, "Module 1 topic shortcuts cover female, male, assisted reproduction and pregnancy")
     check(r"const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan" in trials and "sperm" in trials and "androlog" in trials and "PCOS" in trials, "Module 1 applies a broad reproductive-health record relevance gate")
