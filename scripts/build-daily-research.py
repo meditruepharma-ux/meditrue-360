@@ -69,7 +69,7 @@ CURATED_GUIDELINES = [
     {
         "title": "WHO recommendations for prevention and treatment of pre-eclampsia and eclampsia",
         "publisher": "WHO",
-        "publicationDate": "2011-01-01",
+        "publicationDate": "2011",
         "scope": "Prevention, detection and management recommendations for hypertensive disorders of pregnancy",
         "url": "https://www.who.int/publications/i/item/9789241548335",
         "recordType": "Guideline"
@@ -93,7 +93,6 @@ CURATED_GUIDELINES = [
     {
         "title": "WHO maternal and perinatal health guidelines on MAGICapp",
         "publisher": "WHO",
-        "publicationDate": "2025-04-09",
         "scope": "Living recommendations and evidence supporting maternal and perinatal care",
         "url": "https://app.magicapp.org/",
         "recordType": "Living guideline platform"
