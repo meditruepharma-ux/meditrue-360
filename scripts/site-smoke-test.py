@@ -78,7 +78,9 @@ def main():
     check(r"const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan" in trials and "sperm" in trials and "androlog" in trials and "PCOS" in trials, "Module 1 applies a broad reproductive-health record relevance gate")
     check("function getPregnancyScopeMessage" in trials and "return '';" in trials, "standard, PICO and ReproLens searches are not blocked by a pregnancy-only gate")
     check("COMPOUND_ALIASES" in trials and "isIngredientSearchQuery" in trials, "ingredient names and scientific aliases are accepted across reproductive-health searches")
-    check("function isPregnancyIngredientContextMatch(item)" in trials and "return isReproductiveScopeMatch(item);" in trials, "ingredient results use the full reproductive-health relevance filter")
+    check("function isPregnancyIngredientContextMatch(item)" in trials and "return isReproductiveScopeMatch(item);" in trials, "legacy reproductive relevance helper remains available")
+    check("allMedical: true" in trials and "All Clinical Evidence • Ingredients" in trials and "Reproductive Only • Ingredients" in trials, "ingredient and drug searches default to all specialties with a reproductive-only toggle")
+    check("const reproductiveMatch = !ingredientSearch || !filters.allMedical" in trials and "if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;" in trials, "all-specialty mode removes only the reproductive filter while retaining ingredient-name matching")
     check("pyrroloquinoline quinone" in trials and "INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX" in trials, "PQQ alias and reproductive-context ingredient matching are present")
     check("function classifyResearchType(item)" in trials, "ingredient evidence has a dedicated study-model classifier")
     for label in ("Registered human trial", "Published human research", "Animal / preclinical", "Laboratory / mechanistic", "Reviews & meta-analyses"):
