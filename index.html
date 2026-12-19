@@ -334,6 +334,41 @@
     @media(max-width:680px){.daily-grid{grid-template-columns:1fr}.daily-head{flex-direction:column}.daily-title{font-size:18px}}
     @media(max-width:420px){.daily-desk{padding:12px}.daily-question{flex-direction:column}.daily-question button{width:100%}.daily-fresh{white-space:normal}}
 
+  
+    /* Scheduled research digest, guideline watch and citation verification */
+    .intel-suite{max-width:1180px;margin:0 auto 22px;padding:0 16px}
+    .intel-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 10px}
+    .intel-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase;color:#0f766e}
+    .intel-title{font-size:19px;line-height:1.2;color:#08284a;margin:3px 0}
+    .intel-sub{font-size:11px;color:#64748b;max-width:700px}
+    .intel-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:12px}
+    .intel-card{background:#fff;border:1px solid #d5e1ea;border-radius:15px;padding:13px;box-shadow:0 6px 20px rgba(6,40,80,.045);min-width:0}
+    .intel-card h3{font-size:13px;color:#123452;margin:0 0 7px}
+    .intel-meta{font-size:10px;color:#64748b;margin:0 0 9px;line-height:1.5}
+    .intel-list{display:grid;gap:7px}
+    .intel-item{padding:9px;border:1px solid #e2eaf1;border-radius:10px;background:#fbfdff}
+    .intel-item strong{display:block;color:#123452;font-size:11px;line-height:1.45}
+    .intel-item p{font-size:10px;color:#64748b;line-height:1.5;margin:4px 0}
+    .intel-item a{font-size:10px;color:#087b79;font-weight:850;text-decoration:none}
+    .intel-pill{display:inline-block;font-size:9px;font-weight:800;border-radius:99px;padding:3px 7px;background:#eff6ff;color:#1d4ed8;margin:0 4px 4px 0}
+    .intel-pill.warn{background:#fff7ed;color:#9a3412}
+    .intel-pill.ok{background:#ecfdf5;color:#047857}
+    .intel-empty{font-size:11px;color:#64748b;line-height:1.6;padding:9px;border:1px dashed #cbd5e1;border-radius:9px}
+    .intel-guideline{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #edf2f7}
+    .intel-guideline:last-child{border-bottom:0}
+    .intel-guideline a{font-size:10.5px;line-height:1.45;color:#123452;font-weight:800;text-decoration:none;flex:1}
+    .intel-guideline small{display:block;color:#64748b;font-size:9px;font-weight:500;margin-top:2px}
+    .intel-status{font-size:9px;white-space:nowrap;border-radius:99px;padding:3px 6px;background:#f1f5f9;color:#475569}
+    .intel-status.review{background:#fff7ed;color:#9a3412}
+    .citation-card{margin-top:12px}
+    .citation-form{display:flex;gap:7px}
+    .citation-form input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;font-size:12px}
+    .citation-form button{border:0;border-radius:9px;background:#075985;color:#fff;padding:9px 13px;font-size:11px;font-weight:850;cursor:pointer}
+    .citation-result{margin-top:9px}
+    .citation-note{font-size:9.5px;color:#64748b;line-height:1.5;margin-top:8px}
+    @media(max-width:720px){.intel-grid{grid-template-columns:1fr}.intel-head{align-items:flex-start;flex-direction:column}}
+    @media(max-width:420px){.intel-suite{padding:0 12px}.intel-card{padding:11px}.citation-form{flex-direction:column}.citation-form button{width:100%}}
+
   </style>
 </head>
 <body>
@@ -410,6 +445,42 @@
         <div class="daily-results" id="dailyResults"><div class="daily-empty">Loading the latest available registry snapshot…</div></div>
       </section>
     </div>
+  </section>
+
+
+  <section class="intel-suite" aria-labelledby="intelTitle">
+    <div class="intel-head">
+      <div>
+        <div class="intel-eyebrow">Proactive evidence intelligence</div>
+        <h2 class="intel-title" id="intelTitle">Research Updates &amp; Guideline Watch</h2>
+        <p class="intel-sub">A scheduled literature digest, official guideline-source monitoring and a reference identifier checker. Each result links back to its source.</p>
+      </div>
+      <span class="daily-fresh" id="intelGeneratedAt">Waiting for daily update…</span>
+    </div>
+    <div class="intel-grid">
+      <section class="intel-card" aria-label="Daily reproductive health research digest">
+        <h3>New research — last 7 days</h3>
+        <p class="intel-meta" id="digestMeta">The scheduled digest is being prepared.</p>
+        <div class="intel-list" id="digestItems"><div class="intel-empty">The first scheduled research collection will populate this area. The live topic search above remains available.</div></div>
+        <p class="citation-note" id="digestLimitations">Discovery only — not a systematic review or clinical recommendation.</p>
+      </section>
+      <section class="intel-card" aria-label="Official guideline source watch">
+        <h3>Official guideline watch</h3>
+        <p class="intel-meta" id="guidelineMeta">Monitoring official source pages for changes.</p>
+        <div id="guidelineItems"><div class="intel-empty">Loading selected WHO and PAHO reference documents…</div></div>
+        <p class="citation-note">A source-page change triggers human review. It does not automatically mean a guideline recommendation has changed.</p>
+      </section>
+    </div>
+    <section class="intel-card citation-card" aria-label="Citation identifier verification">
+      <h3>Verify a research reference</h3>
+      <p class="intel-meta">Check whether a DOI, PubMed ID or PubMed Central ID resolves to a matching Europe PMC record.</p>
+      <div class="citation-form">
+        <input id="citationIdentifier" type="text" maxlength="180" placeholder="Paste DOI, PMID or PMCID" aria-label="DOI, PMID or PMCID">
+        <button type="button" id="verifyCitationBtn">Verify reference</button>
+      </div>
+      <div class="citation-result" id="citationResult" aria-live="polite"></div>
+      <p class="citation-note">This checks identifier-to-record matching only. It does not verify the study's methods, conclusions, retraction status or whether a claim is supported by the paper.</p>
+    </section>
   </section>
 
   <div class="modules-intro">
@@ -750,6 +821,91 @@
       location.href='./trials.html?ask='+encodeURIComponent(q)+'#reprolens-workspace';
     });
     question?.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('dailyAskBtn')?.click()});
+  })();
+
+
+  (function initResearchIntelligence(){
+    const $=id=>document.getElementById(id);
+    const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const digestItems=$('digestItems'),guidelineItems=$('guidelineItems');
+    if(!digestItems||!guidelineItems)return;
+    Promise.all([
+      fetch('./daily-research.json?refresh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Daily digest unavailable');return r.json()}),
+      fetch('./guideline-watch.json?refresh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Guideline watch unavailable');return r.json()})
+    ]).then(([digest,watch])=>{
+      const gen=digest.generatedAt?new Date(digest.generatedAt):null;
+      $('intelGeneratedAt').textContent=gen&&!Number.isNaN(gen.getTime())?'Generated '+gen.toLocaleString():'Awaiting first scheduled run';
+      $('digestMeta').textContent=digest.count+' publications • '+(digest.windowStart||'')+(digest.windowEnd?' to '+digest.windowEnd:'')+' • '+(digest.source||'Europe PMC');
+      if(Array.isArray(digest.items)&&digest.items.length){
+        digestItems.innerHTML=digest.items.slice(0,8).map(item=>{
+          const meta=[item.publicationDate,item.journal,item.authors].filter(Boolean).join(' • ');
+          const types=(item.publicationTypes||[]).slice(0,2).map(t=>'<span class="intel-pill">'+esc(t)+'</span>').join('');
+          const url=/^https:\/\//i.test(item.url||'')?item.url:'#';
+          return '<article class="intel-item"><strong>'+esc(item.title)+'</strong><p>'+esc(meta)+'</p>'+types+'<p>'+esc(item.abstractExcerpt||'Abstract not supplied by source.')+'</p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open original record ↗</a></article>';
+        }).join('');
+      }else{
+        digestItems.innerHTML='<div class="intel-empty">No matching publications were returned for this seven-day window. This does not mean no relevant research exists. Try the live topic search above.</div>';
+      }
+      if(Array.isArray(digest.topicSearchFailures)&&digest.topicSearchFailures.length){
+        $('digestLimitations').textContent='Some topic searches failed: '+digest.topicSearchFailures.map(x=>x.topic).join(', ')+'. The digest may be incomplete.';
+      }
+      const guidelines=watch.curatedGuidelines||[];
+      const sources=watch.sources||[];
+      const needsReview=sources.filter(s=>s.reviewRequired).length;
+      const failed=sources.filter(s=>s.monitorStatus==='check_failed').length;
+      $('guidelineMeta').textContent=guidelines.length+' selected official references • '+sources.length+' source pages monitored • '+needsReview+' review flags • '+failed+' checks failed';
+      guidelineItems.innerHTML=guidelines.map(g=>{
+        const src=sources.find(s=>s.url===g.url);
+        const status=src?.reviewRequired?'<span class="intel-status review">Review source</span>':'<span class="intel-status">Reference</span>';
+        return '<div class="intel-guideline"><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'<small>'+esc(g.publisher)+' • '+esc(g.publicationDate)+' • '+esc(g.recordType)+'</small></a>'+status+'</div>';
+      }).join('');
+      const changed=sources.filter(s=>s.reviewRequired).map(s=>s.name);
+      const failedNames=sources.filter(s=>s.monitorStatus==='check_failed').map(s=>s.name);
+      if(changed.length||failedNames.length){
+        const note=document.createElement('p');note.className='citation-note';
+        note.textContent=(changed.length?'Manual review needed for changed source pages: '+changed.join('; ')+'. ':'')+(failedNames.length?'Could not check: '+failedNames.join('; ')+'.':'');
+        guidelineItems.appendChild(note);
+      }
+    }).catch(error=>{
+      $('intelGeneratedAt').textContent='Update unavailable';
+      digestItems.innerHTML='<div class="intel-empty">'+esc(error.message)+'. The live literature search remains available above.</div>';
+      guidelineItems.innerHTML='<div class="intel-empty">Guideline watch data could not be loaded. Open the WHO and PAHO source links from the research roadmap.</div>';
+    });
+    async function verifyCitation(){
+      const input=$('citationIdentifier').value.trim();
+      const out=$('citationResult');
+      if(!input){out.innerHTML='<div class="intel-empty">Enter a DOI, PMID or PMCID.</div>';return}
+      let kind='',value='',query='';
+      const raw=input.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').trim();
+      if(/^10\.\d{4,9}\/\S+$/i.test(raw)){kind='DOI';value=raw;query='DOI:"'+raw.replace(/"/g,'')+'"'}
+      else if(/^PMID\s*:\s*\d+$/i.test(input)||/^\d{5,10}$/.test(input)){kind='PMID';value=input.replace(/^PMID\s*:\s*/i,'');query='EXT_ID:'+value+' AND SRC:MED'}
+      else if(/^PMC\d+$/i.test(input)||/^PMCID\s*:\s*PMC\d+$/i.test(input)){kind='PMCID';value=input.replace(/^PMCID\s*:\s*/i,'').toUpperCase();query='PMCID:'+value}
+      else{out.innerHTML='<div class="intel-empty">Format not recognised. Enter a DOI (10.xxxx/…), a numeric PMID, or a PMCID such as PMC1234567.</div>';return}
+      const btn=$('verifyCitationBtn');btn.disabled=true;btn.textContent='Checking…';
+      out.innerHTML='<div class="intel-empty">Checking Europe PMC for an exact identifier match…</div>';
+      try{
+        const url='https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize:'5',resultType:'core'});
+        const response=await fetch(url,{cache:'no-store'});
+        if(!response.ok)throw Error('Europe PMC returned HTTP '+response.status);
+        const data=await response.json();
+        const rows=data.resultList?.result||[];
+        const match=rows.find(x=>{
+          if(kind==='DOI')return String(x.doi||'').toLowerCase()===value.toLowerCase();
+          if(kind==='PMID')return String(x.pmid||'')===value;
+          return String(x.pmcid||'').toUpperCase()===value;
+        });
+        if(!match){
+          out.innerHTML='<div class="intel-empty">No exact '+esc(kind)+' match was found in Europe PMC. This does not prove the reference is false; the record may be indexed elsewhere or not yet indexed.</div>';
+          return;
+        }
+        const link=match.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(match.pmid)+'/':(match.doi?'https://doi.org/'+encodeURIComponent(match.doi):'https://europepmc.org/article/'+encodeURIComponent(match.source||'MED')+'/'+encodeURIComponent(match.id||''));
+        out.innerHTML='<article class="intel-item"><span class="intel-pill ok">Exact identifier match found</span><strong>'+esc(match.title)+'</strong><p>'+esc([match.authorString,match.journalTitle,match.firstPublicationDate||match.pubYear].filter(Boolean).join(' • '))+'</p><p>DOI: '+esc(match.doi||'Not supplied')+' • PMID: '+esc(match.pmid||'Not supplied')+' • PMCID: '+esc(match.pmcid||'Not supplied')+'</p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open indexed record ↗</a></article>';
+      }catch(error){
+        out.innerHTML='<div class="intel-empty">Reference check could not complete: '+esc(error.message)+'. Try again later.</div>';
+      }finally{btn.disabled=false;btn.textContent='Verify reference'}
+    }
+    $('verifyCitationBtn')?.addEventListener('click',verifyCitation);
+    $('citationIdentifier')?.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCitation()});
   })();
 
 </script>
