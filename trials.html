@@ -1682,6 +1682,22 @@
           }
         })(),
         (async () => {
+          // ChEBI terms add curated chemical names and synonyms for nutrients,
+          // metabolites and bioactive compounds not consistently represented
+          // as drug concepts in RxNorm.
+          const url = 'https://www.ebi.ac.uk/ols4/api/search?q=' + encodeURIComponent(q) + '&ontology=chebi&queryFields=label,synonym&rows=12';
+          const data = await safeFetchJson(url);
+          const docs = data?.response?.docs || [];
+          docs.slice(0, 8).forEach(doc => {
+            const label = String(doc.label || '').trim();
+            if (label.length >= 3 && label.length <= 90) found.add(label);
+            (Array.isArray(doc.synonym) ? doc.synonym : []).slice(0, 8).forEach(value => {
+              const term = String(value || '').trim();
+              if (term.length >= 3 && term.length <= 90 && !/[<>]/.test(term)) found.add(term);
+            });
+          });
+        })(),
+        (async () => {
           // RxNorm approximate matching resolves generic and brand drug names;
           // retrieve related concept names for the best matching concepts.
           const data = await safeFetchJson('https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=' + encodeURIComponent(q) + '&maxEntries=3');
