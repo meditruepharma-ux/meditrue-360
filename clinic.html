@@ -1957,6 +1957,14 @@
   function setDietLang(lang) {
     dietLang = lang;
     document.querySelectorAll('.lbtn[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    const patientLabel = document.querySelector('label[for="dietPatientName"]');
+    const patientInput = document.getElementById('dietPatientName');
+    if (patientLabel) patientLabel.textContent = lang === 'mr' ? 'रुग्ण संदर्भ (ऐच्छिक — फक्त क्लिनिक प्रिंटसाठी)' : lang === 'hi' ? 'मरीज़ संदर्भ (वैकल्पिक — केवल क्लिनिक प्रिंट के लिए)' : 'Patient reference (optional — clinic print only)';
+    if (patientInput) patientInput.placeholder = lang === 'mr' ? 'उदा. श्रीमती प्रिया देशमुख (२४ आठवडे)' : lang === 'hi' ? 'उदा. श्रीमती प्रिया देशमुख (२४ सप्ताह)' : 'e.g., Mrs. Priya Deshmukh (24 Wks)';
+    const printBtn = document.querySelector('#dietRenderArea')?.parentElement?.querySelector('.action-bar-3 .btn-primary');
+    if (printBtn) printBtn.textContent = lang === 'mr' ? '🖨 क्लिनिक आहार तक्ता प्रिंट करा' : lang === 'hi' ? '🖨 क्लिनिक आहार चार्ट प्रिंट करें' : '🖨 Print Clinic Diet Chart';
+    const reviewNote = document.querySelector('#dietRenderArea')?.parentElement?.querySelector('.action-bar-3 .card-sub');
+    if (reviewNote) reviewNote.textContent = lang === 'mr' ? 'फक्त डॉक्टरांच्या पुनरावलोकनासाठी — रुग्णाला देण्यापूर्वी तपासून आवश्यक बदल करा.' : lang === 'hi' ? 'केवल चिकित्सकीय समीक्षा हेतु — मरीज़ को देने से पहले जाँचें और आवश्यक बदलाव करें।' : 'Clinic review copy only — approve and adapt before any patient education.';
     renderDietChart();
   }
 
@@ -1967,6 +1975,42 @@
     renderDietChart();
   }
 
+  function getDietReferenceCopy(lang) {
+    const copy = {
+      en: {
+        energy:'Energy & protein', individualize:'Individualize', micro:'Micronutrients', protocol:'Clinical protocol', menu:'Menu type', sample:'Indian sample menu', portions:'Final portions', review:'Doctor / dietitian review',
+        clinical:'Indian clinical reference • ICMR-NIN Dietary Guidelines 2024', doctorRef:'Doctor reference: ICMR–NIN normal-pregnancy food-group guide (2024)',
+        p1:'Figure 2.2, ICMR–NIN Dietary Guidelines for Indians 2024 (p.16): cereals/millets 240 g; pulses 80 g; nuts and oilseeds 40 g; vegetables, roots and tubers 300 g; green leafy vegetables 150 g; fruits 150 g; dairy 400 ml; edible oils/fats 20 ml. The figure is a suggestive reference, not an individualized prescription.',
+        p2:'The guideline notes that cereal and pulse quantities may need adjustment according to body weight, total energy requirement and physical activity. It also describes marine fish/lean meat 80 g/day or 250–300 g twice weekly where acceptable; a portion of pulses may be substituted with fish, chicken, meat or egg.',
+        p3:'For clinical use, individualize for gestational age, pre-pregnancy nutritional status, weight trajectory, dietary pattern, allergies, comorbidities, laboratory findings and food access. Do not copy these quantities into an individual plan without review.',
+        source:'Open official ICMR–NIN Dietary Guidelines (2024), Figure 2.2', team:'Important for the treating team',
+        teamNote:'This is a sample meal framework, not a calculated diet prescription. Do not use the fixed menu to infer calorie, protein, iron or folate adequacy. Confirm portions, weight trajectory, laboratory results, allergies and current ANC/supplement plan before issuing a patient handout.',
+        nonveg:'Non-vegetarian add-on'
+      },
+      hi: {
+        energy:'ऊर्जा और प्रोटीन', individualize:'व्यक्तिगत आवश्यकता अनुसार', micro:'सूक्ष्म पोषक तत्व', protocol:'चिकित्सकीय प्रोटोकॉल', menu:'आहार का प्रकार', sample:'भारतीय नमूना आहार', portions:'अंतिम मात्रा', review:'डॉक्टर / आहार विशेषज्ञ की समीक्षा',
+        clinical:'भारतीय नैदानिक संदर्भ • ICMR–NIN आहार दिशानिर्देश 2024', doctorRef:'डॉक्टर संदर्भ: सामान्य गर्भावस्था के लिए ICMR–NIN खाद्य-समूह मार्गदर्शिका (2024)',
+        p1:'चित्र 2.2, भारतीयों के लिए ICMR–NIN आहार दिशानिर्देश 2024 (पृष्ठ 16): अनाज/मिलेट 240 ग्राम; दालें 80 ग्राम; मेवे और तिलहन 40 ग्राम; सब्ज़ियाँ, जड़ और कंद 300 ग्राम; हरी पत्तेदार सब्ज़ियाँ 150 ग्राम; फल 150 ग्राम; दूध/डेयरी 400 मिलीलीटर; खाद्य तेल/वसा 20 मिलीलीटर। ये केवल सुझाई गई संदर्भ मात्राएँ हैं, व्यक्तिगत आहार-निर्देश नहीं।',
+        p2:'दिशानिर्देश के अनुसार अनाज और दालों की मात्रा शरीर के वज़न, कुल ऊर्जा आवश्यकता और शारीरिक गतिविधि के अनुसार बदल सकती है। स्वीकार्य होने पर समुद्री मछली/कम वसा वाला मांस 80 ग्राम प्रतिदिन या 250–300 ग्राम सप्ताह में दो बार दिया गया है; दाल के एक हिस्से के स्थान पर मछली, चिकन, मांस या अंडा लिया जा सकता है।',
+        p3:'क्लिनिकल उपयोग में गर्भावस्था की अवधि, गर्भधारण-पूर्व पोषण स्थिति, वज़न में बदलाव, भोजन की आदतें, एलर्जी, अन्य बीमारियाँ, जाँच परिणाम और भोजन की उपलब्धता के अनुसार योजना व्यक्तिगत बनाएँ। समीक्षा के बिना इन मात्राओं को किसी एक मरीज़ की योजना में न अपनाएँ।',
+        source:'आधिकारिक ICMR–NIN आहार दिशानिर्देश (2024), चित्र 2.2 देखें', team:'उपचार करने वाली टीम के लिए महत्वपूर्ण',
+        teamNote:'यह केवल नमूना भोजन रूपरेखा है, गणना किया हुआ आहार-निर्देश नहीं। इससे कैलोरी, प्रोटीन, आयरन या फोलेट की पर्याप्तता का अनुमान न लगाएँ। मरीज़ को देने से पहले मात्रा, वज़न में बदलाव, जाँच परिणाम, एलर्जी और वर्तमान ANC/सप्लीमेंट योजना की पुष्टि करें।',
+        nonveg:'मांसाहारी विकल्प'
+      },
+      mr: {
+        energy:'ऊर्जा व प्रथिने', individualize:'वैयक्तिक गरजेनुसार', micro:'सूक्ष्म पोषक घटक', protocol:'वैद्यकीय प्रोटोकॉल', menu:'आहाराचा प्रकार', sample:'भारतीय नमुना आहार', portions:'अंतिम प्रमाण', review:'डॉक्टर / आहारतज्ज्ञांचे पुनरावलोकन',
+        clinical:'भारतीय वैद्यकीय संदर्भ • ICMR–NIN आहार मार्गदर्शक तत्त्वे २०२४', doctorRef:'डॉक्टरांसाठी संदर्भ: सामान्य गर्भावस्थेतील अन्नगट मार्गदर्शक (ICMR–NIN २०२४)',
+        p1:'आकृती २.२, भारतीयांसाठी ICMR–NIN आहार मार्गदर्शक तत्त्वे २०२४ (पृष्ठ १६): धान्य/भरड धान्य २४० ग्रॅम; डाळी ८० ग्रॅम; सुका मेवा व तेलबिया ४० ग्रॅम; भाज्या, मुळे व कंद ३०० ग्रॅम; हिरव्या पालेभाज्या १५० ग्रॅम; फळे १५० ग्रॅम; दूध/दुग्धजन्य पदार्थ ४०० मिली; खाद्यतेल/चरबी २० मिली. ही केवळ सूचक संदर्भ प्रमाणे आहेत; वैयक्तिक आहार-प्रिस्क्रिप्शन नाही.',
+        p2:'मार्गदर्शक तत्त्वांनुसार धान्य व डाळींचे प्रमाण शरीराचे वजन, एकूण ऊर्जा गरज आणि शारीरिक हालचाल यानुसार बदलू शकते. आहारात स्वीकार्य असल्यास समुद्री मासे/कमी चरबीयुक्त मांस ८० ग्रॅम प्रतिदिन किंवा २५०–३०० ग्रॅम आठवड्यातून दोनदा नमूद केले आहे; डाळींच्या एका भागाऐवजी मासे, चिकन, मांस किंवा अंडी घेता येऊ शकतात.',
+        p3:'वैद्यकीय वापरासाठी गर्भावस्थेचा टप्पा, गर्भधारणेपूर्व पोषणस्थिती, वजनातील बदल, आहारपद्धती, अॅलर्जी, सहविकार, तपासणी अहवाल आणि अन्नाची उपलब्धता यानुसार योजना वैयक्तिक करा. पुनरावलोकनाशिवाय ही प्रमाणे कोणत्याही एका रुग्णाच्या आहारयोजनेत वापरू नयेत.',
+        source:'अधिकृत ICMR–NIN आहार मार्गदर्शक तत्त्वे (२०२४), आकृती २.२ पहा', team:'उपचार करणाऱ्या पथकासाठी महत्त्वाचे',
+        teamNote:'ही केवळ नमुना आहाररचना आहे; गणना केलेली आहार-प्रिस्क्रिप्शन नाही. यावरून कॅलरी, प्रथिने, आयर्न किंवा फोलेटची पर्याप्तता गृहीत धरू नका. रुग्णाला देण्यापूर्वी प्रमाण, वजनातील बदल, तपासणी अहवाल, अॅलर्जी आणि सध्याची ANC/सप्लिमेंट योजना तपासा.',
+        nonveg:'मांसाहारी पर्याय'
+      }
+    };
+    return copy[lang] || copy.en;
+  }
+
   function renderDietChart() {
     const key = document.getElementById('dietStageSel').value;
     const d = DIET_DATA[key] || DIET_DATA.m1;
@@ -1974,6 +2018,7 @@
     const title = d['title_' + dietLang] || d.title_en;
     const sci = d['sci_' + dietLang] || d.sci_en;
     const meals = d['meals_' + dietLang] || d.meals_en;
+    const ui = getDietReferenceCopy(dietLang);
 
     const lblSlot = dietLang === 'mr' ? 'वेळ' : (dietLang === 'hi' ? 'समय' : 'Meal Timing');
     const lblPlan = dietLang === 'mr' ? 'आहार तपशील' : (dietLang === 'hi' ? 'आहार विवरण' : 'Indian Meal Plan');
@@ -1984,30 +2029,30 @@
     document.getElementById('dietRenderArea').innerHTML = `
       <div style="margin-top:8px;">
         <h3 style="font-size:15.5px;font-weight:850;color:#041d3b;">${title}</h3>
-        ${pat ? `<div style="font-size:12px;font-weight:750;color:#0f766e;margin-top:2px;">Prepared for: ${pat}</div>` : ''}
+        ${pat ? `<div style="font-size:12px;font-weight:750;color:#0f766e;margin-top:2px;">${dietLang === 'mr' ? 'रुग्ण संदर्भ:' : dietLang === 'hi' ? 'मरीज़ संदर्भ:' : 'Patient reference:'} ${pat}</div>` : ''}
       </div>
 
       <div class="macro-grid">
-        <div class="macro-tile"><span>Energy &amp; protein</span><strong>Individualize</strong></div>
-        <div class="macro-tile"><span>Micronutrients</span><strong>Clinical protocol</strong></div>
-        <div class="macro-tile"><span>Menu type</span><strong>Indian sample menu</strong></div>
-        <div class="macro-tile"><span>Final portions</span><strong>Doctor / dietitian review</strong></div>
+        <div class="macro-tile"><span>${ui.energy}</span><strong>${ui.individualize}</strong></div>
+        <div class="macro-tile"><span>${ui.micro}</span><strong>${ui.protocol}</strong></div>
+        <div class="macro-tile"><span>${ui.menu}</span><strong>${ui.sample}</strong></div>
+        <div class="macro-tile"><span>${ui.portions}</span><strong>${ui.review}</strong></div>
       </div>
 
       <div class="sci-rationale">
-        <strong>Indian clinical reference • ICMR-NIN Dietary Guidelines 2024</strong>
+        <strong>${ui.clinical}</strong>
         ${getIndiaClinicalNote(key)}
       </div>
       <details class="sci-rationale" style="margin-top:8px;padding:12px 14px;">
-        <summary style="cursor:pointer;font-weight:850;">Doctor reference: ICMR–NIN normal-pregnancy food-group guide (2024)</summary>
-        <p style="margin:8px 0 6px;">Figure 2.2, ICMR–NIN Dietary Guidelines for Indians 2024 (p.16): cereals/millets 240 g; pulses 80 g; nuts and oilseeds 40 g; vegetables, roots and tubers 300 g; green leafy vegetables 150 g; fruits 150 g; dairy 400 ml; edible oils/fats 20 ml. The figure is a suggestive reference, not an individualized prescription.</p>
-        <p style="margin:6px 0;">The guideline notes that cereal and pulse quantities may need adjustment according to body weight, total energy requirement and physical activity. It also describes marine fish/lean meat 80 g/day or 250–300 g twice weekly where acceptable; a portion of pulses may be substituted with fish, chicken, meat or egg.</p>
-        <p style="margin:6px 0;">For clinical use, individualize for gestational age, pre-pregnancy nutritional status, weight trajectory, dietary pattern, allergies, comorbidities, laboratory findings and food access. Do not copy these quantities into an individual plan without review.</p>
-        <a href="https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf#page=33" target="_blank" rel="noopener">Open official ICMR–NIN Dietary Guidelines (2024), Figure 2.2</a>
+        <summary style="cursor:pointer;font-weight:850;">${ui.doctorRef}</summary>
+        <p style="margin:8px 0 6px;">${ui.p1}</p>
+        <p style="margin:6px 0;">${ui.p2}</p>
+        <p style="margin:6px 0;">${ui.p3}</p>
+        <a href="https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf#page=33" target="_blank" rel="noopener">${ui.source}</a>
       </details>
       <div class="sci-rationale" style="margin-top:8px;">
-        <strong>Important for the treating team</strong>
-        This is a sample meal framework, not a calculated diet prescription. Do not use the fixed menu to infer calorie, protein, iron or folate adequacy. Confirm portions, weight trajectory, laboratory results, allergies and current ANC/supplement plan before issuing a patient handout.
+        <strong>${ui.team}</strong>
+        ${ui.teamNote}
       </div>
 
       <table class="meal-table">
@@ -2016,7 +2061,7 @@
         </thead>
         <tbody>
           ${meals.map(row => `<tr><th>${row[0]}</th><td>${row[1]}</td></tr>`).join('')}
-          ${dietType === 'nonveg' ? `<tr><th>Non-Veg Add-On</th><td style="background:#f0fdf4;font-weight:650;">${d.nonveg_note}</td></tr>` : ''}
+          ${dietType === 'nonveg' ? `<tr><th>${ui.nonveg}</th><td style="background:#f0fdf4;font-weight:650;">${d.nonveg_note}</td></tr>` : ''}
         </tbody>
       </table>
 
