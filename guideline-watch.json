@@ -41,7 +41,7 @@
       "publisher": "PAHO / WHO",
       "publicationDate": "2026-12-04",
       "scope": "Searchable recommendations, strength and certainty where available, and links to source guidelines",
-      "url": "https://sites.bvsalud.org/bigg/en/",
+      "url": "https://bigg-rec.bvsalud.org/en",
       "recordType": "Recommendation database"
     }
   ],
@@ -85,13 +85,13 @@
     {
       "id": "paho-bigg-rec",
       "name": "PAHO/WHO BIGG-REC recommendations database",
-      "url": "https://sites.bvsalud.org/bigg/en/",
+      "url": "https://bigg-rec.bvsalud.org/en",
       "publisher": "Pan American Health Organization / WHO",
       "lastCheckedAt": "2026-12-19T08:34:35+00:00",
-      "monitorStatus": "check_failed",
+      "monitorStatus": "awaiting_recheck",
       "reviewRequired": false,
       "lastChangedAt": null,
-      "error": "HTTP Error 403: Forbidden"
+      "error": null
     }
   ]
 }
