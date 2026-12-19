@@ -2091,11 +2091,11 @@
     const hay = normalize([item.title,item.interventions,item.topic,item.condition,item.fullAbstract,item.shortAbstract,item.outcomes]
       .filter(Boolean).join(' '));
     const paddedHay = ' ' + hay + ' ';
+    const normalizedQuery = normalize(query);
     const dynamicMatches = [];
     dynamicInterventionAliases.forEach((terms, key) => {
-      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\    const rawCandidates = [...new Set([query, ...matched.flatMap(entry => entry.terms)])];');
-      const hit = new RegExp('(^|[^a-z0-9])(' + escaped + ')(?=$|[^a-z0-9])', 'i').test(query);
-      if (hit) dynamicMatches.push(...terms);
+      const normalizedKey = normalize(key);
+      if (normalizedKey && (' ' + normalizedQuery + ' ').includes(' ' + normalizedKey + ' ')) dynamicMatches.push(...terms);
     });
     const rawCandidates = [...new Set([query, ...matched.flatMap(entry => entry.terms), ...dynamicMatches])];
     // Indexes variously store chemical names with hyphens, spaces, or joined
