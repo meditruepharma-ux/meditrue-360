@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: meditrue-daily-research
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-daily-research:
