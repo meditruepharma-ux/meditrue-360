@@ -544,14 +544,27 @@ def fetch_rebec_trials():
 
 
 def main():
-    seen = set()
-    all_items = []
+    # Keep the hand-curated/local snapshot: collectors must never erase records
+    # that are not part of the daily automated query batches.
+    existing_by_uid = {}
+    try:
+        with open("trials-db.json", "r", encoding="utf-8") as existing_file:
+            existing = json.load(existing_file)
+        for item in existing.get("items", []):
+            if isinstance(item, dict) and item.get("uid"):
+                existing_by_uid[item["uid"]] = item
+    except FileNotFoundError:
+        pass
+    except (json.JSONDecodeError, OSError) as exc:
+        raise RuntimeError("Existing trials-db.json could not be safely read; refusing to overwrite it.") from exc
+
+    fresh_by_uid = {}
 
     def add_batch(items):
-        for it in items:
-            if it["uid"] not in seen:
-                seen.add(it["uid"])
-                all_items.append(it)
+        for item in items:
+            uid = item.get("uid") if isinstance(item, dict) else None
+            if uid:
+                fresh_by_uid[uid] = item
 
     add_batch(fetch_ctgov_india_and_future())
     add_batch(fetch_drks_cc_by_trials())
@@ -561,15 +574,18 @@ def main():
         time.sleep(2)  # ISRCTN permission: low-volume sequential requests only.
         add_batch(fetch_s2_topic(label, ct_q))
 
+    # Fresh collector data updates matching UIDs; unrelated curated records remain.
+    merged = dict(existing_by_uid)
+    merged.update(fresh_by_uid)
+    all_items = list(merged.values())
     ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p IST")
-    out = {
-        "updatedAt": ist_now,
-        "count": len(all_items),
-        "items": all_items
-    }
-    with open("trials-db.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
-    print(f"Generated trials-db.json with {len(all_items)} records at {ist_now}")
+    out = {"updatedAt": ist_now, "count": len(all_items), "items": all_items}
+    temp_path = "trials-db.json.tmp"
+    with open(temp_path, "w", encoding="utf-8") as output_file:
+        json.dump(out, output_file, ensure_ascii=False, indent=2)
+    os.replace(temp_path, "trials-db.json")
+    print(f"Generated trials-db.json with {len(all_items)} merged records at {ist_now} "
+          f"({len(fresh_by_uid)} fresh/updated; {len(existing_by_uid)} prior records retained)")
 
 if __name__ == "__main__":
     main()
