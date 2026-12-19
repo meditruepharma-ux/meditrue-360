@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#041d3b" />
-  <title>Meditrue 360™ | Smart OB/GYN &amp; IVF Clinical Evidence Desk</title>
+  <title>Meditrue 360™ | Pregnancy Clinical Evidence Desk</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -744,9 +744,9 @@
       <div class="hero-brand"><span class="hero-mark">M</span><span>MEDITRUE 360 <small>CLINICAL INTELLIGENCE</small></span></div>
       <span class="open-pill">✦ SMART EVIDENCE ENGINE</span>
     </div>
-    <h1>Clinical Evidence Desk</h1>
+    <h1>Pregnancy Clinical Evidence Desk</h1>
     <p class="hdr-sub">Pregnancy Clinical Evidence Desk • Maternal, fetal and obstetric studies • Original source records • Doctor-ready appraisal</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov</span><i>•</i><span>PubMed / PMC</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated ClinicalTrials.gov NCT pack</span><i>•</i><span>ANZCTR</span><i>•</i><span>EU CTIS</span><i>•</i><span>ISRCTN</span><i>•</i><span>CRiS Korea</span></div>
+    <div class="hero-meta"><span>ClinicalTrials.gov API</span><i>•</i><span>Europe PMC / PubMed</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated trial records</span><i>•</i><span>EU CTIS public API</span><i>•</i><span>ISRCTN API • permission confirmed</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -783,7 +783,7 @@
       <div class="ea-head"><div class="ea-title">✦ ReproLens • Optional AI Research Workspace</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
       <p class="ea-sub">A separate, optional research assistant—not part of the Clinical Trial Desk search. Ask a clinical question to receive a source-linked evidence synthesis, study appraisal and comparison. Doctors can use the Trial Desk independently without using AI. ReproLens does not replace full-paper appraisal or clinical judgement.</p>
       <div class="ea-inputrow">
-        <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent trials show about metformin vs myo-inositol in PCOS?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
+        <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent pregnancy trials show about iron treatment and maternal outcomes?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
         <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask ReproLens</button>
       </div>
       <div class="ea-followed" id="followedQuestions"><span style="font-size:10px;color:#64748b;">Your followed evidence topics will appear here on this device.</span></div>
@@ -798,16 +798,15 @@
     <section class="pico-box" id="picoBox" aria-label="PICO clinical research builder">
       <div class="pico-hero"><div><span class="pico-kicker">CLINICAL QUESTION DESIGN</span><h2>Build a focused PICO search</h2><p>Translate a clinical question into a structured search across Meditrue 360 connected evidence sources.</p></div><div class="pico-mark">P<span>I</span>C<span>O</span></div></div>
       <div class="pico-fields">
-        <label class="pico-field"><span><b class="pico-letter">P</b> Population</span><small>Who is the clinical question about?</small><input id="picoCond" type="text" placeholder="e.g. Women with PCOS seeking pregnancy" /></label>
-        <label class="pico-field"><span><b class="pico-letter">I</b> Intervention</span><small>What treatment or exposure?</small><input id="picoA" type="text" placeholder="e.g. Myo-inositol" /></label>
-        <label class="pico-field"><span><b class="pico-letter">C</b> Comparator <em>optional</em></span><small>What is it compared with?</small><input id="picoB" type="text" placeholder="e.g. Metformin, placebo, usual care" /></label>
-        <label class="pico-field"><span><b class="pico-letter">O</b> Outcomes <em>optional</em></span><small>What matters to patients and clinicians?</small><input id="picoO" type="text" placeholder="e.g. Ovulation, clinical pregnancy, live birth, safety" /></label>
+        <label class="pico-field"><span><b class="pico-letter">P</b> Population</span><small>Who is the clinical question about?</small><input id="picoCond" type="text" placeholder="e.g. Pregnant women with iron-deficiency anaemia" /></label>
+        <label class="pico-field"><span><b class="pico-letter">I</b> Intervention</span><small>What treatment or exposure?</small><input id="picoA" type="text" placeholder="e.g. Oral iron formulation" /></label>
+        <label class="pico-field"><span><b class="pico-letter">C</b> Comparator <em>optional</em></span><small>What is it compared with?</small><input id="picoB" type="text" placeholder="e.g. Standard oral iron care" /></label>
+        <label class="pico-field"><span><b class="pico-letter">O</b> Outcomes <em>optional</em></span><small>What matters to patients and clinicians?</small><input id="picoO" type="text" placeholder="e.g. Haemoglobin, ferritin, tolerability, maternal outcomes" /></label>
       </div>
       <div class="pico-tools"><div class="pico-presets"><span>START WITH A CLINICAL EXAMPLE</span>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('Myo-inositol','Metformin','Women with PCOS','Ovulation, pregnancy, live birth')">PCOS • Myo-inositol vs Metformin</button>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('Lactoferrin','Ferrous sulfate','Pregnant women with iron-deficiency anaemia','Haemoglobin, ferritin, tolerability')">Pregnancy • Iron therapy</button>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('5-MTHF','Folic acid','Women planning pregnancy','Neural tube defects, folate status, safety')">Preconception • Folate</button>
-        <button type="button" class="pico-preset-btn" onclick="fillPico('Vaginal progesterone','Dydrogesterone','Women undergoing IVF','Implantation, clinical pregnancy, live birth')">IVF • Luteal support</button>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('Oral iron formulation','Usual care','Pregnant women with iron-deficiency anaemia','Haemoglobin, ferritin, tolerability, maternal outcomes')">Pregnancy • Iron therapy</button>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('Lifestyle and nutrition intervention','Usual antenatal care','Pregnant women with gestational diabetes','Maternal glucose, fetal growth, delivery outcomes')">Pregnancy • Gestational diabetes</button>
+        <button type="button" class="pico-preset-btn" onclick="fillPico('Low-dose aspirin','Placebo or usual care','Pregnant women at increased risk of preeclampsia','Preeclampsia, preterm birth, maternal and fetal safety')">Pregnancy • Preeclampsia prevention</button>
       </div></div>
       <div class="pico-footer"><div class="pico-note"><strong>Evidence search, not a treatment recommendation.</strong><span>Results retain their source labels and original record links. Review study design, population and outcomes before drawing conclusions.</span></div><button type="button" class="search-btn pico-run" onclick="runPicoSearch()">Search connected evidence <span>→</span></button></div>
     </section>
@@ -816,7 +815,7 @@
 
     <div class="filter-row">
       <div class="filter-left">
-        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Reproductive health and pregnancy scope is locked">Reproductive Health &amp; Pregnancy • Locked</button>
+        <button type="button" id="btnObgyn" class="toggle-btn active" disabled aria-label="Pregnancy and maternal evidence scope is locked">Pregnancy &amp; Maternal Evidence • Locked</button>
         <button type="button" id="btnRct" class="toggle-btn" onclick="toggleFilter('rct')">Level-1 RCT / MA</button>
         <button type="button" id="btnGuide" class="toggle-btn" onclick="toggleFilter('guidelines')">Guidelines (ACOG/ESHRE/FOGSI)</button>
         <button type="button" id="btnIndia" class="toggle-btn" onclick="toggleFilter('india')">India Cohort</button>
@@ -834,14 +833,14 @@
           <option value="ind">Industry Sponsored</option>
         </select>
       </div>
-      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">12 Reproductive Health Briefings ▾</button>
+      <button type="button" id="expandTopicsBtn" class="expand-btn" onclick="toggleTopicsExpand()">6 Pregnancy Evidence Briefings ▾</button>
     </div>
 
     <div class="chips-wrap" id="topicChips"></div>
   </div>
 
   <div class="status-bar">
-    <span id="statusText"><span class="sync-dot pulsing"></span>Loading cached &amp; live reproductive-health evidence...</span>
+    <span id="statusText"><span class="sync-dot pulsing"></span>Loading current pregnancy evidence from connected sources...</span>
     <span id="streamLabelText"></span>
   </div>
 
@@ -1658,7 +1657,7 @@
   let filters = { obgyn: true, rct: false, guidelines: false, india: false, resultsOnly: false, recency: 'all', phaseSponsor: 'all' };
   let activeTopicObj = null;
   let activeView = 'ALL';
-  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'OB/GYN & IVF Evidence Feed' };
+  let lastQueryState = { pub: DEFAULT_PUB_QUERY, ct: DEFAULT_CT_QUERY, plain: DEFAULT_PLAIN_QUERY, label: 'Pregnancy Clinical Evidence Feed' };
   let allResults = [...INSTANT_SEED_STUDIES];
   let seenUids = new Set(INSTANT_SEED_STUDIES.map(x => x.uid));
   let savedTrials = JSON.parse(localStorage.getItem(SAVED_CME_KEY) || '[]');
@@ -2415,7 +2414,7 @@
     renderChips();
     const plainClean = typed.replace(/[-()"]/g, ' ').replace(/\s+/g, ' ').trim();
     const scopedQuery = typed;
-    executeSearch(scopedQuery, scopedQuery, plainClean, `Reproductive & Pregnancy: "${typed}"`, false);
+    executeSearch(scopedQuery, scopedQuery, plainClean, `Pregnancy Evidence: "${typed}"`, false);
   }
 
   function scheduleLiveTrialSearch(value) {
