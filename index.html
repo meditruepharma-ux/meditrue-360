@@ -557,18 +557,18 @@
       <section class="daily-panel" aria-label="Follow research topics">
         <h3>Your followed topics</h3>
         <div class="daily-topics" id="dailyTopics">
-          <button class="daily-topic" type="button" data-topic="PCOS" aria-pressed="true">PCOS</button>
-          <button class="daily-topic" type="button" data-topic="IVF" aria-pressed="true">IVF &amp; fertility</button>
           <button class="daily-topic" type="button" data-topic="pregnancy" aria-pressed="true">Pregnancy</button>
-          <button class="daily-topic" type="button" data-topic="endometriosis" aria-pressed="false">Endometriosis</button>
-          <button class="daily-topic" type="button" data-topic="male infertility" aria-pressed="false">Male infertility</button>
+          <button class="daily-topic" type="button" data-topic="gestational diabetes" aria-pressed="true">Gestational diabetes</button>
+          <button class="daily-topic" type="button" data-topic="preeclampsia" aria-pressed="true">Preeclampsia</button>
+          <button class="daily-topic" type="button" data-topic="preterm birth" aria-pressed="false">Preterm birth</button>
+          <button class="daily-topic" type="button" data-topic="maternal nutrition" aria-pressed="false">Maternal nutrition</button>
           <button class="daily-topic" type="button" data-topic="pregnancy loss" aria-pressed="false">Pregnancy loss</button>
         </div>
         <div class="daily-question">
-          <input id="dailyQuestion" type="search" maxlength="240" placeholder="Ask a research question… e.g. evidence for myo-inositol in PCOS" aria-label="Clinical research question">
+          <input id="dailyQuestion" type="search" maxlength="240" placeholder="Ask a pregnancy research question… e.g. iron treatment in pregnancy" aria-label="Clinical research question">
           <button type="button" id="dailyAskBtn">Ask ReproLens →</button>
         </div>
-        <p class="daily-status" id="dailyStatus" aria-live="polite">Choose topics to personalise the trial snapshot. No patient-identifiable information should be entered.</p>
+        <p class="daily-status" id="dailyStatus" aria-live="polite">Choose pregnancy-related topics to personalise the evidence snapshot. Do not enter patient-identifiable information.</p>
         <div class="daily-actions">
           <a class="daily-link" href="./trials.html#resultsList">Browse evidence &amp; Doctor Briefs</a>
           <a class="daily-link" style="background:#0f766e" href="./trials.html#picoBox">Build a PICO question</a>
@@ -733,22 +733,23 @@
     const freshness=document.getElementById('dailyFreshness');
     const question=document.getElementById('dailyQuestion');
     if(!topicWrap||!results)return;
-    const defaults=['PCOS','IVF','pregnancy'];
+    const defaults=['pregnancy','gestational diabetes','preeclampsia'];
+    const allowedTopics=['pregnancy','gestational diabetes','preeclampsia','preterm birth','maternal nutrition','pregnancy loss'];
     let topics=defaults;
-    try{const saved=JSON.parse(localStorage.getItem(topicKey)||'null');if(Array.isArray(saved))topics=saved.filter(x=>typeof x==='string').slice(0,8)}catch(_){}
+    try{const saved=JSON.parse(localStorage.getItem(topicKey)||'null');if(Array.isArray(saved)){const valid=saved.filter(x=>allowedTopics.includes(x));topics=valid.length?valid:defaults}}catch(_){}
     let records=[];
     let literatureController=null;
     const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     const escHtml=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const topicTerms={
-      'PCOS':['PCOS','polycystic ovary syndrome'],
-      'IVF':['IVF','in vitro fertilization','in vitro fertilisation','ICSI','fertility'],
       'pregnancy':['pregnancy','pregnant','maternal health','obstetric'],
-      'endometriosis':['endometriosis','adenomyosis'],
-      'male infertility':['male infertility','sperm','spermatogenesis'],
-      'pregnancy loss':['recurrent pregnancy loss','miscarriage']
+      'gestational diabetes':['gestational diabetes','GDM','pregnancy diabetes'],
+      'preeclampsia':['preeclampsia','pre-eclampsia','eclampsia','gestational hypertension'],
+      'preterm birth':['preterm birth','prematurity','preterm labor','preterm labour'],
+      'maternal nutrition':['pregnancy nutrition','maternal nutrition','iron deficiency pregnancy','folate pregnancy'],
+      'pregnancy loss':['pregnancy loss','recurrent pregnancy loss','miscarriage','stillbirth']
     };
-    const reproductiveScope='(PCOS OR infertility OR fertility OR IVF OR ICSI OR pregnancy OR pregnant OR ovarian OR endometriosis OR implantation OR miscarriage OR sperm OR reproductive OR obstetric)';
+    const reproductiveScope='(pregnancy OR pregnant OR maternal OR obstetric OR fetal OR foetal OR gestational diabetes OR preeclampsia OR eclampsia OR preterm OR placenta OR miscarriage OR stillbirth)';
     function activeTopics(){return [...topicWrap.querySelectorAll('[data-topic][aria-pressed="true"]')].map(b=>b.dataset.topic)}
     function saveTopics(){topics=activeTopics();try{localStorage.setItem(topicKey,JSON.stringify(topics))}catch(_){};renderRecords();loadLiterature()}
     function renderRecords(){
@@ -784,9 +785,9 @@
         const response=await fetch(url,{signal,cache:'no-store'});
         if(!response.ok)throw new Error('Europe PMC HTTP '+response.status);
         const data=await response.json();
-        const rows=(data.resultList?.result||[]).filter(x=>x.title&&(/pcos|polycystic|infertil|fertil|ivf|icsi|pregnan|ovarian|endometri|implantation|miscarriage|sperm|reproduct|obstetric|maternal/i.test([x.title,x.abstractText||'',(x.keywordList?.keyword||[]).join(' ')].join(' '))));
+        const rows=(data.resultList?.result||[]).filter(x=>x.title&&(/pregnan|gestation|maternal|obstetric|fetal|foetal|preeclampsia|eclampsia|gestational diabetes|preterm|placent|miscarriage|stillbirth|hyperemesis/i.test([x.title,x.abstractText||'',(x.keywordList?.keyword||[]).join(' ')].join(' '))));
         const unique=[...new Map(rows.map(x=>[x.pmid||x.doi||x.id,x])).values()].slice(0,5);
-        if(!unique.length){lit.innerHTML='<div class="daily-empty">No matching publications were returned for these topics. Try a broader topic or use the full Molecular / Disease Research search. This is not evidence that no research exists.</div>';litStatus.textContent='Europe PMC responded; no matching records in this result set.';return}
+        if(!unique.length){lit.innerHTML='<div class="daily-empty">No matching pregnancy-related publications were returned for these topics. Try another pregnancy-related topic or use the live Pregnancy Clinical Evidence Desk. This is not evidence that no research exists.</div>';litStatus.textContent='Europe PMC responded; no matching records in this result set.';return}
         lit.innerHTML=unique.map(x=>{
           const title=escHtml(x.title);
           const meta=escHtml([x.firstPublicationDate||x.pubYear,x.authorString,x.journalTitle].filter(Boolean).join(' • '));
