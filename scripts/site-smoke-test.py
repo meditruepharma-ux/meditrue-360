@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 from html.parser import HTMLParser
