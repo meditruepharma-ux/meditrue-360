@@ -1,0 +1,56 @@
+name: Daily Research & Guideline Watch
+
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meditrue-daily-research
+  cancel-in-progress: false
+
+jobs:
+  build-daily-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve dated literature and monitor official guideline pages
+        run: python scripts/build-daily-research.py
+      - name: Validate generated JSON and source links
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          digest = json.loads(Path("daily-research.json").read_text())
+          watch = json.loads(Path("guideline-watch.json").read_text())
+          assert digest["schemaVersion"] == 1
+          assert digest["generatedAt"] and digest["windowStart"] and digest["windowEnd"]
+          assert isinstance(digest["items"], list)
+          assert all(x.get("title") and x.get("url", "").startswith("https://") for x in digest["items"])
+          assert all(x.get("url", "").startswith("https://") for x in watch["curatedGuidelines"])
+          assert all(x.get("url", "").startswith("https://") for x in watch["sources"])
+          print("Validated", len(digest["items"]), "digest records and", len(watch["sources"]), "monitored guideline pages.")
+          PY
+      - name: Commit updated research briefing
+        run: |
+          git config user.name "Meditrue360 AutoResearch"
+          git config user.email "bot@meditruepharma.local"
+          git add daily-research.json guideline-watch.json
+          git diff --cached --quiet || git commit -m "Auto-update daily research and guideline watch"
+          git pull --rebase origin main
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin main
+            sleep $((attempt * 3))
+          done
+          echo 'Unable to push daily research update after 3 attempts' >&2
+          exit 1
