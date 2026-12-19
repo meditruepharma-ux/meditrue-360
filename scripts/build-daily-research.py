@@ -143,12 +143,14 @@ def fetch_topic(topic, expression, start_date, end_date):
         title = clean(record.get("title"), 600)
         if not title:
             continue
+        journal_info = record.get("journalInfo") or {}
+        journal = journal_info.get("journal") or {}
         output.append({
             "key": str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", "")))),
             "topic": topic,
             "title": title,
             "authors": clean(record.get("authorString"), 240),
-            "journal": clean(record.get("journalTitle") or (record.get("journalInfo") or {}).get("journal", {}).get("title"), 180),
+            "journal": clean(record.get("journalTitle") or journal.get("title"), 180),
             "publicationDate": record.get("firstPublicationDate") or record.get("firstIndexDate") or (str(record.get("pubYear", "")) if record.get("pubYear") else ""),
             "year": record.get("pubYear"),
             "doi": clean(record.get("doi"), 160),
