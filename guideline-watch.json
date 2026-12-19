@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T08:34:35+00:00",
+  "generatedAt": "2026-12-19T09:27:37+00:00",
   "monitorMeaning": "A changed source page is a human-review signal only. It is not proof that a clinical recommendation or guideline version changed.",
   "curatedListMeaning": "Selected official reference documents, not an exhaustive guideline catalogue. Confirm the live source before clinical use.",
   "curatedGuidelines": [
@@ -53,8 +53,8 @@
       "publisher": "World Health Organization",
       "httpStatus": 200,
       "contentHash": "cf2d430e2d162b0b9d981210d43a5484c283f9dc7fcf40e12b5fc4e77df29402",
-      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
-      "monitorStatus": "baseline_established",
+      "lastCheckedAt": "2026-12-19T09:27:37+00:00",
+      "monitorStatus": "no_page_change_detected",
       "reviewRequired": false,
       "lastChangedAt": null
     },
@@ -65,8 +65,8 @@
       "publisher": "World Health Organization",
       "httpStatus": 200,
       "contentHash": "fa79cda843a3b24838a545e0fdb434da346718061562f931fec9d2ca3b5cc710",
-      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
-      "monitorStatus": "baseline_established",
+      "lastCheckedAt": "2026-12-19T09:27:37+00:00",
+      "monitorStatus": "no_page_change_detected",
       "reviewRequired": false,
       "lastChangedAt": null
     },
@@ -77,8 +77,8 @@
       "publisher": "World Health Organization",
       "httpStatus": 200,
       "contentHash": "75c9c59895ab45b356821c5ac6a371c7288a2c816340c73bf7369b70f520d0f8",
-      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
-      "monitorStatus": "baseline_established",
+      "lastCheckedAt": "2026-12-19T09:27:37+00:00",
+      "monitorStatus": "no_page_change_detected",
       "reviewRequired": false,
       "lastChangedAt": null
     },
@@ -87,11 +87,12 @@
       "name": "PAHO/WHO BIGG-REC recommendations database",
       "url": "https://bigg-rec.bvsalud.org/en",
       "publisher": "Pan American Health Organization / WHO",
-      "lastCheckedAt": "2026-12-19T08:34:35+00:00",
-      "monitorStatus": "awaiting_recheck",
+      "httpStatus": 200,
+      "contentHash": "829a8c1ae5109ca7041c8fdc64377238ef732187a3c28546a5488810dfb25feb",
+      "lastCheckedAt": "2026-12-19T09:27:37+00:00",
+      "monitorStatus": "baseline_established",
       "reviewRequired": false,
-      "lastChangedAt": null,
-      "error": null
+      "lastChangedAt": null
     }
   ]
 }
