@@ -1,13 +1,105 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T21:33:47+00:00",
-  "windowStart": "2026-12-13",
-  "windowEnd": "2026-12-20",
+  "generatedAt": "2026-12-21T21:28:47+00:00",
+  "windowStart": "2026-12-14",
+  "windowEnd": "2026-12-21",
   "windowLabel": "First publication date within the last 7 days",
   "source": "Europe PMC REST API",
   "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
   "count": 40,
   "items": [
+    {
+      "key": "43212074",
+      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia; Preterm birth & fetal growth",
+      "title": "Prediction and prevention of preeclampsia: contemporary screening strategies and preventive interventions.",
+      "authors": "Baroutis D, Katsianou E, Koukoumpanis K, Theodora M, Antsaklis P, Manios E, Daskalakis G.",
+      "journal": "Journal of perinatal medicine",
+      "publicationDate": "2026-12-21",
+      "year": "2026",
+      "doi": "10.1515/jpm-2026-0506",
+      "pmid": "43212074",
+      "pmcid": "",
+      "publicationTypes": [
+        "Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Introduction Preeclampsia affects 2-8 % of pregnancies and is a major contributor to maternal and perinatal death and morbidity. As delivery remains the only cure, identifying at-risk women and preventing disease have become priorities of antenatal care. Content This narrative review appraises the evidence on predicting and preventing preeclampsia, from history-based risk assessment to first-trimester models combinin",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43212074/"
+    },
+    {
+      "key": "43212774",
+      "topic": "Pregnancy & maternal health",
+      "title": "Peer groups support for pregnant adolescents and young mothers: a scoping review.",
+      "authors": "Rahmi L, Hasanbasri M, Marthias T.",
+      "journal": "International journal of adolescent medicine and health",
+      "publicationDate": "2026-12-21",
+      "year": "2026",
+      "doi": "10.1515/ijamh-2026-0082",
+      "pmid": "43212774",
+      "pmcid": "",
+      "publicationTypes": [
+        "Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Introduction Pregnant adolescents require developmentally responsive maternity services, and peer support may provide the social connection, practical knowledge, and agency that conventional adult-oriented care often does not provide. This scoping review mapped the forms, implementation models, and reported outcomes of peer-support interventions for pregnant adolescents and young mothers. Content Following Joanna Bri",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43212774/"
+    },
+    {
+      "key": "43212231",
+      "topic": "Pregnancy & maternal health",
+      "title": "Outcome-based hemoglobin thresholds for predicting postpartum transfusion.",
+      "authors": "Abelman SH, Jackson FI, Keller NA, Bracero LA, Blitz MJ.",
+      "journal": "Journal of perinatal medicine",
+      "publicationDate": "2026-12-21",
+      "year": "2026",
+      "doi": "10.1515/jpm-2026-0622",
+      "pmid": "43212231",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Objectives Anemia is a common pregnancy complication, yet current diagnostic thresholds rely on population norms rather than clinically meaningful outcomes such as need for transfusion, as may occur with postpartum hemorrhage. This study aimed to identify hemoglobin thresholds at the time of delivery admission associated with increased postpartum transfusion risk and to evaluate the performance of hemoglobin alone an",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43212231/"
+    },
+    {
+      "key": "43212126",
+      "topic": "Pregnancy & maternal health; Gestational diabetes",
+      "title": "Maternal diabetes is associated with reduced fetal corpus callosum morphometry on third-trimester MRI.",
+      "authors": "Yasar E, Ozdemir NBU, Yasar Y, Kahramanoglu O.",
+      "journal": "Journal of perinatal medicine",
+      "publicationDate": "2026-12-21",
+      "year": "2026",
+      "doi": "10.1515/jpm-2026-0581",
+      "pmid": "43212126",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Objectives To evaluate the association between maternal diabetes and third-trimester fetal brain morphometry using gestational age-adjusted fetal MRI with false discovery rate (FDR) correction. Methods This single-center retrospective study included 78 fetuses (DM: n=40 [15 GDM, 25 PGDM]; controls: n=38) who underwent 1.5 T fetal MRI at 31-36 gestational weeks. Two blinded radiologists measured corpus callosum (CC) l",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43212126/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-12126853/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Types and Associated Risk Factors of Disability Among Children Displaced by Conflict: A Cross-Sectional Study of Sudanese Families",
+      "authors": "Mohieldeen A, Faragalla M, Ali A, Elmostafa B, Babiker M, Baraka M, Khalid M, Omer S, Mohieldin A, Ahmed W.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-12126853/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Displacement and conflict severely disrupt healthcare access and heighten vulnerabilities, particularly for children with neurodevelopmental and physical disabilities. This study aims to investigate the sociodemographic, clinical, and psychological profiles of displaced Sudanese children with disabilities. Methods A community-based cross-sectional study was conducted from March 2025 to June 2025 a",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-12126853/v1"
+    },
     {
       "key": "43080075",
       "topic": "Pregnancy & maternal health",
@@ -28,6 +120,280 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43080075/"
     },
     {
+      "key": "10.21203/rs.3.rs-12105788/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Socioeconomic inequalities in cognitive development and the role of preschool attendance: The Generation R Study",
+      "authors": "Andriese CM, Jansen PW, Schuurmans IK, Labrecque JA, Marroun HE, Lucassen N, Enthoven C.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-12105788/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Children from lower socioeconomic backgrounds often face disadvantages affecting cognitive development and academic performance, potentially causing academic underachievement. This may reinforce intergenerational cycles of inequality as limited educational opportunities influence later life chances. This study examined whether preschool attendance can reduce socioeconomic inequalities in early adolescence fo",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-12105788/v1"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11662439/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Prior implantation failure in two consecutive euploid embryo transfers predicts inferior clinical pregnancy outcomes in patients: a single-center retrospective study",
+      "authors": "Wang J, Wang Y, Zhang X, Ma Y, Pan J, Huang D, Zhang Q, Ge X, Xu Y, Gu F, Xu Y.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11662439/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Recent guidelines on recurrent implantation failure (RIF) define implantation as the positive pregnancy test, indicated by the detection of β-hCG in serum or urine. Previous studies of up to three, five and six sequential euploid single embryo transfers (SETs) have suggested that RIF is uncommon, based on cumulative sustained implantation or live birth rates, but have provided limited data on the ",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11662439/v1"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11689913/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Plasmin–α2-plasmin inhibitor complex and the risk of progression to disseminated intravascular coagulation among emergency department patients with sepsis and pulmonary infection: a multicentre retrospective cohort study",
+      "authors": "Xue M, Li H, Xu F, Chen Y, Wang S, Ding H, Lu S, Yao C, Huang L, Song Z, Shao M.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11689913/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Coagulation activation precedes overt disseminated intravascular coagulation (DIC) in sepsis, but the transition to overt DIC is poorly characterised, particularly in the emergency department (ED), where most patients with sepsis are first assessed. We examined pre-DIC in ED patients with sepsis and pulmonary infection and the relationship between the plasmin–α2-plasmin inhibitor complex (PIC) and",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11689913/v1"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11723644/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Pathways linking maternal depressive symptoms, partner support and breastfeeding self- efficacy to exclusive breastfeeding and infant weight-for-age in Kinshasa, DRC: A Structural Equation Modeling Study",
+      "authors": "Kabasubabo FK, Bezanahary H, Tran NT, Magne J, Akilimali PZ.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11723644/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Exclusive breastfeeding (EBF) remains low in Kinshasa, Democratic Republic of the Congo, and the pathways linking maternal psychosocial factors, breastfeeding practices and early infant growth are poorly understood. This study examined how maternal depressive symptoms, male partner support and breastfeeding self-efficacy (BFSE) relate to EBF and infant weight-for-age. It also compared three EBF me",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11723644/v1"
+    },
+    {
+      "key": "10.12688/wellcomeopenres.28224.1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Life course NMR data in ALSPAC",
+      "authors": "Corbin LJ, Tsang RSM, Dawes AC, White G, Fabian L, Timpson NJ.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.12688/wellcomeopenres.28224.1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Metabolomics offers a powerful approach for characterising biological variation and for helping to breakdown the determinants of this across the life course. Here, we describe the generation of a new and updated longitudinal metabolomics dataset in two generations of the Avon Longitudinal Study of Parents and Children (ALSPAC), an established UK pregnancy cohort study. Data were originally generated using the Nightin",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.12688/wellcomeopenres.28224.1"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11975807/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Implementation, Coverage, and Effectiveness of National Public Health Program in India",
+      "authors": "Thapa SJ.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11975807/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background India has rapidly expanded public health programs under the National Health Mission (NHM) and Ayushman Bharat, but their effectiveness and coverage are seldom appraised in the Government’s own annual reporting. Our key objective was to analyze the Annual Report 2025–26 of the Ministry of Health and Family Welfare to appraise program effectiveness, health coverage, research trends, and data gaps. M",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11975807/v1"
+    },
+    {
+      "key": "43217668",
+      "topic": "Pregnancy & maternal health; Pregnancy loss",
+      "title": "Hyaluronan-enriched transfer medium and IVF outcomes: a multi-centre cohort study.",
+      "authors": "Lin Y, Livingstone M, Marren A, McIlveen M, Wang R, Morbeck DE.",
+      "journal": "Human reproduction (Oxford, England)",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.1093/humrep/deag182",
+      "pmid": "43217668",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Study question Does the use of hyaluronan-enriched transfer medium improve live birth rate in women undergoing IVF? Summary answer We found no improvement in live birth rates with the use of hyaluronan-enriched transfer medium in both fresh and frozen single blastocyst transfer cycles. What is known already Hyaluronan is a commonly used adhesion molecule introduced into the transfer medium aiming to assist with embry",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43217668/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-12089209/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "From antenatal care initiation to maternal–newborn continuum completion in Yemen: Gaps and inequalities in MICS 2022–2023",
+      "authors": "Qassime M, Muharram M.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-12089209/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Entry into antenatal care (ANC) does not ensure repeated attendance or continued care through childbirth and the postnatal period. We quantified gaps across the maternal–newborn continuum in Yemen and described socioeconomic and geographic inequalities. Methods This cross-sectional analysis included 7,463 women aged 15–49 years with a live birth in the preceding two years in Yemen MICS 2022–2023. ",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-12089209/v1"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11821507/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Effect of Intraovarian Injection of Autologous Platelet-Rich Plasma for Diminished Ovarian Reserve Combined with Ovarian endometrioma",
+      "authors": "Zhang H, Zhang Y, Huang Y, Pan N, Li J, Wang Y, Wang Y, Qiao J, Ma C, Yang R.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11821507/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Diminished ovarian reserve (DOR) remains one of the most challenging conditions in reproductive medicine, and when complicated by ovarian endometrioma, treatment options are further limited due to concerns regarding surgical damage to ovarian tissue. This study is to investigate the safety and potential efficacy of intraovarian injection of autologous platelet-rich plasma (PRP) in patients with DO",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11821507/v1"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11663012/v1",
+      "topic": "Pregnancy & maternal health",
+      "title": "Associations of Perceived Overweight and Maternal Weight-Loss Encouragement with Weight-Control Behavior among Elementary School Students: A Cross-sectional Questionnaire Survey",
+      "authors": "Han H, Yoshizawa Y, Naraoka Y, Ida S, Kaneko S, Tamura Y.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11663012/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Weight-loss behaviors are increasingly being observed among children, including behaviors that may not be medically indicated. Children’s perceived overweight and parental influence, particularly maternal encouragement to lose weight, may contribute to the development of such behaviors. We examined the associations of children’s perceived overweight and maternal encouragement with weight-loss beha",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11663012/v1"
+    },
+    {
+      "key": "43214258",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Age at type 1 diabetes mellitus diagnosis: A four-decade Brazilian cohort analysis.",
+      "authors": "Lopes LCP, Negrato CA.",
+      "journal": "World journal of methodology",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.5662/wjm.117313",
+      "pmid": "43214258",
+      "pmcid": "PMC13882776",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Background Type 1 diabetes mellitus (T1DM) is a chronic disease with increasing incidence, particularly in children. The age at diagnosis influences disease course, long-term complications, and psychosocial adaptation. However, determinants of age at T1DM onset remain unclear. Aim To evaluate which factors are associated with the age at T1DM diagnosis. Methods A retrospective observational cohort study was conducted ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43214258/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11767831/v1",
+      "topic": "Pregnancy & maternal health; Gestational diabetes",
+      "title": "A functional GLP1R variant and gestational diabetes risk in East Asian women: a drug-target Mendelian randomisation and mechanistic study",
+      "authors": "Lin Z, Zhuge Z, Zhao Y.",
+      "journal": "",
+      "publicationDate": "2026-12-20",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11767831/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background GLP1R agonists are increasingly used in reproductive-age women, but their effect on gestational diabetes (GDM) is uncertain. We tested whether the East Asian GLP1R gain-of-function variant R131Q is associated with GDM. Methods We used summary statistics from a Chinese GDM GWAS (12,024 cases, 67,845 controls), GenDiP East Asian (N = 26,596) and FinnGen R12. R131Q was the primary exposure; a GLP1R e",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11767831/v1"
+    },
+    {
+      "key": "43216687",
+      "topic": "Pregnancy & maternal health",
+      "title": "[Pelvimetry and neonatal outcome: the contribution of pelvimetry to neonatal prognosis in twin pregnancies with attempted vaginal delivery after 36 weeks].",
+      "authors": "Abdelkadous S, Braund S, Maurey L, Bailleul J, Albane R, Verspyck E.",
+      "journal": "Gynecologie, obstetrique, fertilite & senologie",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.gofs.2026.12.001",
+      "pmid": "43216687",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article",
+        "English Abstract"
+      ],
+      "abstractExcerpt": "Objective To evaluate the association between pelvimetry and adverse neonatal outcomes in term twin pregnancies with where the first twin is in a cephalic presentation. Methods A single center retrospective study conducted at the Rouen University Hospital between 2012 and 2022, including women patients with a twin pregnancies who underwent a trial of vaginal delivery at a gestational age of at least 36 weeks. Women w",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216687/"
+    },
+    {
+      "key": "43216797",
+      "topic": "Pregnancy & maternal health",
+      "title": "When to test for antiphosphatidylserine-prothrombin antibodies.",
+      "authors": "Hoxha A, Žigon P, Gobbo G, Radin M, Valverde EE, Miró-Mur F, Alijotas-Reig J, Sciascia S.",
+      "journal": "Autoimmunity reviews",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.autrev.2026.104274",
+      "pmid": "43216797",
+      "pmcid": "",
+      "publicationTypes": [
+        "Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Antiphosphatidylserine/prothrombin (aPS/PT) antibodies sit at the center of a persistent controversy in antiphospholipid syndrome (APS). They are biologically compelling, strongly associated with lupus anticoagulant (LA) and thrombotic phenotypes, yet remain outside current classification criteria. Are they an underused biomarker, or do they largely reproduce information already provided by LA? We argue that this bin",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216797/"
+    },
+    {
+      "key": "43216559",
+      "topic": "Pregnancy & maternal health",
+      "title": "What do women understand woman-centred care to mean? A scoping review.",
+      "authors": "Buckley S, Brady S, Cooper M.",
+      "journal": "Women and birth : journal of the Australian College of Midwives",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.wombi.2026.102450",
+      "pmid": "43216559",
+      "pmcid": "",
+      "publicationTypes": [
+        "Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Introduction Woman-centred care is a foundational principle of contemporary maternity policy and professional discourse internationally and in Australia, widely presented as a core philosophy and an established standard of practice. However, despite its widespread endorsement, there has been limited explicit investigation into how women themselves understand and define woman-centred care. Definitional authority has l",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216559/"
+    },
+    {
       "key": "10.64898/2026.12.17.774615",
       "topic": "Pregnancy & maternal health",
       "title": "Visualizing the Microtubule Cytoskeleton in Zebrafish Embryos and Oocytes by Immunofluorescence",
@@ -44,6 +410,258 @@
       "abstractExcerpt": "The dynamic instability of microtubules both necessitates and complicates the study of the microtubule cytoskeleton. This is especially true during maternal and early embryonic development, when the oocyte loses its centrosome, completes two meiotic divisions, followed by the centrosome being reconstituted in the zygote after fertilization, and the embryo then undergoing rapid mitoses in unusually large cells. Althou",
       "source": "Europe PMC",
       "url": "https://doi.org/10.64898/2026.12.17.774615"
+    },
+    {
+      "key": "43216262",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Variations in clinical care practices and unadjusted outcomes of extremely preterm infants (EPI <25 weeks) from two (Australian and Japanese) large tertiary neonatal units.",
+      "authors": "Desai S, Pawale D, Rath C, Shrestha D, Motojima Y, Ito K, Konishi A, Hussein MH, Namba F, Patole S.",
+      "journal": "Journal of neonatal-perinatal medicine",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1177/19345798261516834",
+      "pmid": "43216262",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "BackgroundDespite best efforts, the survival of extremely preterm infants (EPIs) < 25 weeks gestational age (GA) is suboptimal. Open collaboration with learning from clinical practices from high-volume NICUs is important for improving their outcomes.MethodsWe compared neonatal clinical care practices and unadjusted outcomes of EPIs between tertiary NICUs at King Edward Memorial Hospital (KEMH), Western Australia and ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216262/"
+    },
+    {
+      "key": "43216685",
+      "topic": "Pregnancy & maternal health",
+      "title": "Ultrasonography versus anatomical landmark palpation for spinal anaesthesia in obese pregnant women undergoing caesarean delivery: A prospective comparative study.",
+      "authors": "Quispe Pilco ER, Quispe Pilco JL.",
+      "journal": "Revista espanola de anestesiologia y reanimacion",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.redare.2026.502269",
+      "pmid": "43216685",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Introduction Identifying the puncture site by anatomical landmark palpation can be challenging in pregnant women with obesity. Ultrasonography has been proposed as a technique to facilitate neuraxial access. Material and methods A prospective comparative study was performed in 100 pregnant women with a body mass index ≥ 30 kg/m 22 undergoing caesarean section under spinal anaesthesia. Two groups were compared: ultras",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216685/"
+    },
+    {
+      "key": "43216669",
+      "topic": "Pregnancy & maternal health",
+      "title": "Timing of GLP-1 Receptor Agonist Fills Relative to Conception Among Commercially Insured Women.",
+      "authors": "Choi J, Simon K, Wing C, Hanselman E, Ryckman K, Shanks A, Campbell A.",
+      "journal": "American journal of obstetrics and gynecology",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.ajog.2026.12.009",
+      "pmid": "43216669",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216669/"
+    },
+    {
+      "key": "43215060",
+      "topic": "Preterm birth & fetal growth",
+      "title": "The Effect of Oketani Breast Massage on Expressed Breast Milk Volume and Premature Breastfeeding Behavior.",
+      "authors": "Rezaei Shoja F, Sadeghi T, Babazadeh R, Faramarzi Garmroudi R, Shojaei P, Zakerinasab F.",
+      "journal": "Journal of human lactation : official journal of International Lactation Consultant Association",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1177/08903344261506586",
+      "pmid": "43215060",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Background Mothers of preterm infants admitted to neonatal intensive care units (NICUs) frequently encounter significant challenges, including delayed lactogenesis, insufficient milk volume, and complex breastfeeding difficulties. Methods This randomized controlled trial enrolled 70 mothers of preterm infants (32-36 weeks) admitted to the NICU via convenience sampling. Participants were randomly allocated to either t",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43215060/"
+    },
+    {
+      "key": "43216969",
+      "topic": "Pregnancy & maternal health",
+      "title": "Testing the Incremental Contribution of the Clinical Assessment of Prosocial Emotions Beyond Self-Reported Callous-Unemotional Traits.",
+      "authors": "Colins OF, Cassart T, Delamillieure E, François L.",
+      "journal": "Assessment",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1177/10731911261512798",
+      "pmid": "43216969",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "The Clinical Assessment of Prosocial Emotions (CAPE) is designed to assess the fifth edition of the Diagnostic and Statistical Manual of Mental Disorders (DSM-5) \"limited prosocial emotions\" (LPE) specifier for conduct disorder (CD). This study is the first to test the validity of 3 CAPE scores (i.e., diagnosis, symptom count, and dimensional score) among 280 criminal justice-involved boys (ages 16-17 years) with CD.",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216969/"
+    },
+    {
+      "key": "43216431",
+      "topic": "Pregnancy & maternal health",
+      "title": "Signatures of legacy and emerging per- and polyfluoroalkyl substances (PFAS) in fetal hair and blubber of spotted seals (Phoca largha) from Peter the Great Bay, East Sea/Sea of Japan.",
+      "authors": "Mok S, Mehdi Q, Trukhin AM, Moon HB.",
+      "journal": "Marine pollution bulletin",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.marpolbul.2026.120753",
+      "pmid": "43216431",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Per- and polyfluoroalkyl substances (PFAS) are persistent contaminants of concern in marine ecosystems, yet their occurrence in pinniped fur remains poorly understood. This study investigated PFAS in naturally shed fetal hair (lanugo; n = 41) and blubber (n = 19) of spotted seals (Phoca largha) from Peter the Great Bay, East Sea/Sea of Japan. Thirteen PFAS were quantified, with median total concentrations of 32.0 ng/",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216431/"
+    },
+    {
+      "key": "43216416",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Role of IL-17 in chorioamnionitis-induced long-term neonatal lung injury: a translational study.",
+      "authors": "Jain VG, Abdelgawwad I, Kumar S, Willis KA, Jilling T, Deshmukh H, Crossman DK, Muglia LJ, Lal CV, Ambalavanan N.",
+      "journal": "EBioMedicine",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.ebiom.2026.106618",
+      "pmid": "43216416",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Background Chorioamnionitis or intraamniotic inflammation is the most common association with preterm birth and contributes to the pathogenesis of bronchopulmonary dysplasia (BPD), which persists into adulthood. The mechanism of chorioamnionitis-induced lung injury remains unclear. We hypothesised that an \"omics\" approach in chorioamnionitis-exposed preterm infants may identify pathways leading to BPD. Methods In a p",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216416/"
+    },
+    {
+      "key": "43215981",
+      "topic": "Pregnancy & maternal health",
+      "title": "Psychometric validation of the revised Patient-Centeredness Questionnaire-Infertility in Germany.",
+      "authors": "Dieterle S, Bielfeld A, Fill Malfertheiner S, Jacobs M, Thomas J, Krüssel JS, Tauchert S.",
+      "journal": "Journal of reproductive and infant psychology",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1080/02646838.2026.2766994",
+      "pmid": "43215981",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Aims/background The revised Patient-Centeredness Questionnaire-Infertility (PCQ-I) was developed in The Netherlands to assess the perceived level of care by patients during fertility treatment. We assessed its psychometric properties in German fertility care. Design/methods In a retrospective cross-sectional observational multicenter study, we used confirmatory factor analysis (CFA) to test the original structure on ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43215981/"
+    },
+    {
+      "key": "43215641",
+      "topic": "Pregnancy & maternal health",
+      "title": "Prediction of cardiovascular events during pregnancy: utility of current risk scores in a retrospective observational study.",
+      "authors": "Martín-Manzano V, Alonso-García A, Aracil-Moreno I, Ortega-Abad V, Yllana-Pérez F, Devesa-Cordero C, Prieto-Arévalo R.",
+      "journal": "European journal of preventive cardiology",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1093/eurjpc/zwag633",
+      "pmid": "43215641",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Aims Cardiovascular complications during pregnancy remain a major cause of maternal morbidity and mortality. Accurate risk stratification is essential to optimize follow-up and prevent adverse events. The aim of this study was to evaluate the predictive performance of the new mWHO 2.0 (modified World Health Organization) classification compared with previous risk models in a specialized multidisciplinary setting. Met",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43215641/"
+    },
+    {
+      "key": "43216736",
+      "topic": "Pregnancy & maternal health",
+      "title": "Physiological characteristics of Diaphorina citri picorna-like virus in the Asian citrus psyllid.",
+      "authors": "Ren X, Du D, Wang Y, Cao M, Yi L, Huang A.",
+      "journal": "Journal of invertebrate pathology",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.jip.2026.108827",
+      "pmid": "43216736",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "The Asian citrus psyllid is the primary vector of Candidatus Liberibacter asiaticus (CLas), the causal agent of citrus Huanglongbing (HLB). Insect viruses are increasingly recognized as key modulators of vector biology and promising tools for pest management. Here, we comprehensively characterized the physiological properties of the Diaphorina citri picorna-like virus (DcPLV), an insect virus that is widely detectabl",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216736/"
+    },
+    {
+      "key": "10.64898/2026.12.15.774286",
+      "topic": "Pregnancy & maternal health",
+      "title": "Parasite evolution across the global beekeeping mosaic",
+      "authors": "Techer MA, Endo T, Allsopp M, Arab A, Basualdo M, Beaurepaire A, Brockmann A, Christmon K, Dadgostar S, Dahle B, Das A, de la Rua P, Delatte H, Devaraju S, Dukku UH, Eliash N, Esnault O, Invernizzi C, Jack C, Kowallik V, Locke B, Lu Y, Mart",
+      "journal": "",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.64898/2026.12.15.774286",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Biological invasions often begin with founder effects eroding genetic diversity, yet many invaders thrive. How they adapt is rarely followed through time. Nearly 1,900 Varroa destructor genomes from 61 countries over three decades show that the mite evolved rapidly after sweeping the world on its novel host, the western honey bee (Apis mellifera). Founding maternal lineages diversified, crossed oceans with trade, and",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.64898/2026.12.15.774286"
+    },
+    {
+      "key": "43216803",
+      "topic": "Pregnancy & maternal health",
+      "title": "Neurodevelopmental outcomes following prenatal exposure to general anaesthesia versus neuraxial anaesthesia for cervical cerclage: a propensity score-matched retrospective cohort study.",
+      "authors": "Zhou N, Li Z, Liang S, Xu W, Chen L, Sun M, Zou W.",
+      "journal": "Anaesthesia, critical care & pain medicine",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1016/j.accpm.2026.102041",
+      "pmid": "43216803",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Background Clinical evidence on neurodevelopmental outcomes after prenatal general anaesthesia (GA) is scarce. We compared these outcomes after GA and neuraxial anaesthesia (NA) for cervical cerclage, a homogeneous procedure that reduces confounding by surgical indication. Methods This two-centre retrospective cohort study included pregnant women who underwent cervical cerclage under GA or NA between 2011 and 2018. T",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216803/"
+    },
+    {
+      "key": "43216111",
+      "topic": "Pregnancy & maternal health; Gestational diabetes; Preterm birth & fetal growth",
+      "title": "Multiscale modelling of regional amniotic membrane mechanics and variation in maternal characteristics at term.",
+      "authors": "Crowther MF, Verbruggen S, DiFederico E, Castro NM, Thrasivoulou C, Prendergast AJ, Deprest JA, David AL, Chowdhury TT.",
+      "journal": "The Journal of physiology",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1113/jp291787",
+      "pmid": "43216111",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "The mechanical integrity of the fetal membrane is critical for maintaining pregnancy and may be influenced by maternal and fetal factors. We developed multiscale computational models to investigate associations between tissue region and the biomechanical response of term amniotic membrane (AM). Fetal membranes were obtained from 26 women following elective caesarean section at 37+0 to 40+2 weeks of gestation. Materna",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216111/"
+    },
+    {
+      "key": "43216944",
+      "topic": "Pregnancy & maternal health",
+      "title": "Maternal well-being in first-time mothers with probable Developmental Coordination Disorder.",
+      "authors": "Zaguri-Vittenberg S, Budman J, Kahalon R.",
+      "journal": "Journal of health psychology",
+      "publicationDate": "2026-12-19",
+      "year": "2026",
+      "doi": "10.1177/13591053261516251",
+      "pmid": "43216944",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Developmental Coordination Disorder (DCD) is a prevalent condition characterized by motor and executive function difficulties, with well-recognized ramifications for daily functioning and well-being. Yet maternal well-being among individuals with DCD transitioning to motherhood remains understudied. Using a community sample of 297 first-time mothers with and without probable DCD (pDCD), this study examined group diff",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216944/"
     },
     {
       "key": "10.64898/2026.12.14.773918",
@@ -64,680 +682,59 @@
       "url": "https://doi.org/10.64898/2026.12.14.773918"
     },
     {
-      "key": "10.12688/f1000research.185955.2",
-      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia; Preterm birth & fetal growth; Maternal nutrition",
-      "title": "A Study Protocol: Co-design and Implementation of an Integrated Culturally Tailored Behavioural and Multiple Micronutrient Supplementation Package for Pregnant Women in Tanzania: A Quasi-experimental Study Protocol",
-      "authors": "Masumo R, Codjia P, Jumbe T, Msaki R, Mtware B, Lyimo E, David G, Killel E, Spilloh S, Ndimanga S, Ngegba J, Isangula K, Leyna G.",
-      "journal": "",
+      "key": "43216078",
+      "topic": "Gestational diabetes",
+      "title": "Longitudinal changes of muscle and bone marrow composition assessed using proton density fat fraction mapping in women with and without gestational diabetes: a 5-year prospective exploratory pilot study.",
+      "authors": "Schlaeger S, Hesse N, Stohldreier Y, Dietrich O, Theuerl S, Pappa E, Seissler J, Ferrari U, Gersing AS.",
+      "journal": "Insights into imaging",
       "publicationDate": "2026-12-19",
       "year": "2026",
-      "doi": "10.12688/f1000research.185955.2",
-      "pmid": "",
+      "doi": "10.1186/s13244-026-02506-y",
+      "pmid": "43216078",
       "pmcid": "",
       "publicationTypes": [
-        "Preprint"
+        "Journal Article"
       ],
-      "abstractExcerpt": "Background: Micronutrient deficiencies are common among pregnant women, especially in low-income countries. These deficiencies can significantly increase the risks of maternal anaemia, preeclampsia, preterm birth, and low birth weight. This study protocol assesses the real-world implementation, feasibility, and acceptability of an integrated maternal nutrition package in public antenatal care facilities across mainla",
+      "abstractExcerpt": "Objective Insulin resistance in (pre)diabetes impairs muscle and bone quality through increased fat accumulation, contributing to elevated fracture risk. Women with gestational diabetes mellitus (GDM), a risk factor for type 2 diabetes, have been shown to exhibit elevated muscle and bone marrow proton density fat fraction (PDFF). Whether these alterations are transient or persist despite normalization of glucose meta",
       "source": "Europe PMC",
-      "url": "https://doi.org/10.12688/f1000research.185955.2"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216078/"
     },
     {
-      "key": "10.64898/2026.12.17.26369254",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; Pregnancy loss",
-      "title": "Women's Reproductive Health in the Context of Armed Conflict, Forced Displacement, and Psychological Trauma in the Gaza Strip Following October 2023: A Convergent Mixed-Methods Study",
-      "authors": "Abu Ali KA.",
-      "journal": "",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.64898/2026.12.17.26369254",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background: The ongoing conflict in the Gaza Strip since October 2023 has created unprecedented humanitarian challenges, including mass displacement, destruction of healthcare infrastructure, severe shortages of medical supplies, and restricted access to maternal and reproductive healthcare. These conditions may adversely affect women's reproductive health and wellbeing. Objective: To assess the effects of a",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.64898/2026.12.17.26369254"
-    },
-    {
-      "key": "43212606",
+      "key": "43216810",
       "topic": "Pregnancy & maternal health",
-      "title": "When design is the intervention: co-producing knowledge to address racism in maternity care.",
-      "authors": "Aryasinghe S, Waithe C, Ibuanokpe S, Newby-Mayers R, Bakare H, Ngwata R, McKee A, Fudlalla P, Sarpong G, Averill P, Das S, Van Der Riet M, Ayorinde A.",
-      "journal": "Research involvement and engagement",
-      "publicationDate": "2026-12-18",
+      "title": "Influence of hydroxychloroquine on congenital malformations in pregnant patients with SLE: a systematic review and meta-analysis.",
+      "authors": "Zhu Q, Xie H, Wang J, Xu H, Kang Y, Xia M, Zhao T.",
+      "journal": "Lupus science & medicine",
+      "publicationDate": "2026-12-19",
       "year": "2026",
-      "doi": "10.1186/s40900-026-01022-z",
-      "pmid": "43212606",
-      "pmcid": "",
-      "publicationTypes": [
-        "Letter"
-      ],
-      "abstractExcerpt": "Racial and ethnic inequities in maternity care are well-documented: Black women experience higher maternal morbidity and mortality, increased obstetric interventions, and poorer care experiences than majority populations. These disparities persist beyond socioeconomic and healthcare access factors, reflecting institutional racism embedded within maternity care cultures. Racism shapes not only care provision but the c",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212606/"
-    },
-    {
-      "key": "PMC:PMC13879264",
-      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
-      "title": "Updated Management Options for Sickle Cell Disease in Pregnancy: A Narrative Review",
-      "authors": "Amara U, Nashrah U, Ummunnisa F, Shaikh N.",
-      "journal": "Cureus",
-      "publicationDate": "2026-12-18",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13879264",
-      "publicationTypes": [
-        "review-article",
-        "Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13879264"
-    },
-    {
-      "key": "PMC:PMC13877548",
-      "topic": "Hypertension & preeclampsia",
-      "title": "Umbilical cord blood cardiac biomarkers and early neonatal outcomes in infants born at ≥36 weeks: an exploratory study",
-      "authors": "Hansen K, Østen I, Michelsen T, Sitras V, Rønnestad A, Solevåg A.",
-      "journal": "Frontiers in pediatrics",
-      "publicationDate": "2026-12-18",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13877548",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13877548"
-    },
-    {
-      "key": "43211734",
-      "topic": "Pregnancy & maternal health; Maternal nutrition; Pregnancy loss",
-      "title": "Serum Folate Concentrations in Females and Males, Prolonged Time to Pregnancy and Risk of Miscarriage: A Prospective Cohort Study.",
-      "authors": "van Brienen CP, Boxem AJ, Martinez Mayans M, Mulders AGMGJ, Vis J, Avraam D, Gaillard R, Jaddoe VWV.",
-      "journal": "The American journal of clinical nutrition",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.ajcnut.2026.101678",
-      "pmid": "43211734",
+      "doi": "10.1136/lupus-2026-002193",
+      "pmid": "43216810",
       "pmcid": "",
       "publicationTypes": [
         "Journal Article"
       ],
-      "abstractExcerpt": "Background Optimal folate concentrations are critical for early fetal development and may affect fertility and miscarriage risk. Objective To assess the associations of preconception and early-pregnancy serum folate concentrations in both females and males with infertility and miscarriage risk. Methods Population-based prospective cohort study among 3,604 females and their partners from the preconception and early pr",
+      "abstractExcerpt": "Objectives This study aimed to evaluate the association between hydroxychloroquine (HCQ) and congenital malformation risk by conducting a meta-analysis of malformation rates and medication exposure in neonates born to pregnant women with SLE. Methods We systematically searched PubMed, Embase, Cochrane Library, Web of Science, Wanfang Data, VIP Database and China National Knowledge Infrastructure for articles publishe",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211734/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216810/"
     },
     {
-      "key": "43211775",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; Pregnancy loss",
-      "title": "Second-Trimester Circulating Placental Growth Factor and Stillbirth in Patients Diagnosed With Massive Perivillous Fibrin Deposition.",
-      "authors": "Jarosz N, Chandran AR, Parks WT, Windrim RC, Snelgrove J, Hobson SR, Kingdom JC, Bartels HC.",
-      "journal": "Journal of obstetrics and gynaecology Canada : JOGC = Journal d'obstetrique et gynecologie du Canada : JOGC",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.jogc.2026.103590",
-      "pmid": "43211775",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Massive perivillous fibrin deposition (MPVFD) is associated with severe adverse pregnancy outcomes. Objectives To explore associations of serial circulating placental growth factor (PlGF) and uterine artery Doppler waveform findings with adverse outcomes in pregnancies complicated by MPVFD. Study design Historical cohort study of outcomes in pregnancies with a confirmed pathologic diagnosis of MPVFD at a s",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211775/"
-    },
-    {
-      "key": "43211791",
+      "key": "43216688",
       "topic": "Pregnancy & maternal health",
-      "title": "Reflections on \"Pregnancy Outcomes in Biologic-Exposed Psoriasis Patients: A Large Cohort Study of Real-World Safety\".",
-      "authors": "Ma C, Wang H, Cao Y.",
-      "journal": "Journal of the American Academy of Dermatology",
-      "publicationDate": "2026-12-18",
+      "title": "How rapidly should antiretroviral therapy start? A rapid scoping review of HIV clinical guidelines designed to explain variations in timing recommendations.",
+      "authors": "Laymouna M, Engler K, Vicente S, Hickens N, Chu D, Schuster T, Ishak J, Lebouché B.",
+      "journal": "Infectious diseases now",
+      "publicationDate": "2026-12-19",
       "year": "2026",
-      "doi": "10.1016/j.jaad.2026.09.153",
-      "pmid": "43211791",
-      "pmcid": "",
-      "publicationTypes": [
-        "Letter"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211791/"
-    },
-    {
-      "key": "PMC:PMC13879168",
-      "topic": "Maternal nutrition",
-      "title": "Quantifying Macromolecular Transport and Retention Kinetics of Folate-Targeted Polymers in Breast Cancer: A Physics-Informed Differentiable Digital Twin Approach",
-      "authors": "Jamshidi M, Jamshidi M, Moztarzadeh O, Yaghoubi Naei V, Yates B.",
-      "journal": "ACS omega",
-      "publicationDate": "2026-12-18",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13879168",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13879168"
-    },
-    {
-      "key": "PMC:PMC13877579",
-      "topic": "Pregnancy & maternal health",
-      "title": "Prenatal and early-life environmental exposures and autism spectrum disorder: a systematic review and meta-analysis with harmonized exposure increments",
-      "authors": "Amanullah M, Firdos S, Tehsin F, Majzoub R, Al Saeed O, Abid N.",
-      "journal": "Frontiers in pediatrics",
-      "publicationDate": "2026-12-18",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13877579",
-      "publicationTypes": [
-        "systematic-review",
-        "Review"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13877579"
-    },
-    {
-      "key": "43211962",
-      "topic": "Pregnancy & maternal health",
-      "title": "Preconceptional circadian disruption impairs reproductive outcomes in female mice.",
-      "authors": "Simonneaux M, Nied E, Ciocca D, Simonneaux V.",
-      "journal": "Physiology & behavior",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.physbeh.2026.115587",
-      "pmid": "43211962",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "For successful breeding, reproductive physiology and behavior must be tightly coordinated and timed with the external environment. The daily light-dark (LD) cycle synchronizes the internal circadian timing system, which in turn regulates key aspects of the female reproductive function. Consequently, an increasing number of epidemiological studies report that women's exposure to disrupted LD cycles, as experienced by ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211962/"
-    },
-    {
-      "key": "43212068",
-      "topic": "Pregnancy & maternal health",
-      "title": "Preconception care knowledge and reported behaviours among primigravida women in Gaza: a primary care cross-sectional study.",
-      "authors": "Abu Mustafa N, Najim A, Abdeljawad H, Almukbel R, Rodgers J, Alkasseh A, Mokbel K.",
-      "journal": "BJGP open",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.3399/bjgpo.2026.0164",
-      "pmid": "43212068",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Preconception care (PCC) can be discussed during family-planning and other primary care consultations, before pregnancy. However, evidence on pre-pregnancy preparation among primigravida women attending primary healthcare services in Gaza is limited. Aim To describe PCC knowledge, reported pre-pregnancy behaviours and perceived service availability among primigravida women in Gaza, and to explore the assoc",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212068/"
-    },
-    {
-      "key": "10.64898/2026.12.17.26370743",
-      "topic": "Pregnancy & maternal health",
-      "title": "Physical access to health care and children's vulnerability to prenatal hydroclimatic exposure: a multicountry geospatial analysis of undernutrition in sub-Saharan Africa",
-      "authors": "Strupat C, Mink J, von Haaren P, Sunguya B, Fawzi WW, Manu A, Naidoo S, Baernighausen T.",
-      "journal": "",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.64898/2026.12.17.26370743",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "**Background** Climate change threatens child nutrition, particularly in rural sub-Saharan Africa, where exposure to hydroclimatic shocks is high and access to health care remains limited. Although adverse climatic conditions during pregnancy can have lasting consequences for child health, little is known about the role of health systems in reducing these risks. We examine whether physical access to health care modif",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.64898/2026.12.17.26370743"
-    },
-    {
-      "key": "43212059",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; Pregnancy loss",
-      "title": "Pathophysiology, diagnosis, and management of late fetal growth restriction.",
-      "authors": "Ganzevoort W, Liauw J, Lui M, Bloomfield F, Aziz N, Gordijn SJ.",
-      "journal": "BMJ medicine",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1136/bmjmed-2025-001968",
-      "pmid": "43212059",
+      "doi": "10.1016/j.idnow.2026.105406",
+      "pmid": "43216688",
       "pmcid": "",
       "publicationTypes": [
         "Review",
         "Journal Article"
       ],
-      "abstractExcerpt": "Fetal growth restriction in late pregnancy is a common pregnancy disorder, and is important because of its implications for perinatal morbidity and mortality. The underlying mechanism is progressive placental insufficiency, most commonly from placental developmental lesions. Placental insufficiency results in the metabolic demands of the fetus not being met, inhibiting the fetus from growing to its genetic potential.",
+      "abstractExcerpt": "This rapid scoping review describes and compares HIV clinical guideline recommendations from high-income countries and international organizations on the timing of antiretroviral therapy (ART) initiation for treatment-naïve individuals. As explanations for observed variations, the authors focus on terminology, target populations, rationales, and supporting evidence. Three databases and five guideline repositories wer",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212059/"
-    },
-    {
-      "key": "43211732",
-      "topic": "Pregnancy & maternal health; Gestational diabetes; Hypertension & preeclampsia; Preterm birth & fetal growth; Pregnancy loss",
-      "title": "Optimal pregnancy weight gain ranges in pregnancies with underweight, normal weight and overweight: a population-based Swedish cohort study.",
-      "authors": "Bodnar LM, Hutcheon JA, Stephansson O, Abrams B, Johansson K.",
-      "journal": "The American journal of clinical nutrition",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.ajcnut.2026.101682",
-      "pmid": "43211732",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background The 2009 Institute of Medicine (IOM) pregnancy weight gain guidelines were developed without data on important health outcomes that recently have been linked with high pregnancy weight gain. Objective The aim of this study was to determine the range of pregnancy weight gain that minimizes risks of a weighted composite of ten maternal and child health outcomes among women with underweight, normal weight, an",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211732/"
-    },
-    {
-      "key": "43211640",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Nutritional and temporal factors influence gut microbiota assembly in extremely preterm infants: The longitudinal randomized N-forte trial.",
-      "authors": "Simonyté Sjödin K, Shabani Mashcool L, Challis P, Felizia F, Jensen GB, Landberg E, Naver L, Ahlsson F, Elfvin A, Domellöf M, Abrahamsson T.",
-      "journal": "Cell reports. Medicine",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.xcrm.2026.103230",
-      "pmid": "43211640",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Early-life nutrition may shape gut microbiota development in extremely preterm infants, but its importance relative to clinical factors remains unclear. Here, we investigate microbiota assembly in the longitudinal randomized N-forte trial, comparing human milk-derived and bovine milk-derived fortifiers within an exclusive human milk diet. Using 16S rRNA gene sequencing, we analyze 1,029 longitudinal stool samples fro",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211640/"
-    },
-    {
-      "key": "43211370",
-      "topic": "Pregnancy & maternal health",
-      "title": "Maternal transfer of microplastics and heavy metals in olive ridley turtle eggs (Lepidochelys olivacea).",
-      "authors": "Costello LM, Flores EE, Poveda W, Philbert S, Hodgkinson E, Mironov A, Bussy C, Kane I, Shiels HA.",
-      "journal": "Marine pollution bulletin",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.marpolbul.2026.120701",
-      "pmid": "43211370",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Microplastics (MPs) and heavy metals (HMs) are widespread marine pollutants that pose significant risks to sea turtles through ingestion, accumulation, and physiological disruption. Maternal transfer of MPs in olive ridley turtles (Lepidochelys olivacea) was analysed across two nesting sites in Pacific Panama: Malena and La Marinera. MP accumulation was assessed in freshly laid (FL) eggs collected directly from layin",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211370/"
-    },
-    {
-      "key": "43212849",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
-      "title": "Maternal Anaesthesia and Analgesia and 5-Year FSIQ in Extremely Preterm Infants.",
-      "authors": "Fifen JJ, Lodha A, Walker A, Benlamri A, Tang S, Makarchuk S, McAllister D.",
-      "journal": "Journal of paediatrics and child health",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1111/jpc.70682",
-      "pmid": "43212849",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background The effects of maternal anaesthesia and analgesia during labour, and delivery on long-term cognitive development in preterm infants remains unclear. Aim To examine whether maternal intrapartum anaesthesia and analgesia are associated with full-scale intelligence quotient (FSIQ) at 5 years of age in extremely preterm infants. Methods The historical cohort study included infants born Results Among 345 preter",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212849/"
-    },
-    {
-      "key": "43212322",
-      "topic": "Pregnancy & maternal health",
-      "title": "Managing urolithiasis in pregnancy: can machine learning refine our surgical strategy? An EAU endourology VISION AI study.",
-      "authors": "Nedbal C, Juliebø-Jones P, Sairam A, Gite S, Sevalia H, Gauhar V, De S, Tanidir Y, Akdogan N, Aydi C, Contreras P, Frascheri MF, Pizzarello J, Ragoori D, Tzelves L, Ulvik Ø, Beisland C, Gjengstø P, AEsøy MS, El Hajj A, Desouky E, Bautista-P",
-      "journal": "World journal of urology",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1007/s00345-026-06987-w",
-      "pmid": "43212322",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Introduction The management of urolithiasis in pregnant patients is particularly complex because concerns regarding foetal wellbeing add to the established risks associated with ureteroscopy (URS). Current evidence on procedural safety, effectiveness, and optimal management strategies remains scarce. In this study, an exploratory machine learning (ML) approach was used to assess feature associations with stone-free s",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212322/"
-    },
-    {
-      "key": "43212663",
-      "topic": "Pregnancy & maternal health",
-      "title": "Longitudinal Macronutrient and Milk Oligosaccharide Remodeling Across Lactation in the Giant Panda (Ailuropoda melanoleuca).",
-      "authors": "Li M, Lu Q, Yao Y, Chen T, Cao C, Yang K, Jiang J.",
-      "journal": "Integrative zoology",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1111/1749-4877.70259",
-      "pmid": "43212663",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Milk oligosaccharides (MOs) vary widely across mammals, potentially reflecting species-specific developmental demands, yet their longitudinal remodeling in species with highly altricial neonates remains poorly resolved. Giant panda cubs are born at ∼0.1% of maternal mass and depend entirely on milk for at least 6 months. We performed untargeted metabolomics on 51 longitudinal milk samples from four dams, paired colos",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212663/"
-    },
-    {
-      "key": "43211505",
-      "topic": "Gestational diabetes",
-      "title": "Integrated assessment of potentially toxic elements and spatial drivers of cumulative total cancer risk in soils of the Jablanica District, Serbia.",
-      "authors": "Pavlović D, Matić M, Perović V, Čakmak D, Kostić O, Mitrović M, Pavlović P.",
-      "journal": "Ecotoxicology and environmental safety",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.ecoenv.2026.121209",
-      "pmid": "43211505",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Understanding the spatial drivers of human health risks associated with potentially toxic elements (PTEs) is essential for effective soil management. This study assessed 17 PTEs in agricultural soils of Jablanica District, Serbia, evaluated ecological and human health risks and investigated factors associated with GeoDetector (GDM) and Multiscale Geographically Weighted Regression (MGWR) were combined to examine the ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211505/"
-    },
-    {
-      "key": "43211983",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Identifying consumer research priorities for neonatal surgical patients in Australia: a modified James Lind Alliance setting partnership.",
-      "authors": "Thomas R, Sommerfield A, Cahill M, Collin M, Heath C, Taverner F, Frank B, Prentice T, von Ungern-Sternberg BS.",
-      "journal": "Anaesthesia, critical care & pain medicine",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.accpm.2026.102028",
-      "pmid": "43211983",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Objective Neonates requiring major surgery following birth are under-represented in the literature, especially when compared to significant research evidence relating to preterm babies. Surgical neonates have unique complexities and challenges. We aimed to identify the top 10 Australian consumer research priorities for surgical neonates. Design Employing a modified James Lind Alliance Priority Setting Partnership met",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211983/"
-    },
-    {
-      "key": "43211434",
-      "topic": "Pregnancy & maternal health",
-      "title": "Food technology neophobia and maternal and infant factors associated with complementary feeding transition behaviors: A cross-sectional study.",
-      "authors": "Ulker MT, Simsek A, Erdem IN, Yılmaz E, Coskun M, Usalan S, Turan B.",
-      "journal": "Appetite",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.appet.2026.108861",
-      "pmid": "43211434",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "This study examined the relationships between complementary feeding transition behaviors (positive and negative feeding behaviors, willingness, reluctance, and refusal to eat), food technology neophobia (reluctance toward foods produced using new technologies), and sustainable dietary behaviors (local and seasonal food preferences, food waste reduction, and environmentally conscious eating) among mothers of infants a",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211434/"
-    },
-    {
-      "key": "43212047",
-      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia; Preterm birth & fetal growth",
-      "title": "Estimating centile curves for maternal haemodynamic parameters in the late third trimester: experience from a single centre.",
-      "authors": "Erra R, Zamagni G, Mylrea-Foley B, Goodier J, Jones L, Tay J, Monasta L, Stampalija T, Lees C.",
-      "journal": "Open heart",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1136/openhrt-2025-003897",
-      "pmid": "43212047",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article",
-        "Observational Study"
-      ],
-      "abstractExcerpt": "Background With the recognition of the role of maternal cardiovascular function in late pregnancy complications of fetal growth restriction and pre-eclampsia, the need for accurate and reproducible measurements is essential for comparative purposes. We provide centile curves for comprehensive maternal haemodynamic parameters in healthy pregnant women between 30 and 39 gestational weeks. Methods We performed a prospec",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212047/"
-    },
-    {
-      "key": "43211833",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Equations for the Prediction of Body Composition in Early Childhood using Bioelectrical Impedance Analysis: A Systematic Review.",
-      "authors": "Brar AS, Ramuscak AV, Buchholz AC, Walton K.",
-      "journal": "Clinical nutrition ESPEN",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.clnesp.2026.105300",
-      "pmid": "43211833",
-      "pmcid": "",
-      "publicationTypes": [
-        "Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background & aims Accurate body composition measurement is critical for monitoring health in early childhood. Currently available methods are limited by infant age, invasiveness, costs, and portability. Bioelectrical impedance analysis (BIA) is a practical alternative, but its accuracy depends in large part on the predictive equation used. The current body of literature related to BIA equations for young children is ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211833/"
-    },
-    {
-      "key": "PMC:PMC13877596",
-      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
-      "title": "Elevated blood pressure and stage 1 hypertension in pregnancy: Experiences in a South African setting",
-      "authors": "Ngene N, Moodley J, Khaliq O.",
-      "journal": "Frontiers in reproductive health",
-      "publicationDate": "2026-12-18",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13877596",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13877596"
-    },
-    {
-      "key": "43212664",
-      "topic": "Pregnancy & maternal health",
-      "title": "Effects of a Father-Inclusive WhatsApp Breastfeeding Support Program: A Quasi-Experimental Study.",
-      "authors": "Akyol Güner T.",
-      "journal": "Journal of human lactation : official journal of International Lactation Consultant Association",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1177/08903344261505324",
-      "pmid": "43212664",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Paternal support strongly influences breastfeeding outcomes, yet most digital breastfeeding programs target mothers only, leaving fathers' needs largely unaddressed. Research aim This study aimed to evaluate the effect of a father-inclusive WhatsApp-based breastfeeding education and support program on maternal breastfeeding self-efficacy, parental knowledge, and breastfeeding outcomes at 6 months postpartu",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212664/"
-    },
-    {
-      "key": "43211712",
-      "topic": "Pregnancy & maternal health",
-      "title": "Early childhood delayed memory and emerging executive function associations with prenatal organophosphate and pyrethroid metabolites: the SAWASDEE Thai birth cohort.",
-      "authors": "Fiedler N, Nimmapirat P, Sullivan MW, Promduang W, Chaikittipornlert N, Prapamontol T, Naksen W, Panuwet P, Barr DB, Baumert BO, Suttiwan P, Ohman-Strickland P, SAWASDEE birth cohort investigative team.",
-      "journal": "Environmental research",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.envres.2026.126416",
-      "pmid": "43211712",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Exposure to organophosphate (OPs) and pyrethroid (PYR) insecticides occurs at higher concentrations in low/middle income countries. Thai women employed on farms are routinely exposed to insecticides during pregnancy with potential adverse neurodevelopmental consequences for their offspring. Objective To evaluate the associations of trimester specific prenatal maternal OP and PYR metabolites with early chil",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211712/"
-    },
-    {
-      "key": "43212668",
-      "topic": "Gestational diabetes",
-      "title": "Early Lactational Human Milk Hormones and Macronutrients in Mothers With Gestational Diabetes: A Prospective Cohort Study.",
-      "authors": "Kundakçı S, Soysal S, Kumru P, Aktaç Ş.",
-      "journal": "Journal of human lactation : official journal of International Lactation Consultant Association",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1177/08903344261506547",
-      "pmid": "43212668",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Human milk hormones may contribute to early-life metabolic regulation, but their concentrations in women with gestational diabetes mellitus and the potential influence of individualized medical nutrition therapy remain incompletely understood. Research aim This study aimed to compare early postpartum human milk hormone concentrations between women with gestational diabetes mellitus receiving individualized",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212668/"
-    },
-    {
-      "key": "43212050",
-      "topic": "Pregnancy & maternal health",
-      "title": "Divergent functional trajectories across two pregnancies in Charcot-Marie-Tooth disease.",
-      "authors": "Sakai W, Kurihara M, Takahata H.",
-      "journal": "BMJ case reports",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1136/bcr-2026-276996",
-      "pmid": "43212050",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article",
-        "Case Reports"
-      ],
-      "abstractExcerpt": "A woman in her early 30s with childhood-onset Charcot-Marie-Tooth disease type 1A experienced two pregnancies with different functional courses. The first began shortly after her transition from paediatric to adult neurology, without structured follow-up or rehabilitation; postpartum she could not rise from the floor or climb stairs without upper-limb support, and rehabilitation began 7 months after delivery. Before ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212050/"
-    },
-    {
-      "key": "43211251",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
-      "title": "Cytochrome P450 activity across maternal, placental, and fetal compartments in sheep: Associations with fetal sex.",
-      "authors": "Albetawi S, Meakin A, Holman S, Amanollahi R, Gatford K, Wiese M, Morrison J.",
-      "journal": "Biomedicine & pharmacotherapy = Biomedecine & pharmacotherapie",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.biopha.2026.120096",
-      "pmid": "43211251",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Observational studies in pregnant women have shown changes in the cytochrome P450 (CYP) -mediate metabolism of drugs throughout pregnancy. However, the relative contribution of the maternal liver, the placenta, and the fetal liver to changes in CYP metabolism, and impacts of pregnancy-related hormones or fetal sex on these, is largely unknown. Therefore, to characterize CYP activity across the maternal-placental-feta",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211251/"
-    },
-    {
-      "key": "43211746",
-      "topic": "Maternal nutrition",
-      "title": "Comprehensive analysis of the susceptibility of non-archetypal Brazilian strains of Toxoplasma gondii to sulfadiazine and pyrimethamine.",
-      "authors": "da Cunha GMR, Dantas-Vieira GC, Dias-Santos AB, de Oliveira Freire L, Lopes REN, Bleicher L, Francia ME, Berná L, de Almeida Vitor RW, Martins-Duarte ÉS.",
-      "journal": "Microbial pathogenesis",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.micpath.2026.108962",
-      "pmid": "43211746",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Toxoplasma gondii is a protozoan with a wide geographic distribution and causes toxoplasmosis, a disease frequently associated with sequelae in congenitally infected newborns. The gold-standard treatment for toxoplasmosis consists of a combination of Sulfadiazine (SDZ) and Pyrimethamine (PYR), which acts on the folate synthesis pathway affecting T. gondii's replication. Failures in the treatment of toxoplasmosis are ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211746/"
-    },
-    {
-      "key": "43212080",
-      "topic": "Pregnancy & maternal health",
-      "title": "Can attachment status be identified in 7-month-old infants? Validation of a still-face procedure algorithm.",
-      "authors": "Abbott K, Wright N, Antony EM, Steele H, Murray L, Sharp H, Bozicevic L, Pickles A, De Pascalis L, Hill J.",
-      "journal": "Journal of child psychology and psychiatry, and allied disciplines",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1111/jcpp.70267",
-      "pmid": "43212080",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Observational assessments of the organisation of attachment behaviours in response to threat have not previously been conducted outside of the separation-reunion sequences of the Strange Situation Procedure (SSP), nor before 12 months. We developed a method for assessing attachment status at 7 months. We assessed its construct validity based on the distributions of attachment categories, stability from 7 t",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212080/"
-    },
-    {
-      "key": "43211504",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
-      "title": "Associations between exposure to fine particulate matter and its chemical components during pregnancy and preterm birth: A birth cohort study.",
-      "authors": "Lin Q, Chen Y, Gao Y, Qian R, Wang H, Liang X, Zhang J, Yang Y, Lin H, Liu Y, Su X, Yang Z, Zhang Z.",
-      "journal": "Ecotoxicology and environmental safety",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.ecoenv.2026.121205",
-      "pmid": "43211504",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "We examined associations of maternal exposure to fine particulate matter (PM 2.5 ) and its major chemical components during pregnancy with preterm birth (PTB) and identified potential critical exposure windows in a birth cohort of 148,077 mother-infant pairs from Foshan, China. We applied logistic regression and quantile g-computation regression (QGC) to assess the associations between the exposures and PTB, and to e",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211504/"
-    },
-    {
-      "key": "43211720",
-      "topic": "Pregnancy & maternal health",
-      "title": "Association of Prenatal Exposure to Legacy and Emerging PFAS with Offspring Growth Trajectories from Birth to Age 8.",
-      "authors": "Xiao Y, Bai L, Xi J, Wu N, Sun Q, Miao M, Tao L, Yuan W, Huang Y, Liang H.",
-      "journal": "Environmental research",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.envres.2026.126419",
-      "pmid": "43211720",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Prenatal exposure to legacy per- and polyfluoroalkyl substances (PFAS) have been found to have adverse effects on offspring physical growth, yet the effects of emerging PFAS remain unclear. We investigated the associations of maternal legacy and emerging PFAS concentrations with offspring growth trajectories and obesity, as well as the modifying effect of maternal physical exercise and offspring sex on the associatio",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211720/"
-    },
-    {
-      "key": "43212717",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
-      "title": "Antenatal Corticosteroid Exposure and Subsequent School Outcomes in Offspring: A Register-Based Cohort Study.",
-      "authors": "Ladelund AK, Gronemann FH, Kesmodel US, Mortensen EL, Osler M.",
-      "journal": "BJOG : an international journal of obstetrics and gynaecology",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1111/1471-0528.70406",
-      "pmid": "43212717",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Objective Examining associations between antenatal corticosteroids (ACS) and offspring school outcomes. Design Cohort study. Setting Denmark. Population Children born in 2003-2017 at seven selected hospitals. Methods Comparison of school outcomes in ACS-exposed and unexposed offspring using Poisson, logistic and linear regression models including interaction terms between ACS and three alternative gestational age (GA",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43212717/"
-    },
-    {
-      "key": "43211665",
-      "topic": "Pregnancy & maternal health",
-      "title": "Achieving equitable newborn care in Pakistan, including mortality trends, health-system readiness, and implementation priorities: a mixed-methods national case study.",
-      "authors": "Ariff S, Rizvi A, Shahid N, Alam R, Javaid F, Ansari UW, Soofi S, Bhutta ZA.",
-      "journal": "The Lancet. Global health",
-      "publicationDate": "2026-12-18",
-      "year": "2026",
-      "doi": "10.1016/j.langlo.2026.104100",
-      "pmid": "43211665",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Pakistan continues to have one of the highest neonatal mortality rates globally despite repeated policy commitments and strategies to increase the availability of effective interventions. There are major differences between provinces and districts in access to effective maternal and newborn services. Therefore, in this study, we aimed to assess trends and inequalities in neonatal mortality, facility readin",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43211665/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43216688/"
     }
   ],
   "topicSearchFailures": [],
