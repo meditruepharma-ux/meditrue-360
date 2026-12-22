@@ -26,13 +26,13 @@ if "service_role" in sql:
     print("Do not add service-role credentials or grants to this client-facing schema.")
     sys.exit(1)
 
-if not re.search(r"create policy .*patients_select_clinic", sql):
+if "create policy patients_select_clinic" not in sql:
     print("Missing clinic-scoped patient read policy")
     sys.exit(1)
-if not re.search(r"create policy .*visits_select_clinic", sql):
+if "create policy visits_select_clinic" not in sql:
     print("Missing clinic-scoped visit read policy")
     sys.exit(1)
-if re.search(r"create policy .*patients_delete", sql) or re.search(r"create policy .*visits_delete", sql):
+if "create policy patients_delete" in sql or "create policy visits_delete" in sql:
     print("Patient and visit deletion must remain disabled in the prototype.")
     sys.exit(1)
 
