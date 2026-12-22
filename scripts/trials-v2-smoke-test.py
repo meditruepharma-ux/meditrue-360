@@ -56,6 +56,10 @@ def main():
     check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page, "CTRI is linked as an official search route, not misrepresented as a connected feed")
     check("https://clinicaltrials.gov/api/v2/studies" in page and "includeResults" in page, "ClinicalTrials.gov API query requests registry results")
     check("REPROLENS_API_URL" not in page, "V2 does not expose or require a paid AI API key")
+    check("studyDesign" in page and "PROSPECTIVE" in page and "RETROSPECTIVE" in page, "study-design filters are present")
+    check("searchPublications" in page and "europepmc/webservices/rest/search" in page, "related publications are retrieved live from Europe PMC")
+    check("snapshot:" in page and "Status changed:" in page, "repeat searches detect new records and recruitment-status changes locally")
+    check("anzctrObjectRows" in page and "anzctrXmlRows" in page, "ANZCTR relay parsing handles structured and XML payload variants")
     node = shutil.which("node")
     check(node is not None, "Node.js available for JavaScript syntax validation")
     for i, script in enumerate(parser.inline, 1):
