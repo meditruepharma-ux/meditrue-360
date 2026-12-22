@@ -3,7 +3,14 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'clinic.html'
+      - 'supabase/migrations/0001_clinic_foundation.sql'
+      - 'scripts/check-clinic-migration.py'
+      - 'docs/FREE-FIRST-INFRASTRUCTURE.md'
+      - 'cloudflare/worker.js'
       - 'trials.html'
+      - 'trials-v2.html'
+      - 'scripts/trials-v2-smoke-test.py'
       - 'trials-db.json'
       - 'daily-research.json'
       - 'guideline-watch.json'
@@ -27,3 +34,9 @@ jobs:
           python-version: '3.x'
       - name: Check doctor experience, source data and JavaScript syntax
         run: python scripts/site-smoke-test.py
+      - name: Check Trials Desk V2
+        run: python scripts/trials-v2-smoke-test.py
+      - name: Check ReproLens Worker JavaScript syntax
+        run: node --input-type=module --check < cloudflare/worker.js
+      - name: Check clinic database schema guardrails
+        run: python scripts/check-clinic-migration.py
