@@ -164,7 +164,7 @@ export default {
      try {
        const dateFrom=clean(body.date_from,10)||"2015-01-01";
         const dateTo=clean(body.date_to,10)||new Date().toISOString().slice(0,10);
-        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateFrom)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateTo)||dateFrom>dateTo) return json({error:"ReBEC date range must use YYYY-MM-DD and date_from must not be later than date_to.",registry:"ReBEC"},400,origin);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dateFrom)||!/^\d{4}-\d{2}-\d{2}$/.test(dateTo)||dateFrom>dateTo) return json({error:"ReBEC date range must use YYYY-MM-DD and date_from must not be later than date_to.",registry:"ReBEC"},400,origin);
         const cacheKey=new Request("https://meditrue360-cache.invalid/rebec-ictpr-xml-range-v2-"+dateFrom+"-"+dateTo);
        let cached=await caches.default.match(cacheKey);
        let raw=cached?await cached.text():"";
