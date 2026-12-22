@@ -1,13 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T21:28:47+00:00",
-  "windowStart": "2026-12-14",
-  "windowEnd": "2026-12-21",
+  "generatedAt": "2026-12-22T12:01:25+00:00",
+  "windowStart": "2026-12-15",
+  "windowEnd": "2026-12-22",
   "windowLabel": "First publication date within the last 7 days",
   "source": "Europe PMC REST API",
   "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
   "count": 40,
   "items": [
+    {
+      "key": "43204882",
+      "topic": "Preterm birth & fetal growth",
+      "title": "Longitudinal Associations of Salivary Cortisol With Neurodevelopment and Oral Feeding Skills in Preterm Infants Hospitalized in the NICU.",
+      "authors": "Griffith T, Ford A, Chlipala GE, Amin S, Mancha G, Janusek L, White-Traut R, Nist MD.",
+      "journal": "Advances in neonatal care : official journal of the National Association of Neonatal Nurses",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1097/anc.0000000000001450",
+      "pmid": "43204882",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Background Preterm infants in the neonatal intensive care unit face prolonged and extensive early-life stress, including biological immaturity, parental separation, painful procedures, sleep fragmentation, and mismatched sensory environment. Cortisol levels are regulated by negative feedback within the hypothalamic-pituitary-adrenal axis in response to stress exposure and can fluctuate based on stressors. Purpose The",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43204882/"
+    },
     {
       "key": "43212074",
       "topic": "Pregnancy & maternal health; Hypertension & preeclampsia; Preterm birth & fetal growth",
@@ -716,25 +734,6 @@
       "abstractExcerpt": "Objectives This study aimed to evaluate the association between hydroxychloroquine (HCQ) and congenital malformation risk by conducting a meta-analysis of malformation rates and medication exposure in neonates born to pregnant women with SLE. Methods We systematically searched PubMed, Embase, Cochrane Library, Web of Science, Wanfang Data, VIP Database and China National Knowledge Infrastructure for articles publishe",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43216810/"
-    },
-    {
-      "key": "43216688",
-      "topic": "Pregnancy & maternal health",
-      "title": "How rapidly should antiretroviral therapy start? A rapid scoping review of HIV clinical guidelines designed to explain variations in timing recommendations.",
-      "authors": "Laymouna M, Engler K, Vicente S, Hickens N, Chu D, Schuster T, Ishak J, Lebouché B.",
-      "journal": "Infectious diseases now",
-      "publicationDate": "2026-12-19",
-      "year": "2026",
-      "doi": "10.1016/j.idnow.2026.105406",
-      "pmid": "43216688",
-      "pmcid": "",
-      "publicationTypes": [
-        "Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "This rapid scoping review describes and compares HIV clinical guideline recommendations from high-income countries and international organizations on the timing of antiretroviral therapy (ART) initiation for treatment-naïve individuals. As explanations for observed variations, the authors focus on terminology, target populations, rationales, and supporting evidence. Three databases and five guideline repositories wer",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43216688/"
     }
   ],
   "topicSearchFailures": [],
