@@ -49,6 +49,45 @@ export default {
      if(!body||typeof body!=="object"||Array.isArray(body)) return json({error:"Request body must be a JSON object."},400,origin);
    } catch { return json({error:"Invalid request body."},400,origin); }
 
+   // Public terminology expansion using NLM RxNorm and MeSH; no credentials required.
+   if(body.action==="terminology_expand") {
+     const term=clean(body.query,120).trim();
+     if(term.length<2) return json({error:"Enter at least 2 characters for terminology lookup."},400,origin);
+     const results={query:term,rxnorm:[],mesh:[],sources:{rxnorm:"not_checked",mesh:"not_checked"}};
+     const jobs=await Promise.allSettled([
+       (async()=>{
+         const u=new URL("https://rxnav.nlm.nih.gov/REST/approximateTerm.json");
+         u.searchParams.set("term",term);u.searchParams.set("maxEntries","8");u.searchParams.set("option","1");
+         const r=await fetch(u.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(7000)});
+         if(!r.ok)throw Error("RxNorm HTTP "+r.status);
+         const j=await r.json();
+         const rows=j?.approximateGroup?.candidate||[];
+         return rows.filter(x=>x?.name&&Number(x.score||0)>=5).slice(0,8).map(x=>({name:clean(x.name,160),source:clean(x.source,40),score:Number(x.score||0),rxcui:clean(x.rxcui,20)}));
+       })(),
+       (async()=>{
+         const u=new URL("https://id.nlm.nih.gov/mesh/lookup");
+         u.searchParams.set("form","descriptor");u.searchParams.set("label",term);u.searchParams.set("match","exact");u.searchParams.set("limit","5");
+         const r=await fetch(u.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(7000)});
+         if(!r.ok)throw Error("MeSH lookup HTTP "+r.status);
+         const data=await r.json();
+         const rows=Array.isArray(data)?data:(data?.result||data?.results||[]);
+         const uris=rows.map(x=>typeof x==="string"?x:(x?.uri||x?.["@id"])).filter(x=>typeof x==="string"&&x.includes("/mesh/")).slice(0,3);
+         const records=await Promise.all(uris.map(async uri=>{
+           const detail=await fetch(uri.replace(/^http:/,"https:")+".json",{headers:{"accept":"application/ld+json, application/json"},signal:AbortSignal.timeout(5000)});
+           if(!detail.ok)return [];
+           const d=await detail.json();
+           const values=v=>Array.isArray(v)?v:[v];
+           const labels=[...values(d["http://www.w3.org/2004/02/skos/core#prefLabel"]),...values(d["http://www.w3.org/2004/02/skos/core#altLabel"])];
+           return labels.map(x=>typeof x==="string"?x:(x?.["@value"]||x?.value||"")).filter(Boolean).map(name=>({name:clean(name,160),uri}));
+         }));
+         return records.flat().slice(0,30);
+       })()
+     ]);
+     if(jobs[0].status==="fulfilled"){results.rxnorm=jobs[0].value;results.sources.rxnorm="available"}else results.sources.rxnorm="unavailable";
+     if(jobs[1].status==="fulfilled"){results.mesh=jobs[1].value;results.sources.mesh="available"}else results.sources.mesh="unavailable";
+     return json(results,200,origin);
+   }
+
    // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
    if(body.action==="isrctn_search") {
      const query=clean(body.query,180).trim();
