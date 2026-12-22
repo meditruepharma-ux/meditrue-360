@@ -51,8 +51,8 @@ The existence of a relay in code does not prove that its remote endpoint is heal
 ## Verification
 
 - JavaScript inline syntax was checked after the latest UI changes.
-- GitHub Actions run for commit `2c04d4c5985895ec2a09fda7505c40ef630542f7` passed all steps, including the V2 smoke test.
-- The subsequent ANZCTR parser and expanded test changes require the next CI run to pass before being called fully verified.
+- GitHub Actions run `51103051400` for commit `3ac630b11380e658cf6aa09bf8835328efc5c406` passed all steps, including the expanded V2 smoke test.
+- Follow-up changes then added site-level contact mapping and extra assertions; the latest inline JavaScript was syntax-checked, but the final branch head has not yet received a confirmed CI run.
 - Static tests do not prove real-time API availability, source completeness, clinical accuracy or legal compliance.
 
 ## Safety and product boundary
