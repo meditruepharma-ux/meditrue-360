@@ -6,6 +6,9 @@ const MAX_EVIDENCE = 10;
 // Serialize ISRCTN calls within each Worker isolate and keep at least 2 seconds between requests.
 let isrctnQueue = Promise.resolve();
 let isrctnLastRequestAt = 0;
+let rebecQueue = Promise.resolve();
+let rebecLastRequestAt = 0;
+
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -149,6 +152,43 @@ export default {
        const totalCount=Number(bodyData?.totalCount??bodyData?.items?.totalCount??0)||0;
        return json({registry:"CRiS Korea",page,totalCount,records:rows,source:"Korea Disease Control and Prevention Agency / data.go.kr",license:"KOGL Type 2 (attribution required; non-commercial use only)",retrievedAt:new Date().toISOString()},200,origin);
      } catch(e) { return json({error:"CRiS service is temporarily unavailable. "+clean(e?.message,160),registry:"CRiS Korea"},502,origin); }
+   }
+
+
+   // ReBEC authorised XML feed. Credential must exist only as a Cloudflare Worker secret.
+   // ReBEC allows one XML request per token per 60 seconds; cache the complete feed to avoid repeat calls.
+   if(body.action==="rebec_search") {
+     if(!env.REBEC_API_TOKEN) return json({error:"ReBEC is authorised but not activated. The administrator must add REBEC_API_TOKEN as a Cloudflare Worker secret.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
+     const query=clean(body.query,180).trim();
+     if(query.length<3) return json({error:"Enter at least 3 characters for ReBEC search.",registry:"ReBEC"},400,origin);
+     try {
+       const cacheKey=new Request("https://meditrue360-cache.invalid/rebec-ictpr-xml-all-v1");
+       let cached=await caches.default.match(cacheKey);
+       let raw=cached?await cached.text():"";
+       if(!raw) {
+         const run=async()=>{
+           const wait=Math.max(0,61000-(Date.now()-rebecLastRequestAt));
+           if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
+           rebecLastRequestAt=Date.now();
+           const upstream=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/all",{
+             headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/xml"},
+             signal:AbortSignal.timeout(300000)
+           });
+           const textBody=await upstream.text();
+           return {upstream,textBody};
+         };
+         const task=rebecQueue.then(run,run);
+         rebecQueue=task.then(()=>undefined,()=>undefined);
+         const result=await task;
+         if(!result.upstream.ok) return json({error:"ReBEC feed returned HTTP "+result.upstream.status+". Check the authorised token validity and ReBEC service status.",registry:"ReBEC"},502,origin);
+         raw=result.textBody;
+         if(!raw||raw.length>8000000||!/<[\\w:-]+[\\s>]/.test(raw)) return json({error:"ReBEC returned an empty, oversized or unreadable XML feed.",registry:"ReBEC"},502,origin);
+         await caches.default.put(cacheKey,new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600"}}));
+       }
+       return json({registry:"ReBEC",raw,query,cached:Boolean(cached),retrievedAt:new Date().toISOString(),source:"Brazilian Clinical Trials Registry (ReBEC)"},200,origin);
+     } catch(e) {
+       return json({error:"ReBEC feed is temporarily unavailable. "+clean(e?.message,180),registry:"ReBEC"},502,origin);
+     }
    }
 
    if(!env.GROQ_API_KEY) return json({error:"Groq API key is not configured in the secure Worker settings."},503,origin);
