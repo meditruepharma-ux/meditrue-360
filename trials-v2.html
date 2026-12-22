@@ -141,10 +141,10 @@ function detail(uid){const x=byUid(uid);if(!x)return;$('detailTitle').textConten
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function extractTrialTopic(raw){
  const original=clean(raw);
- let q=original.replace(/^(?:please\\s+)?(?:can\\s+you\\s+)?(?:could\\s+you\\s+)?(?:tell\\s+me\\s+)?/i,'');
- q=q.replace(/^(?:what\\s+is\\s+)?(?:the\\s+)?(?:best|latest|new|current)\\s+(?:treatment|management|therapy|trials?)\\s+(?:for|of)\\s+/i,'');
- q=q.replace(/^(?:treatment|management|therapy|clinical\\s+trials?)\\s+(?:for|of)\\s+/i,'');
- q=q.replace(/^(?:trials?\\s+(?:for|in)\\s+)/i,'');
+ let q=original.replace(/^(?:(?:please|pls)\s+)?(?:(?:can|could)\s+(?:you|u)\s+)?(?:(?:please|pls)\s+)?(?:tell\s+me\s+)?/i,'');
+ q=q.replace(/^(?:what\s+is\s+)?(?:the\s+)?(?:best|latest|new|current)\s+(?:treatment|management|therapy|trials?)\s+(?:for|of)\s+/i,'');
+ q=q.replace(/^(?:treatment|management|therapy|clinical\s+trials?)\s+(?:for|of)\s+/i,'');
+ q=q.replace(/^(?:trials?\s+(?:for|in)\s+)/i,'');
  q=q.replace(/[?!.]+$/,'').trim();
  return q||original;
 }
