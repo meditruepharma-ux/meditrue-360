@@ -53,7 +53,7 @@ def main():
     p.feed(index)
     for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults", "dailyLitResults", "dailyLitStatus"):
         check(required in p.ids, f"home page contains {required}")
-    check("./trials.html" in p.links and "./disease.html" not in p.links, "daily desk links to the active pregnancy evidence module while future modules remain gated")
+    check(any(link.startswith("./trials.html") for link in p.links) and "./disease.html" not in p.links, "daily desk links to the active pregnancy evidence module while future modules remain gated")
     check("Clinical Trials &amp; Reproductive Health Evidence" in index and "Recruitment status &amp; study sites" in index and "Eligibility &amp; outcome fields" in index, "homepage describes the active trial-search fields without generic feature claims")
     check("2 • Diet &amp; Patient Care" in index and "Diet &amp; NutriCare 360" in index, "Module 2 remains clearly identified as Diet & Patient Care")
 
