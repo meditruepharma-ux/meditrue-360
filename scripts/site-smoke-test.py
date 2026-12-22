@@ -54,8 +54,16 @@ def main():
     for required in ("dailyDeskTitle", "dailyTopics", "dailyQuestion", "dailyAskBtn", "dailyResults", "dailyLitResults", "dailyLitStatus"):
         check(required in p.ids, f"home page contains {required}")
     check("./trials.html" in p.links and "./disease.html" not in p.links, "daily desk links to the active pregnancy evidence module while future modules remain gated")
-    check("Clinical Trials &amp; Reproductive Health Evidence" in index and "Reproductive Health Trial Search" in index, "homepage accurately describes Module 1 as broad reproductive-health evidence")
+    check("Clinical Trials &amp; Reproductive Health Evidence" in index and "Recruitment status &amp; study sites" in index and "Eligibility &amp; outcome fields" in index, "homepage describes the active trial-search fields without generic feature claims")
     check("2 • Diet &amp; Patient Care" in index and "Diet &amp; NutriCare 360" in index, "Module 2 remains clearly identified as Diet & Patient Care")
+
+    check("Find studies relevant to the question in front of you" in index, "homepage uses a specific reproductive-medicine research headline")
+    check("ClinicalTrials.gov" in index and "Europe PMC" in index and "OpenAlex" in index, "homepage names the research sources used by the platform")
+    check("Coverage differs by source" in index and "not automatically equivalent" in index, "homepage explains registry and publication coverage without overstating linkage")
+    check("Zero Buffering" not in index and "Works in Basement OPDs" not in index and "Data Stays on Device" not in index, "homepage excludes unsupported speed, offline and privacy claims")
+    check("@media(max-width:560px)" in index and ".source-list{grid-template-columns:1fr" in index, "source panel is single-column on phones")
+    check("@media(min-width:561px) and (max-width:759px)" in index and ".modules-grid{grid-template-columns:1fr}" in index, "tablet-width cards avoid cramped two-column text")
+    check("Your practice profile" in index and "Edit practice" in index, "doctor profile strip uses clear practice-specific wording")
     check("outline: 3px solid #0f766e" in index and "min-height: 40px" in index and "@media (max-width: 360px)" in index, "homepage includes visible keyboard focus and larger mobile touch targets")
 
     for required in ("intelTitle", "digestItems", "guidelineItems", "citationIdentifier", "verifyCitationBtn", "citationResult"):
