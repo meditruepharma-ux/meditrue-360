@@ -140,6 +140,15 @@ function byUid(uid){return state.items.find(x=>x.uid===uid)}
 function detail(uid){const x=byUid(uid);if(!x)return;$('detailTitle').textContent=x.title;$('detailBody').innerHTML=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',x.studyType+' • '+x.phases],['Sponsor',x.sponsor],['Study summary',x.summary],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Inclusion / exclusion criteria',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.results?'Results section indicated by source':'No registry results flag supplied']].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';$('detail').classList.add('open')}
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 const CLINICAL_SYNONYMS=[
+ {terms:['abnormal uterine bleeding','aub','dysfunctional uterine bleeding','dub','uterine bleeding abnormality','abnormal menstrual bleeding']},
+ {terms:['heavy menstrual bleeding','menorrhagia']},
+ {terms:['intermenstrual bleeding','metrorrhagia','bleeding between periods']},
+ {terms:['mefenamic acid','ponstan']},
+ {terms:['ibuprofen','brufen','advil']},
+ {terms:['naproxen','naprosyn','aleve']},
+ {terms:['diclofenac','voltaren','voveran']},
+ {terms:['danazol','danocrine']},
+ {terms:['combined oral contraceptive','combined oral contraceptives','combined hormonal contraceptive','combined hormonal contraception']},
  {terms:['pcos','pmos','polycystic ovary syndrome','polycystic ovarian syndrome','polycystic ovaries','stein leventhal syndrome']},
  {terms:['myo inositol','myoinositol','inositol','myo-inositol']},
  {terms:['d chiro inositol','d-chiro-inositol','d chiro inositol','d chiro','dci']},
