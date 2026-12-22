@@ -1,9 +1,9 @@
 # Trials Desk V2 — Implementation Status
 
-Branch: `hybrid-platform-v1`
+Branch: `main`
 Date: 22 December 2026
 Budget: ₹0; no paid API or database dependency added.
-Production: unchanged; no merge or deployment to `main`.
+Production: merged to `main`; GitHub Pages deployment is managed by the repository workflow.
 
 ## Delivered in the first V2 build
 
@@ -27,7 +27,7 @@ Production: unchanged; no merge or deployment to `main`.
 | ClinicalTrials.gov | Direct public API v2 query | Live query at search time; pagination is currently limited to first 100 records per query |
 | EU CTIS | Existing Worker public relay | Search attempted when relay is reachable; fields depend on returned payload |
 | ISRCTN | Existing Worker XML relay | Search attempted when relay is reachable; parser is defensive and may omit unfamiliar payload variants |
-| ANZCTR | Existing Worker relay | Search attempted when relay is reachable; parser supports structured/XML response variants |
+| ANZCTR | Existing Worker relay | Search attempted when relay is reachable; parser supports structured/XML response variants |\n| ReBEC | Authorised ReBEC ICTRP XML API via Worker | Integration code added; requires `REBEC_API_TOKEN` Cloudflare Worker secret before live search can run. One XML request per token per 60 seconds; feed cached for six hours. Credential expires 1 March 2027. |
 | CTRI | Official registry link-out | No automated CTRI integration claimed |
 | WHO ICTRP | Official registry link-out | No automated WHO ICTRP integration claimed |
 | PubMed / Europe PMC | Europe PMC publication search | Publication records, not registry records |
@@ -45,8 +45,8 @@ The existence of a relay in code does not prove that its remote endpoint is heal
 6. Build an actual trial-to-publication association using NCT/registry IDs, DOI/PMID and cautious matching; current publication search is topic-related rather than a confirmed trial-publication link.
 7. Add a persistent "new and changed" dashboard and optional browser notification only after testing browser permission behaviour. Current changes are detected only when the same search is rerun in that browser.
 8. Add CTRI only after a permitted, reliable official data-access method is verified. Do not scrape or bypass controls.
-9. Conduct accessibility, mobile and real clinician usability testing.
-10. Review the medical wording and source presentation with clinical reviewers before promoting the module to clinicians.
+9. Configure `REBEC_API_TOKEN` as a Cloudflare Worker secret (never in GitHub or browser code), then test ReBEC XML schema and search matching.\n10. Conduct accessibility, mobile and real clinician usability testing.
+11. Review the medical wording and source presentation with clinical reviewers before promoting the module to clinicians.
 
 ## Verification
 
@@ -58,3 +58,4 @@ The existence of a relay in code does not prove that its remote endpoint is heal
 ## Safety and product boundary
 
 This module is for trial discovery and evidence navigation. Registry status is not proof of efficacy or site-level recruitment. Published eligibility criteria are not a patient eligibility decision; the investigator/site must confirm eligibility. No patient data should be entered into this public search module.
+\n\n## ReBEC access setup (confidential)\n\nReBEC supplied Meditrue 360_Team with a confidential token and integration manual by email on 19 December 2026. The token must not be copied into GitHub, HTML, JavaScript, logs, or this document. The Worker route reads it only from the `REBEC_API_TOKEN` Cloudflare secret. The repository integration is committed, but the route returns `REBEC_TOKEN_MISSING` until the secret is added in the Cloudflare Worker settings. The user must add the credential from the ReBEC email attachment directly in Cloudflare; do not paste it into ChatGPT or a GitHub file.\n
