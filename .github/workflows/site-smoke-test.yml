@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'clinic.html'
+      - 'cloudflare/worker.js'
       - 'trials.html'
       - 'trials-db.json'
       - 'daily-research.json'
@@ -27,3 +29,5 @@ jobs:
           python-version: '3.x'
       - name: Check doctor experience, source data and JavaScript syntax
         run: python scripts/site-smoke-test.py
+      - name: Check ReproLens Worker JavaScript syntax
+        run: node --input-type=module --check < cloudflare/worker.js
