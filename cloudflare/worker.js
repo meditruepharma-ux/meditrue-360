@@ -35,7 +35,7 @@ export default {
    if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
    // Bound public request bodies before parsing to reduce memory and abuse risk.
    const contentType=request.headers.get("Content-Type")||"";
-   if(!/^application\\/json(?:\\s*;|$)/i.test(contentType)) return json({error:"Send a JSON request body."},415,origin);
+   if(!/^application\/json(?:\s*;|$)/i.test(contentType)) return json({error:"Send a JSON request body."},415,origin);
    const declaredLength=Number(request.headers.get("Content-Length")||0);
    if(declaredLength>131072) return json({error:"Request body is too large (maximum 128 KB)."},413,origin);
    let body;
