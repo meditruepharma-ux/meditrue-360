@@ -60,6 +60,8 @@ def main():
     check("searchPublications" in page and "europepmc/webservices/rest/search" in page, "related publications are retrieved live from Europe PMC")
     check("snapshot:" in page and "Status changed:" in page, "repeat searches detect new records and recruitment-status changes locally")
     check("anzctrObjectRows" in page and "anzctrXmlRows" in page, "ANZCTR relay parsing handles structured and XML payload variants")
+    check("Registry record updated" in page and "snapshot:" in page, "local change tracking detects registry update-date changes")
+    check("loc.centralContacts" in page and "flatMap(x=>x.contacts||[])" in page, "ClinicalTrials.gov detail mapping includes central and site-level contacts when supplied")
     node = shutil.which("node")
     check(node is not None, "Node.js available for JavaScript syntax validation")
     for i, script in enumerate(parser.inline, 1):
