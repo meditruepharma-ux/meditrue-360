@@ -162,7 +162,10 @@ export default {
      const query=clean(body.query,180).trim();
      if(query.length<3) return json({error:"Enter at least 3 characters for ReBEC search.",registry:"ReBEC"},400,origin);
      try {
-       const cacheKey=new Request("https://meditrue360-cache.invalid/rebec-ictpr-xml-all-v1");
+       const dateFrom=clean(body.date_from,10)||"2015-01-01";
+        const dateTo=clean(body.date_to,10)||new Date().toISOString().slice(0,10);
+        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateFrom)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateTo)||dateFrom>dateTo) return json({error:"ReBEC date range must use YYYY-MM-DD and date_from must not be later than date_to.",registry:"ReBEC"},400,origin);
+        const cacheKey=new Request("https://meditrue360-cache.invalid/rebec-ictpr-xml-range-v2-"+dateFrom+"-"+dateTo);
        let cached=await caches.default.match(cacheKey);
        let raw=cached?await cached.text():"";
        if(!raw) {
@@ -170,7 +173,10 @@ export default {
            const wait=Math.max(0,61000-(Date.now()-rebecLastRequestAt));
            if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
            rebecLastRequestAt=Date.now();
-           const upstream=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/all",{
+           const upstreamUrl=new URL("https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/range");
+            upstreamUrl.searchParams.set("date_from",dateFrom);
+            upstreamUrl.searchParams.set("date_to",dateTo);
+            const upstream=await fetch(upstreamUrl.toString(),{
              headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/xml"},
              signal:AbortSignal.timeout(300000)
            });
@@ -183,11 +189,11 @@ export default {
          if(!result.upstream.ok) return json({error:"ReBEC feed returned HTTP "+result.upstream.status+". Check the authorised token validity and ReBEC service status.",registry:"ReBEC"},502,origin);
          raw=result.textBody;
           if(!raw) return json({error:"ReBEC returned an empty XML feed.",registry:"ReBEC"},502,origin);
-          if(raw.length>8000000) return json({error:"ReBEC authorised XML feed is larger than the current safe response limit. A paginated or query-filtered feed is needed; the full export cannot safely be returned to the browser.",registry:"ReBEC",code:"REBEC_FEED_TOO_LARGE",bytes:raw.length},502,origin);
+          if(raw.length>8000000) return json({error:"ReBEC date-range export is larger than the current safe response limit. Narrow the date range and retry; the provider limits XML requests to one per minute.",registry:"ReBEC",code:"REBEC_RANGE_TOO_LARGE",bytes:raw.length,dateFrom,dateTo},502,origin);
           if(!/<[A-Za-z_:][A-Za-z0-9_.:-]*[\s>]/.test(raw)) return json({error:"ReBEC returned content that is not recognisable XML.",registry:"ReBEC"},502,origin);
          await caches.default.put(cacheKey,new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600"}}));
        }
-       return json({registry:"ReBEC",raw,query,cached:Boolean(cached),retrievedAt:new Date().toISOString(),source:"Brazilian Clinical Trials Registry (ReBEC)"},200,origin);
+       return json({registry:"ReBEC",raw,query,dateFrom,dateTo,cached:Boolean(cached),retrievedAt:new Date().toISOString(),source:"Brazilian Clinical Trials Registry (ReBEC)"},200,origin);
      } catch(e) {
        return json({error:"ReBEC feed is temporarily unavailable. "+clean(e?.message,180),registry:"ReBEC"},502,origin);
      }
