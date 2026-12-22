@@ -89,8 +89,6 @@
     .container { max-width: 920px; margin: 12px auto 0; padding: 0 13px; }
     .panel { display: none; }
     .panel.active { display: block; }
-    #panel-ivf, #panel-obgyn, #panel-rx { display: none !important; }
-    .main-tabs { grid-template-columns: 1fr; }
 
     .card {
       background: #fff;
@@ -305,8 +303,11 @@
       </div>
       <button type="button" class="hdr-btn" onclick="editHeaderInline()">✎ Letterhead</button>
     </div>
-    <div class="main-tabs">
+    <div class="main-tabs" aria-label="Clinical workspace modules">
+      <button type="button" class="mtab" data-tab="ivf" onclick="switchMainTab('ivf')">IVF &amp; Infertility</button>
+      <button type="button" class="mtab" data-tab="obgyn" onclick="switchMainTab('obgyn')">OB/GYN &amp; ANC</button>
       <button type="button" class="mtab active" data-tab="nutrition" onclick="switchMainTab('nutrition')">NutriCare 360</button>
+      <button type="button" class="mtab" data-tab="rx" onclick="switchMainTab('rx')">ANC &amp; Prescriptions</button>
     </div>
   </div>
 </header>
