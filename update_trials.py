@@ -12,7 +12,7 @@ import os
 import urllib.error
 
 OBGYN_REGEX = re.compile(
-    r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervi\w*|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|subfertil\w*|fertil\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male\s+factor|androlog\w*|testicular|varicocele|ivf|icsi|iui|embryo\w*|oocyte\w*|follic\w*|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
+    r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervix|cervicitis|tenaculum|cervical\s+stabili[sz]er|cervical\s+(?:cancer|carcinoma|neoplas\w*|intraepithelial|dysplasia|screening|cytology|smear|lesions?|length|insufficiency|incompetence|cerclage|ripening|dilat\w*|mucus|pregnancy|pessary|coni[sz]ation)|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|subfertil\w*|fertil\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male\s+factor|androlog\w*|testicular|varicocele|ivf|icsi|iui|embryo\w*|oocyte\w*|follicles?|folliculogenesis|follicular(?!\s+(?:lymphoma|unit|occlusion|thyroid))|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
     re.I
 )
 
@@ -41,18 +41,70 @@ def clean_text(raw):
     s = re.sub(r'<[^>]*>', ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
 
+REGISTRY_SOURCES = ("ctgov", "isrctn", "drks", "rebec")
+NOT_RANDOMISED = re.compile(r'\b(?:non[-\s]?|not\s+|un)randomi[sz]ed(?:\s+controlled\s+(?:trial|study))?', re.I)
+
 def classify_evidence(title, abs_txt, source_key, phase_str=""):
-    txt = f"{title} {abs_txt}"
-    if re.search(r'meta-analysis|systematic\s+review|cochrane', txt, re.I):
+    txt = NOT_RANDOMISED.sub(" ", f"{title} {abs_txt}")
+    is_registry = source_key in REGISTRY_SOURCES
+    # A registry entry describes a planned or running study, never a finished meta-analysis.
+    if not is_registry and re.search(r'meta-analysis|systematic\s+review|cochrane', txt, re.I):
         return ("Level 1A • Meta-Analysis", "b-lvl1a", True)
     if re.search(r'randomi[sz]ed|double-blind|placebo-controlled|\brct\b', txt, re.I):
         return ("Level 1B • RCT", "b-lvl1b", True)
-    if source_key in ("ctgov", "isrctn"):
-        p = phase_str if (phase_str and phase_str != "NA") else "Registered Trial"
-        return (p, "b-lvl1b", True)
+    if is_registry:
+        if re.search(r'observational', f"{txt} {phase_str}", re.I):
+            return ("Registered Trial • Observational", "b-meth", False)
+        detail = f" • {phase_str}" if re.search(r'phase', phase_str or "", re.I) else ""
+        return ("Registered Trial" + detail, "b-meth", False)
     if re.search(r'cohort|prospective|retrospective|case-control|observational', txt, re.I):
         return ("Level 2 • Cohort", "b-lvl2", False)
     return ("Clinical Study", "b-lvl2", False)
+
+def status_group(status, start_dt=""):
+    """Map a registry's recruitment status to the portal's tabs."""
+    s = re.sub(r'[_\s]+', ' ', str(status or "")).lower()
+    if re.search(r'terminat|suspend|withdrawn|stopped|halted', s):
+        return "registry"
+    if re.search(r'not yet recruit|pending', s):
+        start = str(start_dt or "")
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        # "Upcoming" requires a known start date that is still ahead.
+        is_future = bool(re.match(r'\d{4}-\d{2}', start)) and start[:10] > today[:len(start[:10])]
+        return "future" if is_future else "registry"
+    if "active not recruiting" in s:
+        return "ongoing"
+    if "complet" in s:
+        return "completed"
+    if re.search(r'not recruiting|no longer|closed', s):
+        return "registry"
+    if re.search(r'\brecruiting|\bongoing|\bactive\b|enrolling|invite only', s):
+        return "ongoing"
+    return "registry"
+
+def normalise_registry_record(item):
+    """Re-apply the current rules, so retained records do not keep outdated labels."""
+    if item.get("sourceKey") not in REGISTRY_SOURCES:
+        return item
+    status = str(item.get("statusLabel") or "").split(":", 1)[-1].strip()
+    group = status_group(status, item.get("startDt"))
+    item["statusGroup"] = group
+    if item["sourceKey"] == "ctgov":
+        prefix = {"future": "Upcoming", "ongoing": "Ongoing"}.get(group, "Registered")
+        item["statusLabel"] = f"{prefix}: {status}"
+    if item.get("evLabel") != "Level 1B • Randomized Trial":  # DRKS design field
+        phase = item.get("phase") or ""
+        label, css, level1 = classify_evidence(item.get("title", ""), item.get("fullAbstract", ""), item["sourceKey"], phase)
+        item.update({"evLabel": label, "evClass": css, "isLevel1": level1})
+        if item["sourceKey"] in ("isrctn", "rebec"):
+            item["phase"] = label
+    return item
+
+def in_scope(item):
+    if item.get("sourceKey") not in REGISTRY_SOURCES:
+        return True
+    keys = ("title", "fullAbstract", "shortAbstract", "interventions", "outcomes", "eligibility")
+    return bool(OBGYN_REGEX.search(" ".join(str(item.get(k) or "") for k in keys)))
 
 def get_json(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": "Meditrue360-Bot/1.0"})
@@ -88,14 +140,13 @@ def fetch_isrctn_topic(topic_label, query):
             hay = f"{title} {description}"
             if not OBGYN_REGEX.search(hay):
                 continue
-            is_ongoing = bool(re.search(r'recruit|ongoing|active', status, re.I))
             ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "isrctn")
             results.append({
                 "uid": f"isrctn-{tid}",
                 "topic": topic_label,
                 "source": "ISRCTN Registry",
                 "sourceKey": "isrctn",
-                "statusGroup": "ongoing" if is_ongoing else "published",
+                "statusGroup": status_group(status, start_dt),
                 "statusLabel": f"ISRCTN: {status}",
                 "badgeClass": "b-isrctn",
                 "hasFullText": False,
@@ -380,14 +431,12 @@ def fetch_drks_cc_by_trials():
 
                 recruitment = row.get("recruitment") or {}
                 status = str(recruitment.get("status") or "Status not supplied")
-                active = status in ("RECRUITING", "INVITE_ONLY", "PENDING")
-                status_group = "ongoing" if active else "published"
+                start = recruitment.get("actualStartDate") or recruitment.get("scheduledStartDate") or ""
                 phase = str(characteristic.get("phase") or "Not applicable").replace("_", " ")
                 outcomes = next((x for x in (characteristic.get("characteristicDescriptions") or []) if (x.get("idLocale") or {}).get("locale") == "en"), None)
                 outcomes = outcomes or ((characteristic.get("characteristicDescriptions") or [{}])[0])
                 primary = clean_text((outcomes or {}).get("primaryOutcome") or "")
                 secondary = clean_text((outcomes or {}).get("secondaryOutcome") or "")
-                start = recruitment.get("actualStartDate") or recruitment.get("scheduledStartDate") or ""
                 participants = recruitment.get("plannedParticipants")
                 countries = []
                 for country in recruitment.get("countries") or []:
@@ -410,7 +459,7 @@ def fetch_drks_cc_by_trials():
                 out.append({
                     "uid": f"drks-{drks_id}", "topic": "DRKS Reproductive Health Trials",
                     "source": "DRKS • German Clinical Trials Register", "sourceKey": "drks",
-                    "statusGroup": status_group, "statusLabel": f"DRKS: {status.replace('_',' ').title()}",
+                    "statusGroup": status_group(status, start), "statusLabel": f"DRKS: {status.replace('_',' ').title()}",
                     "badgeClass": "b-isrctn", "hasFullText": False, "pmcid": "", "doi": "",
                     "tldr": "", "evLabel": ev_label, "evClass": ev_cls, "isLevel1": is_l1,
                     "isGuideline": False, "regId": drks_id, "title": title, "authors": sponsor,
@@ -500,7 +549,6 @@ def fetch_rebec_trials():
             status = pick("recruitment_status", "recruitmentstatus", "overall_status", "status") or "Registered"
             start_dt = pick("date_of_first_enrolment", "date_first_enrolment", "start_date", "startdate",
                             "registration_date", "registrationdate") or "Not listed"
-            is_ongoing = bool(re.search(r"recruit|ongoing|active", status, re.I))
             ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "rebec")
             brief = description or " ".join(x for x in [condition, intervention] if x)
             out.append({
@@ -508,7 +556,7 @@ def fetch_rebec_trials():
                 "topic": "ReBEC Reproductive Health Trials",
                 "source": "ReBEC • Brazilian Clinical Trials Registry",
                 "sourceKey": "rebec",
-                "statusGroup": "ongoing" if is_ongoing else "published",
+                "statusGroup": status_group(status, start_dt),
                 "statusLabel": "ReBEC: " + status,
                 "badgeClass": "b-rebec",
                 "hasFullText": False,
@@ -577,7 +625,7 @@ def main():
     # Fresh collector data updates matching UIDs; unrelated curated records remain.
     merged = dict(existing_by_uid)
     merged.update(fresh_by_uid)
-    all_items = list(merged.values())
+    all_items = [normalise_registry_record(x) for x in merged.values() if in_scope(x)]
     ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p IST")
     out = {"updatedAt": ist_now, "count": len(all_items), "items": all_items}
     temp_path = "trials-db.json.tmp"
@@ -585,7 +633,7 @@ def main():
         json.dump(out, output_file, ensure_ascii=False, indent=2)
     os.replace(temp_path, "trials-db.json")
     print(f"Generated trials-db.json with {len(all_items)} merged records at {ist_now} "
-          f"({len(fresh_by_uid)} fresh/updated; {len(existing_by_uid)} prior records retained)")
+          f"({len(fresh_by_uid)} fresh/updated; {len(existing_by_uid)} prior records loaded)")
 
 if __name__ == "__main__":
     main()
