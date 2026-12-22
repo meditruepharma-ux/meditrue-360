@@ -177,6 +177,27 @@ drop trigger if exists visits_audit_changes on public.visits;
 create trigger visits_audit_changes after insert or update on public.visits
 for each row execute function public.audit_clinic_change();
 
+-- Prevent records from being moved between clinic security boundaries by an update.
+create or replace function public.prevent_clinic_scope_change()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $
+begin
+  if new.clinic_id is distinct from old.clinic_id then
+    raise exception 'A record cannot be moved between clinics.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists patients_prevent_clinic_move on public.patients;
+create trigger patients_prevent_clinic_move before update on public.patients
+for each row execute function public.prevent_clinic_scope_change();
+drop trigger if exists visits_prevent_clinic_move on public.visits;
+create trigger visits_prevent_clinic_move before update on public.visits
+for each row execute function public.prevent_clinic_scope_change();
+
 alter table public.profiles enable row level security;
 alter table public.clinics enable row level security;
 alter table public.clinic_members enable row level security;
@@ -265,4 +286,3 @@ grant select on public.clinic_members to authenticated;
 grant select, insert, update on public.patients to authenticated;
 grant select, insert, update on public.visits to authenticated;
 grant select on public.audit_events to authenticated;
-grant usage, select on sequence public.audit_events_id_seq to authenticated;
