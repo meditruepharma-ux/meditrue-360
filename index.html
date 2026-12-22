@@ -471,6 +471,41 @@
       .trust-box strong,.trust-box span { font-size: 11px; }
     }
 
+  
+    /* Source transparency and mobile layout polish */
+    .source-panel{margin:8px 0 22px;padding:16px 18px;background:rgba(255,255,255,.9);border:1px solid #cbdde9;border-radius:17px;box-shadow:0 8px 22px rgba(6,40,80,.05)}
+    .source-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+    .source-panel-head span:first-child{font-size:10px;font-weight:900;letter-spacing:1.35px;color:#0f766e}
+    .source-panel-head span:last-child{font-size:10px;color:#64748b;text-align:right}
+    .source-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .source-list>div{min-width:0;padding:11px 12px;border:1px solid #dce8f0;border-radius:11px;background:#f8fbfd}
+    .source-list strong{display:block;color:#0b3154;font-size:12px}
+    .source-list span{display:block;margin-top:3px;color:#64748b;font-size:10px;line-height:1.4}
+    .source-panel>p{margin-top:10px;color:#64748b;font-size:10px;line-height:1.55}
+    .modules-intro h2{max-width:760px}
+    .module-card.m1{position:relative;overflow:hidden}
+    .module-card.m1:after{content:"";position:absolute;right:-54px;top:-66px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.13),transparent 70%);pointer-events:none}
+    .module-card.m1>*{position:relative;z-index:1}
+    .clinic-strip{min-width:0}
+    .clinic-strip>div{min-width:0}
+    .clinic-strip strong,.clinic-strip span{overflow-wrap:anywhere}
+    @media(max-width:560px){
+      .source-panel{padding:13px;margin:6px 0 18px}
+      .source-panel-head{align-items:flex-start;flex-direction:column;gap:3px}
+      .source-panel-head span:last-child{text-align:left}
+      .source-list{grid-template-columns:1fr;gap:7px}
+      .source-list>div{padding:9px 11px}
+      .hero-headline{font-size:clamp(28px,7.5vw,36px)}
+      .hero-sub{font-size:13px}
+      .clinic-strip{align-items:flex-start}
+      .edit-hdr-btn{flex-shrink:0}
+      .module-card.m1{padding:19px}
+    }
+    @media(min-width:561px) and (max-width:759px){
+      .modules-grid{grid-template-columns:1fr}
+      .module-card{min-height:0}
+    }
+
   </style>
 </head>
 <body>
@@ -499,17 +534,17 @@
 
   <div class="clinic-strip">
     <div>
-      <strong id="hdrClinic">OB/GYN, IVF &amp; Fertility Specialist Suite</strong>
-      <span id="hdrDoctor">Add clinic name and registration details for your practice documents</span>
+      <strong id="hdrClinic">Your practice profile</strong>
+      <span id="hdrDoctor">Personal details are stored in this browser for document personalisation.</span>
     </div>
-    <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Personalize</button>
+    <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Edit practice</button>
   </div>
 
 
   <div class="modules-intro">
-    <span class="eyebrow">REPRODUCTIVE MEDICINE DESK</span>
-    <h2>Start with a clinical question</h2>
-    <p>Search registered studies and indexed papers by condition, intervention, outcome or study identifier. Open the original record before drawing a clinical conclusion.</p>
+    <span class="eyebrow">CLINICAL RESEARCH • OB/GYN &amp; IVF</span>
+    <h2>Find studies relevant to the question in front of you</h2>
+    <p>Search trial registries by condition, intervention, recruitment status, location or study identifier. Review the registry entry and its eligibility criteria, outcomes and results before applying findings to practice.</p>
   </div>
   <div class="modules-grid">
 
@@ -527,8 +562,8 @@
         <div class="mod-title">Clinical Trials &amp; Reproductive Health Evidence</div>
         <div class="mod-desc">Search IVF, ICSI, ovarian stimulation, PCOS, endometriosis and male-factor infertility. Review recruitment status, eligibility, interventions, outcomes, sites and registry results against the original record.</div>
         <div class="feat-list">
-          <span class="fpill">Reproductive Health Trial Search</span>
-          <span class="fpill">CME Evidence Cards</span>
+          <span class="fpill">Recruitment status &amp; study sites</span>
+          <span class="fpill">Eligibility &amp; outcome fields</span>
         </div>
       </div>
       <div class="cta-bar">
@@ -723,20 +758,15 @@
     </section>
   </section>
 
-  <div class="trust-strip">
-    <div class="trust-box">
-      <strong>Zero Buffering</strong>
-      <span>Instant Cached Results</span>
+  <section class="source-panel" aria-label="Research sources and scope">
+    <div class="source-panel-head"><span>RESEARCH SOURCES</span><span>Open the original record to verify details</span></div>
+    <div class="source-list">
+      <div><strong>ClinicalTrials.gov</strong><span>Registered study records</span></div>
+      <div><strong>Europe PMC</strong><span>Biomedical literature</span></div>
+      <div><strong>OpenAlex</strong><span>Scholarly discovery</span></div>
     </div>
-    <div class="trust-box">
-      <strong>Offline Ready</strong>
-      <span>Works in Basement OPDs</span>
-    </div>
-    <div class="trust-box">
-      <strong>Private</strong>
-      <span>Data Stays on Device</span>
-    </div>
-  </div>
+    <p>Coverage differs by source. Registry and publication records are not automatically equivalent, and a publication is not assumed to report a specific trial unless that link is verified.</p>
+  </section>
 
 </div>
 
@@ -762,7 +792,8 @@
 </div>
 
 <footer class="brand-footer">
-  Meditrue 360™ • Complimentary Clinical &amp; Scientific Initiative by Meditrue Pharmaceuticals, Pune
+  <strong>Meditrue 360™</strong> · Reproductive medicine research desk<br>
+  A complimentary initiative by Meditrue Pharmaceuticals, Pune · For healthcare professionals
 </footer>
 
 <script>
