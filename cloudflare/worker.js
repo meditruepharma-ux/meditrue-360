@@ -182,7 +182,9 @@ export default {
          const result=await task;
          if(!result.upstream.ok) return json({error:"ReBEC feed returned HTTP "+result.upstream.status+". Check the authorised token validity and ReBEC service status.",registry:"ReBEC"},502,origin);
          raw=result.textBody;
-         if(!raw||raw.length>8000000||!/<[\\w:-]+[\\s>]/.test(raw)) return json({error:"ReBEC returned an empty, oversized or unreadable XML feed.",registry:"ReBEC"},502,origin);
+          if(!raw) return json({error:"ReBEC returned an empty XML feed.",registry:"ReBEC"},502,origin);
+          if(raw.length>8000000) return json({error:"ReBEC authorised XML feed is larger than the current safe response limit. A paginated or query-filtered feed is needed; the full export cannot safely be returned to the browser.",registry:"ReBEC",code:"REBEC_FEED_TOO_LARGE",bytes:raw.length},502,origin);
+          if(!/<[A-Za-z_:][A-Za-z0-9_.:-]*[\s>]/.test(raw)) return json({error:"ReBEC returned content that is not recognisable XML.",registry:"ReBEC"},502,origin);
          await caches.default.put(cacheKey,new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600"}}));
        }
        return json({registry:"ReBEC",raw,query,cached:Boolean(cached),retrievedAt:new Date().toISOString(),source:"Brazilian Clinical Trials Registry (ReBEC)"},200,origin);
