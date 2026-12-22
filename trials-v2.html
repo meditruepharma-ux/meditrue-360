@@ -484,13 +484,18 @@ function expandClinicalQuery(topic,externalTerms=[]){
  if(!key)return topic;
  const matches=CLINICAL_SYNONYMS.filter(g=>g.terms.some(t=>{
   const term=norm(t);
-  return term===key || (term.length>=5 && (' '+key+' ').includes(' '+term+' '));
+  return term===key || (term.length>=4 && (' '+key+' ').includes(' '+term+' '));
  }));
- const clauses=matches.map(g=>'('+[...new Set(g.terms)].map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
+ const matchedTerms=matches.flatMap(g=>g.terms);
  const aliases=[...new Set((externalTerms||[]).map(x=>typeof x==="string"?x:x?.name).filter(Boolean).map(x=>clean(x)).filter(x=>norm(x)!==key&&x.length<120))].slice(0,18);
- if(aliases.length)clauses.push('('+[topic,...aliases].map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
- const residual=key.split(' ').filter(w=>w.length>2&&!matches.some(g=>g.terms.some(t=>norm(t).split(' ').includes(w))));
- if(residual.length&&!matches.length)clauses.push(residual.map(w=>'"'+w+'"').join(' AND '));
+ // Equivalent names are OR alternatives, never mandatory AND clauses.
+ const alternatives=[...new Set([topic,...matchedTerms,...aliases].map(clean).filter(Boolean))];
+ const clauses=[];
+ if(alternatives.length>1)clauses.push('('+alternatives.map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
+ else if(alternatives.length===1)clauses.push('"'+alternatives[0].replace(/"/g,'')+'"');
+ const covered=new Set(matchedTerms.flatMap(t=>norm(t).split(' ')).filter(w=>w.length>2));
+ const residual=key.split(' ').filter(w=>w.length>2&&!covered.has(w));
+ if(residual.length)clauses.push(residual.map(w=>'"'+w+'"').join(' AND '));
  return clauses.length?clauses.join(' AND '):topic;
 }
 async function terminologyAliases(topic){
