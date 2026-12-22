@@ -384,7 +384,7 @@ function extractTrialTopic(raw){
  q=q.replace(/[?!.]+$/,'').trim();
  return q||original;
 }
-function expandClinicalQuery(topic){
+function expandClinicalQuery(topic,externalTerms=[]){
  const norm=v=>clean(v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const key=norm(topic);
  if(!key)return topic;
@@ -392,19 +392,28 @@ function expandClinicalQuery(topic){
   const term=norm(t);
   return term===key || (term.length>=5 && (' '+key+' ').includes(' '+term+' '));
  }));
- if(!matches.length)return topic;
- const matchedTerms=new Set(matches.flatMap(g=>g.terms.map(norm)));
- const residual=key.split(' ').filter(w=>w.length>2&&!matches.some(g=>g.terms.some(t=>norm(t).split(' ').includes(w))));
  const clauses=matches.map(g=>'('+[...new Set(g.terms)].map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
- if(residual.length)clauses.push(residual.map(w=>'"'+w+'"').join(' AND '));
- return clauses.join(' AND ');
+ const aliases=[...new Set((externalTerms||[]).map(x=>typeof x==="string"?x:x?.name).filter(Boolean).map(clean).filter(x=>norm(x)!==key&&x.length<120))].slice(0,18);
+ if(aliases.length)clauses.push('('+[topic,...aliases].map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
+ const residual=key.split(' ').filter(w=>w.length>2&&!matches.some(g=>g.terms.some(t=>norm(t).split(' ').includes(w))));
+ if(residual.length&&!matches.length)clauses.push(residual.map(w=>'"'+w+'"').join(' AND '));
+ return clauses.length?clauses.join(' AND '):topic;
+}
+async function terminologyAliases(topic){
+ try{
+  const j=await worker('terminology_expand',topic);
+  const names=[...(j.mesh||[]),...(j.rxnorm||[])].map(x=>x.name).filter(Boolean);
+  return {names:[...new Set(names)],sources:j.sources||{}};
+ }catch{return {names:[],sources:{rxnorm:"unavailable",mesh:"unavailable"}}}
 }
 async function search(q){
  const original=clean(q);
  q=extractTrialTopic(q);
- const searchExpression=expandClinicalQuery(q);
+ $('statusLine').textContent='Checking clinical terminology and expanding synonyms…';
+ const terminology=await terminologyAliases(q);
+ const searchExpression=expandClinicalQuery(q,terminology.names);
  if(q.length<2){$('statusLine').textContent='Enter at least 2 characters to search the registries.';return}
- state.query=q;state.sourceErrors=[];$('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';$('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
+ state.query=q;state.terminologySources=terminology.sources;state.sourceErrors=[];$('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';$('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  const tasks=[['ClinicalTrials.gov',()=>ctgov(searchExpression)],['EU CTIS',()=>ctis(searchExpression)],['ISRCTN',()=>isrctn(searchExpression)],['ANZCTR',()=>anzctr(searchExpression)],['ReBEC',()=>rebec(searchExpression)]];
  try{
   const settled=await Promise.allSettled(tasks.map(t=>Promise.resolve().then(()=>t[1]())));
