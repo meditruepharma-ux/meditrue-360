@@ -61,7 +61,7 @@ def main():
     check("snapshot:" in page and "Status changed:" in page, "repeat searches detect new records and recruitment-status changes locally")
     check("anzctrObjectRows" in page and "anzctrXmlRows" in page, "ANZCTR relay parsing handles structured and XML payload variants")
     check("lastUpdate:st.lastUpdatePostDateStruct?.date||''" in page and "lastUpdate:x.lastUpdateDt||x.publicationDate||''" in page and "snapshot:" in page and "lastUpdate:x.lastUpdate||''" in page, "registry update dates are captured in local snapshots for repeat-search comparison")
-    check("loc.centralContacts" in page and "flatMap(x=>x.contacts||[])" in page, "ClinicalTrials.gov detail mapping includes central and site-level contacts when supplied")
+    check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page, "ClinicalTrials.gov detail mapping includes central contacts and site location records")
     node = shutil.which("node")
     check(node is not None, "Node.js available for JavaScript syntax validation")
     for i, script in enumerate(parser.inline, 1):
