@@ -55,6 +55,9 @@ def main():
     check("investigator/site makes that determination" in page, "eligibility is not presented as an automated clinical decision")
     check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page, "CTRI is linked as an official search route, not misrepresented as a connected feed")
     check("https://clinicaltrials.gov/api/v2/studies" in page and "query.term" in page and "includeResults" not in page, "ClinicalTrials.gov API v2 request uses supported search parameters")
+    check("terminology_expand" in page and "terminologyAliases" in page, "trial searches request live terminology expansion")
+    check("CLINICAL_SYNONYMS" in page and "'q10'" in page and "'quatrefolic'" in page, "curated ingredient aliases include Q10 and Quatrefolic")
+
     check("REPROLENS_API_URL" not in page, "V2 does not expose or require a paid AI API key")
     check("studyDesign" in page and "PROSPECTIVE" in page and "RETROSPECTIVE" in page, "study-design filters are present")
     check("searchPublications" in page and "europepmc/webservices/rest/search" in page, "related publications are retrieved live from Europe PMC")
