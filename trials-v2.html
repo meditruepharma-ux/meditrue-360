@@ -498,6 +498,18 @@ function expandClinicalQuery(topic,externalTerms=[]){
  if(residual.length)clauses.push(residual.map(w=>'"'+w+'"').join(' AND '));
  return clauses.length?clauses.join(' AND '):topic;
 }
+async function ctgovExpanded(topic,externalTerms=[]){
+ const norm=v=>clean(v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const key=norm(topic);
+ const groups=CLINICAL_SYNONYMS.filter(g=>g.terms.some(t=>{const n=norm(t);return n===key||(n.length>=4&&(' '+key+' ').includes(' '+n+' '))}));
+ const terms=[...new Set([topic,...groups.flatMap(g=>g.terms),...(externalTerms||[])].map(x=>clean(typeof x==='string'?x:x?.name)).filter(Boolean))].slice(0,12);
+ // Search each genuine alias independently: registry query parsers do not all handle Boolean OR syntax consistently.
+ const settled=await Promise.allSettled(terms.map(term=>ctgov(term)));
+ const rows=[];const errors=[];
+ settled.forEach((r,i)=>{if(r.status==='fulfilled')rows.push(...r.value);else errors.push(terms[i]+': '+(r.reason?.message||'unavailable'))});
+ if(!rows.length&&errors.length===terms.length)throw Error(errors[0]);
+ return dedupe(rows);
+}
 async function terminologyAliases(topic){
  try{
   const j=await worker('terminology_expand',topic);
@@ -513,7 +525,7 @@ async function search(q){
  const searchExpression=expandClinicalQuery(q,terminology.names);
  if(q.length<2){$('statusLine').textContent='Enter at least 2 characters to search the registries.';return}
  state.query=q;state.terminologySources=terminology.sources;state.sourceErrors=[];$('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';$('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
- const tasks=[['ClinicalTrials.gov',()=>ctgov(searchExpression)],['EU CTIS',()=>ctis(searchExpression)],['ISRCTN',()=>isrctn(searchExpression)],['ANZCTR',()=>anzctr(searchExpression)],['ReBEC',()=>rebec(searchExpression)]];
+ const tasks=[['ClinicalTrials.gov',()=>ctgovExpanded(q,terminology.names)],['EU CTIS',()=>ctis(searchExpression)],['ISRCTN',()=>isrctn(searchExpression)],['ANZCTR',()=>anzctr(searchExpression)],['ReBEC',()=>rebec(searchExpression)]];
  try{
   const settled=await Promise.allSettled(tasks.map(t=>Promise.resolve().then(()=>t[1]())));
   let all=[];
