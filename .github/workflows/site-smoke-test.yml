@@ -4,6 +4,9 @@ on:
     paths:
       - 'index.html'
       - 'clinic.html'
+      - 'supabase/migrations/0001_clinic_foundation.sql'
+      - 'scripts/check-clinic-migration.py'
+      - 'docs/FREE-FIRST-INFRASTRUCTURE.md'
       - 'cloudflare/worker.js'
       - 'trials.html'
       - 'trials-db.json'
@@ -31,3 +34,5 @@ jobs:
         run: python scripts/site-smoke-test.py
       - name: Check ReproLens Worker JavaScript syntax
         run: node --input-type=module --check < cloudflare/worker.js
+      - name: Check clinic database schema guardrails
+        run: python scripts/check-clinic-migration.py
