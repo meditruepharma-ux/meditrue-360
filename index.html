@@ -406,6 +406,71 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
     }
 
+  
+    /* Meditrue 360 homepage refinement — evidence-led, mobile-first */
+    .hero {
+      padding: 34px 22px 68px;
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(45,212,191,.18), transparent 34%),
+        radial-gradient(ellipse at 8% 90%, rgba(56,189,248,.16), transparent 38%),
+        linear-gradient(125deg,#031126 0%,#082f5d 54%,#07576b 100%);
+    }
+    .hero-top { margin-bottom: 20px; }
+    .suite-chip { font-size: 10px; padding: 7px 12px; letter-spacing: .55px; }
+    .hero-headline { max-width: 780px; font-size: clamp(30px,5vw,48px); line-height: 1.12; letter-spacing: -1.35px; margin: 22px 0 12px; }
+    .hero-headline span { color: #7de8dc; }
+    .hero-sub { max-width: 690px; font-size: 15px; line-height: 1.65; color: #d5efff; }
+    .container { margin-top: -28px; }
+    .clinic-strip { border-color: #c5e7f4; border-left-width: 5px; box-shadow: 0 14px 32px rgba(3,28,54,.12); }
+    .modules-intro { margin: 4px 3px 18px; }
+    .modules-intro .eyebrow { letter-spacing: 1.6px; color: #087e78; }
+    .modules-intro h2 { font-size: clamp(22px,3vw,28px); margin: 5px 0 5px; letter-spacing: -.7px; }
+    .modules-intro p { max-width: 720px; font-size: 13px; line-height: 1.65; color: #526579; }
+    .modules-grid { align-items: stretch; gap: 16px; }
+    .module-card { border-radius: 20px; box-shadow: 0 10px 28px rgba(7,39,70,.075); }
+    .module-card.m1 { grid-column: 1 / -1; min-height: 0; padding: 23px; border: 1px solid #9ac9e8; border-top: 4px solid #1d4ed8; background: linear-gradient(125deg,#fff 0%,#f4fbff 72%,#e7f7f8 100%); }
+    .module-card.m1 .mod-title { font-size: clamp(20px,3vw,25px); max-width: 700px; }
+    .module-card.m1 .mod-desc { max-width: 760px; font-size: 14px; }
+    .module-card.m1 .mod-num { background: #e0edff; color: #1746a2; }
+    .module-card.m1 .cta-bar { max-width: 360px; padding: 13px 16px; font-size: 13px; box-shadow: 0 7px 15px rgba(29,78,216,.16); }
+    .module-card[aria-disabled="true"] { opacity: .9; }
+    .module-card[aria-disabled="true"] .cta-bar { background: #eef3f7; color: #536477; }
+    .trust-strip { margin-top: 8px; }
+    .trust-box { background: rgba(255,255,255,.88); }
+    .brand-footer { line-height: 1.65; }
+    @media (min-width: 760px) {
+      .hero { padding: 42px 28px 78px; }
+      .hero-headline { margin-top: 28px; }
+      .modules-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .module-card.m1 { min-height: 225px; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding: 22px 16px 55px; }
+      .hero-top { align-items: flex-start; gap: 8px; margin-bottom: 18px; }
+      .logo-svg { height: 37px; max-width: 58%; }
+      .suite-chip { font-size: 8.5px; padding: 6px 8px; white-space: normal; text-align: center; line-height: 1.25; }
+      .hero-headline { font-size: clamp(27px,7.4vw,34px); line-height: 1.13; margin: 17px 0 10px; letter-spacing: -.9px; }
+      .hero-sub { font-size: 12.5px; line-height: 1.55; }
+      .container { margin-top: -22px; padding: 0 14px; }
+      .clinic-strip { margin-bottom: 22px; padding: 13px 14px; }
+      .modules-intro { margin-bottom: 15px; }
+      .modules-intro h2 { font-size: 21px; }
+      .modules-intro p { font-size: 12.5px; }
+      .modules-grid { grid-template-columns: 1fr; gap: 12px; }
+      .module-card { min-height: 0; padding: 17px; border-radius: 17px; }
+      .module-card.m1 { grid-column: auto; padding: 19px; }
+      .module-card.m1 .mod-title { font-size: 20px; }
+      .module-card.m1 .mod-desc { font-size: 12.5px; line-height: 1.58; }
+      .mod-title { font-size: 17px; }
+      .mod-desc { font-size: 12px; line-height: 1.55; }
+      .mod-num { font-size: 9px; }
+      .fpill { font-size: 10px; }
+      .cta-bar { font-size: 12px; }
+      .trust-strip { grid-template-columns: 1fr; }
+      .trust-box { text-align: left; padding: 10px 12px; }
+      .trust-box strong,.trust-box span { font-size: 11px; }
+    }
+
   </style>
 </head>
 <body>
@@ -420,10 +485,10 @@
         <text x="150" y="38" fill="#5eead4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5">360</text>
         <text x="231" y="16" fill="#bae6fd" font-family="sans-serif" font-size="8" font-weight="700">TM</text>
       </svg>
-      <span class="suite-chip">✓ ZERO LOGIN • INSTANT</span>
+      <span class="suite-chip">NO ACCOUNT • OPEN RESEARCH</span>
     </div>
-    <div class="hero-headline">Discover • Investigate • Understand</div>
-    <div class="hero-sub">Reproductive Medicine Research Intelligence for OB/GYN, IVF &amp; Fertility Specialists</div>
+    <div class="hero-headline">The evidence behind reproductive medicine.<br><span>Find the study. Read the protocol. Assess the result.</span></div>
+    <div class="hero-sub">Clinical trial records and published research across IVF, infertility, PCOS, endometriosis, and maternal medicine — built for OB/GYN and fertility practice.</div>
   </div>
   <svg class="hero-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,0 C400,32 800,32 1200,0 L1200,30 L0,30 Z" fill="#edf3f9"></path>
@@ -435,16 +500,16 @@
   <div class="clinic-strip">
     <div>
       <strong id="hdrClinic">OB/GYN, IVF &amp; Fertility Specialist Suite</strong>
-      <span id="hdrDoctor">Tap Personalize to print your Clinic Name &amp; Reg. No. on Rx &amp; Diet Charts</span>
+      <span id="hdrDoctor">Add clinic name and registration details for your practice documents</span>
     </div>
     <button type="button" class="edit-hdr-btn" onclick="openProfileModal()">✎ Personalize</button>
   </div>
 
 
   <div class="modules-intro">
-    <span class="eyebrow">YOUR CLINICAL WORKSPACE</span>
-    <h2>Your specialist workspace</h2>
-    <p>Discover reproductive-health evidence, investigate emerging science and support patient care — with clinical judgement always remaining with the doctor.</p>
+    <span class="eyebrow">REPRODUCTIVE MEDICINE DESK</span>
+    <h2>Start with a clinical question</h2>
+    <p>Search registered studies and indexed papers by condition, intervention, outcome or study identifier. Open the original record before drawing a clinical conclusion.</p>
   </div>
   <div class="modules-grid">
 
@@ -460,14 +525,14 @@
           </span>
         </div>
         <div class="mod-title">Clinical Trials &amp; Reproductive Health Evidence</div>
-        <div class="mod-desc">Find pregnancy, IVF, infertility, PCOS, male-factor and wider reproductive-health studies with original registry records, doctor-ready briefs, CME evidence cards and side-by-side appraisal.</div>
+        <div class="mod-desc">Search IVF, ICSI, ovarian stimulation, PCOS, endometriosis and male-factor infertility. Review recruitment status, eligibility, interventions, outcomes, sites and registry results against the original record.</div>
         <div class="feat-list">
           <span class="fpill">Reproductive Health Trial Search</span>
           <span class="fpill">CME Evidence Cards</span>
         </div>
       </div>
       <div class="cta-bar">
-        <span>Open Evidence Desk</span>
+        <span>Search trials &amp; protocols</span>
         <span>→</span>
       </div>
     </a>
@@ -484,7 +549,7 @@
           </span>
         </div>
         <div class="mod-title">Diet &amp; NutriCare 360</div>
-        <div class="mod-desc">Clinical nutrition and maternal wellness tools are being refined for a doctor-led experience.</div>
+        <div class="mod-desc">Maternal nutrition and patient-care resources are being developed for antenatal and fertility consultations.</div>
         <div class="feat-list">
           <span class="fpill">In Development</span>
           <span class="fpill">Doctor-First Design</span>
