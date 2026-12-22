@@ -393,7 +393,7 @@ function expandClinicalQuery(topic,externalTerms=[]){
   return term===key || (term.length>=5 && (' '+key+' ').includes(' '+term+' '));
  }));
  const clauses=matches.map(g=>'('+[...new Set(g.terms)].map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
- const aliases=[...new Set((externalTerms||[]).map(x=>typeof x==="string"?x:x?.name).filter(Boolean).map(clean).filter(x=>norm(x)!==key&&x.length<120))].slice(0,18);
+ const aliases=[...new Set((externalTerms||[]).map(x=>typeof x==="string"?x:x?.name).filter(Boolean).map(x=>clean(x)).filter(x=>norm(x)!==key&&x.length<120))].slice(0,18);
  if(aliases.length)clauses.push('('+[topic,...aliases].map(t=>'"'+t.replace(/"/g,'')+'"').join(' OR ')+')');
  const residual=key.split(' ').filter(w=>w.length>2&&!matches.some(g=>g.terms.some(t=>norm(t).split(' ').includes(w))));
  if(residual.length&&!matches.length)clauses.push(residual.map(w=>'"'+w+'"').join(' AND '));
