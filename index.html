@@ -629,7 +629,47 @@ body{background:#f4f7fb;color:#10243b}
 .daily-desk,.intel-suite{padding:13px;border-radius:14px}
 }
 
-  </style>
+  
+/* Premium evidence-platform refinement */
+.hero{position:relative;overflow:hidden;padding:34px 24px 78px;background:radial-gradient(ellipse at 82% 15%,rgba(45,212,191,.19),transparent 32%),radial-gradient(ellipse at 8% 90%,rgba(56,189,248,.12),transparent 35%),linear-gradient(118deg,#061326 0%,#0a2c50 58%,#0b5362 100%)}
+.hero::before{content:"";position:absolute;right:6%;top:14%;width:290px;height:290px;border:1px solid rgba(147,225,237,.16);border-radius:50%;box-shadow:0 0 0 32px rgba(147,225,237,.035),0 0 0 68px rgba(147,225,237,.025);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:1120px}
+.hero-headline{font-size:clamp(36px,5.5vw,61px);max-width:780px;line-height:1.04;letter-spacing:-2px}
+.hero-sub{font-size:15px;line-height:1.65;max-width:590px}
+.hero-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:23px}
+.hero-primary-cta{margin-top:0;padding:14px 18px;border-radius:10px}
+.hero-secondary-cta{display:inline-flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid rgba(209,239,247,.35);border-radius:10px;color:#e4f6fb;text-decoration:none;font-size:12px;font-weight:800;background:rgba(255,255,255,.055)}
+.hero-secondary-cta:hover{background:rgba(255,255,255,.12);border-color:rgba(209,239,247,.7)}
+.hero-proofline{margin-top:23px;letter-spacing:1.5px}
+.container{max-width:1120px;margin-top:-27px}
+.clinic-strip{background:rgba(255,255,255,.97);border:1px solid #e1e9f1;box-shadow:0 7px 22px rgba(15,39,66,.045)}
+.science-flow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;margin:0 0 25px;background:linear-gradient(110deg,#fff,#f7fbfd);border:1px solid #dce7ef;border-radius:15px;box-shadow:0 7px 22px rgba(15,39,66,.04)}
+.science-step{display:flex;align-items:center;gap:11px;min-width:0}
+.science-index{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:10px;background:#e6f6f4;color:#087f78;font-size:10px;font-weight:900}
+.science-step strong{display:block;color:#102d49;font-size:13px}
+.science-step small{display:block;color:#718096;font-size:10.5px;margin-top:2px}
+.science-arrow{color:#8ca1b4;font-size:17px}
+.modules-intro{margin-bottom:16px}
+.modules-intro h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.65px}
+.modules-intro p{font-size:12.5px;max-width:610px;line-height:1.5}
+.modules-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:27px}
+.module-card{min-height:214px;padding:17px;border-radius:15px;border:1px solid #dce6ef;background:linear-gradient(150deg,#fff 0%,#fbfdff 100%);box-shadow:0 7px 20px rgba(16,42,67,.055)}
+.module-card:hover{transform:translateY(-3px);border-color:#9ccbd3;box-shadow:0 15px 30px rgba(16,42,67,.105)}
+.module-card[aria-disabled="true"]{opacity:1}
+.mod-top{margin-bottom:13px}
+.mod-num{font-size:9px;letter-spacing:.8px;color:#597188;background:#f1f6fa;border:1px solid #e3ebf2}
+.mod-icon{background:#eaf5f7;color:#0b6c78;font-size:12px;font-weight:900}
+.mod-title{font-size:18px;line-height:1.2;letter-spacing:-.3px}
+.mod-desc{font-size:12px;line-height:1.5;color:#5d6e80}
+.feat-list{gap:6px}
+.fpill{font-size:9px;background:#f1f7f8;color:#426274;border:1px solid #e0ecee}
+.cta-bar{border-radius:9px;font-size:11px;padding:10px 11px}
+.m1{border-top:3px solid #1674a4}.m2{border-top:3px solid #0d9488}.m3{border-top:3px solid #5b78b8}.m4{border-top:3px solid #a27a43}.m5{border-top:3px solid #64748b}.m6{border-top:3px solid #4c9a80}
+.daily-desk,.intel-suite{margin-top:20px}
+@media(max-width:760px){.modules-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.module-card{min-height:205px;padding:13px}.mod-title{font-size:15px}.mod-desc{font-size:10.5px}.science-flow{padding:13px;gap:7px}.science-step{gap:7px}.science-step small{font-size:9px}.science-index{width:27px;height:27px;flex-basis:27px}.science-arrow{font-size:13px}}
+@media(max-width:480px){.hero{padding:22px 16px 58px}.hero-headline{font-size:32px;letter-spacing:-1.1px}.hero-sub{font-size:12px;max-width:360px}.hero-actions{gap:8px}.hero-primary-cta,.hero-secondary-cta{font-size:10.5px;padding:11px 12px}.science-flow{align-items:flex-start;flex-direction:column;gap:9px}.science-arrow{display:none}.science-step small{font-size:10px}.modules-grid{grid-template-columns:1fr}.module-card{min-height:0;padding:15px}.mod-title{font-size:16px}.mod-desc{font-size:11.5px}.feat-list{margin-bottom:12px}}
+
+</style>
 </head>
 <body>
 
@@ -646,10 +686,10 @@ body{background:#f4f7fb;color:#10243b}
       <span class="suite-chip">NO ACCOUNT • OPEN RESEARCH</span>
     </div>
     <div class="hero-audience">CLINICAL RESEARCH INTELLIGENCE FOR OB/GYN · IVF · FERTILITY</div>
-    <div class="hero-headline">Clinical questions.<br><span>Clear research evidence.</span></div>
-    <div class="hero-sub">Find reproductive-health trials, protocols and published evidence.</div>
-    <a class="hero-primary-cta" href="./trials-v2.html">Open Clinical Trials Discovery <span aria-hidden="true">↗</span></a>
-    <div class="hero-proofline"><span>TRIAL REGISTRIES</span><i></i><span>STUDY DETAILS</span><i></i><span>RESEARCH PUBLICATIONS</span></div>
+    <div class="hero-headline">From clinical question<br><span>to connected evidence.</span></div>
+    <div class="hero-sub">A focused research workspace for OB/GYN, IVF and fertility — built to help clinicians find studies, frame comparisons and follow the science to its source.</div>
+    <div class="hero-actions"><a class="hero-primary-cta" href="./trials-v2.html">Explore clinical trials <span aria-hidden="true">↗</span></a><a class="hero-secondary-cta" href="./pico.html">Build a PICO question <span aria-hidden="true">↗</span></a></div>
+    <div class="hero-proofline"><span>DISCOVER</span><i></i><span>COMPARE</span><i></i><span>TRACE THE SOURCE</span></div>
   </div>
   <svg class="hero-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,0 C400,32 800,32 1200,0 L1200,30 L0,30 Z" fill="#edf3f9"></path>
@@ -667,143 +707,76 @@ body{background:#f4f7fb;color:#10243b}
   </div>
 
 
-  <div class="modules-intro">
-    <span class="eyebrow">CLINICAL RESEARCH • OB/GYN &amp; IVF</span>
-    <h2>Find studies relevant to the question in front of you</h2>
-    <p>Search trial registries by condition, intervention, recruitment status, location or study identifier. Review the registry entry and its eligibility criteria, outcomes and results before applying findings to practice.</p>
-  </div>
-  <div class="modules-grid">
 
-    <!-- 1. TOP-LEFT -->
+  <section class="science-flow" aria-label="How Meditrue 360 supports research">
+    <div class="science-step"><span class="science-index">01</span><div><strong>Ask</strong><small>Define the clinical question</small></div></div>
+    <span class="science-arrow" aria-hidden="true">→</span>
+    <div class="science-step"><span class="science-index">02</span><div><strong>Explore</strong><small>Find studies and comparisons</small></div></div>
+    <span class="science-arrow" aria-hidden="true">→</span>
+    <div class="science-step"><span class="science-index">03</span><div><strong>Appraise</strong><small>Check methods and source records</small></div></div>
+  </section>
+
+  <div class="modules-intro">
+    <span class="eyebrow">ONE CONNECTED CLINICAL RESEARCH WORKSPACE</span>
+    <h2>Six ways into the science.</h2>
+    <p>Start with a study, a clinical question, a molecule or a condition. Each tool has a clear research purpose.</p>
+  </div>
+  <div class="modules-grid" id="research-tools" aria-label="Meditrue 360 research tools">
     <a class="module-card m1" href="./trials-v2.html">
       <div>
-        <div class="mod-top">
-          <span class="mod-num">1 • Clinical Trials</span>
-          <span class="mod-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-            </svg>
-          </span>
-        </div>
-        <div class="mod-title">Clinical Trials &amp; Reproductive Health Evidence</div>
-        <div class="mod-desc">Explore IVF, PCOS, ovulation, endometriosis and infertility trials. Check design, eligibility and outcomes.</div>
-        <div class="feat-list">
-          <span class="fpill">Recruitment status &amp; study sites</span>
-          <span class="fpill">Eligibility &amp; outcome fields</span>
-        </div>
+        <div class="mod-top"><span class="mod-num">01 · FIND STUDIES</span><span class="mod-icon" aria-hidden="true">⌕</span></div>
+        <div class="mod-title">Clinical Trials Desk</div>
+        <div class="mod-desc">Find registered reproductive-health studies. Review design, recruitment, eligibility and outcomes.</div>
+        <div class="feat-list"><span class="fpill">Registry records</span><span class="fpill">Doctor Briefing</span></div>
       </div>
-      <div class="cta-bar">
-        <span>Open the Trials Discovery Desk</span>
-        <span>→</span>
-      </div>
+      <div class="cta-bar"><span>Search clinical trials</span><span>→</span></div>
     </a>
-
-    <!-- 3. BOTTOM-LEFT -->
-    <a class="module-card m2" href="#" aria-disabled="true" onclick="return false;">
+    <a class="module-card m2" href="./pico.html">
       <div>
-        <div class="mod-top">
-          <span class="mod-num">2 • Diet &amp; Patient Care</span>
-          <span class="mod-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
-            </svg>
-          </span>
-        </div>
-        <div class="mod-title">Diet &amp; NutriCare 360</div>
-        <div class="mod-desc">Evidence-led nutrition tools for pregnancy and fertility care.</div>
-        <div class="feat-list">
-          <span class="fpill">In Development</span>
-          <span class="fpill">Doctor-First Design</span>
-        </div>
+        <div class="mod-top"><span class="mod-num">02 · FRAME A QUESTION</span><span class="mod-icon" aria-hidden="true">PICO</span></div>
+        <div class="mod-title">PICO Research Builder</div>
+        <div class="mod-desc">Structure a clinical question: Population, Intervention A, Comparator B and Outcomes.</div>
+        <div class="feat-list"><span class="fpill">A vs B comparison</span><span class="fpill">94 research prompts</span></div>
       </div>
-      <div class="cta-bar">
-        <span>Coming Soon</span>
-        <span>→</span>
-      </div>
-    </a>    <!-- 3. MOLECULAR RESEARCH -->
-    <a class="module-card m3" href="#" aria-disabled="true" onclick="return false;">
-      <div>
-        <div class="mod-top">
-          <span class="mod-num">3 • Coming Soon</span>
-          <span class="mod-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M7 3v4l5 4 5-4V3"/><path d="M7 21v-4l5-4 5 4v4"/><path d="M7 7l10 10"/><path d="M17 7L7 17"/>
-            </svg>
-          </span>
-        </div>
-        <div class="mod-title">Molecular Research Intelligence</div>
-        <div class="mod-desc">Trace research on nutrients, hormones, probiotics and reproductive compounds.</div>
-        <div class="feat-list">
-          <span class="fpill">Live Literature Search</span>
-          <span class="fpill">Clinical Trial Records</span>
-        </div>
-      </div>
-      <div class="cta-bar">
-        <span>Coming Soon</span>
-        <span>→</span>
-      </div>
+      <div class="cta-bar"><span>Build a PICO question</span><span>→</span></div>
     </a>
-
-    <!-- 4. DISEASE RESEARCH -->
-    <a class="module-card m4" href="#" aria-disabled="true" onclick="return false;">
+    <a class="module-card m3" href="./molecule.html">
       <div>
-        <div class="mod-top">
-          <span class="mod-num">4 • Coming Soon</span>
-          <span class="mod-icon" aria-hidden="true">✧</span>
-        </div>
-        <div class="mod-title">Disease Research Intelligence</div>
-        <div class="mod-desc">Explore conditions, mechanisms, trials and publications.</div>
-        <div class="feat-list">
-          <span class="fpill">Disease-focused Discovery</span>
-          <span class="fpill">Evidence Gaps</span>
-        </div>
+        <div class="mod-top"><span class="mod-num">03 · SEARCH BY COMPOUND</span><span class="mod-icon" aria-hidden="true">⚛</span></div>
+        <div class="mod-title">Molecular Research</div>
+        <div class="mod-desc">Explore reproductive-health research on nutrients, hormones, probiotics and other compounds.</div>
+        <div class="feat-list"><span class="fpill">Ingredient-led search</span><span class="fpill">Source-linked results</span></div>
       </div>
-      <div class="cta-bar"><span>Coming Soon</span><span>→</span></div>
+      <div class="cta-bar"><span>Explore molecules</span><span>→</span></div>
     </a>
-
-    <!-- 5. RESEARCH CONNECTION MAP -->
-    <a class="module-card m5" href="#" aria-disabled="true" onclick="return false;">
+    <a class="module-card m4" href="./disease.html">
       <div>
-        <div class="mod-top">
-          <span class="mod-num">5 • Coming Soon</span>
-          <span class="mod-icon" aria-hidden="true">⌘</span>
-        </div>
+        <div class="mod-top"><span class="mod-num">04 · SEARCH BY CONDITION</span><span class="mod-icon" aria-hidden="true">◎</span></div>
+        <div class="mod-title">Disease Research</div>
+        <div class="mod-desc">Investigate PCOS, endometriosis, infertility, IVF, pregnancy loss and maternal conditions.</div>
+        <div class="feat-list"><span class="fpill">Condition-led search</span><span class="fpill">Research connections</span></div>
+      </div>
+      <div class="cta-bar"><span>Explore conditions</span><span>→</span></div>
+    </a>
+    <a class="module-card m5" href="./connections.html">
+      <div>
+        <div class="mod-top"><span class="mod-num">05 · CONNECT THE SCIENCE</span><span class="mod-icon" aria-hidden="true">⌘</span></div>
         <div class="mod-title">Research Connection Map</div>
-        <div class="mod-desc">Connect conditions, molecules, pathways and studies.</div>
-        <div class="feat-list">
-          <span class="fpill">Cross-domain Discovery</span>
-          <span class="fpill">Source-linked</span>
-        </div>
+        <div class="mod-desc">Explore links between conditions, compounds, biological pathways and studies.</div>
+        <div class="feat-list"><span class="fpill">Cross-domain discovery</span><span class="fpill">Evidence pathways</span></div>
       </div>
-      <div class="cta-bar"><span>Coming Soon</span><span>→</span></div>
+      <div class="cta-bar"><span>Open connection map</span><span>→</span></div>
     </a>
-
-    <!-- 6. ANC ROADMAP -->
-    <a class="module-card m6" href="#" aria-disabled="true" onclick="return false;">
+    <a class="module-card m6" href="./clinic.html">
       <div>
-        <div class="mod-top">
-          <span class="mod-num">6 • Coming Soon</span>
-          <span class="mod-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-          </span>
-        </div>
-        <div class="mod-title">ANC Roadmap &amp; Rx Pad</div>
-        <div class="mod-desc">Antenatal workflows and prescription tools.</div>
-        <div class="feat-list">
-          <span class="fpill">In Development</span>
-          <span class="fpill">Future Release</span>
-        </div>
+        <div class="mod-top"><span class="mod-num">06 · APPLY IN PRACTICE</span><span class="mod-icon" aria-hidden="true">✚</span></div>
+        <div class="mod-title">NutriCare &amp; Clinic Tools</div>
+        <div class="mod-desc">Open the OB/GYN nutrition and patient-care workspace.</div>
+        <div class="feat-list"><span class="fpill">Clinical workspace</span><span class="fpill">Pregnancy &amp; fertility</span></div>
       </div>
-      <div class="cta-bar">
-        <span>Coming Soon</span>
-        <span>→</span>
-      </div>
+      <div class="cta-bar"><span>Open clinic workspace</span><span>→</span></div>
     </a>
-
   </div>
-
 
   <section class="daily-desk" aria-labelledby="dailyDeskTitle">
     <div class="daily-head">
