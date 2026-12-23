@@ -24,8 +24,9 @@ The production Worker `reprolens-evidence` and the main production site have not
 
 ## Evidence sources and record types
 
-- ClinicalTrials.gov API v2, EU CTIS and ISRCTN are live/authorised registry feeds, with source-specific pagination and request controls.
+- ClinicalTrials.gov API v2 and ISRCTN are live, authorised registry feeds, with source-specific pagination and request controls.
 - DRKS is a weekly CC BY 4.0-eligible snapshot: 485 reproductive-health records from 23,278 total records scanned on 23 December 2026.
+- EU CTIS has a development public-search relay and a live response-shape check; its API is undocumented and remains marked configured/not fully verified pending representative query, reuse-terms and stability review.
 - PubMed/Europe PMC, OpenAlex and Semantic Scholar are publication indexes, not trial registries.
 - ICMR/NIN discovery is treated as institutional research/publication material, not a separate trial registry.
 - CTRI, ANZCTR, UMIN, WHO ICTRP and other permission-restricted sources are not represented as connected feeds unless their rights and technical access are verified. See `registry-access-register.json` and `docs/REGISTRY-INTEGRATION-STATUS.md`.
