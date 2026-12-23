@@ -121,25 +121,38 @@ export default {
    if(body.action==="ctgov_search") {
      const query=clean(body.query,300).trim();
      if(query.length<2) return json({error:"Enter at least 2 characters for ClinicalTrials.gov search."},400,origin);
-     const studies=[]; let token=""; let truncated=false; let totalCount=null;
+     const searchParam=["query.term","query.intr","query.cond","query.locn","query.spons","query.titles","query.outc"].includes(body.searchParam)?body.searchParam:"query.term";
+     const paginate=body.paginate===true;
+     const pageSize=Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||100));
+     const studies=[];let token=clean(body.pageToken,3000);let truncated=false;let totalCount=null;let nextPageToken="";
      try {
-       for(let page=0;page<5;page++) {
+       const maxPages=paginate?1:5;
+       for(let page=0;page<maxPages;page++) {
          const u=new URL("https://clinicaltrials.gov/api/v2/studies");
-         u.searchParams.set("query.term",query);u.searchParams.set("pageSize","100");u.searchParams.set("format","json");u.searchParams.set("countTotal","true");u.searchParams.set("sort","LastUpdatePostDate:desc");
+         if(body.exactId)u.searchParams.set("filter.ids",clean(body.exactId,40));
+         else u.searchParams.set(searchParam,query);
+         u.searchParams.set("pageSize",String(pageSize));u.searchParams.set("format","json");u.searchParams.set("countTotal","true");u.searchParams.set("sort","LastUpdatePostDate:desc");
+         if(body.statusList)u.searchParams.set("filter.overallStatus",clean(body.statusList,180));
+         if(body.advancedFilter)u.searchParams.set("filter.advanced",clean(body.advancedFilter,300));
          if(token)u.searchParams.set("pageToken",token);
          const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
          if(!r.ok)throw new Error("ClinicalTrials.gov HTTP "+r.status);
          const data=await r.json();studies.push(...(data.studies||[]));totalCount=data.totalCount??totalCount;token=data.nextPageToken||"";
-         if(!token)break;if(page===4)truncated=true;
+         if(!paginate&&!token)break;
        }
-       const known=/(?:pqq|pyrroloquinoline|methoxatin)/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
-       for(const id of known) {
-         if(studies.some(x=>x.protocolSection?.identificationModule?.nctId===id))continue;
-         const u=new URL("https://clinicaltrials.gov/api/v2/studies");u.searchParams.set("filter.ids",id);u.searchParams.set("pageSize","5");u.searchParams.set("format","json");
-         const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
-         if(r.ok){const data=await r.json();studies.push(...(data.studies||[]))}
+       nextPageToken=token;
+       if(!paginate&&token)truncated=true;
+       if(!paginate&&!body.exactId) {
+         const known=/(?:pqq|pyrroloquinoline|methoxatin)/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
+         const extras=await Promise.all(known.map(async id=>{
+           if(studies.some(x=>x.protocolSection?.identificationModule?.nctId===id))return [];
+           const u=new URL("https://clinicaltrials.gov/api/v2/studies");u.searchParams.set("filter.ids",id);u.searchParams.set("pageSize","5");u.searchParams.set("format","json");
+           const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
+           if(!r.ok)return [];const data=await r.json();return data.studies||[];
+         }));
+         for(const rows of extras)studies.push(...rows);
        }
-       return json({registry:"ClinicalTrials.gov",sourceMode:"live-api",studies,totalCount,truncated,retrievedAt:new Date().toISOString()},200,origin);
+       return json({registry:"ClinicalTrials.gov",sourceMode:"live-api",studies,totalCount,truncated,nextPageToken,retrievedAt:new Date().toISOString()},200,origin);
      } catch(e){return json({error:"ClinicalTrials.gov is temporarily unavailable. "+clean(e?.message,160),registry:"ClinicalTrials.gov",sourceMode:"live-api"},502,origin)}
    }
    if(body.action==="europepmc_trials" || body.action==="europepmc_publications" || body.action==="nin_publications" || body.action==="europepmc_preprints" || body.action==="cochrane_search") {
