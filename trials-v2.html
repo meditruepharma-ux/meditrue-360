@@ -226,8 +226,11 @@ function queryRelevant(item,q){
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
  const reproductive=groups.some(g=>g.some(a=>contains(record,a)));
  if(!reproductive)return false;
- // Every explicit search concept must match. Synonym groups count as one concept.
+ // Explicit reproductive-context terms must match a synonym in the trial record.
+ // If the query has no context term, an ingredient/drug search still requires a reproductive record.
  const consumed=new Set(), required=[];
+ for(const g of matchedGroups){g.forEach(a=>a.split(/[^a-z0-9]+/).filter(Boolean).forEach(t=>consumed.add(t)));required.push(g)}
+ // Every explicit search concept must match. Synonym groups count as one concept.
  for(const g of aliases){
   const hits=g.filter(a=>contains(raw,a));
   if(hits.length){g.forEach(a=>a.split(/[^a-z0-9]+/).filter(Boolean).forEach(t=>consumed.add(t)));required.push(g)}
