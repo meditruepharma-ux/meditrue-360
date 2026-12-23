@@ -62,10 +62,11 @@ function recordFrom(t, downloadedAt) {
 }
 
 const response = await fetch(SOURCE, {
-  headers: { accept: "application/json", "user-agent": "Meditrue360-DRKS-Weekly-Index/1.0" }
+  headers: { accept: "application/json", "user-agent": "Meditrue360-DRKS-Weekly-Index/1.0" },
+  signal: AbortSignal.timeout(90000)
 });
 if (!response.ok) throw new Error(`DRKS export failed: HTTP ${response.status}`);
-const raw = await response.text();
+const raw = (await response.text()).replace(/^\\uFEFF/, "");
 if (!raw || raw.length < 100 || raw.length > MAX_BYTES) {
   throw new Error("DRKS export was empty or outside the expected size bounds.");
 }
