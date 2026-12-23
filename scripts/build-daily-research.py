@@ -57,10 +57,10 @@ PLANT_RESEARCH_CONTEXT = re.compile(
 MAMMAL_REPRODUCTIVE_CONTEXT = re.compile(
     r'\b(pregnan\w*|gestation\w*|infertilit\w*|pcos|pcod|pmos|polycystic|women|woman|men|patients?|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|endometrial|menstrual|dysmenorr\w*|oocyte|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?)\b',
     re.I
+)
 PARASITE_RESEARCH_CONTEXT = re.compile(
     r'\b(ascaris|helminth|parasite|parasitic\s+worm|schistosoma|tapeworm|hookworm)\b',
     re.I
-)
 )
 
 def is_reproductive_research(title, abstract, keywords=""):
