@@ -496,6 +496,8 @@ function dedupe(items){
    registries:[...new Set([...(prev.registries||[prev.registry]),...(x.registries||[x.registry])].filter(Boolean))],
    sourceLinks:[...new Map([...(prev.sourceLinks||[]),...(x.sourceLinks||[]),{registry:prev.registry,url:prev.sourceUrl||prev.url},{registry:x.registry,url:x.sourceUrl||x.url}].filter(v=>v.url).map(v=>[v.registry+'|'+v.url,v])).values()],
    relatedPaperUrl:primary.relatedPaperUrl||(paper?.sourceUrl||paper?.url||null),
+   pmid:prev.pmid||x.pmid||'',doi:prev.doi||x.doi||'',
+   sourceLinks:[...new Map([...(prev.sourceLinks||[]),...(x.sourceLinks||[])].filter(v=>v.url).map(v=>[v.registry+'|'+v.url,v])).values()],
    journal:primary.journal||paper?.journal||'',
    hasResults:Boolean(prev.hasResults||x.hasResults||prev.results||x.results),
    results:Boolean(prev.results||x.results||prev.hasResults||x.hasResults),
