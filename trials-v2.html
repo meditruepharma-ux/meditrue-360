@@ -201,7 +201,7 @@ function mapOther(x,registry){
   countries:x.countries||x.locations||'',journal:x.journal||'',startDate:x.startDate||'',
   lastUpdated:x.lastUpdateDt||x.publicationDate||'',hasResults:Boolean(x.hasRegistryResults),
   primaryOutcomes:x.primaryOutcomes||x.outcomes||'',exclusionText:x.exclusionText||'',
-  matchedTerms:[],matchedFields:[],sourceUrl:x.url||x.recordUrl||'',relatedPaperUrl:x.relatedPaperUrl||'',
+  matchedTerms:[],matchedFields:[],sourceUrl:x.url||x.recordUrl||'',relatedPaperUrl:x.relatedPaperUrl||'',pmid:x.pmid||'',doi:x.doi||'',sourceLinks:x.sourceLinks||[],
   uid:registry+':'+id,title,registry,registryId:id,status:normStatus(x.statusLabel||x.status),
   studyType:x.studyType||'',studyDesign:x.studyDesign||'',phases:x.phase||'',enrollment:x.enrollment||'',
   summary:x.summary||x.shortAbstract||'',detailed:x.fullAbstract||x.summary||x.shortAbstract||'',
