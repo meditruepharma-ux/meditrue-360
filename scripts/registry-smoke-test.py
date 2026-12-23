@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests for approved Meditrue 360 registry connections.
+"""Smoke tests for approved Meditrue 360 registry connections after backend Worker deployment.
 
 ANZCTR automated collection remains disabled pending written permission.
 ReBEC status is checked only when the protected runner secret is present; no XML is downloaded.
