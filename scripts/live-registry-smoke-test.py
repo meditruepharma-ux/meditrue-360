@@ -94,14 +94,19 @@ for action, name in [
 # One small, authorised ReBEC date-range request. This consumes one request from
 # the registry's shared one-per-minute XML quota; no full export is downloaded.
 try:
-    data = worker_post("rebec_range", dateFrom="2026-01-01", dateTo="2026-01-01")
+    data = worker_post("rebec_range", dateFrom="2026-01-01", dateTo="2026-01-31")
     raw = data.get("raw", "")
     root = ET.fromstring(raw)
     if data.get("registry") != "ReBEC" or not root.tag:
         raise RuntimeError("Unexpected ReBEC response envelope or XML root.")
     record_count = sum(1 for node in root.iter() if "trial" in node.tag.lower() or "record" in node.tag.lower())
+    tag_counts = {}
+    for node in root.iter():
+        tag = node.tag.split("}")[-1]
+        tag_counts[tag] = tag_counts.get(tag, 0) + 1
+    preview = ", ".join(f"{k}:{v}" for k, v in list(tag_counts.items())[:12])
     record("ReBEC date-range XML", True,
-           f"well-formed XML; root={root.tag}; trial-like elements={record_count}; cached={data.get('cacheHit', False)}")
+           f"well-formed XML; root={root.tag}; trial-like elements={record_count}; tags={preview}; cached={data.get('cacheHit', False)}")
 except Exception as exc:
     check_error("ReBEC date-range XML", exc)
 
