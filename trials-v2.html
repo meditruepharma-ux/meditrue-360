@@ -399,7 +399,7 @@ function queryRelevant(item,q){
  if(!requiredContext)return false;
  const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects']);
  const consumed=new Set([...groups].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
- const tokens=raw.trim().split(/\\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\\d+$/.test(t));
+ const tokens=raw.trim().split(/\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\d+$/.test(t));
  return tokens.every(t=>contains(focus,t));
 }
 function ingredientMatchLabel(item,q){
@@ -558,14 +558,14 @@ async function generateManualBrief(){
  button.disabled=true;output.textContent='Retrieving source details and preparing a source-grounded brief…';
  try{
   let record=null,sourceUrl='',source='User-supplied abstract',title=manualTitle,abstract=manualAbstract,year='',population='',intervention='',comparator='',design='',outcomes='',resultsStatus='Not verified from supplied text',limitations='';
-  if(/^NCT\\d{8}$/i.test(id)){
+  if(/^NCT\d{8}$/i.test(id)){
    const j=await worker('ctgov_search',id,1,10);const raw=(j.studies||[]).find(v=>v.protocolSection?.identificationModule?.nctId?.toUpperCase()===id.toUpperCase());
    if(raw){record=mapCt(raw);source='ClinicalTrials.gov';sourceUrl=record.url;title=record.title;abstract=[record.summary,record.detailed,record.interventions,record.outcomes,record.eligibility].filter(Boolean).join('\n\n');population=record.age+' • '+record.sex;intervention=record.interventions;design=record.studyDesign+' • '+record.studyType;outcomes=record.outcomes;resultsStatus=record.results?'Registry results section indicated':'Results not posted in registry record';}
-  }else if(/^PMID:?\\s*\\d+$/i.test(id)){
+  }else if(/^PMID:?\s*\d+$/i.test(id)){
    const pmid=id.replace(/[^0-9]/g,'');const j=await worker('pubmed_search',pmid+'[uid]',1,5);const doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');const n=doc.querySelector('PubmedArticle');
    if(n){source='PubMed';sourceUrl='https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/';title=n.querySelector('ArticleTitle')?.textContent||title;abstract=[...n.querySelectorAll('AbstractText')].map(x=>x.textContent||'').join(' ');year=n.querySelector('PubDate Year')?.textContent||'';}
-  }else if(id&&/10\\.\\d{4,9}\\//.test(id)){
-   const doi=id.replace(/^https?:\\/\\/doi.org\\//i,'');const j=await worker('crossref_search',doi,1,10);const item=(j.data?.message?.items||[]).find(v=>String(v.DOI||'').toLowerCase()===doi.toLowerCase());
+  }else if(id&&/10\.\d{4,9}\//.test(id)){
+   const doi=id.replace(/^https?:\/\/doi.org\//i,'');const j=await worker('crossref_search',doi,1,10);const item=(j.data?.message?.items||[]).find(v=>String(v.DOI||'').toLowerCase()===doi.toLowerCase());
    if(item){source='Crossref';sourceUrl='https://doi.org/'+doi;title=item.title?.[0]||title;abstract=item.abstract||abstract;year=item.published?.['date-parts']?.[0]?.[0]||'';}
   }
   if(!abstract&&!record&&!manualAbstract)throw Error('No public source record was returned. Check the identifier or paste the abstract.');
