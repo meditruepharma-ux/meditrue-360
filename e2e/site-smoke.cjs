@@ -117,6 +117,8 @@ const pages = [
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
+      if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Transgenerational effects of sleep deprivation/i.test(t))) failures.push('melatonin pregnancy search included a sleep-deprivation paper with only an incidental hormone mention');
+      if (query==='CoQ10 IVF' && snapshot.titles.some(t=>/MySyndrome - Rare Disease Patient Registry/i.test(t))) failures.push('CoQ10 IVF search included an unrelated rare-disease registry with incidental CoQ10 mention');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('melatonin pregnancy search included an ART-only review with pregnancy outcomes but no pregnancy population');
       if (query==='fetal growth restriction' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('fetal growth restriction search included an unrelated PCOS/ART review');
       if (query==='fetal growth restriction' && snapshot.preview.startsWith('IVF & assisted reproduction')) failures.push('fetal/preeclampsia evidence was misclassified as IVF');
