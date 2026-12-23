@@ -113,6 +113,8 @@ def main():
     check("const runAnzctr = false" in trials and "const runCris = false" in trials, "ANZCTR and CRiS automated retrieval remain disabled")
     check("ReBEC • public display pending written confirmation" in trials, "ReBEC public-display status is not overstated")
     check("window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials, "trial registry relays use the development Worker")
+    check("fetchTrialRelay('europepmc_search'" in trials and "fetchTrialRelay('openalex_search'" in trials and "fetchTrialRelay('ctgov_search'" in trials, "main Trials page routes Europe PMC, OpenAlex and ClinicalTrials.gov through the backend Worker")
+    check("fetch(`https://www.ebi.ac.uk/europepmc" not in trials and "fetch(`https://api.openalex.org" not in trials and "fetch(`https://clinicaltrials.gov/api" not in trials, "main Trials page contains no direct browser-to-registry API requests")
     check("window.REPROLENS_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials and "action:'reprolens_ai'" in trials, "ReproLens AI uses the development Worker proxy")
     check("includeResults" not in trials, "main ClinicalTrials.gov API v2 requests use supported parameters only")
     check(r"isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs}`)" in trials, "India cohort tagging for indexed papers does not rely on author affiliation alone")
