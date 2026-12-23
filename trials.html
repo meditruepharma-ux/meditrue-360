@@ -3144,12 +3144,12 @@
     return { items, hasMore: !exactId && items.length >= PAGE_SIZE && (pageNum * PAGE_SIZE) < total };
   }
 
-  async function fetchClinicalTrialsByStatus(q, statusList, group, token, exactId) {
+  async function fetchClinicalTrialsByStatus(q, statusList, group, token, exactId, searchParam = 'query.term', pageSize = PAGE_SIZE) {
     const tomorrowIso = getTomorrowIso();
     const ingredientSearch = isIngredientSearchQuery(q);
-    // Search the whole registry record; query.intr alone misses compounds recorded outside the intervention field.
-    const ctSearchParam = 'query.term';
-    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(sanitizeClinicalTrialsQuery(q))}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&sort=LastUpdatePostDate:desc`;
+    const ctSearchParam = searchParam || 'query.term';
+    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(sanitizeClinicalTrialsQuery(q))}&pageSize=${pageSize}&sort=LastUpdatePostDate:desc`;
+    if (statusList) url += `&filter.overallStatus=${encodeURIComponent(statusList)}`;
     if (exactId && exactId.type === 'nct') {
       url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}`;
     } else if (group === 'future') {
