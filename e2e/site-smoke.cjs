@@ -125,8 +125,10 @@ const pages = [
         status:document.getElementById('statusText')?.innerText||'',
         count:document.querySelectorAll('#resultsList .trial-card').length,
         titles:Array.from(document.querySelectorAll('#resultsList .trial-card .trial-title')).map(el=>el.innerText.trim()).slice(0,12),
+        nctIds:Array.from(document.querySelectorAll('#resultsList .trial-card')).flatMap(el=>(el.innerText.match(/NCT\\d{8}/g)||[])),
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
+      if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Transgenerational effects of sleep deprivation/i.test(t))) failures.push('melatonin pregnancy search included a sleep-deprivation paper with only an incidental hormone mention');
       if (query==='CoQ10 IVF' && snapshot.titles.some(t=>/MySyndrome - Rare Disease Patient Registry/i.test(t))) failures.push('CoQ10 IVF search included an unrelated rare-disease registry with incidental CoQ10 mention');
