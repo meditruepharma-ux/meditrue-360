@@ -352,16 +352,17 @@ function queryRelevant(item,q){
   return drugAnchor&&indicationInStudy&&!oncologyOnly;
  }
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
- const reproductive=groups.some(g=>g.some(a=>contains(focus,a)));
+ const reproductive=groups.some(g=>g.some(a=>contains(studyIndication,a)));
  if(!reproductive)return false;
- const required=[];
- for(const g of matchedGroups)required.push(g);
- for(const g of aliases)if(g.some(a=>contains(raw,a)))required.push(g);
+ const requiredContext=matchedGroups.every(g=>g.some(a=>contains(studyIndication,a)));
+ if(!requiredContext)return false;
+ const matchedAliases=aliases.filter(g=>g.some(a=>contains(raw,a)));
+ const requiredIngredients=matchedAliases.every(g=>g.some(a=>contains(drugField,a)));
+ if(!requiredIngredients)return false;
  const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects']);
  const consumed=new Set([...groups,...aliases].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
  const tokens=raw.trim().split(/\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\d+$/.test(t));
- tokens.forEach(t=>required.push([t]));
- return required.every(g=>g.some(a=>contains(focus,a)));
+ return tokens.every(t=>contains(focus,t));
 }
 function dedupe(items){const map=new Map();for(const x of items){const id=clean(x.registryId).toLowerCase();const key=id?x.registry.toLowerCase()+':'+id:x.uid;const prev=map.get(key);if(!prev)map.set(key,x);else map.set(key,{...prev,...Object.fromEntries(Object.entries(x).filter(([k,v])=>!prev[k]&&v))})}return [...map.values()]}
 function filterItems(items){const status=$('status').value,geo=$('geo').value,kind=$('kind').value,design=$('design').value,phase=$('phase').value,res=$('resultsFilter').value;return items.filter(x=>{if(status&&x.status!==status)return false;if(geo&&!([x.locations,x.summary].join(' ').toLowerCase().includes(geo.toLowerCase())))return false;if(kind&&x.studyType!==kind)return false;if(design&&!String(x.studyDesign).toUpperCase().includes(design))return false;if(phase&&!String(x.phases).toUpperCase().includes(phase))return false;if(res==='yes'&&!x.results)return false;if(res==='no'&&x.results)return false;return true})}
