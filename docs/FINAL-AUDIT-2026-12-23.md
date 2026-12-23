@@ -5,6 +5,8 @@
 **Development Pages project:** `meditrue360-dev-preview`  
 **Development Worker:** `meditrue360-trials-dev`
 
+**Canonical development URL:** https://meditrue360-dev-preview.pages.dev/
+
 ## Scope checked
 Reviewed the doctor-facing homepage, main Trials Desk, Trials Desk V2, PICO builder, clinic/ANC tools, supporting research pages, source-access register, DRKS and local evidence data assets, Worker source/configuration, Wrangler configuration, Pages asset manifest, and the static/live/browser test workflows.
 
@@ -33,7 +35,7 @@ Observed browser-search results in the 23 Dec test run (counts can change as sou
 | Fetal growth restriction | 16 | Fetal/maternal evidence not mislabelled as IVF |
 | Male infertility | 13 | Female-only IVF study excluded |
 | Anastrozole | 9 | Includes NCT00213148 |
-| Tamoxifen | 9 | Includes NCT03011684 and NCT02355600 |
+| Tamoxifen | 10 | Includes NCT03011684 and NCT02355600 |
 | Letrozole | 14 | Reproductive evidence returned |
 
 The initial homepage/default boolean feed was also corrected so synonym expansion does not create invalid empty OR clauses. Unsupported ClinicalTrials.gov `includeResults` requests were removed from the current Trials and Trials V2 assets.
