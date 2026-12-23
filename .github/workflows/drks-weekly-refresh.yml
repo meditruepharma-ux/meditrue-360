@@ -32,13 +32,13 @@ jobs:
         run: python scripts/compress_drks_snapshot.py
       - name: Commit filtered factual metadata only
         run: |
-          if [ -z "$(git status --porcelain -- data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json)" ]; then
+          if [ -z "$(git status --porcelain -- data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json registry-access-register.json)" ]; then
             echo "No DRKS metadata changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json
+          git add data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json registry-access-register.json
           git commit -m "Refresh weekly DRKS reproductive trial metadata"
           git pull --rebase origin hybrid-platform-v1
           for attempt in 1 2 3; do
