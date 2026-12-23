@@ -1,1 +1,1 @@
-DRKS metadata-only patch requested 2026-12-23: update CC BY 4.0 attribution, retrieval-date disclosure and design-detail mapping in the already-downloaded 4,191-record snapshot; do not redownload within the 7-day interval.
+Prepare the already-downloaded DRKS snapshot for efficient Cloudflare Pages delivery: patch attribution, enforce weekly download interval, gzip/base64 encode the 4,191-record JSON and commit the delivery asset without another registry download.
