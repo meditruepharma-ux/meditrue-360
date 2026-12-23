@@ -6,13 +6,6 @@ on:
     paths:
       - 'e2e/site-smoke.cjs'
       - '.github/workflows/e2e-preview.yml'
-      - 'index.html'
-      - 'trials.html'
-      - 'trials-v2.html'
-      - 'cloudflare/worker.js'
-      - 'data/drks-reproductive.json'
-      - 'data/drks-reproductive.json.gz.b64'
-      - 'data/drks-reproductive.json.gz.meta.json'
       - 'e2e/run-e2e.trigger'
   workflow_dispatch:
 jobs:
