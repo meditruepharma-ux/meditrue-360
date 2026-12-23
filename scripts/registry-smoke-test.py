@@ -115,6 +115,43 @@ for name, payload, validate in relay_checks:
     except Exception as error:
         report(name + " relay", False, type(error).__name__ + ": " + str(error)[:250])
 
+# Reproductive-medicine query matrix: verify the relay accepts real clinical queries
+# and returns registry/literature structures. Relevance is separately enforced in the
+# Trials UI; these tests deliberately do not assert arbitrary non-zero counts.
+query_matrix = [
+    ("myo-inositol", "myo-inositol"),
+    ("coenzyme Q10 + melatonin", '"coenzyme Q10" AND melatonin'),
+    ("L-methylfolate preeclampsia", '("L-methylfolate" OR "5-MTHF" OR "folate") AND preeclampsia'),
+    ("dienogest endometriosis", "dienogest AND endometriosis"),
+]
+for label, query in query_matrix:
+    for source, payload, valid in [
+        ("CT.gov", {"action":"ctgov_search","query":query,"pageSize":5},
+         lambda d: isinstance(d.get("studies"), list) and isinstance(d.get("totalCount"), (int, type(None)))),
+        ("Europe PMC trials", {"action":"europepmc_trials","query":query,"pageSize":5,"resultType":"core"},
+         lambda d: isinstance(d, dict) and (isinstance(d.get("data"), dict) or isinstance(d.get("resultList"), dict) or isinstance(d.get("results"), list))),
+    ]:
+        try:
+            started = time.monotonic()
+            req = urllib.request.Request(WORKER, data=json.dumps(payload).encode(),
+                headers={"Content-Type":"application/json","Origin":ORIGIN,"Accept":"application/json",
+                         "User-Agent":"Meditrue360-QueryMatrix/1.0"}, method="POST")
+            with urllib.request.urlopen(req, timeout=9) as response:
+                data = json.loads(response.read(2_000_001).decode())
+                latency_ms = round((time.monotonic() - started) * 1000)
+                ok = response.status == 200 and valid(data)
+                count = len(data.get("studies", [])) if source == "CT.gov" else "response"
+                report("Query matrix • " + label + " • " + source, ok,
+                       str(latency_ms) + " ms • " + str(count) + " • " + ("valid response" if ok else json.dumps(data)[:350]))
+        except urllib.error.HTTPError as error:
+            body = error.read(1500).decode("utf-8", errors="replace")
+            if error.code in (429, 502, 503, 504):
+                print("HOLD | Query matrix • " + label + " • " + source + " | upstream unavailable; HTTP " + str(error.code) + " " + body[:250])
+            else:
+                report("Query matrix • " + label + " • " + source, False, "HTTP " + str(error.code) + " " + body[:250])
+        except Exception as error:
+            report("Query matrix • " + label + " • " + source, False, type(error).__name__ + ": " + str(error)[:200])
+
 print("HOLD | ReBEC public display | API retrieval is authorised; public field-level display permission is still awaiting written confirmation.")
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed.")
 print(f"RESULT: {passed} passed; {failed} failed; 2 registry integrations explicitly on hold.")
