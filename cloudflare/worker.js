@@ -133,7 +133,6 @@ export default {
          else u.searchParams.set(searchParam,query);
          u.searchParams.set("pageSize",String(pageSize));u.searchParams.set("format","json");u.searchParams.set("countTotal","true");u.searchParams.set("sort","LastUpdatePostDate:desc");
          if(body.statusList)u.searchParams.set("filter.overallStatus",clean(body.statusList,180));
-         if(body.locationQuery)u.searchParams.set("query.locn",clean(body.locationQuery,120));
          if(body.advancedFilter)u.searchParams.set("filter.advanced",clean(body.advancedFilter,300));
          if(token)u.searchParams.set("pageToken",token);
          const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
