@@ -112,7 +112,7 @@ export default {
      if(!env.REBEC_API_TOKEN) return json({error:"ReBEC authorised feed is not configured.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
      const dateFrom=String(body.dateFrom||"");
      const dateTo=String(body.dateTo||"");
-     const validDate=v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
+     const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
      if(!validDate(dateFrom)||!validDate(dateTo)||dateFrom>dateTo) return json({error:"Use valid dateFrom and dateTo values in YYYY-MM-DD format, with dateFrom no later than dateTo.",registry:"ReBEC"},400,origin);
      const cache=caches.default;
      const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/range/"+dateFrom+"/"+dateTo);
