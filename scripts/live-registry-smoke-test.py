@@ -111,9 +111,11 @@ try:
         if norm.intersection({"trialid", "registrationnumber", "primarysourceregister", "trialregistrationnumber"}) and norm.intersection({"publictitle", "scientifictitle", "title"}):
             candidates.append(sorted(norm))
     preview = ", ".join(f"{k}:{v}" for k, v in list(tag_counts.items())[:12])
-    fields = ",".join(candidates[0][:24]) if candidates else "no id/title pair detected"
+    safe_fields = sorted({field for candidate in candidates for field in candidate
+                           if not any(secret in field for secret in ("email", "phone", "contact", "address", "firstname", "lastname", "surname", "investigator"))})
+    fields = ",".join(safe_fields[:100]) if safe_fields else "no safe fields detected"
     record("ReBEC date-range XML", True,
-           f"well-formed XML; root={root.tag}; candidate trials={len(candidates)}; fields={fields}; tags={preview}; cached={data.get('cacheHit', False)}")
+           f"well-formed XML; root={root.tag}; candidate trials={len(candidates)}; safe_fields={fields}; tags={preview}; cached={data.get('cacheHit', False)}")
 except Exception as exc:
     check_error("ReBEC date-range XML", exc)
 
