@@ -6,7 +6,6 @@ const MAX_EVIDENCE = 10;
 // Serialize ISRCTN calls within each Worker isolate and keep at least 2 seconds between requests.
 let isrctnQueue = Promise.resolve();
 let isrctnLastRequestAt = 0;
-// ReBEC is verified through the non-data /health/rebec check only. XML import is private and direct-to-registry.
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -36,17 +35,6 @@ export default {
    if(request.method==="GET" && new URL(request.url).pathname==="/health") {
      return json({ok:true,worker:"meditrue360-trials-dev",status:"alive"},200,origin);
    }
-   // ReBEC credential check is kept separate from basic liveness and limited to the approved site origin.
-   if(request.method==="GET" && new URL(request.url).pathname==="/health/rebec") {
-     if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
-     if(!env.REBEC_API_TOKEN) return json({ok:false,rebec:"not_configured"},503,origin);
-     try {
-       const check=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/status",{headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/json"},signal:AbortSignal.timeout(10000)});
-       if(!check.ok) return json({ok:false,rebec:"upstream_error",httpStatus:check.status},502,origin);
-       const status=await check.json();
-       return json({ok:status.status==="ok",worker:"meditrue360-trials-dev",rebec:status.status==="ok"?"authenticated":"unexpected_status",accessLimitDate:status.limit_date||null},200,origin);
-     } catch(e) { return json({ok:false,rebec:"unreachable",error:clean(e?.message,160)},502,origin); }
-   }
    if(request.method!=="POST") return json({error:"POST requests only."},405,origin);
    if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
    // Bound public request bodies before parsing to reduce memory and abuse risk.
@@ -63,9 +51,7 @@ export default {
    } catch { return json({error:"Invalid request body."},400,origin); }
 
    // ReBEC authorised ICTRP XML feed. One full XML request per token per 60 seconds.
-   // Serve a six-hour edge cache so doctor searches do not consume one upstream request each.
-   // REBEC_API_TOKEN must remain a Cloudflare secret; never return it or log it.
-   // ReBEC XML is not relayed to browsers. The authorised private importer calls ReBEC directly.
+   // Registry relays are limited to sources approved for this development portal.
 
    // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
    if(body.action==="isrctn_search") {
