@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T17:00:43+00:00",
+  "generatedAt": "2026-12-23T17:01:51+00:00",
   "windowStart": "2026-12-16",
   "windowEnd": "2026-12-23",
   "windowLabel": "First publication date within the last 7 days",
@@ -85,25 +85,6 @@
       "abstractExcerpt": "",
       "source": "Europe PMC",
       "url": "https://europepmc.org/article/PMC/PMC13895831"
-    },
-    {
-      "key": "43229689",
-      "topic": "PCOS & ovulation; Pregnancy & maternal health",
-      "title": "CRISPR-derived haploid inducer lines in Fast-Flowering Mini-Maize establish a rapid platform for doubled haploid production.",
-      "authors": "Zhang Z, Liu H, Yang H, Gao Z, Albert PS, Char SN, Birchler JA, Yang B.",
-      "journal": "Genetics",
-      "publicationDate": "2026-12-23",
-      "year": "2026",
-      "doi": "10.1093/genetics/iyag378",
-      "pmid": "43229689",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Doubled haploid (DH) technology has transformed crop breeding by enabling rapid production of completely homozygous lines. In maize, maternal haploid induction is primarily controlled by loss-of-function mutations in MATRILINEAL (MTL/PLA1/NLD), whereas mutation of DOMAIN OF UNKNOWN FUNCTION 679 MEMBRANE PROTEIN (DMP) further enhances induction efficiency. Despite these discoveries, the development and evaluation of n",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43229689/"
     },
     {
       "key": "PMC:PMC13895750",
@@ -500,26 +481,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43220083/"
     },
     {
-      "key": "43227224",
-      "topic": "Infertility & ovarian reserve",
-      "title": "Mass spectrometry-based lipidomics profiling of Ascaris lumbricoides to identify potential drug targets.",
-      "authors": "Uthailak N, Adisakwattana P, Phuphisut O, Inmai S, Thiangtrongjit T, Tipthara P, Tarning J, Reamtong O.",
-      "journal": "PloS one",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1371/journal.pone.0364070",
-      "pmid": "43227224",
-      "pmcid": "PMC13895611",
-      "publicationTypes": [
-        "IM",
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Ascariasis, an intestinal helminth infection caused by the parasitic nematode Ascaris lumbricoides, remains a major neglected tropical disease and a significant global public health concern. The development of resistance to benzimidazole anthelmintics has reduced the efficacy of the drug. The essential roles of lipids in Ascaris biology highlight the importance of understanding lipid composition and associated metabo",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227224/"
-    },
-    {
       "key": "43228882",
       "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
       "title": "Late Preterm Antenatal Steroid Exposure and Respiratory Symptomatology in School-age Children.",
@@ -760,6 +721,44 @@
       "abstractExcerpt": "Maternal breast milk is the optimal nutrition for preterm infants, improving survival, reducing complications, and supporting neurodevelopment. Establishing direct breastfeeding in this population is complex, requiring assessment of milk intake to guide supplementary feeding. The Breastfeeding Assessment Tool (BAT) is a subjective observational tool, but its accuracy in estimating intake and guiding top-up volumes re",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229512/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11528979/v1",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Clincal Assessment of Endometrial Biopsy by Pipelle Device in Chronic Abnormal Uterine Bleeding: Tertiary Care Center Experience",
+      "authors": "Sharma J, Chaudhary S, Bhardwaj MG, Verma T.",
+      "journal": "",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11528979/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Abnormal uterine bleeding (AUB) requires reliable endometrial examination to eliminate hyperplasia and cancer. Although pipelle biopsy is a less intrusive option than operational sample, its diagnostic efficacy may be limited by insufficient tissue and localized abnormalities. Objective To evaluate Pipelle endometrial biopsy's effectiveness, diagnostic precision, sample sufficiency, and tolerabili",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11528979/v1"
+    },
+    {
+      "key": "43226806",
+      "topic": "Gestational diabetes",
+      "title": "Climate change- and environment-related factors and diabetes: an umbrella review of systematic reviews and meta-analyses.",
+      "authors": "Lang A, Barbaresko J, Metzendorf MI, Tönnies T, Herder C, Krüger M, Heinemann L, Landgraf R, Petry SF, Schlesinger S.",
+      "journal": "Diabetologia",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1007/s00125-026-06951-8",
+      "pmid": "43226806",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Systematic Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "The objective of this umbrella review was to systematically summarise and evaluate the existing evidence on how climate change-related and environmental exposures and mitigation strategies influence diabetes onset, management and progression. We also aimed to assess the environmental impact of diabetes care, focusing on type 1 diabetes, type 2 diabetes or gestational diabetes. Systematic literature searches were perf",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43226806/"
     }
   ],
   "topicSearchFailures": [],
