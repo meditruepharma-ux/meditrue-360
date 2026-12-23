@@ -66,7 +66,7 @@ const pages = [
     assert.ok(drks.count >= 400 && drks.count === drks.declared,
       'Expected the complete strict-scope DRKS snapshot; received '+drks.count);
     assert.ok(/CC BY 4\\.0/.test(drks.attribution||''), 'DRKS attribution/licence disclosure missing');
-    assert.ok(/^https:\\/\\/drks\\.de\\//.test(drks.firstUrl), 'DRKS original-record link missing');
+    assert.ok(String(drks.firstUrl||'').startsWith('https://drks.de/'), 'DRKS original-record link missing');
     console.log('PASS deployed DRKS reproductive snapshot '+drks.count+' records');
 
     // Ensure the restored physician-facing briefing and registry-detail views remain present.
