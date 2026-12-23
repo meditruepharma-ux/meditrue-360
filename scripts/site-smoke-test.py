@@ -108,6 +108,7 @@ def main():
     check(reprolens_search.count("records.filter(item => isReproductiveScopeMatch(item))") >= 2, "every initial and fallback ReproLens source result passes the reproductive-health relevance gate")
     check("gynecol\\w*" in trials and "gynaecol\\w*" in trials, "general gynecology/gynaecology studies are included in reproductive scope")
     check("if (!matchesTypedSearchWording(item)) return false;" in trials, "visible results must match the clinician's typed clinical concepts, not just any reproductive topic")
+    check("ovulation induction" in trials and "fertility outcomes" in trials, "infertility searches include clinically relevant ovulation and conception synonyms")
     if node:
         typed_start = trials.index("const TYPED_QUERY_CONCEPT_GROUPS = [")
         typed_end = trials.index("\n\n  // Classify retrieved records", typed_start)
@@ -170,6 +171,32 @@ if (reproductiveEvidenceDomain(maleStudy)!=="Male fertility") throw new Error("M
 console.log("PASS: reproductive evidence-domain classification regression cases");
 """
         node_check(node, domain_tests, "reproductive evidence-domain classification regression cases")
+        ingredient_start = trials.index("function matchesIngredientSearch(item, rawQuery)")
+        ingredient_end = trials.index("\n  function passesLocalFilters(item)", ingredient_start)
+        ingredient_source = trials[ingredient_start:ingredient_end]
+        ingredient_tests = r"""
+const dynamicInterventionAliases = new Map();
+function stripNonTargetSentences(value) { return String(value || ""); }
+""" + compound_source + "\n" + ingredient_source + r"""
+function expect(query, item, expected) {
+  const actual = matchesIngredientSearch(item, query);
+  if (actual !== expected) throw new Error(query + " / " + item.title + ": expected " + expected + ", got " + actual);
+}
+const sleepPaper = {title:"Transgenerational effects of sleep deprivation",fullAbstract:"Melatonin is a pineal hormone involved in circadian rhythm regulation."};
+const melatoninReview = {title:"Melatonin in pregnancy-related disorders: a review"};
+const coqBackground = {title:"MySyndrome rare disease patient registry",fullAbstract:"CoQ10 deficiency was mentioned as a metabolic cofactor in the background."};
+const coqTrial = {title:"Coenzyme Q10 pretreatment in women undergoing IVF",interventions:"CoQ10"};
+const pqqPregnancy = {title:"PQQ supplementation in pregnancy",condition:"pregnancy",interventions:"Pyrroloquinoline quinone (PQQ)"};
+const pqqBackground = {title:"Maternal health and sleep",fullAbstract:"PQQ is a molecule involved in mitochondrial biology."};
+expect("melatonin", sleepPaper, false);
+expect("melatonin", melatoninReview, true);
+expect("CoQ10 IVF", coqBackground, false);
+expect("CoQ10 IVF", coqTrial, true);
+expect("PQQ pregnancy", pqqPregnancy, true);
+expect("PQQ pregnancy", pqqBackground, false);
+console.log("PASS: direct/intervention-context ingredient relevance regression cases");
+"""
+        node_check(node, ingredient_tests, "direct/intervention-context ingredient relevance regression cases")
 
 
     v2, v2_page = parse_page("trials-v2.html")
