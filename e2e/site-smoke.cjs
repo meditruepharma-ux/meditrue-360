@@ -22,7 +22,7 @@ const pages = [
     page.on('requestfailed', r => { const reason=r.failure()?.errorText||''; if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev') && reason!=='net::ERR_ABORTED') failures.push('worker request failed: '+r.method()+' '+r.url()+' '+reason+' headers='+JSON.stringify(r.headers())); });
     page.on('request', r => {
       const url=r.url();
-      if (/clinicaltrials\\.gov\\/api|europepmc\\/webservices|api\\.openalex\\.org|pubchem\\.ncbi|rxnav\\.nlm|api\\.ods\\.od/i.test(url)) failures.push('Direct browser-to-external API request detected: '+url.slice(0,240));
+      if (/clinicaltrials\.gov\/api|europepmc\/webservices|api\.openalex\.org|pubchem\.ncbi|rxnav\.nlm|api\.ods\.od/i.test(url)) failures.push('Direct browser-to-external API request detected: '+url.slice(0,240));
     });
     for (const [path, title] of pages) {
       const response = await page.goto(base+path, {waitUntil:'domcontentloaded'});
