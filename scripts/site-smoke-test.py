@@ -91,6 +91,10 @@ def main():
     check(not daily_builder.is_reproductive_research("Placenta-derived dressing for diabetic foot ulcers", "Human placenta-derived mesenchymal cells were used in a diabetic foot wound cohort."), "daily literature digest excludes non-obstetric placenta-derived wound research")
     check(not daily_builder.is_reproductive_research("Tedizolid in preterm infants", "A phase 1 antibiotic pharmacokinetic study in preterm paediatric inpatients."), "daily literature digest excludes generic preterm-infant drug studies")
     check(daily_builder.is_reproductive_research("PQQ improves ovarian reserve in mice", "Pyrroloquinoline quinone improved follicular development and fertility in a mouse model."), "daily literature digest retains preclinical reproductive studies")
+    check(not daily_builder.is_reproductive_research("Mass spectrometry profiling of Ascaris lumbricoides", "Lipidomics of a parasitic worm to identify drug targets for its reproductive system."), "daily literature digest excludes parasite-only reproductive biology")
+    check(not daily_builder.is_reproductive_research("Drivers of systemic male-female allele frequency divergence in humans", "Population genetics analysis of sex-specific allele frequency patterns."), "daily literature digest excludes generic sex-difference genetics")
+    check(daily_builder.is_reproductive_research("Electro-acupuncture for primary dysmenorrhea", "A randomized trial protocol in women with primary dysmenorrhea."), "daily literature digest retains clinical gynaecology and menstrual health")
+    check(daily_builder.is_reproductive_research("Endometrial biopsy in abnormal uterine bleeding", "Clinical assessment of endometrial pathology in women with chronic abnormal uterine bleeding."), "daily literature digest retains abnormal uterine bleeding research")
 
     trials, trial_page = parse_page("trials.html")
     for element in ("qInput", "reprolens-workspace", "evidenceQuestion", "resultsList", "compareTray"):
