@@ -99,6 +99,8 @@ def main():
     check(r"if (target === 'ct' && /\bOR\b/i.test(q)) return q;" in trials, "prebuilt boolean ClinicalTrials feed is not synonym-expanded twice")
     check(r"!/[\[\]{}]/.test(term)" in trials, "dynamic chemical aliases cannot inject unsupported bracket syntax into ClinicalTrials.gov")
     check("fertilityQualifier" in trials and "hasPcosConcept" in trials and "hasAssistedReproduction" in trials, "PCOS/IVF searches do not require an extra literal infertility token")
+    check("buildCompoundInterventionQuery" in trials and "'query.intr'" in trials, "ingredient searches supplement whole-record matching with the CT.gov intervention field")
+    check(all(nct in trials for nct in ("NCT00213148", "NCT03011684", "NCT02355600")), "known anastrozole/tamoxifen reproductive trials remain discovery anchors")
     check("sanitizeClinicalTrialsQuery(q)" in trials, "ClinicalTrials.gov query aliases are sanitized before API requests")
     check("q.replace(entry.rx, entry.ep)" in trials, "ClinicalTrials.gov clinical synonyms are grouped with OR rather than AND")
     check("const SUITE_URL = new URL('./', location.href).href;" in trials, "development snapshot and static assets resolve from the current deployment")
