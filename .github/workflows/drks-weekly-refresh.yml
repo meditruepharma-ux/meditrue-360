@@ -28,6 +28,8 @@ jobs:
         run: python scripts/build_drks_snapshot.py --patch-existing
       - name: Download and filter official DRKS weekly ZIP export
         run: python scripts/build_drks_snapshot.py
+      - name: Compress the snapshot for efficient Pages delivery
+        run: python scripts/compress_drks_snapshot.py
       - name: Commit filtered factual metadata only
         run: |
           if git diff --quiet -- data/drks-reproductive.json; then
@@ -36,7 +38,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/drks-reproductive.json
+          git add data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json
           git commit -m "Refresh weekly DRKS reproductive trial metadata"
           git pull --rebase origin hybrid-platform-v1
           for attempt in 1 2 3; do
