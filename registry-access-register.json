@@ -115,11 +115,11 @@
       "country": "International",
       "url": "https://www.isrctn.com/",
       "whoDataProvider": true,
-      "status": "configured_not_verified",
+      "status": "connected",
       "accessMethod": "Low-volume sequential API queries",
       "apiVerified": true,
       "reusePermission": "Selected metadata display and low-volume sequential requests previously approved",
-      "nextStep": "Verify successful workflow run and preserve minimum request spacing."
+      "nextStep": "Authorised low-volume sequential API relay passed live read-only smoke test on 2026-12-23; keep minimum two-second request spacing and original ISRCTN links."
     },
     {
       "id": "drks",
@@ -144,11 +144,11 @@
       "country": "Global (aggregates WHO network providers)",
       "url": "https://trialsearch.who.int/",
       "whoDataProvider": false,
-      "status": "permission_review",
-      "accessMethod": "Public CSV/XML downloads from the Search Portal; separate real-time web service",
+      "status": "link_only",
+      "accessMethod": "Official public search portal; separate ICTRP web service/dataset access application route",
       "apiVerified": true,
-      "reusePermission": "WHO ICTRP email response dated 18 Dec 2026: a non-profit applicant may apply; the quoted annual fee is USD 7,500. The Secretariat answered yes to filtered record display with attribution/source links/processing dates. No application or integration has been started. Existing public-dataset terms still prohibit marketing/promotional/commercial use; confirm the applicable licence and applicant eligibility before any use.",
-      "nextStep": "Do not integrate under the current no-cost portal plan. If the project chooses to fund it, request written confirmation of the fee scope, commercial/company-affiliation treatment and exact dataset/API display rights first. Otherwise retain official WHO ICTRP link-out only.",
+      "reusePermission": "WHO ICTRP email response dated 18 Dec 2026: the Secretariat quoted USD 7,500/year for non-profit web-service/dataset access and confirmed filtered display with attribution/source links/processing dates is possible for an eligible applicant. Meditrue has not purchased or applied for the paid service. Public-dataset terms also restrict marketing/promotional/commercial use; no no-cost automated redistribution permission is established.",
+      "nextStep": "Keep official WHO ICTRP link-out only under the free-first plan. Reconsider only if a no-cost lawful dataset route is documented and the portal's company affiliation/use is expressly permitted.",
       "lastResponse": "2026-12-18",
       "quotedAnnualFeeUSD": 7500
     },
@@ -173,8 +173,8 @@
       "status": "restricted",
       "accessMethod": "Daily public CSV snapshot",
       "apiVerified": true,
-      "reusePermission": "Terms prohibit redistributing the dataset or downloading on behalf of users; software may search internally only if it displays hyperlinks to original UMIN records rather than copied database contents.",
-      "nextStep": "Do not import/rehost UMIN records. A compliant link-out-only workflow may be considered separately."
+      "reusePermission": "UMIN email response dated 23 Dec 2026 confirms research use of public data only; the data itself must not be provided to third parties beyond fair-use citation. Advertising, marketing, sale and redistribution are prohibited without exception. Meditrue must not host or publish UMIN record contents.",
+      "nextStep": "Keep the browser-local CSV utility only: the clinician selects their own file, processing stays on-device, and Meditrue displays original UMIN links rather than copied record contents. Do not server-fetch, cache, upload or rehost the snapshot."
     },
     {
       "id": "clinicaltrials-gov",
@@ -201,6 +201,18 @@
       "publicDisplayStatus": "source_linked_metadata",
       "reusePermission": "Public registry records are retrieved with original CT numbers and source links; continue review of current portal terms and API changes.",
       "nextStep": "Keep five-page pagination cap, preserve CT numbers and official links, and monitor live relay tests."
+    },
+    {
+      "id": "omon",
+      "name": "Netherlands Trial Register (OMON)",
+      "country": "Netherlands",
+      "url": "https://www.ccmo.nl/",
+      "whoDataProvider": true,
+      "status": "link_only",
+      "accessMethod": "Official OMON website; CCMO support confirmed no bulk-download option",
+      "apiVerified": false,
+      "reusePermission": "CCMO/OMON email response dated 22 Dec 2026: OMON does not offer bulk download and points users to WHO ICTRP for its trial data. It also cautions not to reuse CTIS information mirrored on the OMON site because OMON is not the original source. WHO ICTRP quoted USD 7,500/year for non-profit service access.",
+      "nextStep": "Keep OMON as an official link-out only. Use the original EU CTIS feed already integrated for CTIS records; do not scrape OMON or ingest its CTIS mirror."
     }
   ],
   "nonRegistrySources": [
@@ -352,6 +364,30 @@
         "date": "2026-12-23",
         "status": "follow_up_sent_no_reply_as_of_2026-12-23",
         "purpose": "Follow-up sent to CTRI requesting authorised machine-readable access for the free clinician-facing Meditrue 360 portal; official search link-out only until written permission is received."
+      },
+      {
+        "registryId": "japan-umin",
+        "date": "2026-12-23",
+        "status": "reply_received_research_only_no_redistribution",
+        "purpose": "UMIN confirmed no third-party redistribution of snapshot data beyond fair-use citation; keep only on-device user-selected CSV processing and original-record hyperlinks."
+      },
+      {
+        "registryId": "omon",
+        "date": "2026-12-22",
+        "status": "reply_received_no_bulk_download",
+        "purpose": "CCMO confirmed no bulk-download option and directed users to ICTRP; keep OMON link-out only and use original CTIS source records where permitted."
+      },
+      {
+        "registryId": "who-ictrp",
+        "date": "2026-12-18",
+        "status": "reply_received_annual_fee_quoted",
+        "purpose": "WHO ICTRP quoted USD 7,500/year for non-profit web-service/dataset access; no paid service or application accepted under the free-first plan."
+      },
+      {
+        "registryId": "drks",
+        "date": "2026-12-22",
+        "status": "terms_clarified_import_limited_to_eligible_records",
+        "purpose": "DRKS clarified CC BY 4.0 applies to records registered or last updated from 1 Jan 2025; omit personal data, cite BfArM and download date, and do not download the full export more than weekly."
       }
     ]
   }
