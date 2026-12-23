@@ -8,6 +8,7 @@ import json
 import os
 import urllib.request
 import urllib.error
+import time
 from urllib.parse import urlencode
 
 WORKER = os.environ.get("MEDITRUE_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
@@ -36,7 +37,7 @@ public_checks = [
 for name, url, validate in public_checks:
     try:
         req = urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
-        with urllib.request.urlopen(req, timeout=25) as response:
+        with urllib.request.urlopen(req, timeout=9) as response:
             data = json.loads(response.read(2_000_001).decode())
             ok = response.status == 200 and validate(data)
             report(name, ok, "valid response" if ok else json.dumps(data)[:400])
@@ -50,7 +51,7 @@ for name, url, validate in public_checks:
 
 health_req = urllib.request.Request(WORKER + "/health", headers={"Accept":"application/json","Origin":ORIGIN,"User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
 try:
-    with urllib.request.urlopen(health_req, timeout=20) as response:
+    with urllib.request.urlopen(health_req, timeout=9) as response:
         health_data = json.loads(response.read(100_000).decode())
         report("Development Worker health", response.status == 200 and health_data.get("ok") is True,
                "alive" if health_data.get("ok") is True else json.dumps(health_data)[:300])
@@ -81,16 +82,30 @@ relay_checks = [
      lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"]),
     ("EU CTIS", {"action":"ctis_search","query":"pregnancy","page":1},
      lambda d: isinstance(d.get("data"), dict) and isinstance(d["data"].get("data"), list) and isinstance(d["data"].get("pagination"), dict)),
+    ("ClinicalTrials.gov server relay", {"action":"ctgov_search","query":"PQQ","searchParam":"query.intr","pageSize":100,"paginate":True},
+     lambda d: isinstance(d.get("studies"), list) and any((x.get("protocolSection",{}).get("identificationModule",{}).get("nctId")=="NCT06245083") for x in d.get("studies",[]))),
+    ("Europe PMC cursor relay", {"action":"europepmc_search","query":"melatonin AND pregnancy","cursorMark":"*","pageSize":5,"resultType":"core","synonym":True},
+     lambda d: isinstance(d.get("data",{}).get("resultList",{}).get("result"), list)),
+    ("PubMed E-utilities relay", {"action":"pubmed_search","query":"melatonin AND pregnancy","limit":5},
+     lambda d: isinstance(d.get("xml"), str) and "<PubmedArticleSet" in d.get("xml","")),
+    ("OpenAlex relay", {"action":"openalex_search","query":"dienogest endometriosis","pageSize":5},
+     lambda d: isinstance(d.get("data",{}).get("results"), list)),
+    ("Crossref relay", {"action":"crossref_search","query":"dienogest endometriosis","limit":5},
+     lambda d: isinstance(d.get("data",{}).get("message",{}).get("items"), list)),
+    ("Ingredient synonym resolver", {"action":"ingredient_aliases","query":"coenzyme Q10"},
+     lambda d: isinstance(d.get("aliases"), list) and isinstance(d.get("sourceStatus"), dict)),
 ]
 for name, payload, validate in relay_checks:
     try:
+        started = time.monotonic()
         req = urllib.request.Request(WORKER, data=json.dumps(payload).encode(),
             headers={"Content-Type":"application/json","Origin":ORIGIN,"Accept":"application/json",
                      "User-Agent":"Meditrue360-RegistrySmokeTest/1.0"}, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as response:
+        with urllib.request.urlopen(req, timeout=9) as response:
             data = json.loads(response.read(2_000_001).decode())
+            latency_ms = round((time.monotonic() - started) * 1000)
             ok = response.status == 200 and validate(data)
-            report(name + " relay", ok, "valid response" if ok else json.dumps(data)[:400])
+            report(name + " relay", ok, str(latency_ms) + " ms • " + ("valid response" if ok else json.dumps(data)[:400]))
     except urllib.error.HTTPError as error:
         report(name + " relay", False, "HTTP " + str(error.code))
     except Exception as error:
