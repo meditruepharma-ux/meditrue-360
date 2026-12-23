@@ -147,8 +147,10 @@
       "status": "permission_review",
       "accessMethod": "Public CSV/XML downloads from the Search Portal; separate real-time web service",
       "apiVerified": true,
-      "reusePermission": "Public download is no-charge; terms require attribution, current data and processing date, and prohibit marketing/promotional/commercial use. Separate web service requires an agreement and fee quote.",
-      "nextStep": "Assess whether the non-profit educational portal use meets WHO terms; obtain an official downloadable snapshot and schema, then test record/result fields before ingestion."
+      "reusePermission": "WHO ICTRP email response dated 18 Dec 2026: a non-profit applicant may apply; the quoted annual fee is USD 7,500. The Secretariat answered yes to filtered record display with attribution/source links/processing dates. No application or integration has been started. Existing public-dataset terms still prohibit marketing/promotional/commercial use; confirm the applicable licence and applicant eligibility before any use.",
+      "nextStep": "Do not integrate under the current no-cost portal plan. If the project chooses to fund it, request written confirmation of the fee scope, commercial/company-affiliation treatment and exact dataset/API display rights first. Otherwise retain official WHO ICTRP link-out only.",
+      "lastResponse": "2026-12-18",
+      "quotedAnnualFeeUSD": 7500
     },
     {
       "id": "japan-jrct",
