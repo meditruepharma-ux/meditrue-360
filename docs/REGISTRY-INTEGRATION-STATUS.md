@@ -19,7 +19,7 @@ Module 1 is the **Clinical Evidence Desk** with a deliberately split search scop
 - **DRKS:** first official import succeeded. 23,278 records were scanned; 274 passed the strict reproductive-health filter and are served from the development Pages snapshot. Generic pregnancy mentions in exclusions/outcomes are not sufficient for inclusion.
 - **PubMed/Europe PMC, OpenAlex, Semantic Scholar, ICMR/NIN:** publication discovery/enrichment, not trial registries. Clearly label publications separately from registry records.
 - **CTRI:** official link-out only while written permission/API access remains pending. Do not bypass CAPTCHA or scrape restricted forms.
-- **ReBEC:** private API access/credential is documented, but public display remains pending written confirmation of fields, attribution, caching and redistribution. No ReBEC records are in the public development snapshot.
+- **ReBEC:** private API access/credential is documented, but public display remains pending written confirmation of fields, attribution, caching and redistribution. No direct ReBEC registry records are in the public snapshot; PubMed/Europe PMC papers carrying RBR identifiers are tagged separately.
 - **ANZCTR:** automated retrieval disabled pending written permission; official link-out only.
 - **UMIN:** link-out only; do not import/rehost its dataset.
 - **WHO ICTRP:** not integrated into the company portal under current terms; do not use the export for commercial/marketing/promotional use.
@@ -35,7 +35,8 @@ Clinical-trial and publication sources currently implemented in the search pipel
 - **OpenAlex and Crossref** — server-side scholarly works/DOI indexes; literature records are not registry records.
 - **EU CTIS** — public search API relayed through the development Worker; a pregnancy medical-condition query returned a non-empty paginated response on 23 Dec 2026. The endpoint is undocumented, so the registry remains `configured_not_verified` pending reuse-terms and stability review; preserve EU CT numbers and official links.
 - **ISRCTN** — WHO-format XML API relayed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allows low-volume sequential queries and selected metadata display with original-record links and attribution. Keep requests sequential with at least two seconds between them; no parallel bulk downloads.
-- **DRKS (Germany)** — verified weekly snapshot of 274 reproductive-health records from 23,278 total records scanned. Only records eligible under CC BY 4.0 (registered or last updated on/after 1 Jan 2025) are included, with attribution, processing date, disclosed field mapping and original-record links. This is a snapshot, not a live query API.\n- **Preprints / Cochrane** — live indexed publication sources, not registries; preprints are prominently marked not peer reviewed and Cochrane records as systematic reviews.
+- **DRKS (Germany)** — verified weekly snapshot of 274 reproductive-health records from 23,278 total records scanned. Only records eligible under CC BY 4.0 (registered or last updated on/after 1 Jan 2025) are included, with attribution, processing date, disclosed field mapping and original-record links. This is a snapshot, not a live query API.
+- **Preprints / Cochrane** — live indexed publication sources, not registries; preprints are prominently marked not peer reviewed and Cochrane records as systematic reviews.
 - **Regional registry-ID index** — PubMed/Europe PMC papers are tagged for CTRI, ACTRN/ANZCTR, ChiCTR, jRCT, UMIN/JPRN, DRKS, ReBEC, PACTR, IRCT and NTR/NL-OMON identifiers. These are indexed papers with registry IDs, not direct registry records.
 - **Semantic Scholar** — optional Related & Cited Research lookup, not a trial registry.
 
