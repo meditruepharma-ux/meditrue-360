@@ -130,6 +130,7 @@ const pages = [
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
+      if (query==='PQQ' && snapshot.preview.startsWith('IVF & assisted reproduction')) failures.push('ovarian PQQ preclinical evidence was misclassified as IVF');
       if (query==='PCOS infertility' && snapshot.count<2) failures.push('PCOS infertility search returned fewer than two relevant records after synonym expansion');
       if (query==='PMOS infertility' && snapshot.count<2) failures.push('PMOS typo search did not map to PCOS infertility evidence');
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
