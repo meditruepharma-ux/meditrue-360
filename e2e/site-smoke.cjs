@@ -125,7 +125,7 @@ const pages = [
         status:document.getElementById('statusText')?.innerText||'',
         count:document.querySelectorAll('#resultsList .trial-card').length,
         titles:Array.from(document.querySelectorAll('#resultsList .trial-card .trial-title')).map(el=>el.innerText.trim()).slice(0,12),
-        nctIds:Array.from(document.querySelectorAll('#resultsList .trial-card')).flatMap(el=>(el.innerText.match(/NCT\\d{8}/g)||[])),
+        nctIds:Array.from(document.querySelectorAll('#resultsList .trial-card')).flatMap(el=>(el.innerText.match(/NCT\d{8}/g)||[])),
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
