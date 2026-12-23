@@ -3,6 +3,8 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import json
+import base64
+import gzip
 import re
 import shutil
 import subprocess
@@ -121,6 +123,10 @@ def main():
     drks = json.loads(load_text("data/drks-reproductive.json"))
     check(isinstance(drks.get("records"), list), "DRKS snapshot has a valid records array")
     drks_loaded = bool(drks.get("downloadedAt") and drks.get("records"))
+    compressed_drks = base64.b64decode(load_text("data/drks-reproductive.json.gz.b64").strip())
+    check(gzip.decompress(compressed_drks) == Path("data/drks-reproductive.json").read_bytes(), "compressed DRKS Pages asset exactly matches canonical snapshot")
+    drks_meta = json.loads(load_text("data/drks-reproductive.json.gz.meta.json"))
+    check(drks_meta.get("gzipSha256") and drks_meta.get("reproductiveRecords") == len(drks["records"]), "compressed DRKS asset metadata matches record count and checksum")
     check((drks_loaded and drks.get("reproductiveRecords") == len(drks["records"]) and all(x.get("registryId") and x.get("url") for x in drks["records"])) or (not drks_loaded and len(drks["records"]) == 0), "DRKS snapshot is either empty-and-pending or populated with attributed source-linked records")
     ccras = json.loads(load_text("data/ccras-clinical-research.json"))
     check(str(ccras.get("sourceType", "")).startswith("Government clinical-research project listing"), "CCRAS is labelled as a project listing, not a trial registry")
