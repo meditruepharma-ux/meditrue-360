@@ -438,7 +438,8 @@ function ingredientMatchLabel(item,q){
  return 'Reproductive-topic match';
 }
 function dedupe(items){
- const map=new Map(),index=new Map();
+ const map=new Map(),index=new Map(),titleIndex=new Map();
+ const normalizeTitle=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
  const trialIdPattern=/^(?:NCT\d{8}|ISRCTN\d{8,}|EUCTR\d{4}-\d{6}-\d{2}|CTRI\/\d{4}\/\d{2,3}\/\d+|ACTRN\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\d{9}|DRKS\d{8}|RBR-[a-z0-9]+|PACTR\d+|IRCT\d+|NTR\d+|NL-OMON\d+)$/i;
  const isPaper=x=>/publication|PubMed|OpenAlex|Europe PMC|Crossref|Preprints|Cochrane|Semantic Scholar/i.test(x.registry||'');
  for(const x of items){
@@ -446,9 +447,16 @@ function dedupe(items){
   const trialIds=ids.filter(v=>trialIdPattern.test(v));
   const candidates=[...trialIds.map(v=>v.toUpperCase()),...(x.registryId?[String(x.registry).toLowerCase()+':'+String(x.registryId).toLowerCase()]:[])];
   let key=candidates.map(v=>index.get(v)).find(Boolean);
+  const titleKey=normalizeTitle(x.title);
+  if(!key&&titleKey&&titleIndex.has(titleKey)){
+   const candidateKey=titleIndex.get(titleKey),candidate=map.get(candidateKey);
+   const candidateIds=[candidate?.externalId,candidate?.registryId,...(candidate?.secondaryIds||[])].filter(v=>v&&trialIdPattern.test(String(v)));
+   const conflicts=trialIds.length&&candidateIds.length&&!trialIds.some(v=>candidateIds.some(c=>String(c).toUpperCase()===String(v).toUpperCase()));
+   if(!conflicts)key=candidateKey;
+  }
   if(!key)key=candidates[0]||x.uid;
   const prev=map.get(key);
-  if(!prev){map.set(key,x);for(const v of candidates)index.set(v,key);continue}
+  if(!prev){map.set(key,x);for(const v of candidates)index.set(v,key);if(titleKey)titleIndex.set(titleKey,key);continue}
   const previousIsPaper=isPaper(prev),nextIsPaper=isPaper(x);
   const primary=previousIsPaper&&!nextIsPaper?x:prev;
   const paper=previousIsPaper?prev:(nextIsPaper?x:null);
@@ -465,7 +473,7 @@ function dedupe(items){
    conditions:[...new Set([...(prev.conditions||[]),...(x.conditions||[])].filter(Boolean))],
    primaryOutcomes:[...new Set([...(prev.primaryOutcomes||[]),...(x.primaryOutcomes||[])].filter(Boolean))]
   };
-  map.set(key,merged);for(const v of candidates)index.set(v,key);
+  map.set(key,merged);for(const v of candidates)index.set(v,key);if(titleKey)titleIndex.set(titleKey,key);
  }
  return [...map.values()];
 }
