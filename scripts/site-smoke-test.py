@@ -231,6 +231,7 @@ console.log("PASS: direct/intervention-context ingredient relevance regression c
         query_tests = synonyms_source + "\n" + expand_source + "\n" + sanitize_source + r"""
 const pcos = expandClinicalSynonyms("PCOS infertility", "ct");
 if (!pcos.includes('(PCOS OR "polycystic ovary syndrome")') || !pcos.includes("infertility")) throw new Error("PCOS synonyms were not OR-grouped");
+if (!pcos.includes('"ovulation induction"') || !pcos.includes('"live birth"')) throw new Error("Infertility registry query omitted ovulation and pregnancy outcome synonyms");
 const pmos = expandClinicalSynonyms("PMOS infertility", "ct");
 if (!pmos.includes("PCOS OR PCOD OR PMOS") || !pmos.includes("infertility")) throw new Error("PMOS typo was not mapped to PCOS synonyms");
 const ivf = expandClinicalSynonyms("IVF infertility", "ct");
