@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import json
+import importlib.util
 import base64
 import gzip
 import re
@@ -79,6 +80,13 @@ def main():
         check(label in index, "Coming Soon roadmap includes " + label)
     check("You make the clinical call" in index and "never to replace your clinical expertise" in index, "doctor retains clinical authority")
     check(not any(link in home.links for link in ("./disease.html", "./molecule.html", "./connections.html", "./pico.html", "./clinic.html")), "future modules are not promoted as separate homepage workspaces")
+
+    daily_spec = importlib.util.spec_from_file_location("daily_research_builder", ROOT / "scripts/build-daily-research.py")
+    daily_builder = importlib.util.module_from_spec(daily_spec)
+    daily_spec.loader.exec_module(daily_builder)
+    check(not daily_builder.is_reproductive_research("Iron transporter IRT1 protects plant growth", "Iron is essential for Arabidopsis growth and iron deficiency responses."), "daily literature digest excludes unrelated plant iron research")
+    check(daily_builder.is_reproductive_research("Iron deficiency anaemia in pregnancy", "Pregnant women with maternal iron deficiency were studied."), "daily literature digest retains pregnancy and maternal nutrition research")
+    check(daily_builder.is_reproductive_research("Ovarian reserve in women with PCOS", "A reproductive endocrinology study of polycystic ovary syndrome."), "daily literature digest retains reproductive medicine research")
 
     trials, trial_page = parse_page("trials.html")
     for element in ("qInput", "reprolens-workspace", "evidenceQuestion", "resultsList", "compareTray"):
