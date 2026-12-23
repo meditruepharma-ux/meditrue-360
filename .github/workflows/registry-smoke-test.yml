@@ -2,6 +2,8 @@ name: Registry Relay and Public Index Smoke Tests
 on:
   workflow_dispatch:
   push:
+    branches:
+      - hybrid-platform-v1
     paths:
       - 'scripts/registry-smoke-test.py'
       - '.github/workflows/registry-smoke-test.yml'
@@ -15,5 +17,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.x'
-      - name: Verify live registry relays and ANZCTR public index
+      - name: Verify approved registry relays and ReBEC status (no XML download)
+        env:
+          MEDITRUE_WORKER_URL: https://meditrue360-trials-dev.wani-vijay.workers.dev
+          MEDITRUE_ALLOWED_ORIGIN: https://meditrue360-dev-preview.pages.dev
+          REBEC_API_TOKEN: ${{ secrets.REBEC_API_TOKEN }}
         run: python scripts/registry-smoke-test.py
