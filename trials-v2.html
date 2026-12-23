@@ -343,6 +343,8 @@ $('results').innerHTML=list.map(x=>{const id=esc(x.uid),status=esc(x.status.repl
 function byUid(uid){return state.items.find(x=>x.uid===uid)}
 function detail(uid){const x=byUid(uid);if(!x)return;$('detailTitle').textContent=x.title;$('detailBody').innerHTML=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',x.studyType+' • '+x.phases],['Sponsor',x.sponsor],['Study summary',x.summary],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Posted trial results (outcomes / adverse events)',x.resultsSummary||'No structured results details supplied by the registry response'],['Inclusion / exclusion criteria',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.results?'Results section indicated by source':'No registry results flag supplied']].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';$('detail').classList.add('open')}
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quinol(?:e)?|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quinol(?:e)?|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quinol(?:e)?/ig,'methoxatin'))}return [...variants].filter(Boolean)}
+async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
 async function search(q){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
@@ -351,7 +353,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov',()=>ctgov(q)],['EU CTIS',()=>ctis(q)],['ISRCTN',()=>isrctn(q)],['ReBEC',()=>rebec(q)],['DRKS',()=>drks(q)]];
+  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchAcrossVariants(isrctn,q)],['ReBEC',()=>searchAcrossVariants(rebec,q)],['DRKS',()=>searchAcrossVariants(drks,q)]];
   const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
   if(sequence!==activeSearchSequence)return;
   let all=[];
@@ -426,6 +428,7 @@ function processUminLocal(){
     [/omega.?3|dha|epa/i],
     [/iron|ferric|ferrous/i],
     [/melatonin/i],
+    [/pqq|pyrroloquinoline\s+quinone|methoxatin/i],
     [/pregnan|gestation|maternal|antenatal|prenatal/i],
     [/ivf|in.?vitro fertil|icsi|embryo transfer|assisted reproduct/i],
     [/infertil|subfertil|fertilit/i],
