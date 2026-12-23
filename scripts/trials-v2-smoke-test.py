@@ -72,7 +72,7 @@ def main():
     check(all(r.get("projectCode") and r.get("title") and r.get("status") and r.get("sourceUrl") for r in records), "CCRAS records retain project code, title, status and source link")
     check(any("female infertility" in r["title"].lower() for r in records) and any("lactation" in r["title"].lower() for r in records) and any("polycystic" in r["title"].lower() for r in records), "CCRAS index covers infertility, lactation and PCOS")
     check(all(not r["projectCode"].startswith("CTRI/") for r in records), "CCRAS project codes are not misrepresented as CTRI registration IDs")
-    check("https://clinicaltrials.gov/api/v2/studies" in page and "includeResults" in page, "ClinicalTrials.gov API query requests registry results")
+    check("https://clinicaltrials.gov/api/v2/studies" in page and "includeResults" not in page, "Trials V2 ClinicalTrials.gov requests use supported API v2 parameters")
     check("REPROLENS_API_URL" not in page, "V2 does not expose or require a paid AI API key")
     check("studyDesign" in page and "PROSPECTIVE" in page and "RETROSPECTIVE" in page, "study-design filters are present")
     check("searchPublications" in page and "europepmc/webservices/rest/search" in page, "related publications are retrieved live from Europe PMC")
