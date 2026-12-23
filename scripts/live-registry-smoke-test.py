@@ -89,6 +89,24 @@ try:
     ]
     record("ClinicalTrials.gov withdrawn PQQ pregnancy study", "NCT06245083" in pqq_ids,
            f"{len(pqq_ids)} matched studies; NCT06245083 present={'NCT06245083' in pqq_ids}")
+    status_params = urllib.parse.urlencode({
+        "query.term": "PQQ",
+        "filter.overallStatus": "SUSPENDED,TERMINATED,WITHDRAWN,UNKNOWN,AVAILABLE,NO_LONGER_AVAILABLE,TEMPORARILY_NOT_AVAILABLE,APPROVED_FOR_MARKETING,WITHHELD",
+        "pageSize": 100,
+        "sort": "LastUpdatePostDate:desc"
+    })
+    status_req = urllib.request.Request(
+        "https://clinicaltrials.gov/api/v2/studies?" + status_params,
+        headers={"Accept": "application/json"}
+    )
+    with urllib.request.urlopen(status_req, timeout=TIMEOUT) as response:
+        status_data = json.loads(response.read().decode())
+    status_ids = [
+        s.get("protocolSection", {}).get("identificationModule", {}).get("nctId")
+        for s in status_data.get("studies", [])
+    ]
+    record("ClinicalTrials.gov all-status PQQ query", "NCT06245083" in status_ids,
+           f"{len(status_ids)} matched studies; withdrawn NCT06245083 present={'NCT06245083' in status_ids}")
 except Exception as exc:
     check_error("ClinicalTrials.gov live search", exc)
 
