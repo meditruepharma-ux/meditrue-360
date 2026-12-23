@@ -278,7 +278,9 @@ def self_test():
             ]
         }],
         "recruitment": {"status": "RECRUITING", "countries": [{"idCountry": {"code": "DE"}}], "recruitmentDescriptions": [{"idLocale": {"locale": "en"}, "inclusionCriteria": "Women with infertility", "exclusionCriteria": "Other causes excluded"}]},
-        "studyCharacteristic": {"type": "INTERVENTIONAL", "phase": "PHASE_II", "characteristicDescriptions": [{"idLocale": {"locale": "en"}, "primaryOutcome": "Clinical pregnancy rate"}]},
+        "studyCharacteristic": {"type": "INTERVENTIONAL", "allocation": "RANDOMIZED_CONTROLLED_TRIAL", "assignment": "PARALLEL", "blindingType": "BLINDED", "purpose": "TREATMENT", "phase": "PHASE_II", "controlTypes": [{"idControlType": {"controlType": "PLACEBO"}}], "characteristicDescriptions": [{"idLocale": {"locale": "en"}, "primaryOutcome": "Clinical pregnancy rate"}]},
+        "observationalGroups": [{"comment": "PQQ supplementation group"}],
+        "materialSupports": [{"contact": {"affiliation": "University IVF Unit"}}],
         "trialContacts": [{"contact": {"firstName": "Do not export", "email": "private@example.org"}}],
     }
     row = record_from(sample, "2026-12-23T00:00:00Z")
@@ -289,6 +291,11 @@ def self_test():
     assert "embryo transfer" in row["summary"].lower()
     assert "clinical pregnancy rate" in row["outcomes"].lower()
     assert "women with infertility" in row["eligibility"].lower()
+    assert "randomized controlled trial" in row["studyType"].lower()
+    assert "placebo" in row["designDetails"].lower()
+    assert "PQQ supplementation group" in row["designDetails"]
+    assert row["sponsor"] == "University IVF Unit"
+    assert "CC BY 4.0" in build_payload([[sample]], "2026-12-23T00:00:00Z")["licenceNote"]
     assert REPRODUCTIVE.search("Maternal-fetal medicine and fetal growth restriction")
     print("PASS: DRKS schema mapping, reproductive/fetal filter, summary/outcomes/eligibility, CC BY date gate and personal-data exclusion")
 
