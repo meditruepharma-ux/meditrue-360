@@ -150,6 +150,23 @@ const pages = [
       console.log('LIVE SEARCH AUDIT '+JSON.stringify({query,...snapshot}));
     }
 
+    // Exercise the integrated PICO builder with multiple A/B and outcome alternatives.
+    await page.locator('#modePicoBtn').click();
+    await page.locator('#picoCond').fill('women with PCOS');
+    await page.locator('#picoA').fill('letrozole, clomiphene citrate');
+    await page.locator('#picoB').fill('placebo; usual care');
+    await page.locator('#picoO').fill('ovulation, live birth');
+    await page.locator('#picoBox .pico-run').click();
+    await page.waitForTimeout(9000);
+    const picoSnapshot = await page.evaluate(() => ({
+      status:document.getElementById('statusText')?.innerText||'',
+      count:document.querySelectorAll('#resultsList .trial-card').length,
+      titles:Array.from(document.querySelectorAll('#resultsList .trial-card .trial-title')).map(el=>el.innerText.trim()).slice(0,12)
+    }));
+    if (!picoSnapshot.status.includes('PICO • women with PCOS')) failures.push('PICO search did not submit its structured population/intervention/comparator/outcome question');
+    if (picoSnapshot.count===0) failures.push('multi-option PICO search returned no connected evidence');
+    console.log('PICO MULTI-OPTION AUDIT '+JSON.stringify(picoSnapshot));
+
     if (failures.length) throw new Error(failures.join('\n'));
     console.log('E2E RESULT: PASS');
   } finally { await browser.close(); }
