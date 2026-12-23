@@ -1,133 +1,220 @@
 #!/usr/bin/env python3
-"""Build a reproductive-health-only DRKS snapshot from the official public JSON export.
+"""Build a reproductive-health-only DRKS snapshot from the official weekly ZIP export.
 
-Only factual metadata is retained. Narrative text, uploaded documents, contacts,
-investigator names, emails and telephone numbers are intentionally excluded.
+The DRKS public download endpoint returns a ZIP archive containing JSON, not
+bare JSON. Only factual metadata fields are retained. No contact details,
+investigator names, email addresses, telephone numbers, uploaded documents or
+narrative summaries/results are republished.
 """
-import json, re, sys
+import io
+import json
+import re
+import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 SOURCE = "https://drks.de/search/en/download/all-json"
 OUT = Path("data/drks-reproductive.json")
-MAX_BYTES = 150 * 1024 * 1024
-REPRO = re.compile(
-    r"pregnan|maternal|obstetric|gynae|gyne|fertilit|infertil|ivf|icsi|"
-    r"assisted reproduct|reproductive|preconception|pre-conception|"
-    r"pcos|pcod|polycystic ovary|ovulation|ovarian reserve|endometriosis|"
-    r"adenomyosis|implantation|miscarriage|recurrent pregnancy loss|"
-    r"menstrual|uterine|endometr|cervical|vaginal|oocyte|embryo|"
-    r"semen|sperm|androlog|testicular|prostate|erectile dysfunction",
-    re.I
+MAX_BYTES = 250 * 1024 * 1024
+ID_RE = re.compile(r"^DRKS\\d{5,}$", re.I)
+REPRODUCTIVE = re.compile(
+    r"pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|"
+    r"birth|delivery|ivf|in vitro fertil|icsi|assisted reproduct|"
+    r"infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|"
+    r"ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|"
+    r"pregnancy loss|implantation|preconception|menstrual|uter|ovari|"
+    r"fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|"
+    r"preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate",
+    re.I,
 )
 
-def normkey(k):
-    return re.sub(r"[^a-z0-9]", "", str(k).lower())
+def english(items):
+    return [
+        item for item in (items or [])
+        if isinstance(item, dict)
+        and (not isinstance(item.get("idLocale"), dict)
+             or item["idLocale"].get("locale") in (None, "en"))
+    ]
 
-ALIASES = {
-    "id": {"drksid", "trialid", "registrationnumber", "registrationid", "primaryid"},
-    "title": {"title", "publictitle", "scientifictitle", "scientificstudytitle", "studytitle"},
-    "status": {"recruitmentstatus", "status", "overallstatus", "recruitingstatus"},
-    "conditions": {"healthcondition", "healthconditions", "condition", "conditions", "healthproblem", "healthproblems"},
-    "studyType": {"studytype", "studydesign", "studydesignmethod", "typeofstudy"},
-    "locations": {"recruitmentsite", "recruitmentsites", "location", "locations", "country", "countries"},
-    "startDate": {"startdate", "study_start", "dateofstart", "trialstartdate"},
-    "lastUpdate": {"lastupdate", "lastupdated", "dateoflastupdate", "lastupdatedate", "dateupdated"},
-    "registrationDate": {"registrationdate", "dateofregistration", "registered"},
-}
+def trial_records(value):
+    """Walk arbitrary ZIP JSON wrappers and yield only trial objects."""
+    if isinstance(value, list):
+        for item in value:
+            yield from trial_records(item)
+    elif isinstance(value, dict):
+        rid = value.get("drksId")
+        if isinstance(rid, str) and ID_RE.match(rid):
+            yield value
+            return
+        for child in value.values():
+            if isinstance(child, (dict, list)):
+                yield from trial_records(child)
 
-def flatten(obj, out):
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            nk = normkey(k)
-            if nk in {a for vals in ALIASES.values() for a in vals}:
-                out.setdefault(nk, v)
-            if isinstance(v, (dict, list)):
-                flatten(v, out)
-    elif isinstance(obj, list):
-        for v in obj:
-            flatten(v, out)
+def read_export(raw):
+    """Accept the documented ZIP export and fail closed on unknown formats."""
+    if zipfile.is_zipfile(io.BytesIO(raw)):
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [
+                name for name in archive.namelist()
+                if name.lower().endswith(".json") and not name.endswith("/")
+            ]
+            if not members:
+                raise RuntimeError("DRKS ZIP contained no JSON member; refusing to publish.")
+            for name in members:
+                info = archive.getinfo(name)
+                if info.file_size > MAX_BYTES:
+                    raise RuntimeError("A DRKS JSON member exceeded the safety limit.")
+            parsed = []
+            for name in members:
+                payload = json.loads(archive.read(name).decode("utf-8-sig"))
+                parsed.append(payload)
+            return parsed
+    # A bare JSON response is accepted only if the official endpoint changes format.
+    try:
+        return [json.loads(raw.decode("utf-8-sig"))]
+    except Exception as exc:
+        raise RuntimeError("DRKS download was neither a readable ZIP nor JSON export.") from exc
 
-def textval(v):
-    if v is None: return ""
-    if isinstance(v, (str, int, float, bool)): return str(v).strip()
-    if isinstance(v, list):
-        return "; ".join(x for x in (textval(i) for i in v) if x)[:700]
-    if isinstance(v, dict):
-        # Keep only short factual scalar members; never dump arbitrary narrative objects.
-        vals = [textval(x) for x in v.values() if isinstance(x, (str, int, float, bool))]
-        return "; ".join(x for x in vals if x)[:700]
-    return ""
+def record_from(trial, downloaded_at):
+    descriptions = english(trial.get("trialDescriptions"))
+    title = next((str(x.get("title") or "").strip() for x in descriptions
+                  if str(x.get("title") or "").strip()), "")
+    conditions = []
+    for condition in trial.get("studiedHealthConditions") or []:
+        if not isinstance(condition, dict):
+            continue
+        for description in english(condition.get("studiedHealthConditionDescriptions")):
+            comment = str(description.get("comment") or "").strip()
+            if comment and comment not in conditions:
+                conditions.append(comment)
 
-def first(d, field):
-    for alias in ALIASES[field]:
-        if alias in d:
-            v = textval(d[alias])
-            if v: return v
-    return ""
+    searchable = " ".join([title, *conditions])
+    if not title or not REPRODUCTIVE.search(searchable):
+        return None
 
-def iter_records(root):
-    if isinstance(root, list):
-        for x in root:
-            if isinstance(x, dict): yield x
-    elif isinstance(root, dict):
-        for key in ("studies", "trials", "records", "data", "items", "results"):
-            val = root.get(key)
-            if isinstance(val, list):
-                for x in val:
-                    if isinstance(x, dict): yield x
-                return
-        # Handle object keyed by DRKS identifiers.
-        for k, v in root.items():
-            if isinstance(v, dict) and re.search(r"DRKS\\d{5,}", k, re.I):
-                v.setdefault("drksId", k)
-                yield v
+    recruitment = trial.get("recruitment") or {}
+    design = trial.get("studyCharacteristic") or {}
+    locations = []
+    for country in recruitment.get("countries") or []:
+        code = ((country or {}).get("idCountry") or {}).get("code")
+        if code:
+            locations.append(str(code))
+    for institute in recruitment.get("institutes") or []:
+        city = str((institute or {}).get("city") or "").strip()
+        if city:
+            locations.append(city)
 
-def main():
-    req = Request(SOURCE, headers={"User-Agent": "Meditrue360-DRKS-public-data/1.0", "Accept": "application/json"})
-    with urlopen(req, timeout=90) as response:
-        raw = response.read(MAX_BYTES + 1)
-    if len(raw) > MAX_BYTES:
-        raise RuntimeError("DRKS export exceeded the 150 MB safety limit.")
-    root = json.loads(raw.decode("utf-8-sig"))
-    out, seen = [], set()
+    study_type = [
+        str(design.get("type") or "").replace("_", " ").title(),
+        str(design.get("allocation") or "").replace("_", " ").title(),
+        str(design.get("phase") or "").replace("_", " ").title(),
+    ]
+    rid = str(trial["drksId"]).strip()
+    return {
+        "registry": "DRKS",
+        "registryId": rid,
+        "title": title,
+        "status": str(recruitment.get("status") or ""),
+        "conditions": "; ".join(conditions),
+        "studyType": " / ".join(x for x in study_type if x),
+        "locations": "; ".join(dict.fromkeys(locations)),
+        "startDate": str(recruitment.get("actualStartDate")
+                         or recruitment.get("scheduledStartDate") or ""),
+        "completionDate": str(recruitment.get("actualCompletionDate")
+                              or recruitment.get("scheduledCompletionDate") or ""),
+        "registrationDate": str(trial.get("registrationDrks") or ""),
+        "lastUpdate": str(trial.get("lastUpdate") or ""),
+        "plannedParticipants": recruitment.get("plannedParticipants"),
+        "totalParticipants": recruitment.get("totalParticipants"),
+        "url": "https://drks.de/search/en/trial/" + rid,
+        "source": "BfArM – German Clinical Trials Register (DRKS)",
+        "downloadedAt": downloaded_at,
+    }
+
+def build_payload(parsed_exports, downloaded_at):
+    unique = {}
     total = 0
-    for record in iter_records(root):
-        total += 1
-        flat = {}
-        flatten(record, flat)
-        row = {field: first(flat, field) for field in ALIASES}
-        rid = row["id"]
-        title = row["title"]
-        if not rid or not title or not rid.upper().startswith("DRKS"):
-            continue
-        hay = " ".join([title, row["conditions"], row["studyType"]])
-        if not REPRO.search(hay):
-            continue
-        if rid in seen: continue
-        seen.add(rid)
-        row["registry"] = "DRKS"
-        row["url"] = "https://drks.de/search/en/trial/" + rid
-        row["sourceAttribution"] = "Source: BfArM – German Clinical Trials Register (DRKS)"
-        row["licenceNote"] = "Factual metadata only; no narrative or personal data reproduced."
-        out.append(row)
-    if total == 0:
-        raise RuntimeError("No trial records recognised; refusing to publish an empty snapshot.")
-    if not out:
-        raise RuntimeError("No reproductive records recognised; refusing to overwrite the previous snapshot.")
-    payload = {
+    for root in parsed_exports:
+        for trial in trial_records(root):
+            total += 1
+            row = record_from(trial, downloaded_at)
+            if row:
+                unique[row["registryId"]] = row
+    if total < 1000:
+        raise RuntimeError(
+            f"Unexpectedly small DRKS export: recognised {total} trial records; "
+            "refusing to publish."
+        )
+    records = sorted(unique.values(), key=lambda x: x["registryId"])
+    if not records:
+        raise RuntimeError(
+            "No reproductive-health records recognised; refusing to overwrite snapshot."
+        )
+    return {
         "registry": "DRKS",
         "source": SOURCE,
-        "downloadedAt": datetime.now(timezone.utc).isoformat(),
-        "totalTrialLikeRecords": total,
-        "reproductiveRecords": len(out),
-        "attribution": "Source: BfArM – German Clinical Trials Register (DRKS). Factual metadata only.",
-        "records": out,
+        "downloadedAt": downloaded_at,
+        "totalTrialRecords": total,
+        "reproductiveRecords": len(records),
+        "attribution": (
+            "Source: BfArM – German Clinical Trials Register (DRKS). "
+            f"Data downloaded: {downloaded_at[:10]}. Factual metadata only."
+        ),
+        "licenceNote": (
+            "Only factual metadata is reproduced. Trial narrative, results text, "
+            "uploaded documents and personal contact data are excluded."
+        ),
+        "records": records,
     }
+
+def self_test():
+    sample = {
+        "drksId": "DRKS12345678",
+        "trialDescriptions": [{"idLocale": {"locale": "en"}, "title": "IVF trial"}],
+        "studiedHealthConditions": [{
+            "studiedHealthConditionDescriptions": [
+                {"idLocale": {"locale": "en"}, "comment": "Infertility"}
+            ]
+        }],
+        "recruitment": {"status": "RECRUITING", "countries": [{"idCountry": {"code": "DE"}}]},
+        "studyCharacteristic": {"type": "INTERVENTIONAL", "phase": "PHASE_II"},
+        "trialContacts": [{"contact": {"firstName": "Do not export", "email": "private@example.org"}}],
+    }
+    row = record_from(sample, "2026-12-23T00:00:00Z")
+    assert row and row["registryId"] == "DRKS12345678"
+    assert "Do not export" not in json.dumps(row)
+    assert "private@example.org" not in json.dumps(row)
+    assert row["conditions"] == "Infertility"
+    print("PASS: DRKS schema mapping, reproductive filter and personal-data exclusion")
+
+def main():
+    if "--self-test" in sys.argv:
+        self_test()
+        return
+    request = Request(
+        SOURCE,
+        headers={
+            "User-Agent": "Meditrue360-DRKS-weekly-metadata/1.0",
+            "Accept": "application/zip, application/json",
+        },
+    )
+    with urlopen(request, timeout=90) as response:
+        raw = response.read(MAX_BYTES + 1)
+        content_type = response.headers.get("content-type", "unknown")
+    if len(raw) > MAX_BYTES:
+        raise RuntimeError("DRKS export exceeded the 250 MB safety limit.")
+    parsed_exports = read_export(raw)
+    downloaded_at = datetime.now(timezone.utc).isoformat()
+    payload = build_payload(parsed_exports, downloaded_at)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-    print(f"Recognised {total} trial-like records; retained {len(out)} reproductive-health records.")
+    print(
+        f"DRKS ZIP import complete ({content_type}): "
+        f"{payload['totalTrialRecords']} trial records; "
+        f"{payload['reproductiveRecords']} reproductive-health records."
+    )
 
 if __name__ == "__main__":
     main()
