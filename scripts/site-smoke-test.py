@@ -66,47 +66,6 @@ def node_check(node, source, label, module=False):
 def main():
     node = shutil.which("node")
     check(node is not None, "Node.js is available for syntax checks")
-    if node:
-        typed_start = trials.index("const TYPED_QUERY_CONCEPT_GROUPS = [")
-        typed_end = trials.index("\n\n  // Classify retrieved records", typed_start)
-        typed_source = trials[typed_start:typed_end]
-        compound_start = trials.index("const COMPOUND_ALIASES = [")
-        compound_end = trials.index("\n  ];", compound_start) + 5
-        compound_source = trials[compound_start:compound_end]
-        typed_tests = r"""
-const dynamicInterventionAliases = new Map();
-let activeTopicObj = null;
-let lastQueryState = {plain:"",pub:"",label:"Search"};
-function stripNonTargetSentences(value) { return String(value || ""); }
-""" + compound_source + "\n" + typed_source + r"""
-function expect(query, item, expected) {
-  lastQueryState = {plain:query,pub:query,label:"Search"};
-  const actual = matchesTypedSearchWording(item);
-  if (actual !== expected) throw new Error(query + " / " + item.title + ": expected " + expected + ", got " + actual);
-}
-const femaleIvf = {title:"Gonadotropin dose in young IVF population with low AMH",condition:"female infertility; diminished ovarian reserve",topic:"women undergoing IVF/ICSI",interventions:"gonadotropin",outcomes:"live birth"};
-const maleFactor = {title:"Male factor infertility and semen quality",condition:"male infertility",topic:"andrology",interventions:"sperm motility assessment"};
-const pcos = {title:"PCOS and infertility in women undergoing ovulation induction",condition:"polycystic ovary syndrome",topic:"anovulatory infertility"};
-const pcosOnly = {title:"PCOS and metabolic outcomes",condition:"polycystic ovary syndrome",topic:"metabolic health"};
-const coqIvf = {title:"Coenzyme Q10 pretreatment in women undergoing IVF",condition:"diminished ovarian reserve",interventions:"CoQ10"};
-const coqPreg = {title:"Coenzyme Q10 supplementation during pregnancy",condition:"pregnancy",interventions:"CoQ10"};
-const pqqPreg = {title:"PQQ supplementation in pregnancy",condition:"pregnancy",interventions:"pyrroloquinoline quinone"};
-const pqqFertility = {title:"PQQ supplementation in women with infertility",condition:"female infertility",interventions:"pyrroloquinoline quinone"};
-const fgr = {title:"Maternal-fetal medicine and intrauterine growth restriction",condition:"IUGR",topic:"fetal growth restriction"};
-const endometriosis = {title:"Endometriosis management in gynecology",condition:"endometriosis"};
-expect("male infertility", femaleIvf, false);
-expect("male infertility", maleFactor, true);
-expect("PCOS infertility", pcos, true);
-expect("PCOS infertility", pcosOnly, false);
-expect("CoQ10 IVF", coqIvf, true);
-expect("CoQ10 IVF", coqPreg, false);
-expect("PQQ pregnancy", pqqPreg, true);
-expect("PQQ pregnancy", pqqFertility, false);
-expect("fetal growth restriction", fgr, true);
-expect("gynecology", endometriosis, true);
-console.log("PASS: typed-query concept relevance regression cases");
-"""
-        node_check(node, typed_tests, "typed-query concept relevance regression cases")
     if not node:
         raise SystemExit(1)
 
@@ -149,6 +108,48 @@ console.log("PASS: typed-query concept relevance regression cases");
     check(reprolens_search.count("records.filter(item => isReproductiveScopeMatch(item))") >= 2, "every initial and fallback ReproLens source result passes the reproductive-health relevance gate")
     check("gynecol\\w*" in trials and "gynaecol\\w*" in trials, "general gynecology/gynaecology studies are included in reproductive scope")
     check("if (!matchesTypedSearchWording(item)) return false;" in trials, "visible results must match the clinician's typed clinical concepts, not just any reproductive topic")
+    if node:
+        typed_start = trials.index("const TYPED_QUERY_CONCEPT_GROUPS = [")
+        typed_end = trials.index("\n\n  // Classify retrieved records", typed_start)
+        typed_source = trials[typed_start:typed_end]
+        compound_start = trials.index("const COMPOUND_ALIASES = [")
+        compound_end = trials.index("\n  ];", compound_start) + 5
+        compound_source = trials[compound_start:compound_end]
+        typed_tests = r"""
+const dynamicInterventionAliases = new Map();
+let activeTopicObj = null;
+let lastQueryState = {plain:"",pub:"",label:"Search"};
+function stripNonTargetSentences(value) { return String(value || ""); }
+""" + compound_source + "\n" + typed_source + r"""
+function expect(query, item, expected) {
+  lastQueryState = {plain:query,pub:query,label:"Search"};
+  const actual = matchesTypedSearchWording(item);
+  if (actual !== expected) throw new Error(query + " / " + item.title + ": expected " + expected + ", got " + actual);
+}
+const femaleIvf = {title:"Gonadotropin dose in young IVF population with low AMH",condition:"female infertility; diminished ovarian reserve",topic:"women undergoing IVF/ICSI",interventions:"gonadotropin",outcomes:"live birth"};
+const maleFactor = {title:"Male factor infertility and semen quality",condition:"male infertility",topic:"andrology",interventions:"sperm motility assessment"};
+const pcos = {title:"PCOS and infertility in women undergoing ovulation induction",condition:"polycystic ovary syndrome",topic:"anovulatory infertility"};
+const pcosOnly = {title:"PCOS and metabolic outcomes",condition:"polycystic ovary syndrome",topic:"metabolic health"};
+const coqIvf = {title:"Coenzyme Q10 pretreatment in women undergoing IVF",condition:"diminished ovarian reserve",interventions:"CoQ10"};
+const coqPreg = {title:"Coenzyme Q10 supplementation during pregnancy",condition:"pregnancy",interventions:"CoQ10"};
+const pqqPreg = {title:"PQQ supplementation in pregnancy",condition:"pregnancy",interventions:"pyrroloquinoline quinone"};
+const pqqFertility = {title:"PQQ supplementation in women with infertility",condition:"female infertility",interventions:"pyrroloquinoline quinone"};
+const fgr = {title:"Maternal-fetal medicine and intrauterine growth restriction",condition:"IUGR",topic:"fetal growth restriction"};
+const endometriosis = {title:"Endometriosis management in gynecology",condition:"endometriosis"};
+expect("male infertility", femaleIvf, false);
+expect("male infertility", maleFactor, true);
+expect("PCOS infertility", pcos, true);
+expect("PCOS infertility", pcosOnly, false);
+expect("CoQ10 IVF", coqIvf, true);
+expect("CoQ10 IVF", coqPreg, false);
+expect("PQQ pregnancy", pqqPreg, true);
+expect("PQQ pregnancy", pqqFertility, false);
+expect("fetal growth restriction", fgr, true);
+expect("gynecology", endometriosis, true);
+console.log("PASS: typed-query concept relevance regression cases");
+"""
+        node_check(node, typed_tests, "typed-query concept relevance regression cases")
+
 
     v2, v2_page = parse_page("trials-v2.html")
     check("Doctor Briefing" in v2 and "Full Registry Details" in v2, "Doctor Briefing and full registry details are preserved")
