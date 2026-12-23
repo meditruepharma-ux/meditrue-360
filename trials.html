@@ -913,9 +913,9 @@
 </div>
 
 <script>
-  // ReproLens secure Groq AI Worker endpoint (API key stays in Cloudflare Secrets).
-  window.REPROLENS_API_URL = 'https://reprolens-evidence.wani-vijay.workers.dev';
-  // Registry relays stay on the development Worker; the existing production Worker is used only for ReproLens AI until a dev Groq secret is provisioned.
+  // All browser requests go through the development Worker. ReproLens is proxied server-side
+  // to the existing secured AI Worker; no Groq key is exposed and production code is unchanged.
+  window.REPROLENS_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev';
   window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev';
 
   const SUITE_URL = new URL('./', location.href).href;
@@ -2490,7 +2490,7 @@
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question:q, evidence:refs, history:reproLensConversation.slice(-6) })
+        body: JSON.stringify({ action:'reprolens_ai', question:q, evidence:refs, history:reproLensConversation.slice(-6) })
       });
       const data = await response.json().catch(()=>({}));
       if (requestId !== reproLensRequestId) return;
