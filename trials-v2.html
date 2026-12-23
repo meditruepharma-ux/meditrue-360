@@ -177,7 +177,38 @@ function mapOther(x,registry){
 }
 function sourceStatus(name,msg,ok){const el=$('sourceStatus');const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small class="'+(ok?'':'error')+'">'+esc(msg)+'</small>'}
 async function worker(action,query,page=1,limit=20){const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit})});const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Registry relay failed');return j}
-async function drks(q){const u=new URL('data/drks-reproductive.json',location.href);const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('DRKS weekly snapshot not available yet (HTTP '+r.status+').');const payload=await r.json();const rows=Array.isArray(payload.records)?payload.records:[];if(!rows.length)throw Error('DRKS snapshot is empty; the first weekly import is still pending.');const needle=String(q||'').toLowerCase().split(/\s+/).filter(x=>x.length>2);return rows.filter(x=>{const hay=[x.title,x.conditions,x.interventions,x.summary,x.outcomes,x.eligibility].join(' ').toLowerCase();return needle.every(w=>hay.includes(w))}).map(x=>mapOther({regId:x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,studyDesign:x.designDetails,authors:x.sponsor,condition:x.conditions,summary:x.summary,interventions:x.interventions,outcomes:x.outcomes,eligibility:x.eligibility,locations:x.locations,lastUpdateDt:x.lastUpdate,retrievedAt:payload.downloadedAt||'',url:x.url},'DRKS')).slice(0,200)}async function ctgov(q){const all=[];let token='';state.ctgovTruncated=false;for(let page=0;page<5;page++){const u=new URL('https://clinicaltrials.gov/api/v2/studies');u.searchParams.set('query.term',q);u.searchParams.set('pageSize','100');u.searchParams.set('format','json');u.searchParams.set('countTotal','true');u.searchParams.set('includeResults','true');u.searchParams.set('sort','LastUpdatePostDate:desc');if(token)u.searchParams.set('pageToken',token);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status+' on page '+(page+1));const j=await r.json();all.push(...(j.studies||[]).map(mapCt));token=j.nextPageToken||'';if(!token)break}state.ctgovTruncated=Boolean(token);const qn=String(q||'').toLowerCase();const known= /pqq|pyrroloquinoline|methoxatin/.test(qn)?['NCT06245083']:/anastrozole|arimidex/.test(qn)?['NCT00213148']:/tamoxifen|nolvadex/.test(qn)?['NCT03011684','NCT02355600']:[];if(known.length){const u=new URL('https://clinicaltrials.gov/api/v2/studies');u.searchParams.set('filter.ids',known.join(','));u.searchParams.set('pageSize','100');u.searchParams.set('format','json');u.searchParams.set('includeResults','true');const r=await fetch(u,{headers:{Accept:'application/json'}});if(r.ok){const j=await r.json();all.push(...(j.studies||[]).map(mapCt))}}return dedupe(all)}
+let drksSnapshotPromise=null;
+async function loadDrksSnapshot(){
+ if(!drksSnapshotPromise){
+  drksSnapshotPromise=(async()=>{
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),10000);
+   try{
+    const r=await fetch('data/drks-reproductive.json',{signal:controller.signal,cache:'no-store'});
+    if(!r.ok)throw Error('DRKS weekly snapshot not available yet (HTTP '+r.status+').');
+    return await r.json();
+   }finally{clearTimeout(timer)}
+  })().catch(error=>{drksSnapshotPromise=null;throw error});
+ }
+ return drksSnapshotPromise;
+}
+async function drks(q){
+ const payload=await loadDrksSnapshot();
+ const rows=Array.isArray(payload.records)?payload.records:[];
+ if(!rows.length)throw Error('DRKS snapshot is empty; the first weekly import is still pending.');
+ const needle=String(q||'').toLowerCase().split(/\s+/).filter(x=>x.length>2);
+ return rows.filter(x=>{
+  const hay=[x.title,x.conditions,x.interventions,x.summary,x.outcomes,x.eligibility].join(' ').toLowerCase();
+  return needle.every(w=>hay.includes(w));
+ }).map(x=>mapOther({
+  regId:x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
+  studyDesign:x.designDetails||x.studyType,authors:x.sponsor,condition:x.conditions,
+  summary:x.summary,interventions:x.interventions,outcomes:x.outcomes,
+  eligibility:x.eligibility,locations:x.locations,lastUpdateDt:x.lastUpdate,
+  retrievedAt:payload.downloadedAt||'',url:x.url
+ },'DRKS')).slice(0,200)
+}
+async function ctgov(q){const all=[];let token='';state.ctgovTruncated=false;for(let page=0;page<5;page++){const u=new URL('https://clinicaltrials.gov/api/v2/studies');u.searchParams.set('query.term',q);u.searchParams.set('pageSize','100');u.searchParams.set('format','json');u.searchParams.set('countTotal','true');u.searchParams.set('includeResults','true');u.searchParams.set('sort','LastUpdatePostDate:desc');if(token)u.searchParams.set('pageToken',token);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status+' on page '+(page+1));const j=await r.json();all.push(...(j.studies||[]).map(mapCt));token=j.nextPageToken||'';if(!token)break}state.ctgovTruncated=Boolean(token);const qn=String(q||'').toLowerCase();const known= /pqq|pyrroloquinoline|methoxatin/.test(qn)?['NCT06245083']:/anastrozole|arimidex/.test(qn)?['NCT00213148']:/tamoxifen|nolvadex/.test(qn)?['NCT03011684','NCT02355600']:[];if(known.length){const u=new URL('https://clinicaltrials.gov/api/v2/studies');u.searchParams.set('filter.ids',known.join(','));u.searchParams.set('pageSize','100');u.searchParams.set('format','json');u.searchParams.set('includeResults','true');const r=await fetch(u,{headers:{Accept:'application/json'}});if(r.ok){const j=await r.json();all.push(...(j.studies||[]).map(mapCt))}}return dedupe(all)}
 async function ctis(q){const all=[];for(let page=1;page<=5;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
