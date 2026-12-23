@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Live, read-only endpoint checks for Meditrue 360. No bulk exports or CAPTCHA bypass."""
 import json
+from html.parser import HTMLParser
 import os
 import re
 import urllib.error
@@ -92,6 +93,49 @@ for action, name in [
 
 # ReBEC credential is verified by registry-smoke-test.py on its dedicated route.
 # ANZCTR automated access remains paused pending written permission / approved feed.
+class CTRIFormParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.forms = []
+        self.current = None
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag.lower() == "form":
+            self.current = {"action": attrs.get("action", ""), "method": attrs.get("method", "get").lower(), "fields": []}
+            self.forms.append(self.current)
+        elif tag.lower() in ("input", "select", "textarea") and self.current is not None:
+            name = attrs.get("name") or attrs.get("id") or ""
+            if name:
+                self.current["fields"].append(name)
+    def handle_endtag(self, tag):
+        if tag.lower() == "form":
+            self.current = None
+
+# CTRI official public general-search page: inspect its public form only.
+# Do not submit if a CAPTCHA/security field is present; never attempt a bypass.
+try:
+    req = urllib.request.Request(
+        "https://www.ctri.nic.in/Clinicaltrials/gsearch.php",
+        headers={"User-Agent": "Meditrue360-PublicRegistryCheck/1.0", "Accept": "text/html"}
+    )
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+        html = response.read(1500000).decode("utf-8", "replace")
+        status = response.status
+    parser = CTRIFormParser()
+    parser.feed(html)
+    forms = [f for f in parser.forms if f["fields"]]
+    captcha = [field for form in forms for field in form["fields"]
+               if any(word in field.lower() for word in ("captcha", "security", "verification", "code"))]
+    fields = sorted({field for form in forms for field in form["fields"]})
+    if status == 200 and forms:
+        record("CTRI public search form", True,
+               f"HTTP 200; forms={len(forms)}; fields={','.join(fields[:30])}; security_fields={','.join(captcha) or 'none visible'}; submission not attempted")
+    else:
+        record("CTRI public search form", None,
+               f"HTTP {status}; forms={len(forms)}; no search submission attempted")
+except Exception as exc:
+    check_error("CTRI public search form", exc)
+
 # ReBEC's authorised date-range endpoint was verified separately on 2026-01-01..2026-01-31:
 # valid XML returned with 133 <trial> nodes. Do not consume its one-per-minute token quota
 # during every routine CI run; parser regression tests run in the static test workflow.
