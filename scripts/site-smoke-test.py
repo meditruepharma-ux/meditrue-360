@@ -68,17 +68,17 @@ def main():
     check(node is not None, "Node.js is available for syntax checks")
     if node:
         typed_start = trials.index("const TYPED_QUERY_CONCEPT_GROUPS = [")
-        typed_end = trials.index("\\n\\n  // Classify retrieved records", typed_start)
+        typed_end = trials.index("\n\n  // Classify retrieved records", typed_start)
         typed_source = trials[typed_start:typed_end]
         compound_start = trials.index("const COMPOUND_ALIASES = [")
-        compound_end = trials.index("\\n  ];", compound_start) + 5
+        compound_end = trials.index("\n  ];", compound_start) + 5
         compound_source = trials[compound_start:compound_end]
         typed_tests = r"""
 const dynamicInterventionAliases = new Map();
 let activeTopicObj = null;
 let lastQueryState = {plain:"",pub:"",label:"Search"};
 function stripNonTargetSentences(value) { return String(value || ""); }
-""" + compound_source + "\\n" + typed_source + r"""
+""" + compound_source + "\n" + typed_source + r"""
 function expect(query, item, expected) {
   lastQueryState = {plain:query,pub:query,label:"Search"};
   const actual = matchesTypedSearchWording(item);
