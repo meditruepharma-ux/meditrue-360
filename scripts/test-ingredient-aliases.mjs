@@ -97,6 +97,35 @@ for (const term of ['pregnant women','antenatal care','PCOS','IVF embryo transfe
   assert.ok(reproductiveRx.test(term), 'Reproductive-health context matcher missed: ' + term);
 }
 
+// Exercise the exact reproductive-scope helper used by the main Trials Desk.
+const scopeStart = source.indexOf('const REPRODUCTIVE_SCOPE_REGEX =');
+const scopeEnd = source.indexOf('const NOISE_EXCLUDE_REGEX', scopeStart);
+const matchStart = source.indexOf('function isReproductiveScopeMatch(item)');
+const matchEnd = source.indexOf('function isPregnancyIngredientContextMatch', matchStart);
+assert.ok(scopeStart >= 0 && scopeEnd > scopeStart && matchStart >= 0 && matchEnd > matchStart,
+  'Reproductive-scope helper and regex declarations must exist');
+const scopeContext = vm.createContext({});
+vm.runInContext(
+  source.slice(scopeStart, scopeEnd) + '\\n' +
+  source.slice(matchStart, matchEnd) + '\\nthis.__scope = isReproductiveScopeMatch;',
+  scopeContext
+);
+const scopeCases = [
+  [{title:'Melatonin supplementation in pregnant women'}, true],
+  [{title:'Melatonin for sleep in adults', eligibility:'Pregnancy is an exclusion criterion'}, false],
+  [{title:'Dexamethasone bioequivalence in healthy volunteers', fullAbstract:'Pregnant women were excluded from this study.'}, false],
+  [{title:'Hip endoprosthesis implantation', fullAbstract:'Implantation of the hip prosthesis was assessed.'}, false],
+  [{title:'Hylase testicular hyaluronidase in wound healing', condition:'Healthy volunteers'}, false],
+  [{title:'General nutrition study', shortAbstract:'Pregnant women with iron deficiency were enrolled and maternal outcomes were recorded.'}, true],
+  [{title:'Generic clinical study', outcomes:'Live birth rate'}, true],
+  [{title:'Embryo transfer protocol comparison'}, true],
+  [{title:'Unrelated trial', topic:'DRKS Reproductive Health Trials', condition:'Healthy volunteers'}, false]
+];
+for (const [record, expected] of scopeCases) {
+  const actual = scopeContext.__scope(record);
+  assert.equal(actual, expected, 'Reproductive-scope mismatch for: ' + record.title);
+}
+
 console.log(JSON.stringify({
   status:'PASS',
   aliasGroups:aliases.length,
