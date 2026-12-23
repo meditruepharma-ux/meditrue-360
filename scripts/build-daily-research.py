@@ -42,12 +42,12 @@ TOPICS = {
 # context in the article title, abstract or indexed keywords. This blocks general
 # plant/animal nutrition and other incidental "iron/folate" hits.
 REPRODUCTIVE_CONTEXT = re.compile(
-    r'\b(pregnan\w*|gestation\w*|maternal|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|placent\w*|preterm|preeclampsia|eclampsia|gestational|fertilit\w*|infertilit\w*|subfertil\w*|reproduct\w*|gynecol\w*|gynaecol\w*|pcos|pcod|pmos|polycystic|ovarian|ovul\w*|endometriosis|adenomyosis|fibroid\w*|uterine|uterus|embryo\w*|oocyte\w*|ivf|icsi|iui|menstrual|menopaus\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|varicocele|androlog\w*|lactat\w*|breastfeed\w*|neonat\w*|miscarriage|stillbirth)\b',
+    r'\b(pregnan\w*|gestation\w*|maternal|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|placent\w*|preterm(?:\s+(?:birth|labor|labour|delivery|infants?))?|preeclampsia|eclampsia|gestational|fertilit\w*|infertilit\w*|subfertil\w*|reproductive\s+(?:medicine|health|outcomes|endocrinology)|gynecol\w*|gynaecol\w*|pcos|pcod|pmos|polycystic|ovarian|ovul\w*|endometriosis|adenomyosis|fibroid\w*|uterine|uterus|endometrial|abnormal\s+uterine\s+bleeding|dysmenorr\w*|embryo\w*|oocyte\w*|ivf|icsi|iui|menstrual|menopaus\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|varicocele|androlog\w*|lactat\w*|breastfeed\w*|neonat\w*|newborn|miscarriage|stillbirth)\b',
     re.I
 )
 
 PREGNANCY_FETAL_CONTEXT = re.compile(
-    r'\b(pregnan\w*|gestation\w*|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|preeclampsia|eclampsia|gestational)\b',
+    r'\b(pregnan\w*|gestation\w*|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|preeclampsia|eclampsia|gestational|neonat\w*|newborn|breastfeed\w*|lactat\w*)\b',
     re.I
 )
 PLANT_RESEARCH_CONTEXT = re.compile(
@@ -55,7 +55,7 @@ PLANT_RESEARCH_CONTEXT = re.compile(
     re.I
 )
 MAMMAL_REPRODUCTIVE_CONTEXT = re.compile(
-    r'\b(human|women|woman|female|men|male|patients?|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?|pcos|pcod|pmos|polycystic|infertilit\w*|fertilit\w*|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|menstrual|oocyte|follicles?)\b',
+    r'\b(pregnan\w*|gestation\w*|infertilit\w*|fertilit\w*|pcos|pcod|pmos|polycystic|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|endometrial|menstrual|dysmenorr\w*|oocyte|follicles?|ovarian|ovary|embryo|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?)\b',
     re.I
 )
 
