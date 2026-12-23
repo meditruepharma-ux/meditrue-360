@@ -8,6 +8,10 @@ on:
       - '.github/workflows/e2e-preview.yml'
       - 'e2e/run-e2e.trigger'
   workflow_dispatch:
+concurrency:
+  group: meditrue360-browser-e2e
+  cancel-in-progress: true
+
 jobs:
   deployed-e2e:
     runs-on: ubuntu-latest
