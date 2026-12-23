@@ -378,7 +378,7 @@ function queryRelevant(item,q){
  const unknownTokens=raw.trim().split(/\s+/).filter(term=>term.length>2&&!stopWords.has(term)&&!recognizedTokens.has(term));
  const isIngredient=matchedAliases.length>0||matchedGroups.length===0||unknownTokens.length>0;
  if(isIngredient){
-  const queryGroups=matchedAliases.length?matchedAliases:[raw.trim().split(/\\s+/).filter(Boolean)];
+  const queryGroups=matchedAliases.length?matchedAliases:(unknownTokens.length?[unknownTokens]:[raw.trim().split(/\s+/).filter(Boolean)]);
   const titleField=norm([item.title,item.officialTitle].join(' '));
   const interventionField=norm([item.interventions,item.arms].join(' '));
   const summaryField=norm([item.summary,item.detailed].join(' '));
