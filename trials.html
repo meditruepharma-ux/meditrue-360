@@ -1787,11 +1787,29 @@
     let q = rawQuery.trim();
     CLINICAL_SYNONYMS.forEach(entry => {
       if (entry.rx.test(q)) {
-        q = target === 'epmc' ? `${q} OR ${entry.ep}` : `${q} ${entry.ct}`;
+        // Grouped OR synonyms preserve alternate clinical terms without forcing
+        // every synonym to appear in the same registry record.
+        q = target === 'epmc' ? `(${q}) OR ${entry.ep}` : q.replace(entry.rx, entry.ep);
       }
     });
     return q;
   }
+
+  function sanitizeClinicalTrialsQuery(rawQuery) {
+    // CT.gov's query parser treats square brackets as field/range syntax even
+    // inside quoted chemical names. Drop only those bracketed alias phrases,
+    // then repair the surrounding OR group while retaining usable common names.
+    return String(rawQuery || '')
+      .replace(/"[^"]*[\[\]][^"]*"/g, '')
+      .replace(/\bOR\s+OR\b/gi, 'OR')
+      .replace(/\(\s*OR\b/gi, '(')
+      .replace(/\bOR\s*\)/gi, ')')
+      .replace(/\(\s*\)/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+
 
   const TOPICS = [
     { label: 'IVF, ICSI & Assisted Reproduction', pub: 'IVF ICSI IUI assisted reproductive technology embryo transfer', ct: 'IVF ICSI IUI assisted reproduction embryo transfer', plain: 'IVF ICSI IUI assisted reproduction embryo transfer' },
@@ -3082,7 +3100,7 @@
     const ingredientSearch = isIngredientSearchQuery(q);
     // Search the whole registry record; query.intr alone misses compounds recorded outside the intervention field.
     const ctSearchParam = 'query.term';
-    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&sort=LastUpdatePostDate:desc`;
+    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(sanitizeClinicalTrialsQuery(q))}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&sort=LastUpdatePostDate:desc`;
     if (exactId && exactId.type === 'nct') {
       url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}`;
     } else if (group === 'future') {
@@ -4045,7 +4063,7 @@
       .normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
       .replace(/[‐‑‒–—]/g,'-').replace(/[^a-z0-9]+/g,' ')
       .replace(/\\s+/g,' ').trim() + ' ';
-    const primaryRecord = normalize([item.title,item.topic,item.condition,item.interventions].filter(Boolean).join(' '));
+    const primaryRecord = normalize([item.title,item.condition,item.interventions,item.population,item.participants,item.studyPopulation,item.populationDescription].filter(Boolean).join(' '));
     const record = normalize([
       item.title,item.topic,item.condition,item.interventions,item.outcomes,
       item.shortAbstract,stripNonTargetSentences(item.fullAbstract)
