@@ -101,6 +101,22 @@ const pages = [
     assert.ok(ai.ok && ai.hasAnswer, 'ReproLens AI Worker failed: '+JSON.stringify(ai));
     console.log('PASS ReproLens AI Worker response');
 
+    // Read-only live-search diagnostics for the specialties and ingredient cases
+    // most important to Meditrue. These are logged for audit; upstream outages
+    // are reported rather than converted into fabricated results.
+    await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
+    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS infertility','fetal growth restriction','male infertility']) {
+      await page.locator('#qInput').fill(query);
+      await page.locator('.search-btn').click();
+      await page.waitForTimeout(9000);
+      const snapshot = await page.evaluate(() => ({
+        status:document.getElementById('statusText')?.innerText||'',
+        count:document.querySelectorAll('#resultsList .trial-card').length,
+        preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
+      }));
+      console.log('LIVE SEARCH AUDIT '+JSON.stringify({query,...snapshot}));
+    }
+
     if (failures.length) throw new Error(failures.join('\n'));
     console.log('E2E RESULT: PASS');
   } finally { await browser.close(); }
