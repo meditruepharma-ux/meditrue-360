@@ -98,7 +98,7 @@ def main():
     check("const SUITE_URL = new URL('./', location.href).href;" in trials, "development snapshot and static assets resolve from the current deployment")
     check("askMeditrueEvidence()" in trials and "id=\"evidenceQuestion\"" in trials, "source-linked AI research assistant remains available inside the Trials workspace")
     check("./data/drks-reproductive.json" in trials and "DRKS Reproductive Health Trials" in trials, "licensed DRKS snapshot is merged into the single universal Trials search")
-    check("INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = REPRODUCTIVE_SCOPE_REGEX" in trials, "ingredient searches require explicit reproductive-health context, not women-only mentions")
+    check("function isReproductiveScopeMatch(item)" in trials and "stripNonTargetSentences" in trials and "item.eligibility" not in trials[trials.index("function isReproductiveScopeMatch(item)"):trials.index("function isPregnancyIngredientContextMatch", trials.index("function isReproductiveScopeMatch(item)"))], "reproductive relevance excludes pregnancy-only eligibility/exclusion mentions")
 
     v2, v2_page = parse_page("trials-v2.html")
     check("Doctor Briefing" in v2 and "Full Registry Details" in v2, "Doctor Briefing and full registry details are preserved")
