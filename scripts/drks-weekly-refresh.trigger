@@ -1,1 +1,1 @@
-DRKS refresh requested 2026-12-23. This file intentionally triggers the weekly public export workflow.
+DRKS refresh requested 2026-12-23. Manual authorised run: fetch the official bulk JSON export once, enforce CC BY 4.0 date eligibility, and publish only factual reproductive-health metadata with attribution.
