@@ -41,6 +41,22 @@ for name, url, validate in public_checks:
     req = urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
+            data = json.loads(response.read(2_000_001).decode())
+            ok = response.status == 200 and validate(data)
+            detail = "valid response" if ok else json.dumps(data)[:500]
+    except Exception as error:
+        ok = False
+        detail = f"{type(error).__name__}: {str(error)[:400]}"
+    print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
+    passed += int(ok)
+for name, payload, validate in checks:
+    req = urllib.request.Request(
+        WORKER, data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "Origin": ORIGIN,
+                 "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"},
+        method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=90) as response:
             data = json.loads(response.read(22_000_001).decode())
             ok = response.status == 200 and validate(data)
             if name == "ReBEC authorised XML snapshot" and ok:
@@ -58,23 +74,6 @@ for name, url, validate in public_checks:
                 detail = f"valid XML; {len(candidates)} candidate records; {parsed} records match the portal parser"
             else:
                 detail = "valid response" if ok else json.dumps(data)[:500]
-    except Exception as error:
-        ok = False
-        detail = f"{type(error).__name__}: {str(error)[:400]}"
-    print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
-    passed += int(ok)
-
-for name, payload, validate in checks:
-    req = urllib.request.Request(
-        WORKER, data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "Origin": ORIGIN,
-                 "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"},
-        method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=25) as response:
-            data = json.loads(response.read(2_000_001).decode())
-            ok = response.status == 200 and validate(data)
-            detail = "valid response" if ok else json.dumps(data)[:500]
     except urllib.error.HTTPError as error:
         body = error.read(1000).decode("utf-8", "replace")
         ok = False
@@ -86,6 +85,6 @@ for name, payload, validate in checks:
     passed += int(ok)
 
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed")
-print(f"RESULT: {passed}/6 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
-if passed != 6:
+print(f"RESULT: {passed}/{len(public_checks) + len(checks)} public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
+if passed != len(public_checks) + len(checks):
     raise SystemExit(1)
