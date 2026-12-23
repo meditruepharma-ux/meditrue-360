@@ -239,6 +239,20 @@ export default {
        return json({registry:"Crossref",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"Crossref is temporarily unavailable. "+clean(e?.message,160),registry:"Crossref",sourceMode:"live-indexed"},502,origin)}
    }
+   if(body.action==="ingredient_aliases") {
+     const query=clean(body.query,160).trim();if(query.length<3)return json({error:"Enter at least 3 characters for ingredient resolution."},400,origin);
+     const aliases=new Set([query]);const sourceStatus={};
+     const safeJson=async(name,url)=>{try{const r=await fetch(url,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("HTTP "+r.status);sourceStatus[name]="available";return await r.json()}catch(e){sourceStatus[name]="unavailable: "+clean(e?.message,100);return null}};
+     const pubchemNames=[query,/^pqq$/i.test(query)?"pyrroloquinoline quinone":/^(q\\s*[- ]?10|coq\\s*[- ]?10)$/i.test(query)?"coenzyme Q10":""].filter(Boolean);
+     const jobs=[
+       (async()=>{for(const name of pubchemNames){const d=await safeJson("PubChem","https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"+encodeURIComponent(name)+"/synonyms/JSON");const syn=d?.InformationList?.Information?.[0]?.Synonym||[];syn.slice(0,40).forEach(v=>{const t=String(v||"").trim();if(t.length>=3&&t.length<=90&&!/[<>]/.test(t))aliases.add(t)});if(syn.length)break}})(),
+       (async()=>{const d=await safeJson("ChEBI","https://www.ebi.ac.uk/ols4/api/search?q="+encodeURIComponent(query)+"&ontology=chebi&queryFields=label,synonym&rows=12");const docs=d?.response?.docs||[];docs.slice(0,8).forEach(x=>{const label=String(x.label||"").trim();if(label.length>=3&&label.length<=90)aliases.add(label);(Array.isArray(x.synonym)?x.synonym:[]).slice(0,8).forEach(v=>{const t=String(v||"").trim();if(t.length>=3&&t.length<=90&&!/[<>]/.test(t))aliases.add(t)})})})(),
+       (async()=>{const d=await safeJson("NIH ODS DSLD","https://api.ods.od.nih.gov/dsld/v9/ingredient-groups/?method=factsheet&term="+encodeURIComponent(query)+"&size=12");const hits=Array.isArray(d?.hits)?d.hits:[];const collect=(v,depth=0)=>{if(depth>3||v==null)return;if(typeof v==="string"){const t=v.trim();if(t.length>=3&&t.length<=90&&!/[<>]/.test(t)&&!/^https?:|^[0-9a-f-]{12,}$/i.test(t))aliases.add(t)}else if(Array.isArray(v))v.slice(0,30).forEach(x=>collect(x,depth+1));else if(typeof v==="object")Object.entries(v).forEach(([k,x])=>{if(/name|label|synonym|ingredient|term|common/i.test(k))collect(x,depth+1)})};hits.slice(0,8).forEach(x=>collect(x?._source||x))})(),
+       (async()=>{const d=await safeJson("RxNorm","https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term="+encodeURIComponent(query)+"&maxEntries=3");const candidates=d?.approximateGroup?.candidate||[];for(const c of candidates.slice(0,2)){if(!c.rxcui||Number(c.score||0)<70)continue;const rel=await safeJson("RxNorm related concepts","https://rxnav.nlm.nih.gov/REST/rxcui/"+encodeURIComponent(c.rxcui)+"/allrelated.json");(rel?.allRelatedGroup?.conceptGroup||[]).forEach(g=>(g.concept||[]).forEach(v=>{const t=String(v.name||"").trim();if(t.length>=3&&t.length<=90)aliases.add(t)}))}})()
+     ];
+     await Promise.allSettled(jobs);
+     return json({sourceMode:"live-api",aliases:[...aliases].slice(0,120),sourceStatus,retrievedAt:new Date().toISOString()},200,origin);
+   }
    if(body.action==="pubchem_synonyms") {
      const term=clean(body.query,160).trim();if(term.length<2)return json({error:"Enter a chemical name to resolve."},400,origin);
      try {
