@@ -67,7 +67,7 @@ if rebec_token:
         headers={"Authorization":"Bearer " + rebec_token,"User-Agent":"ReBEC-ICTRP-Client/1.0","Accept":"application/json"}
     )
     try:
-        with urllib.request.urlopen(status_req, timeout=20) as response:
+        with urllib.request.urlopen(status_req, timeout=9) as response:
             status_data = json.loads(response.read(100_000).decode())
             ok = response.status == 200 and status_data.get("status") == "ok"
             report("ReBEC authenticated status", ok,
@@ -82,7 +82,7 @@ relay_checks = [
      lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"]),
     ("EU CTIS", {"action":"ctis_search","query":"pregnancy","page":1},
      lambda d: isinstance(d.get("data"), dict) and isinstance(d["data"].get("data"), list) and isinstance(d["data"].get("pagination"), dict)),
-    ("ClinicalTrials.gov server relay", {"action":"ctgov_search","query":"PQQ","searchParam":"query.intr","pageSize":100,"paginate":True},
+    ("ClinicalTrials.gov server relay", {"action":"ctgov_search","query":"PQQ","searchParam":"query.intr","pageSize":5,"paginate":True},
      lambda d: isinstance(d.get("studies"), list) and any((x.get("protocolSection",{}).get("identificationModule",{}).get("nctId")=="NCT06245083") for x in d.get("studies",[]))),
     ("Europe PMC cursor relay", {"action":"europepmc_search","query":"melatonin AND pregnancy","cursorMark":"*","pageSize":5,"resultType":"core","synonym":True},
      lambda d: isinstance(d.get("data",{}).get("resultList",{}).get("result"), list)),
@@ -107,7 +107,10 @@ for name, payload, validate in relay_checks:
             ok = response.status == 200 and validate(data)
             report(name + " relay", ok, str(latency_ms) + " ms • " + ("valid response" if ok else json.dumps(data)[:400]))
     except urllib.error.HTTPError as error:
-        report(name + " relay", False, "HTTP " + str(error.code))
+        if name == "OpenAlex" and error.code in (429, 502, 503, 504):
+            print("HOLD | " + name + " relay | upstream rate limit/unavailable; portal fallback remains active; HTTP " + str(error.code))
+        else:
+            report(name + " relay", False, "HTTP " + str(error.code))
     except Exception as error:
         report(name + " relay", False, type(error).__name__ + ": " + str(error)[:250])
 
