@@ -1,0 +1,34 @@
+name: DRKS weekly public-data refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 2"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: hybrid-platform-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Download and filter official DRKS JSON export
+        run: node scripts/drks-import.mjs
+      - name: Commit filtered factual metadata only
+        run: |
+          if git diff --quiet -- data/drks-reproductive.json; then
+            echo "No DRKS metadata changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/drks-reproductive.json
+          git commit -m "Refresh weekly DRKS reproductive trial metadata"
+          git push origin HEAD:hybrid-platform-v1
