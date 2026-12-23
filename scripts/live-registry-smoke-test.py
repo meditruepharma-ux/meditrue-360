@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 WORKER = os.environ.get("MEDITRUE_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
 ORIGIN = "https://meditruepharma-ux.github.io"
 QUERY = "melatonin pregnancy"
-TIMEOUT = 25
+TIMEOUT = 9
 results = []
 
 def record(name, ok, detail):
