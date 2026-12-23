@@ -139,79 +139,92 @@ function anzctrObjectRows(value,out=[]){if(!value)return out;if(Array.isArray(va
 function anzctrXmlRows(xmlText){const doc=new DOMParser().parseFromString(String(xmlText||''),'text/xml');if(doc.querySelector('parsererror'))return [];const candidates=[...doc.getElementsByTagName('*')].filter(el=>/trial|record|study|result/.test((el.localName||el.nodeName).toLowerCase())&&el.children&&el.children.length>1);const rows=[];candidates.forEach(el=>{const obj={};[...el.children].forEach(child=>obj[child.localName||child.nodeName]=child.textContent.trim());const keys=Object.keys(obj).map(k=>k.toLowerCase().replace(/[^a-z0-9]/g,''));if(keys.some(k=>['actrn','trialid','registrationnumber','trialnumber','id'].includes(k))&&keys.some(k=>['publictitle','scientifictitle','trialtitle','title','briefpublictitle'].includes(k)))rows.push(obj)});return rows}
 async function anzctr(q){const j=await worker('anzctr_search',q);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ANZCTR XML');const node=[...doc.getElementsByTagName('*')].find(el=>(el.localName||'').toLowerCase()==='anzctrclintrialrefersearchresult');const inner=node?node.textContent.trim():doc.documentElement.textContent.trim();let rows=[];if(inner){try{rows=anzctrObjectRows(JSON.parse(inner))}catch{}if(!rows.length&&/<\\w[\\s\\S]*>/.test(inner))rows=anzctrXmlRows(inner)}if(!rows.length)rows=anzctrXmlRows(j.raw);return rows.map(x=>{const f={};Object.entries(x||{}).forEach(([k,v])=>f[k.toLowerCase().replace(/[^a-z0-9]/g,'')]=String(v??'').trim());const pick=(...keys)=>keys.map(k=>f[k.toLowerCase().replace(/[^a-z0-9]/g,'')]).find(Boolean)||'';const id=pick('ACTRN','TrialID','RegistrationNumber','TrialNumber','ID'),title=pick('PublicTitle','BriefPublicTitle','ScientificTitle','TrialTitle','Title');if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:pick('RecruitmentStatus','Recruitment','Status'),summary:pick('BriefSummary','PublicSummary','StudyDescription','Summary','Description'),condition:pick('HealthConditions','Condition','Conditions','ConditionName'),interventions:pick('Intervention','Interventions','InterventionDescription'),outcomes:pick('PrimaryOutcome','PrimaryOutcomes','Outcome','Outcomes'),eligibility:pick('EligibilityCriteria','InclusionCriteria','Eligibility'),authors:pick('PrimarySponsor','Sponsor','LeadSponsor'),locations:pick('RecruitmentSites','RecruitmentSite','Countries','Country','Location'),lastUpdateDt:pick('LastUpdated','DateUpdated','LastUpdateDate'),url:'https://www.anzctr.org.au/Trial/Registration/TrialReview.aspx?ACTRN='+encodeURIComponent(id.replace(/[^0-9]/g,''))},'ANZCTR')}).filter(Boolean)}
 function queryRelevant(item,q){
- const raw=String(q||'').toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
- const text=[item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.eligibility,item.studyDesign].join(' ').toLowerCase().replace(/[^a-z0-9+]+/g,' ');
- const concepts=[
-  [['pregnancy','pregnant','pregnan','gestation','gestational','maternal','antenatal','prenatal','obstetric']],
-  [['melatonin']],
-  [['coq10','coenzyme q10','ubiquinone','ubiquinol','coenzyme-q10']],
-  [['myo inositol','myoinositol','inositol']],
-  [['d chiro inositol','dchiroinositol','chiro inositol']],
-  [['folic acid','folate','vitamin b9','5 mthf','5-mthf','l methylfolate','l-methylfolate','quatrefolic','levomefolate']],
-  [['progesterone','micronized progesterone']],
-  [['dydrogesterone','dydrogesteron','dydrogestone']],
-  [['letrozole','letrozol']],
-  [['clomiphene','clomifene','clomiphene citrate']],
-  [['metformin']],
-  [['n acetylcysteine','nac','acetylcysteine']],
-  [['l carnitine','levocarnitine','acetyl l carnitine','carnitine']],
-  [['alpha lipoic acid','ala','thioctic acid']],
-  [['vitamin d','cholecalciferol','ergocalciferol','calcifediol']],
-  [['vitamin e','tocopherol','tocotrienol']],
-  [['omega 3','omega-3','dha','docosahexaenoic acid','epa','eicosapentaenoic acid']],
-  [['zinc','zinc carnosine','polaprezinc']],
-  [['magnesium','magnesium bisglycinate','magnesium glycinate','magnesium citrate']],
-  [['iron','ferric pyrophosphate','ferrous sulfate','ferrous fumarate','iron polymaltose']],
-  [['lactoferrin','apo lactoferrin','apolactoferrin']],
-  [['arginine','l arginine']],
-  [['citrulline','l citrulline']],
-  [['ubiquinol acetate','ubiquinol']],
-  [['inositol']],
-  [['aspirin','acetylsalicylic acid']],
-  [['heparin','low molecular weight heparin','enoxaparin']],
-  [['follicle stimulating hormone','fsh']],
-  [['luteinizing hormone','lh']],
-  [['human chorionic gonadotropin','hcg']],
-  [['anti mullerian hormone','amh']],
-  [['estradiol','oestradiol']],
-  [['thyroxine','levothyroxine']],
-  [['cabergoline']],
-  [['bromocriptine']],
-  [['nifedipine']],
-  [['oxytocin']],
-  [['misoprostol']],
-  [['mifepristone']],
-  [['clomiphene citrate','clomifene citrate']],
-  [['vitamin b12','methylcobalamin','mecobalamin','cyanocobalamin']],
-  [['vitamin b6','pyridoxine','pyridoxal 5 phosphate','p5p']],
-  [['riboflavin','vitamin b2','r5p']],
-  [['selenium','selenomethionine']],
-  [['lycopene']],
-  [['astaxanthin']],
-  [['probiotic','probiotics','lactobacillus','bifidobacterium']],
-  [['dhea','dehydroepiandrosterone']],
-  [['inositol','myo inositol','d chiro inositol']]
+ const norm=s=>' '+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+ const raw=norm(q), record=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.eligibility,item.studyDesign,item.arms].join(' '));
+ const groups=[
+  ['pregnancy','pregnant','pregnan','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal'],
+  ['ivf','in vitro fertilization','in vitro fertilisation','assisted reproduction','assisted reproductive technology','art','icsi','intracytoplasmic sperm injection','embryo transfer','fertility treatment'],
+  ['infertility','subfertility','sterility','male infertility','female infertility','reproductive health','reproductive medicine','fertility','conception','fecundity'],
+  ['pcos','polycystic ovary syndrome','polycystic ovarian syndrome','stein leventhal'],
+  ['ovulation','anovulation','ovulatory dysfunction','ovarian reserve','diminished ovarian reserve','oocyte','ovum','follicular','follicle'],
+  ['endometriosis','adenomyosis','endometrioma'],
+  ['recurrent pregnancy loss','recurrent miscarriage','miscarriage','pregnancy loss','implantation failure','luteal phase defect'],
+  ['preconception','pre conception','periconception','periconceptional','preconceptional'],
+  ['menstrual','menstruation','amenorrhea','amenorrhoea','dysmenorrhea','abnormal uterine bleeding','endometrial'],
+  ['cervical','uterine','uterus','ovarian','ovary','ovaries','fallopian','tubal','vaginal','vulvar','placenta','placental','fetal','foetal','newborn','neonatal','parturition','labour','labor','delivery','preeclampsia','eclampsia','gestational diabetes','preterm birth','intrauterine growth restriction']
  ];
- const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies']);
- const tokens=raw.split(/\\s+/).filter(t=>t.length>2&&!stop.has(t));
- const used=new Set(),required=[];
- // Recognised multiword ingredients/drugs are treated as one concept, with synonyms.
- for(const group of concepts){
-  const aliases=group[0];
-  const matched=aliases.some(alias=>{
-   const a=alias.replace(/[^a-z0-9]+/g,' ').trim();
-   return a.length>0&&(raw.includes(a)||tokens.includes(a.replace(/\\s+/g,'')));
-  });
-  if(matched){
-   aliases.forEach(alias=>alias.split(/[^a-z0-9]+/).filter(Boolean).forEach(t=>used.add(t)));
-   required.push(aliases);
-  }
+ const aliases=[
+  ['coq10','coenzyme q10','ubiquinone','ubiquinol'],
+  ['myo inositol','myoinositol','myo inositol'],
+  ['d chiro inositol','dchiroinositol','chiro inositol'],
+  ['folic acid','folate','vitamin b9','5 mthf','l methylfolate','quatrefolic','levomefolate','methylfolate'],
+  ['n acetylcysteine','acetylcysteine','nac'],
+  ['l carnitine','levocarnitine','acetyl l carnitine','carnitine'],
+  ['alpha lipoic acid','thioctic acid'],
+  ['vitamin d','cholecalciferol','ergocalciferol','calcifediol'],
+  ['vitamin e','tocopherol','tocotrienol'],
+  ['omega 3','dha','docosahexaenoic acid','epa','eicosapentaenoic acid','fish oil'],
+  ['vitamin b12','methylcobalamin','mecobalamin','cyanocobalamin'],
+  ['vitamin b6','pyridoxine','pyridoxal 5 phosphate','p5p'],
+  ['vitamin b2','riboflavin','riboflavin 5 phosphate','r5p'],
+  ['vitamin b1','thiamine','thiamin'],
+  ['iron','ferric pyrophosphate','ferrous sulfate','ferrous fumarate','iron polymaltose','ferric carboxymaltose'],
+  ['magnesium','magnesium bisglycinate','magnesium glycinate','magnesium citrate','magnesium oxide'],
+  ['zinc','zinc carnosine','polaprezinc','zinc bisglycinate'],
+  ['selenium','selenomethionine','sodium selenite'],
+  ['lactoferrin','apo lactoferrin','apolactoferrin'],
+  ['probiotic','probiotics','lactobacillus','bifidobacterium','saccharomyces'],
+  ['arginine','l arginine'],
+  ['citrulline','l citrulline'],
+  ['vitamin a','retinol','beta carotene'],
+  ['vitamin c','ascorbic acid','ascorbate'],
+  ['vitamin k','phylloquinone','menaquinone'],
+  ['choline','choline bitartrate','phosphatidylcholine'],
+  ['inositol','myo inositol','d chiro inositol'],
+  ['melatonin'],
+  ['dhea','dehydroepiandrosterone'],
+  ['lycopene'],
+  ['astaxanthin'],
+  ['curcumin','curcuminoids','turmeric'],
+  ['resveratrol'],
+  ['quercetin'],
+  ['coenzyme q10','coq10','ubiquinol','ubiquinone'],
+  ['progesterone','micronized progesterone'],
+  ['dydrogesterone','dydrogesteron'],
+  ['letrozole','letrozol'],
+  ['clomiphene','clomifene','clomiphene citrate'],
+  ['metformin'],
+  ['cabergoline'],
+  ['bromocriptine'],
+  ['levothyroxine','thyroxine'],
+  ['estradiol','oestradiol'],
+  ['follicle stimulating hormone','fsh'],
+  ['luteinizing hormone','lh'],
+  ['human chorionic gonadotropin','hcg'],
+  ['anti mullerian hormone','amh'],
+  ['oxytocin'],
+  ['misoprostol'],
+  ['mifepristone'],
+  ['aspirin','acetylsalicylic acid'],
+  ['heparin','low molecular weight heparin','enoxaparin'],
+  ['nifedipine'],
+  ['thyroid stimulating hormone','tsh']
+ ];
+ const contains=(hay,phrase)=>hay.includes(' '+phrase.replace(/[^a-z0-9]+/g,' ').trim()+' ');
+ const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
+ const reproductive=groups.some(g=>g.some(a=>contains(record,a)));
+ if(!reproductive)return false;
+ // Every explicit search concept must match. Synonym groups count as one concept.
+ const consumed=new Set(), required=[];
+ for(const g of aliases){
+  const hits=g.filter(a=>contains(raw,a));
+  if(hits.length){g.forEach(a=>a.split(/[^a-z0-9]+/).filter(Boolean).forEach(t=>consumed.add(t)));required.push(g)}
  }
- for(const token of tokens)if(!used.has(token))required.push([token]);
- return required.every(aliases=>aliases.some(alias=>{
-  const phrase=alias.replace(/[^a-z0-9]+/g,' ').trim();
-  return phrase.length>0&&text.includes(phrase);
- }));
+ const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment']);
+ const tokens=raw.trim().split(/\\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t));
+ tokens.forEach(t=>required.push([t]));
+ // A reproductive-context-only query is valid; ingredient/drug-only queries still require a reproductive record.
+ return required.every(g=>g.some(a=>contains(record,a)));
 }
 function dedupe(items){const map=new Map();for(const x of items){const id=clean(x.registryId).toLowerCase();const key=id?x.registry.toLowerCase()+':'+id:x.uid;const prev=map.get(key);if(!prev)map.set(key,x);else map.set(key,{...prev,...Object.fromEntries(Object.entries(x).filter(([k,v])=>!prev[k]&&v))})}return [...map.values()]}
 function filterItems(items){const status=$('status').value,geo=$('geo').value,kind=$('kind').value,design=$('design').value,phase=$('phase').value,res=$('resultsFilter').value;return items.filter(x=>{if(status&&x.status!==status)return false;if(geo&&!([x.locations,x.summary].join(' ').toLowerCase().includes(geo.toLowerCase())))return false;if(kind&&x.studyType!==kind)return false;if(design&&!String(x.studyDesign).toUpperCase().includes(design))return false;if(phase&&!String(x.phases).toUpperCase().includes(phase))return false;if(res==='yes'&&!x.results)return false;if(res==='no'&&x.results)return false;return true})}
@@ -224,7 +237,7 @@ async function search(q){q=clean(q);if(q.length<3){$('statusLine').textContent='
  const tasks=[['ClinicalTrials.gov',()=>ctgov(q)],['EU CTIS',()=>ctis(q)],['ISRCTN',()=>isrctn(q)],['ReBEC',()=>rebec(q)]];
  const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
  let all=[];settled.forEach((r,i)=>{if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records retrieved',true)}else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],r.reason?.message||'Unavailable',false)}});
- const retrieved=dedupe(all);const fresh=retrieved.filter(x=>queryRelevant(x,q));const excluded=retrieved.length-fresh.length;const previous=read('snapshot:'+q,[]);const prevById=new Map(previous.map(x=>[x.uid,x]));state.changes=[];fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});write('snapshot:'+q,fresh.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));state.items=fresh;state.lastRun=new Date().toISOString();if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('')}else{$('changeLog').style.display='none'}render();if(excluded){$('statusLine').textContent+=' '+excluded+' records excluded because they did not match all key search concepts.'} $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
+ const retrieved=dedupe(all);const fresh=retrieved.filter(x=>queryRelevant(x,q));const excluded=retrieved.length-fresh.length;const previous=read('snapshot:'+q,[]);const prevById=new Map(previous.map(x=>[x.uid,x]));state.changes=[];fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});write('snapshot:'+q,fresh.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));state.items=fresh;state.lastRun=new Date().toISOString();if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('')}else{$('changeLog').style.display='none'}render();if(excluded){$('statusLine').textContent+=' '+excluded+' registry matches excluded: required ingredient/medicine terms or reproductive-health context were absent.'} $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
 }
 $('searchBtn').addEventListener('click',()=>search($('q').value));$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 $('specialties').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q)});
