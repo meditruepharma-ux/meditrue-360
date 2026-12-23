@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T16:55:43+00:00",
+  "generatedAt": "2026-12-23T16:58:06+00:00",
   "windowStart": "2026-12-16",
   "windowEnd": "2026-12-23",
   "windowLabel": "First publication date within the last 7 days",
@@ -104,25 +104,6 @@
       "abstractExcerpt": "",
       "source": "Europe PMC",
       "url": "https://europepmc.org/article/PMC/PMC13895831"
-    },
-    {
-      "key": "43229778",
-      "topic": "PCOS & ovulation",
-      "title": "Development, structure and function of lateral haustoria of the obligate parasitic plant Striga hermonthica.",
-      "authors": "Li X, Fishman MR, Greifenhagen A, Taylor T, Shirasu K, Brady SM, Yoshida S.",
-      "journal": "Journal of experimental botany",
-      "publicationDate": "2026-12-23",
-      "year": "2026",
-      "doi": "10.1093/jxb/erag637",
-      "pmid": "43229778",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Striga hermonthica, a highly destructive obligate parasitic weed, threatens cereal production across sub-Saharan Africa, yet current control strategies remain largely ineffective. Although Striga forms both terminal and lateral haustoria for host attachment, the formation, structure, and physiological role of lateral haustoria remain poorly understood. By comparing the two haustorium types within a single species, we",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43229778/"
     },
     {
       "key": "43229689",
@@ -762,6 +743,25 @@
       "abstractExcerpt": "Objective This study evaluated whether fatty acid (FA) supplementation in vitrification and/or warming solutions affected the post-warming survival of mouse oocytes and subsequent blastocyst formation rate. Methods Mature oocytes were collected from BDF1 mice aged 7-8 weeks and vitrified. A preliminary experiment compared lipid content in fresh and vitrified-warmed oocytes using Nile red staining. FAs (1% chemically ",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43223226/"
+    },
+    {
+      "key": "PMC:PMC13890354",
+      "topic": "IVF & assisted reproduction; Infertility & ovarian reserve; Pregnancy & maternal health",
+      "title": "Dynamic LH changes assessed by the LH4/LH0 ratio in OC-pretreated IVF/ICSI cycles: association with ovarian response but not pregnancy outcomes",
+      "authors": "Hu F, Li W, Zhang X, Wu X.",
+      "journal": "Frontiers in endocrinology",
+      "publicationDate": "2026-12-22",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13890354",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13890354"
     }
   ],
   "topicSearchFailures": [],
