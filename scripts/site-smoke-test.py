@@ -118,7 +118,8 @@ def main():
 
     drks = json.loads(load_text("data/drks-reproductive.json"))
     check(isinstance(drks.get("records"), list), "DRKS snapshot has a valid records array")
-    check(len(drks["records"]) == 0, "DRKS is not counted as integrated until first weekly import succeeds")
+    drks_loaded = bool(drks.get("downloadedAt") and drks.get("records"))
+    check((drks_loaded and drks.get("reproductiveRecords") == len(drks["records"]) and all(x.get("registryId") and x.get("url") for x in drks["records"])) or (not drks_loaded and len(drks["records"]) == 0), "DRKS snapshot is either empty-and-pending or populated with attributed source-linked records")
     ccras = json.loads(load_text("data/ccras-clinical-research.json"))
     check(str(ccras.get("sourceType", "")).startswith("Government clinical-research project listing"), "CCRAS is labelled as a project listing, not a trial registry")
     check(len(ccras.get("records", [])) >= 15, "CCRAS curated project snapshot is present")
@@ -132,7 +133,7 @@ def main():
     drks_reg = next(x for x in register["registries"] if x["id"] == "drks")
     check(rebec.get("publicDisplayStatus") == "pending_written_confirmation", "ReBEC public display remains permission-gated")
     check(anzctr.get("status") == "restricted", "ANZCTR automated access remains restricted")
-    check(drks_reg.get("status") == "configured_not_verified", "DRKS remains pending its first verified import")
+    check(drks_reg.get("status") == ("connected" if drks_loaded else "configured_not_verified"), "DRKS status matches whether the first verified public import has completed")
     check(any(x.get("id") == "ccras-projects" for x in register["nonRegistrySources"]), "CCRAS is classified outside the trial-registry list")
     check(any(x.get("id") == "icmr-research" for x in register["nonRegistrySources"]), "ICMR institutional publication discovery is not mislabelled as a registry")
 
