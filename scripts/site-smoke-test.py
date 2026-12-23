@@ -175,7 +175,7 @@ def main():
         if result.returncode:
             print(result.stderr[-1500:])
 
-    for relative in ("index.html", "trials.html", "trials-v2.html"):
+    for relative in ("index.html", "trials.html", "trials-v2.html", "clinic.html", "connections.html", "disease.html", "molecule.html", "pico.html"):
         source, parser = parse_page(relative)
         for number, script in enumerate(parser.inline_scripts, 1):
             if not script.strip():
