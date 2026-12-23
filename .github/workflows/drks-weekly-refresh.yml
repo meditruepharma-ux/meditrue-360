@@ -32,7 +32,7 @@ jobs:
         run: python scripts/compress_drks_snapshot.py
       - name: Commit filtered factual metadata only
         run: |
-          if git diff --quiet -- data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json; then
+          if [ -z "$(git status --porcelain -- data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json)" ]; then
             echo "No DRKS metadata changes."
             exit 0
           fi
