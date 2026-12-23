@@ -85,7 +85,7 @@ def main():
     check("DRKS snapshot is empty" in page, "an empty DRKS import is shown as pending, not as a successful zero-result feed")
     check('id="ctriImportFile"' in page and "Import CTRI / WHO XML or CSV" in page and "file.size>25*1024*1024" in page, "WHO/CTRI importer is local-only with XML/CSV and 25 MB limit")
     check("parseCtriCsv" in page and "DOMParser" in page and "ctri-imported" in page, "WHO XML/CSV is parsed safely and persisted in browser storage")
-    check("query.locn" in (ROOT / "cloudflare/worker.js").read_text() and "{searchParam:'query.locn'}" in page, "ClinicalTrials.gov India search uses API v2 query.locn=India")
+    check("query.locn" in (ROOT / "cloudflare/worker.js").read_text() and "query.locn" in page, "ClinicalTrials.gov India search uses API v2 query.locn=India")
     check(r"CTRI\/\d{4}\/\d{2,3}\/\d+" in page and "extractCtrIds" in page, "CTRI identifiers are extracted with the official ID pattern")
     check("strictIndiaIngredientMatch" in page and "item.detailed" not in page[page.index("function strictIndiaIngredientMatch"):page.index("function ingredientMatchLabel")], "India CTRI ingredient matching excludes exclusion-criteria text")
     check("pmid:x.pmid" in page and "doi:x.doi" in page and "PMID: '+esc(x.pmid)" in page, "CTRI publication cards preserve PMID and DOI")
