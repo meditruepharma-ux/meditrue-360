@@ -130,6 +130,7 @@ const pages = [
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
+      if (query==='PCOS infertility' && snapshot.count<2) failures.push('PCOS infertility search returned fewer than two relevant records after synonym expansion');
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Transgenerational effects of sleep deprivation/i.test(t))) failures.push('melatonin pregnancy search included a sleep-deprivation paper with only an incidental hormone mention');
       if (query==='melatonin pregnancy' && snapshot.melatoninReviewCard && !snapshot.melatoninReviewCard.includes('Evidence Synthesis • Review')) failures.push('melatonin review was labelled as an unclassified clinical study');
