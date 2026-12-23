@@ -142,6 +142,7 @@ def main():
     check(rebec.get("publicDisplayStatus") == "pending_written_confirmation", "ReBEC public display remains permission-gated")
     check(anzctr.get("status") == "restricted", "ANZCTR automated access remains restricted")
     check(drks_reg.get("status") == ("connected" if drks_loaded else "configured_not_verified"), "DRKS status matches whether the first verified public import has completed")
+    check(drks_reg.get("reproductiveRecords") == len(drks.get("records", [])) and drks_reg.get("totalTrialRecords") == drks.get("totalTrialRecords"), "DRKS access register counts match the exact published snapshot")
     check(any(x.get("id") == "ccras-projects" for x in register["nonRegistrySources"]), "CCRAS is classified outside the trial-registry list")
     check(any(x.get("id") == "icmr-research" for x in register["nonRegistrySources"]), "ICMR institutional publication discovery is not mislabelled as a registry")
 
