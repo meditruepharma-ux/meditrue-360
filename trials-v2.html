@@ -151,57 +151,62 @@ function anzctrObjectRows(value,out=[]){if(!value)return out;if(Array.isArray(va
 function anzctrXmlRows(xmlText){const doc=new DOMParser().parseFromString(String(xmlText||''),'text/xml');if(doc.querySelector('parsererror'))return [];const candidates=[...doc.getElementsByTagName('*')].filter(el=>/trial|record|study|result/.test((el.localName||el.nodeName).toLowerCase())&&el.children&&el.children.length>1);const rows=[];candidates.forEach(el=>{const obj={};[...el.children].forEach(child=>obj[child.localName||child.nodeName]=child.textContent.trim());const keys=Object.keys(obj).map(k=>k.toLowerCase().replace(/[^a-z0-9]/g,''));if(keys.some(k=>['actrn','trialid','registrationnumber','trialnumber','id'].includes(k))&&keys.some(k=>['publictitle','scientifictitle','trialtitle','title','briefpublictitle'].includes(k)))rows.push(obj)});return rows}
 async function anzctr(q){const j=await worker('anzctr_search',q);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ANZCTR XML');const node=[...doc.getElementsByTagName('*')].find(el=>(el.localName||'').toLowerCase()==='anzctrclintrialrefersearchresult');const inner=node?node.textContent.trim():doc.documentElement.textContent.trim();let rows=[];if(inner){try{rows=anzctrObjectRows(JSON.parse(inner))}catch{}if(!rows.length&&/<\\w[\\s\\S]*>/.test(inner))rows=anzctrXmlRows(inner)}if(!rows.length)rows=anzctrXmlRows(j.raw);return rows.map(x=>{const f={};Object.entries(x||{}).forEach(([k,v])=>f[k.toLowerCase().replace(/[^a-z0-9]/g,'')]=String(v??'').trim());const pick=(...keys)=>keys.map(k=>f[k.toLowerCase().replace(/[^a-z0-9]/g,'')]).find(Boolean)||'';const id=pick('ACTRN','TrialID','RegistrationNumber','TrialNumber','ID'),title=pick('PublicTitle','BriefPublicTitle','ScientificTitle','TrialTitle','Title');if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:pick('RecruitmentStatus','Recruitment','Status'),summary:pick('BriefSummary','PublicSummary','StudyDescription','Summary','Description'),condition:pick('HealthConditions','Condition','Conditions','ConditionName'),interventions:pick('Intervention','Interventions','InterventionDescription'),outcomes:pick('PrimaryOutcome','PrimaryOutcomes','Outcome','Outcomes'),eligibility:pick('EligibilityCriteria','InclusionCriteria','Eligibility'),authors:pick('PrimarySponsor','Sponsor','LeadSponsor'),locations:pick('RecruitmentSites','RecruitmentSite','Countries','Country','Location'),lastUpdateDt:pick('LastUpdated','DateUpdated','LastUpdateDate'),url:'https://www.anzctr.org.au/Trial/Registration/TrialReview.aspx?ACTRN='+encodeURIComponent(id.replace(/[^0-9]/g,''))},'ANZCTR')}).filter(Boolean)}
 function queryRelevant(item,q){
- const norm=s=>' '+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
- const raw=norm(q), record=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.eligibility,item.studyDesign,item.arms].join(' '));
+ const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
+ const raw=norm(q);
+ const record=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].join(' '));
  const groups=[
-  ['pregnancy','pregnant','pregnan','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal'],
-  ['ivf','in vitro fertilization','in vitro fertilisation','assisted reproduction','assisted reproductive technology','art','icsi','intracytoplasmic sperm injection','embryo transfer','fertility treatment'],
-  ['infertility','subfertility','sterility','male infertility','female infertility','reproductive health','reproductive medicine','fertility','conception','fecundity'],
-  ['pcos','polycystic ovary syndrome','polycystic ovarian syndrome','stein leventhal'],
-  ['ovulation','anovulation','ovulatory dysfunction','ovarian reserve','diminished ovarian reserve','oocyte','ovum','follicular','follicle'],
+  ['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','in utero','intrauterine','puerperium','postpartum','postnatal'],
+  ['ivf','in vitro fertilization','in vitro fertilisation','assisted reproduction','assisted reproductive technology','art','icsi','intracytoplasmic sperm injection','embryo transfer','fertility treatment','embryology'],
+  ['infertility','subfertility','sterility','male infertility','female infertility','reproductive health','reproductive medicine','fertility','conception','fecundity','sperm','semen','spermatogenesis','andrology'],
+  ['pcos','pco','pmos','polycystic ovary syndrome','polycystic ovarian syndrome','stein leventhal'],
+  ['ovulation','anovulation','ovulatory dysfunction','ovarian reserve','diminished ovarian reserve','oocyte','ovum','follicular','follicle','ovarian stimulation'],
   ['endometriosis','adenomyosis','endometrioma'],
-  ['recurrent pregnancy loss','recurrent miscarriage','miscarriage','pregnancy loss','implantation failure','luteal phase defect'],
+  ['recurrent pregnancy loss','recurrent miscarriage','miscarriage','pregnancy loss','implantation failure','luteal phase defect','recurrent implantation failure'],
   ['preconception','pre conception','periconception','periconceptional','preconceptional'],
-  ['menstrual','menstruation','amenorrhea','amenorrhoea','dysmenorrhea','abnormal uterine bleeding','endometrial'],
-  ['cervical','uterine','uterus','ovarian','ovary','ovaries','fallopian','tubal','vaginal','vulvar','placenta','placental','fetal','foetal','newborn','neonatal','parturition','labour','labor','delivery','preeclampsia','eclampsia','gestational diabetes','preterm birth','intrauterine growth restriction']
+  ['menstrual','menstruation','amenorrhea','amenorrhoea','dysmenorrhea','dysmenorrhoea','abnormal uterine bleeding','dysfunctional uterine bleeding','dub','menorrhagia','metrorrhagia','endometrial'],
+  ['cervical','uterine','uterus','ovarian','ovary','ovaries','fallopian','tubal','vaginal','vulvar','placenta','placental','fetal','foetal','newborn','neonatal','parturition','labour','labor','delivery','preeclampsia','pre eclampsia','eclampsia','gestational diabetes','preterm birth','intrauterine growth restriction','fetal growth restriction','stillbirth','ectopic pregnancy','abortion','postpartum haemorrhage','postpartum hemorrhage'],
+  ['breastfeeding','lactation','lactating','human milk','breast milk'],
+  ['menopause','perimenopause','climacteric','hot flashes','hot flushes'],
+  ['sexual health','sexual dysfunction','erectile dysfunction','libido','vulvovaginal','genitourinary syndrome of menopause']
  ];
  const aliases=[
-  ['coq10','coenzyme q10','ubiquinone','ubiquinol'],
+  ['coq10','coenzyme q10','ubiquinone','ubiquinol','kaneka ubiquinol'],
   ['myo inositol','myoinositol','myo inositol'],
   ['d chiro inositol','dchiroinositol','chiro inositol'],
-  ['folic acid','folate','vitamin b9','5 mthf','l methylfolate','quatrefolic','levomefolate','methylfolate'],
+  ['inositol'],
+  ['folic acid','folate','vitamin b9','5 mthf','5 methyltetrahydrofolate','l methylfolate','quatrefolic','levomefolate','methylfolate','metafolin'],
   ['n acetylcysteine','acetylcysteine','nac'],
-  ['l carnitine','levocarnitine','acetyl l carnitine','carnitine'],
-  ['alpha lipoic acid','thioctic acid'],
-  ['vitamin d','cholecalciferol','ergocalciferol','calcifediol'],
+  ['l carnitine','levocarnitine','acetyl l carnitine','carnitine','carnitine tartrate'],
+  ['alpha lipoic acid','thioctic acid','ala'],
+  ['vitamin d','cholecalciferol','ergocalciferol','calcifediol','calcitriol'],
   ['vitamin e','tocopherol','tocotrienol'],
-  ['omega 3','dha','docosahexaenoic acid','epa','eicosapentaenoic acid','fish oil'],
+  ['omega 3','dha','docosahexaenoic acid','epa','eicosapentaenoic acid','fish oil','algal oil'],
   ['vitamin b12','methylcobalamin','mecobalamin','cyanocobalamin'],
   ['vitamin b6','pyridoxine','pyridoxal 5 phosphate','p5p'],
   ['vitamin b2','riboflavin','riboflavin 5 phosphate','r5p'],
-  ['vitamin b1','thiamine','thiamin'],
-  ['iron','ferric pyrophosphate','ferrous sulfate','ferrous fumarate','iron polymaltose','ferric carboxymaltose'],
-  ['magnesium','magnesium bisglycinate','magnesium glycinate','magnesium citrate','magnesium oxide'],
-  ['zinc','zinc carnosine','polaprezinc','zinc bisglycinate'],
+  ['vitamin b1','thiamine','thiamin','thiamine mononitrate'],
+  ['iron','ferric pyrophosphate','ferrous sulfate','ferrous sulphate','ferrous fumarate','iron polymaltose','ferric carboxymaltose','liposomal iron'],
+  ['magnesium','magnesium bisglycinate','magnesium glycinate','magnesium citrate','magnesium oxide','magnesium malate','magnesium taurate','magnesium pidolate'],
+  ['zinc','zinc carnosine','polaprezinc','zinc bisglycinate','zinc sulfate','zinc sulphate'],
   ['selenium','selenomethionine','sodium selenite'],
   ['lactoferrin','apo lactoferrin','apolactoferrin'],
-  ['probiotic','probiotics','lactobacillus','bifidobacterium','saccharomyces'],
+  ['probiotic','probiotics','lactobacillus','bifidobacterium','saccharomyces','lactic acid bacteria'],
   ['arginine','l arginine'],
   ['citrulline','l citrulline'],
   ['vitamin a','retinol','beta carotene'],
   ['vitamin c','ascorbic acid','ascorbate'],
   ['vitamin k','phylloquinone','menaquinone'],
   ['choline','choline bitartrate','phosphatidylcholine'],
-  ['inositol','myo inositol','d chiro inositol'],
+  ['glycine'],
   ['melatonin'],
-  ['dhea','dehydroepiandrosterone'],
+  ['dhea','dehydroepiandrosterone','prasterone'],
   ['lycopene'],
   ['astaxanthin'],
   ['curcumin','curcuminoids','turmeric'],
   ['resveratrol'],
   ['quercetin'],
-  ['coenzyme q10','coq10','ubiquinol','ubiquinone'],
-  ['progesterone','micronized progesterone'],
+  ['n acetyl cysteine','acetyl cysteine'],
+  ['progesterone','micronized progesterone','natural progesterone'],
   ['dydrogesterone','dydrogesteron'],
   ['letrozole','letrozol'],
   ['clomiphene','clomifene','clomiphene citrate'],
@@ -209,36 +214,46 @@ function queryRelevant(item,q){
   ['cabergoline'],
   ['bromocriptine'],
   ['levothyroxine','thyroxine'],
-  ['estradiol','oestradiol'],
-  ['follicle stimulating hormone','fsh'],
-  ['luteinizing hormone','lh'],
-  ['human chorionic gonadotropin','hcg'],
-  ['anti mullerian hormone','amh'],
+  ['estradiol','oestradiol','estradiol valerate'],
+  ['follicle stimulating hormone','fsh','follitropin'],
+  ['luteinizing hormone','lh','lutropin'],
+  ['human chorionic gonadotropin','hcg','chorionic gonadotrophin'],
+  ['anti mullerian hormone','amh','anti müllerian hormone'],
   ['oxytocin'],
   ['misoprostol'],
   ['mifepristone'],
-  ['aspirin','acetylsalicylic acid'],
+  ['aspirin','acetylsalicylic acid','low dose aspirin'],
   ['heparin','low molecular weight heparin','enoxaparin'],
   ['nifedipine'],
-  ['thyroid stimulating hormone','tsh']
+  ['thyroid stimulating hormone','tsh'],
+  ['hydroxyprogesterone','17 ohp','17 hydroxyprogesterone','17 oh progesterone'],
+  ['estriol','oestriol'],
+  ['clomiphene citrate'],
+  ['gonadotropin releasing hormone','gnrh','triptorelin','leuprolide','leuprorelin','goserelin'],
+  ['progesterone receptor modulator','ulipristal'],
+  ['tranexamic acid'],
+  ['follicular fluid'],
+  ['testosterone','free testosterone'],
+  ['dehydroepiandrosterone sulfate','dheas'],
+  ['sildenafil'],
+  ['inositol hexanicotinate'],
+  ['vitex agnus castus','chasteberry'],
+  ['ashwagandha','withania somnifera'],
+  ['shatavari','asparagus racemosus'],
+  ['cohosh','black cohosh'],
+  ['vitamin b complex','b complex']
  ];
- const contains=(hay,phrase)=>hay.includes(' '+phrase.replace(/[^a-z0-9]+/g,' ').trim()+' ');
+ const contains=(hay,phrase)=>hay.includes(' '+String(phrase).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ');
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
  const reproductive=groups.some(g=>g.some(a=>contains(record,a)));
  if(!reproductive)return false;
- // Explicit reproductive-context terms must match a synonym in the trial record.
- // If the query has no context term, an ingredient/drug search still requires a reproductive record.
- const consumed=new Set(), required=[];
- for(const g of matchedGroups){g.forEach(a=>a.split(/[^a-z0-9]+/).filter(Boolean).forEach(t=>consumed.add(t)));required.push(g)}
- // Every explicit search concept must match. Synonym groups count as one concept.
- for(const g of aliases){
-  const hits=g.filter(a=>contains(raw,a));
-  if(hits.length){g.forEach(a=>a.split(/[^a-z0-9]+/).filter(Boolean).forEach(t=>consumed.add(t)));required.push(g)}
- }
- const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment']);
- const tokens=raw.trim().split(/\\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t));
+ const required=[];
+ for(const g of matchedGroups)required.push(g);
+ for(const g of aliases)if(g.some(a=>contains(raw,a)))required.push(g);
+ const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects']);
+ const consumed=new Set([...groups,...aliases].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
+ const tokens=raw.trim().split(/\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\d+$/.test(t));
  tokens.forEach(t=>required.push([t]));
- // A reproductive-context-only query is valid; ingredient/drug-only queries still require a reproductive record.
  return required.every(g=>g.some(a=>contains(record,a)));
 }
 function dedupe(items){const map=new Map();for(const x of items){const id=clean(x.registryId).toLowerCase();const key=id?x.registry.toLowerCase()+':'+id:x.uid;const prev=map.get(key);if(!prev)map.set(key,x);else map.set(key,{...prev,...Object.fromEntries(Object.entries(x).filter(([k,v])=>!prev[k]&&v))})}return [...map.values()]}
