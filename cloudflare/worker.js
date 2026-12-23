@@ -243,7 +243,7 @@ export default {
      const query=clean(body.query,160).trim();if(query.length<3)return json({error:"Enter at least 3 characters for ingredient resolution."},400,origin);
      const aliases=new Set([query]);const sourceStatus={};
      const safeJson=async(name,url)=>{try{const r=await fetch(url,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("HTTP "+r.status);sourceStatus[name]="available";return await r.json()}catch(e){sourceStatus[name]="unavailable: "+clean(e?.message,100);return null}};
-     const pubchemNames=[query,/^pqq$/i.test(query)?"pyrroloquinoline quinone":/^(q\\s*[- ]?10|coq\\s*[- ]?10)$/i.test(query)?"coenzyme Q10":""].filter(Boolean);
+     const pubchemNames=[query,/^pqq$/i.test(query)?"pyrroloquinoline quinone":/^(q\s*[- ]?10|coq\s*[- ]?10)$/i.test(query)?"coenzyme Q10":""].filter(Boolean);
      const jobs=[
        (async()=>{for(const name of pubchemNames){const d=await safeJson("PubChem","https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"+encodeURIComponent(name)+"/synonyms/JSON");const syn=d?.InformationList?.Information?.[0]?.Synonym||[];syn.slice(0,40).forEach(v=>{const t=String(v||"").trim();if(t.length>=3&&t.length<=90&&!/[<>]/.test(t))aliases.add(t)});if(syn.length)break}})(),
        (async()=>{const d=await safeJson("ChEBI","https://www.ebi.ac.uk/ols4/api/search?q="+encodeURIComponent(query)+"&ontology=chebi&queryFields=label,synonym&rows=12");const docs=d?.response?.docs||[];docs.slice(0,8).forEach(x=>{const label=String(x.label||"").trim();if(label.length>=3&&label.length<=90)aliases.add(label);(Array.isArray(x.synonym)?x.synonym:[]).slice(0,8).forEach(v=>{const t=String(v||"").trim();if(t.length>=3&&t.length<=90&&!/[<>]/.test(t))aliases.add(t)})})})(),
