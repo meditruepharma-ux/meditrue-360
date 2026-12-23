@@ -660,8 +660,8 @@ async function saveImportedCtri(records){
 }
 async function refreshCtriImportStatus(){
  const rows=await loadImportedCtri(),date=localStorage.getItem(STORE+'ctri-import-date');
- $('ctriImportCount').textContent=rows.length+' imported records';
- $('ctriImportStatus').textContent=rows.length?'Imported '+rows.length+' CTRI records • last imported '+(date||'date not recorded')+' • stored locally in this browser':'No WHO/CTRI export imported yet.';
+ if($('ctriImportCount'))$('ctriImportCount').textContent=rows.length+' imported records';
+ if($('ctriImportStatus'))$('ctriImportStatus').textContent=rows.length?'Imported '+rows.length+' CTRI records • last imported '+(date||'date not recorded')+' • stored locally in this browser':'No WHO/CTRI export imported yet.';
 }
 async function handleCtriImport(file){
  const status=$('ctriImportStatus');if(!file)return;
@@ -898,8 +898,8 @@ function openRegistrySearch(term,url){
  window.open(url,'_blank','noopener');
 }
 refreshCtriImportStatus();
-$('ctriImportFile').addEventListener('change',e=>handleCtriImport(e.target.files?.[0]));
-$('ctriSearchOfficial').addEventListener('click',()=>openRegistrySearch($('q').value,CTRI_OFFICIAL));
+if($('ctriImportFile'))$('ctriImportFile').addEventListener('change',e=>handleCtriImport(e.target.files?.[0]));
+if($('ctriSearchOfficial'))$('ctriSearchOfficial').addEventListener('click',()=>openRegistrySearch($('q').value,CTRI_OFFICIAL));
 $('anzctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('anzctrQuery').value,'https://anzctr.org.au/TrialSearch.aspx'));
  $('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/'));
  $('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://www.umin.ac.jp/ctr/')});
