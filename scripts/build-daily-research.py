@@ -55,8 +55,12 @@ PLANT_RESEARCH_CONTEXT = re.compile(
     re.I
 )
 MAMMAL_REPRODUCTIVE_CONTEXT = re.compile(
-    r'\b(pregnan\w*|gestation\w*|infertilit\w*|fertilit\w*|pcos|pcod|pmos|polycystic|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|endometrial|menstrual|dysmenorr\w*|oocyte|follicles?|ovarian|ovary|embryo|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?)\b',
+    r'\b(pregnan\w*|gestation\w*|infertilit\w*|pcos|pcod|pmos|polycystic|women|woman|men|patients?|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|endometrial|menstrual|dysmenorr\w*|oocyte|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?)\b',
     re.I
+PARASITE_RESEARCH_CONTEXT = re.compile(
+    r'\b(ascaris|helminth|parasite|parasitic\s+worm|schistosoma|tapeworm|hookworm)\b',
+    re.I
+)
 )
 
 def is_reproductive_research(title, abstract, keywords=""):
@@ -72,6 +76,8 @@ def is_reproductive_research(title, abstract, keywords=""):
     if re.search(r'\b(placent\w*|preterm)\b', text, re.I) and not PREGNANCY_FETAL_CONTEXT.search(text):
         return False
     if re.search(r'\bmaternal\b', text, re.I) and not PREGNANCY_FETAL_CONTEXT.search(text) and not MAMMAL_REPRODUCTIVE_CONTEXT.search(text):
+        return False
+    if PARASITE_RESEARCH_CONTEXT.search(text) and not re.search(r'\\b(pregnan\\w*|gestation\\w*|women|woman|patients?|infertilit\\w*|pcos|pcod|pmos|ivf|icsi|iui|oocyte|ovarian\\s+reserve|endometriosis)\\b', text, re.I):
         return False
     return True
 GUIDELINE_SOURCES = [
