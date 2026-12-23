@@ -151,6 +151,14 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
  </div>
  <p class="note">API connector code is now prepared in the development branch. Activation still requires a free data.gov.in account-generated API key and a dataset-specific resource ID; neither can be created or guessed from our GitHub/Cloudflare access. The key must be stored as the private Cloudflare Worker secret DATA_GOV_IN_API_KEY, never in this public page. NHRDR dataset files remain subject to their access conditions. <a href="https://data.gov.in/user" target="_blank" rel="noopener">Open data.gov.in account / API key ↗</a></p>
 </section>
+<section class="panel" id="manualLookup">
+ <b>Manual record / abstract briefing</b>
+ <p class="small">Look up an NCT ID, PMID or DOI, or paste a public abstract. The brief will use only retrieved or pasted source text; missing results remain unreported. Do not paste patient-identifiable information.</p>
+ <div class="search"><input id="manualId" type="search" placeholder="NCT ID, PMID or DOI (optional)" aria-label="Manual study identifier"><input id="manualTitle" type="text" placeholder="Study title (optional)" aria-label="Manual study title"></div>
+ <textarea id="manualAbstract" rows="5" style="width:100%;margin-top:8px;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:12px/1.5 system-ui" placeholder="Paste a public abstract or protocol summary (optional)" aria-label="Paste public abstract"></textarea>
+ <div class="actions"><button class="btn" id="manualBriefBtn" type="button">Generate Doctor Brief</button></div>
+ <div id="manualBriefOutput" class="small" role="status" style="margin-top:9px"></div>
+</section>
  </div>
 </details>
 </main>
@@ -536,6 +544,39 @@ async function openAlexTrials(q){
   return mapOther({regId:doi||x.id,title:x.title||'Untitled OpenAlex work',statusLabel:'PUBLICATION',studyType:'OpenAlex-indexed clinical research publication',summary:abstract,condition:abstract,authors:(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(', '),lastUpdateDt:x.publication_date||'',url:x.doi||x.id||'https://openalex.org/'},'OpenAlex • Trial publication');
  });
 }
+async function workerPayload(payload){
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
+ try{
+  const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Evidence service failed');return j;
+ }finally{clearTimeout(timer)}
+}
+async function generateManualBrief(){
+ const id=$('manualId').value.trim(),manualTitle=$('manualTitle').value.trim(),manualAbstract=$('manualAbstract').value.trim();
+ const output=$('manualBriefOutput');const button=$('manualBriefBtn');
+ if(!id&&!manualAbstract){output.textContent='Enter a study identifier or paste a public abstract.';return}
+ button.disabled=true;output.textContent='Retrieving source details and preparing a source-grounded brief…';
+ try{
+  let record=null,sourceUrl='',source='User-supplied abstract',title=manualTitle,abstract=manualAbstract,year='',population='',intervention='',comparator='',design='',outcomes='',resultsStatus='Not verified from supplied text',limitations='';
+  if(/^NCT\\d{8}$/i.test(id)){
+   const j=await worker('ctgov_search',id,1,10);const raw=(j.studies||[]).find(v=>v.protocolSection?.identificationModule?.nctId?.toUpperCase()===id.toUpperCase());
+   if(raw){record=mapCt(raw);source='ClinicalTrials.gov';sourceUrl=record.url;title=record.title;abstract=[record.summary,record.detailed,record.interventions,record.outcomes,record.eligibility].filter(Boolean).join('\n\n');population=record.age+' • '+record.sex;intervention=record.interventions;design=record.studyDesign+' • '+record.studyType;outcomes=record.outcomes;resultsStatus=record.results?'Registry results section indicated':'Results not posted in registry record';}
+  }else if(/^PMID:?\\s*\\d+$/i.test(id)){
+   const pmid=id.replace(/[^0-9]/g,'');const j=await worker('pubmed_search',pmid+'[uid]',1,5);const doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');const n=doc.querySelector('PubmedArticle');
+   if(n){source='PubMed';sourceUrl='https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/';title=n.querySelector('ArticleTitle')?.textContent||title;abstract=[...n.querySelectorAll('AbstractText')].map(x=>x.textContent||'').join(' ');year=n.querySelector('PubDate Year')?.textContent||'';}
+  }else if(id&&/10\\.\\d{4,9}\\//.test(id)){
+   const doi=id.replace(/^https?:\\/\\/doi.org\\//i,'');const j=await worker('crossref_search',doi,1,10);const item=(j.data?.message?.items||[]).find(v=>String(v.DOI||'').toLowerCase()===doi.toLowerCase());
+   if(item){source='Crossref';sourceUrl='https://doi.org/'+doi;title=item.title?.[0]||title;abstract=item.abstract||abstract;year=item.published?.['date-parts']?.[0]?.[0]||'';}
+  }
+  if(!abstract&&!record&&!manualAbstract)throw Error('No public source record was returned. Check the identifier or paste the abstract.');
+  if(manualAbstract){abstract=manualAbstract;title=manualTitle||title||'Title not supplied';if(!record){source='User-supplied abstract';sourceUrl='';}}
+  const evidence=[{title:title||'Title not supplied',source,year,identifier:id||'Not supplied',population,intervention,comparator,design,resultsStatus,outcomes,limitations,abstract,url:sourceUrl}];
+  const question='Prepare a concise doctor-facing research brief for the supplied record. Separate protocol/design from results. Do not infer unreported dose, outcomes, effect sizes, p-values, conclusions or safety. Clearly say Results Pending or Not Reported when applicable. Cite only the supplied source URL. Do not make a treatment recommendation.';
+  const answer=await workerPayload({action:'reprolens_ai',question,evidence});
+  output.innerHTML='<div class="field"><b>Source</b><span>'+esc(source)+' • '+esc(id||'Pasted abstract')+'</span><div style="white-space:pre-wrap;margin-top:8px">'+esc(answer.answer||'No brief was returned.')+'</div>'+(sourceUrl?'<div class="actions"><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Open original source ↗</a></div>':'')+'</div>';
+ }catch(e){output.textContent='Brief not generated: '+e.message}
+ finally{button.disabled=false}
+}
 async function search(q){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
@@ -648,7 +689,8 @@ function processUminLocal(){
 $('uminProcessBtn').addEventListener('click',processUminLocal);
 
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
-$('searchBtn').addEventListener('click',()=>search($('q').value));$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
+$('searchBtn').addEventListener('click',()=>search($('q').value));
+$('manualBriefBtn').addEventListener('click',generateManualBrief);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 $('specialties').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q)});
 ['specialty','registry','evidenceLevel','status','geo','kind','design','phase','resultsFilter','sort'].forEach(id=>$(id).addEventListener('change',render));
 $('results').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const uid=b.dataset.detail||b.dataset.compare||b.dataset.follow||b.dataset.related;if(!uid)return;if(b.dataset.detail){detail(uid);return}if(b.dataset.related){showRelatedResearch(uid);return}if(b.dataset.compare){state.selected.has(uid)?state.selected.delete(uid):state.selected.size<3?state.selected.add(uid):alert('Compare up to three trials at a time.');compare();render();return}if(b.dataset.follow){const x=byUid(uid);const i=state.followed.findIndex(y=>y.uid===uid);if(i>=0)state.followed.splice(i,1);else state.followed.push({...x,followedAt:new Date().toISOString()});write('followed',state.followed);render() }});
