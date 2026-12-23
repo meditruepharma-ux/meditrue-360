@@ -155,14 +155,14 @@ function queryRelevant(item,q){
  const raw=norm(q);
  const record=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].join(' '));
  const groups=[
-  ['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','in utero','intrauterine','puerperium','postpartum','postnatal'],
+  ['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','in utero','intrauterine','puerperium','postpartum','postnatal','miscarriage','pregnancy loss','recurrent miscarriage','recurrent pregnancy loss'],
   ['ivf','in vitro fertilization','in vitro fertilisation','assisted reproduction','assisted reproductive technology','art','icsi','intracytoplasmic sperm injection','embryo transfer','fertility treatment','embryology'],
   ['infertility','subfertility','sterility','male infertility','female infertility','reproductive health','reproductive medicine','fertility','conception','fecundity','sperm','semen','spermatogenesis','andrology'],
   ['pcos','pco','pmos','polycystic ovary syndrome','polycystic ovarian syndrome','stein leventhal'],
   ['ovulation','anovulation','ovulatory dysfunction','ovarian reserve','diminished ovarian reserve','oocyte','ovum','follicular','follicle','ovarian stimulation'],
   ['endometriosis','adenomyosis','endometrioma'],
   ['recurrent pregnancy loss','recurrent miscarriage','miscarriage','pregnancy loss','implantation failure','luteal phase defect','recurrent implantation failure'],
-  ['preconception','pre conception','periconception','periconceptional','preconceptional'],
+  ['preconception','pre conception','periconception','periconceptional','preconceptional','before conception'],
   ['menstrual','menstruation','amenorrhea','amenorrhoea','dysmenorrhea','dysmenorrhoea','abnormal uterine bleeding','dysfunctional uterine bleeding','dub','menorrhagia','metrorrhagia','endometrial'],
   ['cervical','uterine','uterus','ovarian','ovary','ovaries','fallopian','tubal','vaginal','vulvar','placenta','placental','fetal','foetal','newborn','neonatal','parturition','labour','labor','delivery','preeclampsia','pre eclampsia','eclampsia','gestational diabetes','preterm birth','intrauterine growth restriction','fetal growth restriction','stillbirth','ectopic pregnancy','abortion','postpartum haemorrhage','postpartum hemorrhage'],
   ['breastfeeding','lactation','lactating','human milk','breast milk'],
