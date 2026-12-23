@@ -1,1 +1,1 @@
-Commit the generated DRKS gzip/base64 delivery assets; change detection must include untracked files. Reuse the current snapshot and do not redownload the registry dataset.
+DRKS authorised refresh/refilter requested 2026-12-23. Refilter the existing CC BY eligible snapshot using strict registered title + coded studied-condition relevance, excluding generic pregnancy mentions in unrelated eligibility/exclusion text. Do not download the full export again within the 7-day limit.
