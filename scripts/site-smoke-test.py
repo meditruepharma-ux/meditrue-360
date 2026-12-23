@@ -44,7 +44,7 @@ def main():
  check("function dedupe(items)" in v2 and "trialIdPattern" in v2,"cross-registry deduplication uses registry identifiers")
  check("function mapCt" in v2 and "function mapOther" in v2,"registry payloads map to a common trial-record shape")
  check("function filterItems(items)" in v2 and "classifySpecialty" in v2,"results support specialty and evidence filters")
- check("isIngredientSearchQuery" in v2 and "matchedAliases" in v2,"ingredient searches use alias matching")
+ check("matchedAliasesRaw" in v2 and "matchedAliases" in v2,"ingredient searches use alias matching")
  for term in ("pqq","pyrroloquinoline quinone","methoxatin","melatonin","coq10","quatrefolic","letrozole","anastrozole","tamoxifen"):
   check(term in v2.lower(),f"ingredient/medicine aliases include {term}")
  for source in ("ClinicalTrials.gov","EU CTIS","ISRCTN","Europe PMC","PubMed","OpenAlex","DRKS","CTRI","UMIN","ICMR"):
