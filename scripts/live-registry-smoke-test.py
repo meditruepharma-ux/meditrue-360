@@ -157,7 +157,7 @@ try:
         with urllib.request.urlopen(post, timeout=TIMEOUT) as response:
             result_html = response.read(3000000).decode("utf-8", "replace")
             result_status = response.status
-        trial_ids = sorted(set(re.findall(r"CTRI/\d{4}/\d{4,}", result_html, re.I)))
+        trial_ids = sorted(set(re.findall(r"CTRI/\d{4}/\d{2}/\d{3,}", result_html, re.I)))
         blocked_text = re.search(r"captcha|security code|verification code", result_html, re.I)
         if blocked_text:
             record("CTRI low-volume public search", None,
@@ -166,8 +166,12 @@ try:
             record("CTRI low-volume public search", True,
                    f"HTTP 200; {len(trial_ids)} CTRI identifiers returned for PCOS; no CAPTCHA bypass.")
         else:
+            page_title = re.search(r"<title[^>]*>(.*?)</title>", result_html, re.I | re.S)
+            title_text = re.sub(r"\s+", " ", page_title.group(1)).strip() if page_title else "no page title"
+            no_results = bool(re.search(r"no records|no trials|no result", result_html, re.I))
+            form_again = "gsearch2.php" in result_html or "ptitle" in result_html
             record("CTRI low-volume public search", None,
-                   f"HTTP {result_status}; no CTRI identifiers recognised; response not republished.")
+                   f"HTTP {result_status}; IDs=0; no_results_text={no_results}; search_form_repeated={form_again}; title={title_text[:100]}")
 
 except Exception as exc:
     check_error("CTRI public search form", exc)
