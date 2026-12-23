@@ -174,7 +174,7 @@ console.log("PASS: typed-query concept relevance regression cases");
 """
         node_check(node, typed_tests, "typed-query concept relevance regression cases")
         pico_start = trials.index("function splitPicoTerms(value)")
-        pico_end = trials.index("\\n  async function runPicoSearch", pico_start)
+        pico_end = trials.index("\n  async function runPicoSearch", pico_start)
         pico_source = trials[pico_start:pico_end]
         pico_tests = pico_source + r"""
 const actual = splitPicoTerms("Oral iron; ferric maltol, liposomal iron | IV iron, oral iron");
