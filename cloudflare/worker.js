@@ -147,10 +147,16 @@ export default {
      const page=Math.max(1,Math.min(500,Number.parseInt(body.page,10)||1));
      if(query.length<3) return json({error:"Enter at least 3 characters for CTIS search."},400,origin);
      try {
+       // CTIS exposes a dedicated medicalCondition field. Use it for pure
+       // reproductive-condition searches; reserve containAll for ingredient or
+       // mixed free-text queries. A pregnancy-only search in containAll can
+       // return zero despite relevant registered trials being present.
+       const conditionOnly=/^(?:pregnan\\w*|maternal|obstetric|fetal|foetal|preeclampsia|eclampsia|gestational diabetes|gdm|pcos|pcod|polycystic ovary syndrome|infertility|female infertility|male infertility|endometriosis|adenomyosis|ovarian reserve|miscarriage|recurrent pregnancy loss|preterm birth|fetal growth restriction|intrauterine growth restriction|iugr|preeclampsia|lactation|postpartum|menopause)(?:\\s+(?:health|care|complication|complications))?$/i.test(query);
+       const searchCriteria=conditionOnly?{medicalCondition:query}:{containAll:query};
        const upstream=await fetch("https://euclinicaltrials.eu/ctis-public-api/search",{
          method:"POST",
          headers:{"accept":"application/json","content-type":"application/json","user-agent":"Mozilla/5.0 (compatible; Meditrue360/1.0)"},
-         body:JSON.stringify({pagination:{page,size:20},searchCriteria:{containAll:query}}),
+         body:JSON.stringify({pagination:{page,size:100},sort:{property:"decisionDate",direction:"DESC"},searchCriteria}),
          signal:AbortSignal.timeout(12000)
        });
        const raw=await upstream.text();
