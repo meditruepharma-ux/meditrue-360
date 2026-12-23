@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T16:58:06+00:00",
+  "generatedAt": "2026-12-23T16:59:02+00:00",
   "windowStart": "2026-12-16",
   "windowEnd": "2026-12-23",
   "windowLabel": "First publication date within the last 7 days",
@@ -26,25 +26,6 @@
       "abstractExcerpt": "",
       "source": "Europe PMC",
       "url": "https://europepmc.org/article/PMC/PMC13894347"
-    },
-    {
-      "key": "43229665",
-      "topic": "Pregnancy & maternal health",
-      "title": "Socioeconomic gradients in intergenerational concordance of psychosocial disorders: evidence from the grandmothers, mothers and their children's health study.",
-      "authors": "Zhang Z, Wang S, Ding W, Wang H, Cheng Y, Cai H, Zhao Y, Yang H, Zhang S, Lin J, Zhang Y, Zhou Y, Guo Z, Dai J, Liu Y, Zhu X, Xu X.",
-      "journal": "Epidemiology and psychiatric sciences",
-      "publicationDate": "2026-12-23",
-      "year": "2026",
-      "doi": "10.1017/s2045796026101279",
-      "pmid": "43229665",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Psychosocial disorders are socially patterned and may be associated across generations. However, less is known about how socioeconomic status (SES) shapes the concordance of psychosocial disorders within mother-daughter dyads. We aimed to identify the intergenerational concordance of psychosocial disorders and determine the relative contribution of SES. Data were drawn from the Grandmothers, Mothers and Their Childre",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43229665/"
     },
     {
       "key": "PMC:PMC13893624",
@@ -123,25 +104,6 @@
       "abstractExcerpt": "Doubled haploid (DH) technology has transformed crop breeding by enabling rapid production of completely homozygous lines. In maize, maternal haploid induction is primarily controlled by loss-of-function mutations in MATRILINEAL (MTL/PLA1/NLD), whereas mutation of DOMAIN OF UNKNOWN FUNCTION 679 MEMBRANE PROTEIN (DMP) further enhances induction efficiency. Despite these discoveries, the development and evaluation of n",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229689/"
-    },
-    {
-      "key": "43230460",
-      "topic": "Pregnancy & maternal health",
-      "title": "Associations between child and maternal factors and lifestyle patterns in preschool children: cross-sectional findings of the Barwon Infant Study.",
-      "authors": "Ghobadi S, Hesketh KD, Abbott G, Heitmann BL, Burgner D, Mansell T, O'Hely M, Saffery R, Zheng M, Barwon Infant Study Investigator Group.",
-      "journal": "The British journal of nutrition",
-      "publicationDate": "2026-12-23",
-      "year": "2026",
-      "doi": "10.1017/s0007114526109994",
-      "pmid": "43230460",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "This study aimed to identify lifestyle patterns in preschool-aged children to examine associations with child and maternal factors. We analysed cross-sectional data of 4-year-old children (n= 662) from the Australian Barwon Infant Study. Latent profile analysis (LPA) and principal component analysis (PCA) were used to identify lifestyle pattern profiles or components, respectively, based on parent-reported diet, phys",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43230460/"
     },
     {
       "key": "PMC:PMC13895750",
@@ -259,24 +221,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228682/"
     },
     {
-      "key": "10.21203/rs.3.rs-11581673/v1",
-      "topic": "Preterm birth & fetal growth",
-      "title": "The neonatal buccal epigenome as an informative molecular lens into preterm brain injury",
-      "authors": "Kobor M, Konwar C, Edwards K, Zhuang B, Selvanathan T, Au-Young S, Guo T, Chau V, Chau C, MacIsaac JJL, Grunau R, Miller S.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11581673/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background White matter injury (WMI) is a prevalent brain injury in preterm infants. Although MRI can identify WMI early in life, mechanisms underlying WMI heterogeneity remain unclear. DNA methylation (DNAme), an epigenetic mark responsive to environmental exposures, may capture molecular variation relevant to WMI. Methods We prospectively recruited infants born very preterm at 3 Canadian neonatal intensive",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11581673/v1"
-    },
-    {
       "key": "PMC:PMC13889809",
       "topic": "Male factor infertility; Maternal nutrition",
       "title": "The endocrine disrupting chemicals genistein and MEHP, alone or mixed, alter the functions and interactions of macrophages and spermatogonia in basal and inflammatory conditions",
@@ -389,42 +333,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43226179/"
     },
     {
-      "key": "43226640",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Potential of a Lyophilized Placenta-Derived MSC-Conditioned Supernatant Dressing for Diabetic Foot Ulcer Healing: Preclinical and Preliminary Clinical Evidence.",
-      "authors": "Huang L, Zhang M, Hu D, Lian W, Chu J, Wang Y, Li S, Gao W, Mou X, Nie H, Qian M.",
-      "journal": "The international journal of lower extremity wounds",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1177/15347346261519780",
-      "pmid": "43226640",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Diabetic foot ulcers (DFUs) are difficult-to-heal complications associated with substantial morbidity. This study evaluated a lyophilized gel dressing prepared from human placenta-derived mesenchymal stem cell (MSC)-conditioned supernatant in a diabetic rat cutaneous wound model and an exploratory clinical cohort of patients with DFUs. In the rat model, the MSC-conditioned supernatant dressing accelerated wound closu",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43226640/"
-    },
-    {
-      "key": "43224642",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Oral and Intravenous Tedizolid Phosphate in Inpatients <2 Years of Age: A Phase 1, Single- and Multiple-Dose Study.",
-      "authors": "Tøndel C, Newland JG, Piedrahita J, Molnár Z, Koseoglu S, Lee M, Romero L, Kapoor Y, Liu Y, Sears P.",
-      "journal": "The Pediatric infectious disease journal",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1097/inf.0000000000005491",
-      "pmid": "43224642",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Tedizolid phosphate, a prodrug of tedizolid, was initially approved in 2014 in multiple countries for the treatment of acute bacterial skin and skin structure infections in adults. Since then, a series of studies have been conducted to support its use in children. In this nonrandomized, open-label, uncontrolled, single- and multiple-dose phase 1 study (NCT03217565), we aimed to describe the pharmacokinetic",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43224642/"
-    },
-    {
       "key": "43230417",
       "topic": "Infertility & ovarian reserve; Male factor infertility",
       "title": "Obstructive sleep apnea in male infertility and hypogonadism: a large-scale study in the All of Us Research Program.",
@@ -460,25 +368,6 @@
       "abstractExcerpt": "Abstract Background Human immunodeficiency virus (HIV) infection during pregnancy may adversely affect nutritional status through increased nutrient requirements, altered metabolism, inflammation, and infection-related factors. This study assessed nutritional knowledge, dietary practices, nutritional status, micronutrient supplementation, selected haematological measurements, and viral load among pregnant women livin",
       "source": "Europe PMC",
       "url": "https://doi.org/10.21203/rs.3.rs-11908069/v1"
-    },
-    {
-      "key": "43229544",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Numerical discrepancies in the meta-analysis of nifedipine vs ritodrine for preterm labor: A request for clarification.",
-      "authors": "Unfer V.",
-      "journal": "Acta obstetricia et gynecologica Scandinavica",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1111/aogs.70420",
-      "pmid": "43229544",
-      "pmcid": "",
-      "publicationTypes": [
-        "Letter",
-        "IM"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43229544/"
     },
     {
       "key": "10.20944/preprints202612.2294.v1",
@@ -762,6 +651,119 @@
       "abstractExcerpt": "",
       "source": "Europe PMC",
       "url": "https://europepmc.org/article/PMC/PMC13890354"
+    },
+    {
+      "key": "43227104",
+      "topic": "Male factor infertility",
+      "title": "Drivers of systemic male-female allele frequency divergence in humans.",
+      "authors": "Ming M, Harpak A.",
+      "journal": "G3 (Bethesda, Md.)",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1093/g3journal/jkag357",
+      "pmid": "43227104",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Allele frequency differences between males and females in genetic studies have been interpreted as suggestive of sex differences in natural selection. However, systemic differences may also arise through sex differences in study participation as well as bioinformatic artifacts. To mitigate these confounding effects, we performed a meta-analysis of sex differences in allele frequencies across 3 genetic studies. We ide",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43227104/"
+    },
+    {
+      "key": "43226478",
+      "topic": "Pregnancy loss",
+      "title": "Diagnostic Indicators of Maladaptive Grieving in Digital Narratives of Perinatal Grief: A Qualitative Analysis.",
+      "authors": "Marín-Padillo V, Romero-Sánchez JM, Pastor-Montero SM, Morales-Pecci A, Pacheco-Díaz R, Paloma-Castro O.",
+      "journal": "International journal of nursing knowledge",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1177/20473087261518273",
+      "pmid": "43226478",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "ObjectiveTo identify and characterize, in spontaneous digital narratives about perinatal grief, manifestations compatible with the defining characteristics of the [00301] Maladaptive grieving diagnosis, and contextual markers compatible with the risk factors of the [00302] Risk for maladaptive grieving diagnosis.MethodsExploratory qualitative study using codebook thematic analysis: inductive coding by two researchers",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43226478/"
+    },
+    {
+      "key": "43229512",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; IVF & assisted reproduction",
+      "title": "Clinical Application of Breastfeeding Assessment Tool in Preterm Infants: Reliability Using Test Weights.",
+      "authors": "O'Neill K, Kinoshita M, Keenan N, Doolan A.",
+      "journal": "Breastfeeding medicine : the official journal of the Academy of Breastfeeding Medicine",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1177/15568253261500919",
+      "pmid": "43229512",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Maternal breast milk is the optimal nutrition for preterm infants, improving survival, reducing complications, and supporting neurodevelopment. Establishing direct breastfeeding in this population is complex, requiring assessment of milk intake to guide supplementary feeding. The Breastfeeding Assessment Tool (BAT) is a subjective observational tool, but its accuracy in estimating intake and guiding top-up volumes re",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43229512/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11528979/v1",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Clincal Assessment of Endometrial Biopsy by Pipelle Device in Chronic Abnormal Uterine Bleeding: Tertiary Care Center Experience",
+      "authors": "Sharma J, Chaudhary S, Bhardwaj MG, Verma T.",
+      "journal": "",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11528979/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background Abnormal uterine bleeding (AUB) requires reliable endometrial examination to eliminate hyperplasia and cancer. Although pipelle biopsy is a less intrusive option than operational sample, its diagnostic efficacy may be limited by insufficient tissue and localized abnormalities. Objective To evaluate Pipelle endometrial biopsy's effectiveness, diagnostic precision, sample sufficiency, and tolerabili",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11528979/v1"
+    },
+    {
+      "key": "43226806",
+      "topic": "Gestational diabetes",
+      "title": "Climate change- and environment-related factors and diabetes: an umbrella review of systematic reviews and meta-analyses.",
+      "authors": "Lang A, Barbaresko J, Metzendorf MI, Tönnies T, Herder C, Krüger M, Heinemann L, Landgraf R, Petry SF, Schlesinger S.",
+      "journal": "Diabetologia",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1007/s00125-026-06951-8",
+      "pmid": "43226806",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Systematic Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "The objective of this umbrella review was to systematically summarise and evaluate the existing evidence on how climate change-related and environmental exposures and mitigation strategies influence diabetes onset, management and progression. We also aimed to assess the environmental impact of diabetes care, focusing on type 1 diabetes, type 2 diabetes or gestational diabetes. Systematic literature searches were perf",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43226806/"
+    },
+    {
+      "key": "PMC:PMC13890040",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Association of Endometrial Thickness, Cervical Length, and Maternal Inflammatory Dermatoses With Preterm Birth in Pregnant Women: A Retrospective Clinical Study",
+      "authors": "Gill O, Bhutta A, Ali S, Ali R, Munir U, Waheed S, Shuja A, Shahid M.",
+      "journal": "Cureus",
+      "publicationDate": "2026-12-22",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13890040",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13890040"
     }
   ],
   "topicSearchFailures": [],
