@@ -27,7 +27,7 @@ const clean=(v,n=2500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").slic
 export default {
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
-   const allowed=[ "https://meditruepharma-ux.github.io", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
+   const allowed=[ "https://meditruepharma-ux.github.io", "https://meditrue360-dev-preview.pages.dev", "https://1225f275.meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
    if(request.method==="OPTIONS") {
      if(!origin||!allowed.includes(origin)) return new Response(null,{status:403});
      return new Response(null,{status:204,headers:{
