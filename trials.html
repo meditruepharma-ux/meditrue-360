@@ -2751,9 +2751,13 @@
   }
 
   async function fetchDailySyncedPack(plainBase, exactId) {
-    const res = await fetchWithTimeout('./trials-db.json', 3000);
-    if (!res.ok) return { items: [] };
-    const data = await res.json();
+    // The local reference pack and DRKS licensed snapshot are independent sources.
+    // A failure in one must never suppress the other or block live searches.
+    let data = { items: [] };
+    try {
+      const res = await fetchWithTimeout('./trials-db.json', 3000);
+      if (res.ok) data = await res.json();
+    } catch (_) {}
     if (data.updatedAt) dailySyncStamp = data.updatedAt;
     const rawList = Array.isArray(data.items) ? data.items : [];
     // DRKS is a separately licensed weekly snapshot. Load only public,
