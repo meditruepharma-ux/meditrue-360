@@ -1,3 +1,10 @@
-name = "reprolens-evidence"
+name = "meditrue360-trials-dev"
 main = "worker.js"
-compatibility_date = "2026-12-17"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGIN = "https://meditrue360-dev-preview.pages.dev"
