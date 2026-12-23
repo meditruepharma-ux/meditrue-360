@@ -35,7 +35,13 @@ export default {
        "access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"
      }});
    }
+   // Public liveness endpoint: does not expose secret configuration or depend on an upstream registry.
    if(request.method==="GET" && new URL(request.url).pathname==="/health") {
+     return json({ok:true,worker:"meditrue360-trials-dev",status:"alive"},200,origin);
+   }
+   // ReBEC credential check is kept separate from basic liveness and limited to the approved site origin.
+   if(request.method==="GET" && new URL(request.url).pathname==="/health/rebec") {
+     if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
      if(!env.REBEC_API_TOKEN) return json({ok:false,rebec:"not_configured"},503,origin);
      try {
        const check=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/status",{headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/json"},signal:AbortSignal.timeout(10000)});
