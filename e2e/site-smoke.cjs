@@ -20,17 +20,9 @@ const pages = [
     page.on('pageerror', e => failures.push('pageerror @ '+page.url()+': '+(e.stack||e.message)));
     page.on('response', r => { if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev')) console.log('WORKER RESPONSE '+r.request().method()+' '+r.status()+' '+r.url()+' ACAO='+String(r.headers()['access-control-allow-origin']||'')); });
     page.on('requestfailed', r => { const reason=r.failure()?.errorText||''; if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev') && reason!=='net::ERR_ABORTED') failures.push('worker request failed: '+r.method()+' '+r.url()+' '+reason+' headers='+JSON.stringify(r.headers())); });
-    let ctgErrorLogs = 0;
-    page.on('response', async r => {
-      if (!r.url().includes('clinicaltrials.gov/api/v2/studies')) return;
-      if (r.status() >= 400 && ctgErrorLogs < 6) {
-        ctgErrorLogs++;
-        let body = ''; try { body = await r.text(); } catch (_) {}
-        console.log('CTG API ERROR '+r.status()+' '+r.url().slice(0,700)+' BODY '+body.slice(0,900));
-        failures.push('ClinicalTrials.gov API request failed ('+r.status()+'): '+r.url().slice(0,260));
-      } else if (r.status() === 200) {
-        console.log('CTG API RESPONSE 200 '+r.url().slice(0,300));
-      }
+    page.on('request', r => {
+      const url=r.url();
+      if (/clinicaltrials\\.gov\\/api|europepmc\\/webservices|api\\.openalex\\.org|pubchem\\.ncbi|rxnav\\.nlm|api\\.ods\\.od/i.test(url)) failures.push('Direct browser-to-external API request detected: '+url.slice(0,240));
     });
     for (const [path, title] of pages) {
       const response = await page.goto(base+path, {waitUntil:'domcontentloaded'});
