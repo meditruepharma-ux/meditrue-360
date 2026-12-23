@@ -3,7 +3,7 @@
 import json, re, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-CTRI_RE = re.compile(r"CTRI/\\d{4}/\\d{2,3}/\\d+", re.I)
+CTRI_RE = re.compile(r"CTRI/\d{4}/\d{2,3}/\d+", re.I)
 WHO_SAMPLE = """<?xml version="1.0"?>
 <WHOTrials>
  <Trial>
