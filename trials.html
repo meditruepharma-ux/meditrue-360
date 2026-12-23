@@ -4160,7 +4160,7 @@
     // NON-PMOS, unless the record independently names PCOS/PCOD/polycystic ovary.
     if (/\bpmos\b/i.test(raw) &&
         !/\b(?:pcos|pcod)\b|polycystic\s+ovary|polyendocrine\s+metabolic\s+ovarian\s+syndrome/i.test(pcosPrimaryText) &&
-        !(/\bpmos\b/i.test(pcosPrimaryText) && /\b(?:ovarian|ovary|fertility|infertility|ovulation|polycystic)\b/i.test(pcosPrimaryText))) return false;
+        !(/\bpmos\b/i.test(pcosPrimaryText) && /\b(?:ovarian|ovary|endometrial|oocyte|ovulation|polycystic)\b/i.test(pcosPrimaryText))) return false;
     const primaryRecord = normalize(pcosPrimaryText);
     const record = normalize(stripNegatedPcosMentions([
       item.title,item.topic,item.condition,item.interventions,item.outcomes,
