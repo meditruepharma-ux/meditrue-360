@@ -3223,13 +3223,19 @@
         ? `India Sites (${indiaLocs.length}): ` + indiaLocs.slice(0, 4).map(l => `${l.facility || 'Site'}, ${l.city || 'India'}`).join('; ')
         : (locs.slice(0, 4).map(l => `${l.facility ? l.facility + ', ' : ''}${l.city || ''}${l.country ? ', ' + l.country : ''}`).filter(Boolean).join('; ') || 'Global / Multi-center');
 
+      const mappedStatusGroup = group === 'intervention'
+        ? (rawStatus === 'COMPLETED' ? 'results' : (rawStatus === 'NOT_YET_RECRUITING' ? 'future' : (['RECRUITING','ACTIVE_NOT_RECRUITING','ENROLLING_BY_INVITATION'].includes(rawStatus) ? 'ongoing' : 'other')))
+        : group;
+      const mappedStatusLabel = group === 'intervention'
+        ? (mappedStatusGroup === 'results' ? 'Completed • ' + niceStatus : (mappedStatusGroup === 'future' ? 'Upcoming: ' + niceStatus : (mappedStatusGroup === 'ongoing' ? 'Ongoing: ' + niceStatus : niceStatus)))
+        : (group === 'future' ? `Upcoming: ${niceStatus}` : (group === 'results' ? `Completed • ${niceStatus}` : (group === 'other' ? niceStatus : `Ongoing: ${niceStatus}`)));
       return {
         uid: `ct-${nct}`,
-        exactMatch: Boolean(exactId),
+        exactMatch: Boolean(exactId && !exactId.knownIngredient),
         source: 'ClinicalTrials.gov',
         sourceKey: 'ctgov',
-        statusGroup: group,
-        statusLabel: group === 'future' ? `Upcoming: ${niceStatus}` : (group === 'results' ? `Completed • ${niceStatus}` : (group === 'other' ? niceStatus : `Ongoing: ${niceStatus}`)),
+        statusGroup: mappedStatusGroup,
+        statusLabel: mappedStatusLabel,
         badgeClass: 'b-ct',
         hasFullText: false,
         pmcid: '',
