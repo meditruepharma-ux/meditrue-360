@@ -6,10 +6,7 @@ const MAX_EVIDENCE = 10;
 // Serialize ISRCTN calls within each Worker isolate and keep at least 2 seconds between requests.
 let isrctnQueue = Promise.resolve();
 let isrctnLastRequestAt = 0;
-// ReBEC permits one XML download per token per 60 seconds. Cache the full snapshot
-// for six hours and coalesce concurrent misses within an isolate.
-let rebecInFlight = null;
-let rebecLastXmlFetchAt = 0;
+// ReBEC is verified through the non-data /health/rebec check only. XML import is private and direct-to-registry.
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -68,80 +65,7 @@ export default {
    // ReBEC authorised ICTRP XML feed. One full XML request per token per 60 seconds.
    // Serve a six-hour edge cache so doctor searches do not consume one upstream request each.
    // REBEC_API_TOKEN must remain a Cloudflare secret; never return it or log it.
-   if(body.action==="rebec_snapshot") {
-     if(!env.REBEC_API_TOKEN) return json({error:"ReBEC authorised feed is not configured in the secure Worker settings.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
-     const cache=caches.default;
-     const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/ict-rp/all-v1");
-     try {
-       const hit=await cache.match(cacheKey);
-       if(hit) return json({registry:"ReBEC",raw:await hit.text(),cacheHit:true,cachedAt:hit.headers.get("x-rebec-cached-at")||""},200,origin);
-       if(rebecInFlight) {
-         const raw=await rebecInFlight;
-         return json({registry:"ReBEC",raw,cacheHit:false,coalesced:true},200,origin);
-       }
-       const elapsed=Date.now()-rebecLastXmlFetchAt;
-       if(elapsed<60000) return json({error:"ReBEC snapshot refresh is cooling down to respect its one-XML-request-per-minute limit. Retry shortly.",registry:"ReBEC",retryAfterSeconds:Math.ceil((60000-elapsed)/1000)},503,origin);
-       rebecLastXmlFetchAt=Date.now();
-       rebecInFlight=(async()=>{
-         const upstream=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/all",{
-           method:"GET",
-           headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/xml,text/xml"},
-           signal:AbortSignal.timeout(60000)
-         });
-         if(!upstream.ok) {
-           const retry=upstream.headers.get("retry-after")||"";
-           throw new Error(upstream.status===429?"ReBEC rate limit reached; retry after "+(retry||"the registry cooldown")+" seconds.":"ReBEC XML download returned HTTP "+upstream.status+".");
-         }
-         const raw=await upstream.text();
-         const contentType=upstream.headers.get("content-type")||"unknown";
-         if(!raw||raw.length>20000000||!(raw.includes("<") && raw.includes(">"))) throw new Error("ReBEC returned empty, oversized or unreadable XML (content-type="+contentType+"; characters="+raw.length+"; prefix="+clean(raw.slice(0,80),80)+").");
-         const cached=new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600","x-rebec-cached-at":new Date().toISOString()}});
-         await cache.put(cacheKey,cached);
-         return raw;
-       })();
-       const raw=await rebecInFlight;
-       return json({registry:"ReBEC",raw,cacheHit:false,cachedAt:new Date().toISOString()},200,origin);
-     } catch(e) {
-       return json({error:"ReBEC feed could not be refreshed. "+clean(e?.message,220),registry:"ReBEC"},503,origin);
-     } finally { rebecInFlight=null; }
-   }
-
-   // ReBEC authorised date-range feed. Use small date windows rather than the ~83 MB full export.
-   // The registry's one-XML-request-per-token-per-60-seconds limit is shared with /xml/all.
-   if(body.action==="rebec_range") {
-     if(!env.REBEC_API_TOKEN) return json({error:"ReBEC authorised feed is not configured.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
-     const dateFrom=String(body.dateFrom||"");
-     const dateTo=String(body.dateTo||"");
-     const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
-     if(!validDate(dateFrom)||!validDate(dateTo)||dateFrom>dateTo) return json({error:"Use valid dateFrom and dateTo values in YYYY-MM-DD format, with dateFrom no later than dateTo.",registry:"ReBEC"},400,origin);
-     const cache=caches.default;
-     const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/range/"+dateFrom+"/"+dateTo);
-     try {
-       const hit=await cache.match(cacheKey);
-       if(hit) return json({registry:"ReBEC",dateFrom,dateTo,raw:await hit.text(),cacheHit:true,cachedAt:hit.headers.get("x-rebec-cached-at")||""},200,origin);
-       if(rebecInFlight) return json({error:"A ReBEC XML request is already in progress. Retry after it completes.",registry:"ReBEC",retryAfterSeconds:60},503,origin);
-       const elapsed=Date.now()-rebecLastXmlFetchAt;
-       if(elapsed<60000) return json({error:"ReBEC XML request cooldown active. Retry after the stated interval.",registry:"ReBEC",retryAfterSeconds:Math.ceil((60000-elapsed)/1000)},429,origin);
-       rebecLastXmlFetchAt=Date.now();
-       rebecInFlight=(async()=>{
-         const url="https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/range?date_from="+encodeURIComponent(dateFrom)+"&date_to="+encodeURIComponent(dateTo);
-         const upstream=await fetch(url,{headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/xml,text/xml"},signal:AbortSignal.timeout(300000)});
-         if(!upstream.ok) {
-           const retry=upstream.headers.get("retry-after")||"60";
-           throw new Error(upstream.status===429?"ReBEC rate limit reached; retry after "+retry+" seconds.":"ReBEC date-range request returned HTTP "+upstream.status+".");
-         }
-         const raw=await upstream.text();
-         if(!raw||raw.length>20000000||!raw.includes("<")||!raw.includes(">")) throw new Error("ReBEC range returned empty, oversized or unreadable XML ("+raw.length+" characters).");
-         const cached=new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600","x-rebec-cached-at":new Date().toISOString()}});
-         await cache.put(cacheKey,cached);
-         return raw;
-       })();
-       const raw=await rebecInFlight;
-       return json({registry:"ReBEC",dateFrom,dateTo,raw,cacheHit:false,cachedAt:new Date().toISOString()},200,origin);
-     } catch(e) {
-       return json({error:"ReBEC date-range retrieval failed. "+clean(e?.message,220),registry:"ReBEC"},503,origin);
-     } finally { rebecInFlight=null; }
-   }
+   // ReBEC XML is not relayed to browsers. The authorised private importer calls ReBEC directly.
 
    // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
    if(body.action==="isrctn_search") {
@@ -194,32 +118,7 @@ export default {
      }
    }
 
-   if(body.action==="anzctr_search") {
-     const query=clean(body.query,160).trim();
-     const page=Math.max(1,Math.min(100,Number.parseInt(body.page,10)||1));
-     if(query.length<3) return json({error:"Enter at least 3 characters for ANZCTR search."},400,origin);
-     try {
-       const params=new URLSearchParams({
-         searchText:query,purposeOfStudy:"",recruitmentStatus:"",phase:"",
-         ethicsApproval:"",gender:"",healthyVolunteers:"",healthConditions:"",
-         recruitmentSites:"",ageGroup:"",recruitmentCountries:"",studyType:"",
-         conditionCategory:"",conditionCode:"",interventionCode:"",
-         paging:"20",pageNumber:String(page),getActrnOnly:"true"
-       });
-       const upstream=await fetch("https://api.anzctr.org.au/WebServices/AnzctrWebservices.asmx/AnzctrClinTrialReferSearch",{
-         method:"POST",
-         headers:{"content-type":"application/x-www-form-urlencoded; charset=UTF-8","accept":"text/xml"},
-         body:params.toString(),
-         signal:AbortSignal.timeout(12000)
-       });
-       const raw=await upstream.text();
-       if(!upstream.ok) return json({error:"ANZCTR search returned HTTP "+upstream.status+".",registry:"ANZCTR"},502,origin);
-       if(!raw||raw.length>1500000) return json({error:"ANZCTR returned an empty or unexpectedly large response.",registry:"ANZCTR"},502,origin);
-       return json({registry:"ANZCTR",page,raw,contentType:upstream.headers.get("content-type")||"text/xml"},200,origin);
-     } catch(e) {
-       return json({error:"ANZCTR service is temporarily unavailable. "+clean(e?.message,180),registry:"ANZCTR"},502,origin);
-     }
-   }
+   // ANZCTR automated retrieval is disabled pending written permission; use the official registry link-out.
 
    // India Open Government Data (data.gov.in) resource API.
    // Requires a user-generated API key stored only as DATA_GOV_IN_API_KEY Worker secret.
