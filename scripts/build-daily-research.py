@@ -31,6 +31,18 @@ TOPICS = {
     "Maternal nutrition": '"maternal nutrition" OR "pregnancy nutrition" OR "iron deficiency" OR folate OR micronutrient',
     "Pregnancy loss": '"pregnancy loss" OR miscarriage OR stillbirth OR "recurrent pregnancy loss"'
 }
+
+# Topic-keyword hits alone are not enough: require a real reproductive-health
+# context in the article title, abstract or indexed keywords. This blocks general
+# plant/animal nutrition and other incidental "iron/folate" hits.
+REPRODUCTIVE_CONTEXT = re.compile(
+    r'\\b(pregnan\\w*|gestation\\w*|maternal|obstetric\\w*|antenatal|prenatal|perinatal|fetal|foetal|placent\\w*|preterm|preeclampsia|eclampsia|gestational|fertilit\\w*|infertilit\\w*|subfertil\\w*|reproduct\\w*|gynecol\\w*|gynaecol\\w*|pcos|pcod|pmos|polycystic|ovarian|ovul\\w*|endometriosis|adenomyosis|fibroid\\w*|uterine|uterus|embryo\\w*|oocyte\\w*|ivf|icsi|iui|menstrual|menopaus\\w*|sperm\\w*|semen|spermat\\w*|azoospermia|oligospermia|varicocele|androlog\\w*|lactat\\w*|breastfeed\\w*|neonat\\w*|miscarriage|stillbirth)\\b',
+    re.I
+)
+
+def is_reproductive_research(title, abstract, keywords=""):
+    text = " ".join(str(value or "") for value in (title, abstract, keywords))
+    return bool(REPRODUCTIVE_CONTEXT.search(text))
 GUIDELINE_SOURCES = [
     {
         "id": "who-anc",
@@ -149,6 +161,8 @@ def build_digest(now):
         abstract = clean(record.get("abstractText"), 1800)
         keywords = " ".join((record.get("keywordList") or {}).get("keyword") or [])
         search_text = (title + " " + abstract + " " + keywords).lower()
+        if not is_reproductive_research(title, abstract, keywords):
+            continue
         topic_tags = []
         for topic, expression in TOPICS.items():
             terms = re.findall(r'"([^"]+)"|([A-Za-z][A-Za-z0-9-]+)', re.sub(r"\bOR\b", " ", expression, flags=re.I))
