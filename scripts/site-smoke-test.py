@@ -128,7 +128,7 @@ def main():
     check("if (!matchesTypedSearchWording(item)) return false;" in trials, "visible results must match the clinician's typed clinical concepts, not just any reproductive topic")
     check("ovulation induction" in trials and "fertility outcomes" in trials, "infertility searches include clinically relevant ovulation and conception synonyms")
     check("function splitPicoTerms(value)" in trials and "const aTerms = splitPicoTerms(a)" in trials and "const bTerms = splitPicoTerms(b)" in trials, "PICO builder accepts multiple intervention and comparator alternatives")
-    check("const outcomeGroups = outcomeTerms.map" in trials and "const ctInterventions = [...aTerms, ...bTerms].map(quoteTerm).join(' OR ')" in trials, "PICO searches OR-combine alternatives and outcomes across connected sources")
+    check("const outcomeGroups = outcomeTerms.map" in trials and "const ctInterventions = [...aTerms, ...bTerms].join(' OR ')" in trials and "const ctPopulation = expandClinicalSynonyms(cond, 'ct')" in trials, "PICO searches OR-combine alternatives without quoting nested compound alias groups")
     if node:
         typed_start = trials.index("const TYPED_QUERY_CONCEPT_GROUPS = [")
         typed_end = trials.index("\n\n  // Classify retrieved records", typed_start)
