@@ -2776,6 +2776,7 @@
             rec.summary ? 'Summary: ' + rec.summary : '',
             rec.conditions ? 'Conditions: ' + rec.conditions : '',
             rec.interventions ? 'Interventions: ' + rec.interventions : '',
+            rec.designDetails ? 'Study design: ' + rec.designDetails : '',
             rec.outcomes ? 'Outcomes: ' + rec.outcomes : '',
             rec.eligibility ? 'Eligibility: ' + rec.eligibility : ''
           ].filter(Boolean).join('\n\n');
@@ -2798,7 +2799,7 @@
             isGuideline: false,
             regId: rec.registryId,
             title: rec.title || rec.registryId,
-            authors: 'BfArM – German Clinical Trials Register',
+            authors: rec.sponsor || 'BfArM – German Clinical Trials Register',
             journal: 'DRKS • Registered ' + (rec.registrationDate || 'date not listed') + ' • Updated ' + (rec.lastUpdate || 'date not listed'),
             year: String(rec.startDate || '').slice(0, 4),
             phase: rec.studyType || 'Not listed',
