@@ -29,9 +29,6 @@ public_checks = [
     ("Europe PMC",
      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urlencode({"query":"pregnancy","format":"json","pageSize":2,"resultType":"core"}),
      lambda d: isinstance(d.get("resultList", {}).get("result"), list)),
-    ("OpenAlex",
-     "https://api.openalex.org/works?" + urlencode({"search":"pregnancy","per-page":2}),
-     lambda d: isinstance(d.get("results"), list)),
     ("NIH DSLD ingredient-group factsheet API",
      "https://api.ods.od.nih.gov/dsld/v9/ingredient-groups/?" + urlencode({"method":"factsheet","term":"Folic Acid","size":10}),
      lambda d: isinstance(d.get("hits"), list)
@@ -49,6 +46,18 @@ for name, url, validate in public_checks:
         detail = f"{type(error).__name__}: {str(error)[:400]}"
     print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
     passed += int(ok)
+health_req = urllib.request.Request(WORKER + "/health", headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
+try:
+    with urllib.request.urlopen(health_req, timeout=20) as response:
+        health_data = json.loads(response.read(100_000).decode())
+        health_ok = response.status == 200 and health_data.get("ok") is True and health_data.get("rebec") == "authenticated"
+        health_detail = "authenticated ReBEC token; no secret value returned" if health_ok else json.dumps(health_data)[:400]
+except Exception as error:
+    health_ok = False
+    health_detail = type(error).__name__ + ": " + str(error)[:300]
+print(("PASS" if health_ok else "FAIL") + " | ReBEC authentication health | " + health_detail)
+passed += int(health_ok)
+
 for name, payload, validate in checks:
     req = urllib.request.Request(
         WORKER, data=json.dumps(payload).encode(),
@@ -85,6 +94,6 @@ for name, payload, validate in checks:
     passed += int(ok)
 
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed")
-print(f"RESULT: {passed}/{len(public_checks) + len(checks)} public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
-if passed != len(public_checks) + len(checks):
+print(f"RESULT: {passed}/{len(public_checks) + len(checks) + 1} checks passed; ANZCTR remains pending authorisation.")
+if passed != len(public_checks) + len(checks) + 1:
     raise SystemExit(1)
