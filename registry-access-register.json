@@ -340,6 +340,12 @@
         "date": "2026-12-23",
         "status": "application_submitted_awaiting_written_decision",
         "purpose": "Submitted written application for monthly dataset delivery or approved low-frequency crawler, selected reproductive-health metadata, source attribution, retrieval dates and direct links. No automated collection before written approval."
+      },
+      {
+        "registryId": "ctri",
+        "date": "2026-12-23",
+        "status": "follow_up_sent_no_reply_as_of_2026-12-23",
+        "purpose": "Follow-up sent to CTRI requesting authorised machine-readable access for the free clinician-facing Meditrue 360 portal; official search link-out only until written permission is received."
       }
     ]
   }
