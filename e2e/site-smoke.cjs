@@ -50,6 +50,47 @@ const pages = [
     assert(await page.locator('#semVol').count(), 'Clinic semen calculator input missing');
     await page.goto(base+'/pico.html', {waitUntil:'domcontentloaded'});
     assert(await page.locator('#topic').count(), 'PICO topic input missing');
+
+    // Verify the deployed, licensed DRKS reproductive snapshot is actually served
+    // to clinicians, not merely present in the GitHub repository.
+    await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
+    const drks = await page.evaluate(async () => {
+      const response = await fetch('./data/drks-reproductive.json');
+      if (!response.ok) return {status:response.status};
+      const data = await response.json();
+      return {status:response.status, count:data.records?.length||0,
+        declared:data.reproductiveRecords, downloadedAt:data.downloadedAt,
+        attribution:data.attribution, firstUrl:data.records?.[0]?.url||''};
+    });
+    assert.equal(drks.status, 200, 'Deployed DRKS snapshot is not reachable');
+    assert.ok(drks.count >= 400 && drks.count === drks.declared,
+      'Expected the complete strict-scope DRKS snapshot; received '+drks.count);
+    assert.ok(/CC BY 4\\.0/.test(drks.attribution||''), 'DRKS attribution/licence disclosure missing');
+    assert.ok(/^https:\\/\\/drks\\.de\\//.test(drks.firstUrl), 'DRKS original-record link missing');
+    console.log('PASS deployed DRKS reproductive snapshot '+drks.count+' records');
+
+    // Ensure the restored physician-facing briefing and registry-detail views remain present.
+    await page.goto(base+'/trials-v2.html', {waitUntil:'domcontentloaded'});
+    assert(await page.locator('#briefTab').count(), 'Doctor Briefing tab missing');
+    assert(await page.locator('#fullTab').count(), 'Full Registry Details tab missing');
+    console.log('PASS Doctor Briefing and Full Registry Details tabs');
+
+    // Check the configured ReproLens AI Worker from the allowed development-site origin.
+    await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
+    const ai = await page.evaluate(async () => {
+      try {
+        const response = await fetch('https://reprolens-evidence.wani-vijay.workers.dev', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({question:'In one short sentence, explain what a randomized controlled trial is.',evidence:[],history:[]})
+        });
+        const data = await response.json().catch(()=>({}));
+        return {status:response.status,ok:response.ok,hasAnswer:typeof data.answer==='string'&&data.answer.trim().length>20,
+          error:data.error||''};
+      } catch (error) { return {status:0,ok:false,hasAnswer:false,error:String(error)}; }
+    });
+    assert.ok(ai.ok && ai.hasAnswer, 'ReproLens AI Worker failed: '+JSON.stringify(ai));
+    console.log('PASS ReproLens AI Worker response');
+
     if (failures.length) throw new Error(failures.join('\n'));
     console.log('E2E RESULT: PASS');
   } finally { await browser.close(); }
