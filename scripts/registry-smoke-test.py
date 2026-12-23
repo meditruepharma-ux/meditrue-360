@@ -48,7 +48,7 @@ for name, url, validate in public_checks:
     except Exception as error:
         report(name, False, type(error).__name__ + ": " + str(error)[:300])
 
-health_req = urllib.request.Request(WORKER + "/health", headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
+health_req = urllib.request.Request(WORKER + "/health/rebec", headers={"Accept":"application/json","Origin":ORIGIN,"User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
 try:
     with urllib.request.urlopen(health_req, timeout=20) as response:
         health_data = json.loads(response.read(100_000).decode())
