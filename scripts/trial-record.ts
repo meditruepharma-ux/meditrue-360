@@ -113,6 +113,7 @@ export function deduplicateTrialRecords(records: TrialRecord[]): TrialRecord[] {
         ...previous,
         ...Object.fromEntries(Object.entries(record).filter(([, value]) => value !== "" && value !== null && value !== undefined)),
         secondaryIds: [...new Set([...previous.secondaryIds, record.externalId, ...record.secondaryIds].filter(Boolean))],
+        pmid: record.pmid || previous.pmid || "",\n        doi: record.doi || previous.doi || "",\n        sourceLinks: [...new Map([...(previous.sourceLinks || []), ...(record.sourceLinks || [])].filter(v => v.url).map(v => [v.registry + "|" + v.url, v])).values()],
         interventions: [...new Set([...previous.interventions, ...record.interventions])],
         conditions: [...new Set([...previous.conditions, ...record.conditions])],
         countries: [...new Set([...previous.countries, ...record.countries])],
