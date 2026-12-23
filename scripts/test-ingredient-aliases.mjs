@@ -5,7 +5,7 @@ const source=fs.readFileSync(new URL('../trials-v2.html',import.meta.url),'utf8'
 const start=source.indexOf('const aliases=[');
 assert.notEqual(start,-1,'Trials Desk V2 alias groups must exist');
 const arrayStart=source.indexOf('[',start);
-const arrayEnd=source.indexOf('\n  ];',arrayStart);
+const arrayEnd=source.indexOf('];',arrayStart);
 assert.notEqual(arrayEnd,-1,'Alias array must close');
 const groups=vm.runInNewContext(source.slice(arrayStart,arrayEnd+2));
 assert.ok(Array.isArray(groups)&&groups.length>=60,'Expected at least 60 ingredient/medicine alias groups');
