@@ -303,7 +303,7 @@ console.log("PASS: ClinicalTrials.gov synonym grouping and query sanitization");
 
     worker = load_text("cloudflare/worker.js")
     check("AbortSignal.timeout(9000)" in worker and "AbortSignal.timeout(15000)" not in worker and "AbortSignal.timeout(12000)" not in worker, "upstream Worker requests use bounded nine-second timeouts")
-    check("env.NCBI_API_KEY" in worker and "env.OPENALEX_MAILTO" in worker and "env.SEMANTIC_SCHOLAR_API_KEY" in worker and "env.REBEC_API_TOKEN" in worker, "optional API credentials are read only from Worker environment secrets")
+    check("env.NCBI_API_KEY" in worker and "env.OPENALEX_MAILTO" in worker and "env.SEMANTIC_SCHOLAR_API_KEY" in worker and "env.CROSSREF_MAILTO" in worker and "env.DATA_GOV_IN_API_KEY" in worker and "env.CRIS_SERVICE_KEY" in worker, "optional API credentials are read only from Worker environment secrets")
     check("sk_live_" not in worker and "sk-" not in worker and "ghp_" not in worker and "AIza" not in worker and "Bearer ey" not in worker, "no hardcoded API keys or bearer credentials in Worker source")
     check("fetchTrialRelay('ingredient_aliases'" in trials and "pubchem.ncbi.nlm.nih.gov" not in trials and "rxnav.nlm.nih.gov" not in trials, "browser ingredient synonym lookups are backend-only")
     check('if(body.action==="reprolens_ai")' in worker and 'env.AI.run("@cf/zai-org/glm-4.7-flash"' in worker, "development Worker runs ReproLens on Cloudflare Workers AI")
