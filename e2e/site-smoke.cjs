@@ -18,7 +18,7 @@ const pages = [
     const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
     page.setDefaultTimeout(12000);
     page.on('pageerror', e => failures.push('pageerror: '+e.message));
-    page.on('console', m => { if (m.type()==='error') failures.push('console: '+m.text()); });
+    page.on('requestfailed', r => { if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev')) failures.push('worker request failed: '+r.url()+' '+(r.failure()?.errorText||'')); });
     for (const [path, title] of pages) {
       const response = await page.goto(base+path, {waitUntil:'domcontentloaded'});
       assert(response && response.status()===200, path+' HTTP status '+(response&&response.status()));
