@@ -3,6 +3,10 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'pico.html'
+      - 'connections.html'
+      - 'disease.html'
+      - 'molecule.html'
       - 'clinic.html'
       - 'supabase/migrations/0001_clinic_foundation.sql'
       - 'scripts/check-clinic-migration.py'
