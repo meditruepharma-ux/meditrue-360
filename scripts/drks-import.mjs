@@ -41,7 +41,7 @@ function walk(value, out = []) {
   const f = findLeaves(value);
   const id = pick(f,"drksId","drksID","registrationNumber","trialId","studyId","id");
   const title = pick(f,"publicTitle","studyTitle","title","scientificTitle");
-  if (/^DRKS\\d{8,}$/i.test(id) && title) out.push({raw:value,fields:f,id,title});
+  if (/^DRKS\d{8,}$/i.test(id) && title) out.push({raw:value,fields:f,id,title});
   else for (const v of Object.values(value)) if (v && typeof v === "object") walk(v,out);
   return out;
 }
@@ -83,5 +83,5 @@ for (const c of candidates) {
 if (candidates.length < 1000) throw new Error(`Unexpectedly small DRKS export: only ${candidates.length} trial-like records detected. Refusing to publish.`);
 const records = [...unique.values()].sort((a,b)=>a.registryId.localeCompare(b.registryId));
 fs.mkdirSync("data",{recursive:true});
-fs.writeFileSync(OUT, JSON.stringify({registry:"DRKS",source:SOURCE,downloadedAt,totalTrialLikeRecords:candidates.length,reproductiveRecords:records.length,attribution:"Source: BfArM – German Clinical Trials Register (DRKS). Download date: "+downloadedAt.slice(0,10)+". Factual metadata only; original record linked.",records},null,2)+"\\n");
+fs.writeFileSync(OUT, JSON.stringify({registry:"DRKS",source:SOURCE,downloadedAt,totalTrialLikeRecords:candidates.length,reproductiveRecords:records.length,attribution:"Source: BfArM – German Clinical Trials Register (DRKS). Download date: "+downloadedAt.slice(0,10)+". Factual metadata only; original record linked.",records},null,2)+"\n");
 console.log(`DRKS: detected ${candidates.length} records; published ${records.length} reproductive-health factual metadata records.`);
