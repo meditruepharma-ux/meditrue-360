@@ -1,1 +1,1 @@
-Retry the no-network DRKS compression/commit step; include compressed asset and metadata files in the change detection even though the canonical JSON was already imported.
+Commit the generated DRKS gzip/base64 delivery assets; change detection must include untracked files. Reuse the current snapshot and do not redownload the registry dataset.
