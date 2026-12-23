@@ -53,7 +53,7 @@ def main():
         check(text in page, f"V2 page includes {text} workflow")
     check("localStorage" in page and "does not sync to other devices" in page, "saved searches and followed trials are local-only with limitation disclosed")
     check("Possible same-title record in another source" in page, "possible cross-source same-title records are flagged without silently merging")
-    check("const matchedGroups=groups.filter" in page and "for(const g of matchedGroups)" in page, "explicit reproductive context uses reproductive synonym groups")
+    check("const matchedGroups=groups.filter" in page and "matchedGroups.every(g=>g.some(a=>contains(studyIndication,a)))" in page, "every requested reproductive concept must be supported by the study indication")
     check("investigator/site makes that determination" in page, "eligibility is not presented as an automated clinical decision")
     check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page, "CTRI is linked as an official search route, not misrepresented as a connected feed")
     check('id="ccrasPanel"' in page and "loadCcrasProjects" in page, "CCRAS reproductive-health discovery panel is present")
