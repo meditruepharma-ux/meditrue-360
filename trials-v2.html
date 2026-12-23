@@ -330,15 +330,31 @@ function queryRelevant(item,q){
   ['vitamin b complex','b complex']
  ];
  const contains=(hay,phrase)=>hay.includes(' '+String(phrase).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ');
- // PQQ needs two independent matches: the actual compound/synonym AND a reproductive-health context.
- // Search-engine matches on broad variant terms must never be allowed through on context alone.
+ // Strict compound/drug + reproductive indication gate. Search-engine query expansion
+ // must not turn a general medical trial into a reproductive-medicine result.
+ const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.arms,item.outcomes,item.keywords].join(' '));
  const pqqQuery=/\bpqq\b|pyrroloquinoline\s+quinol(?:e)?|methoxatin/i.test(raw);
  if(pqqQuery){
-  const compoundTerms=['pqq','pyrroloquinoline quinone','pyrroloquinoline quinone disodium salt','pqq disodium salt','methoxatin','pyrroloquinoline quinol'];
-  const hasCompound=compoundTerms.some(term=>contains(record,term));
-  const reproductiveTerms=groups.flat();
-  const hasReproductiveContext=reproductiveTerms.some(term=>contains(record,term));
-  return hasCompound&&hasReproductiveContext;
+  const compoundTerms=['pyrroloquinoline quinone','pyrroloquinoline quinone disodium salt','pqq disodium salt','methoxatin','pyrroloquinoline quinol','pqq'];
+  const strongCompound=compoundTerms.some(term=>contains(focus,term));
+  const reproductiveIndication=['infertility','subfertility','fertility','ivf','icsi','assisted reproduction','assisted reproductive technology','ovarian reserve','ovarian aging','ovarian ageing','oocyte','oocytes','embryo','embryonic','follicular','ovulation','preconception','pregnancy outcome','maternal outcome','fetal growth','foetal growth','preeclampsia','pre eclampsia','gestational diabetes','maternal obesity','placental'];
+  const relevantIndication=reproductiveIndication.some(term=>contains(focus,term));
+  const unrelatedDominant=['anaemia','anemia','iron deficiency','cancer','carcinoma','neoplasm','oncology','heart failure','cardiovascular','stroke','kidney disease','renal failure'];
+  const hasUnrelatedDominant=unrelatedDominant.some(term=>contains(focus,term));
+  const fertilitySpecific=['fertility preservation','ovarian preservation','oocyte preservation','reproductive function','ovarian function','ovarian reserve','infertility','ivf','icsi','embryo'];
+  const explicitReproductive= fertilitySpecific.some(term=>contains(focus,term));
+  if(!strongCompound||!relevantIndication)return false;
+  if(hasUnrelatedDominant&&!explicitReproductive)return false;
+  return true;
+ }
+ const letrozoleQuery=/\bletrozole\b|\bletrozol\b/i.test(raw);
+ if(letrozoleQuery){
+  const drugAnchor=['letrozole','letrozol'].some(term=>contains(focus,term));
+  const ovulationIndication=['ovulation','ovulatory','anovulation','ovulation induction','infertility','subfertility','pcos','polycystic ovary','ovarian stimulation','follicular','iui','ivf','fertility preservation','endometriosis','adenomyosis'];
+  const relevantIndication=ovulationIndication.some(term=>contains(focus,term));
+  const oncology=['cancer','carcinoma','neoplasm','oncology','breast cancer','metastatic'];
+  const oncologyOnly=oncology.some(term=>contains(focus,term))&&!['fertility preservation','ovarian preservation','ovarian function','ovulation induction','infertility','subfertility','pcos','endometriosis'].some(term=>contains(focus,term));
+  return drugAnchor&&relevantIndication&&!oncologyOnly;
  }
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
  const reproductive=groups.some(g=>g.some(a=>contains(record,a)));
