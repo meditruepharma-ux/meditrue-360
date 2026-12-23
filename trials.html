@@ -2941,7 +2941,7 @@
             shortAbstract: fullAbstract.slice(0, 240) || 'Open the original DRKS record for study details.',
             fullAbstract: fullAbstract,
             url: rec.url || 'https://drks.de/search/en/trial/' + encodeURIComponent(rec.registryId || ''),
-            isIndia: /\bindia\b/i.test((rec.locations || '') + ' ' + fullAbstract) || /(?:^|[;,\s])IN(?:$|[;,\s])/i.test(rec.locations || ''),
+            isIndia: /\bindia\b/i.test(rec.locations || '') || /(?:^|[;,\s])IN(?:$|[;,\s])/i.test(rec.locations || ''),
             retrievedAt: rec.downloadedAt || drksData.downloadedAt || ''
           };
         });
@@ -3048,7 +3048,7 @@
         shortAbstract: fullAbs.slice(0, 240) + (fullAbs.length > 240 ? '...' : ''),
         fullAbstract: fullAbs,
         url: pmcid ? `https://europepmc.org/article/PMC/${pmcid}` : (item.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${item.pmid}/` : 'https://europepmc.org/'),
-        isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs} ${item.affiliation || ''}`)
+        isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs}`)
       };
     });
     const nextCursor = data.nextCursorMark || '';
