@@ -3074,9 +3074,9 @@
     const ingredientSearch = isIngredientSearchQuery(q);
     // Search the whole registry record; query.intr alone misses compounds recorded outside the intervention field.
     const ctSearchParam = 'query.term';
-    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&includeResults=true&sort=LastUpdatePostDate:desc`;
+    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(q)}&filter.overallStatus=${encodeURIComponent(statusList)}&pageSize=${PAGE_SIZE}&sort=LastUpdatePostDate:desc`;
     if (exactId && exactId.type === 'nct') {
-      url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}&includeResults=true`;
+      url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}`;
     } else if (group === 'future') {
       url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
     }
