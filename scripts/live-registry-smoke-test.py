@@ -117,13 +117,11 @@ class CTRIFormParser(HTMLParser):
 # Do not submit if a CAPTCHA/security field is present; never attempt a bypass.
 try:
     ctri_url = "https://www.ctri.nic.in/Clinicaltrials/gsearch.php"
-    cookie_jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
     req = urllib.request.Request(
         ctri_url,
         headers={"User-Agent": "Meditrue360-PublicRegistryCheck/1.0", "Accept": "text/html"}
     )
-    with opener.open(req, timeout=TIMEOUT) as response:
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
         html = response.read(1500000).decode("utf-8", "replace")
         status = response.status
     parser = CTRIFormParser()
