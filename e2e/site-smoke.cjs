@@ -116,7 +116,7 @@ const pages = [
     // most important to Meditrue. These are logged for audit; upstream outages
     // are reported rather than converted into fabricated results.
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
-    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS infertility','fetal growth restriction','male infertility']) {
+    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS infertility','PMOS infertility','fetal growth restriction','male infertility']) {
       await page.locator('#qInput').fill(query);
       // The universal search runs on the debounced input; do not click again
       // and launch a duplicate request while the first source batch is active.
@@ -131,6 +131,7 @@ const pages = [
       }));
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
       if (query==='PCOS infertility' && snapshot.count<2) failures.push('PCOS infertility search returned fewer than two relevant records after synonym expansion');
+      if (query==='PMOS infertility' && snapshot.count<2) failures.push('PMOS typo search did not map to PCOS infertility evidence');
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Transgenerational effects of sleep deprivation/i.test(t))) failures.push('melatonin pregnancy search included a sleep-deprivation paper with only an incidental hormone mention');
       if (query==='melatonin pregnancy' && snapshot.melatoninReviewCard && !snapshot.melatoninReviewCard.includes('Evidence Synthesis • Review')) failures.push('melatonin review was labelled as an unclassified clinical study');
