@@ -332,6 +332,35 @@ def self_test():
     assert not is_reproductive_record({"title": "Hylase testicular hyaluronidase in wound healing", "conditions": "Healthy volunteers"})
     print("PASS: DRKS schema mapping, strict reproductive/fetal scope, CC BY date gate, and personal-data exclusion")
 
+def update_access_register(payload):
+    """Keep registry transparency counts synchronized with the exact published snapshot."""
+    path = Path("registry-access-register.json")
+    if not path.exists():
+        raise RuntimeError("Registry access register is missing; refusing to publish inconsistent DRKS counts.")
+    register = json.loads(path.read_text(encoding="utf-8"))
+    row = next((x for x in register.get("registries", []) if x.get("id") == "drks"), None)
+    if row is None:
+        raise RuntimeError("DRKS entry is missing from registry access register.")
+    row["status"] = "connected"
+    row["apiVerified"] = True
+    row["totalTrialRecords"] = payload.get("totalTrialRecords")
+    row["reproductiveRecords"] = payload.get("reproductiveRecords")
+    row["lastSuccessfulImport"] = payload.get("downloadedAt")
+    row["relevanceFilter"] = (
+        "Registered title and coded studied conditions; excludes neonatal/pediatric-only records "
+        "unless explicitly fetal/obstetric or adolescent gynecology, and excludes oncology-only "
+        "records unless fertility preservation/oncofertility is explicit."
+    )
+    row["nextStep"] = (
+        f"Verified official DRKS export {str(payload.get('downloadedAt') or '')[:10]}: "
+        f"{payload.get('totalTrialRecords')} total records scanned; "
+        f"{payload.get('reproductiveRecords')} retained after strict specialty, pediatric and oncology filtering. "
+        "Only CC BY 4.0 eligible records are published. Weekly refresh; original record links retained."
+    )
+    path.write_text(json.dumps(register, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+
 def patch_existing_snapshot():
     """Correct snapshot disclosure/field mapping without downloading the registry again."""
     if not OUT.exists():
@@ -372,6 +401,7 @@ def patch_existing_snapshot():
         "the original studyType value is retained."
     )
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    update_access_register(payload)
     print(
         f"REFILTERED existing DRKS snapshot without another download: "
         f"{before_count} before; {len(payload['records'])} in strict reproductive scope; "
@@ -420,6 +450,7 @@ def main():
     payload = build_payload(parsed_exports, downloaded_at)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    update_access_register(payload)
     print(
         f"DRKS ZIP import complete ({content_type}): "
         f"{payload['totalTrialRecords']} trial records; "
