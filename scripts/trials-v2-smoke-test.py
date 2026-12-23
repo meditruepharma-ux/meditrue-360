@@ -104,6 +104,9 @@ const cases = [
   [{title:"Dydrogesterone for abnormal uterine bleeding"}, "dydrogesterone DUB", true],
   [{title:"Letrozole for ovulation induction in infertility"}, "letrozole infertility", true],
   [{title:"Letrozole for breast cancer"}, "letrozole infertility", false],
+  [{title:"Letrozole in breast cancer patients with no fertility outcome"}, "letrozole", false],
+  [{title:"Letrozole for ovulation induction in women with PCOS"}, "letrozole", true],
+  [{title:"Letrozole for breast cancer and ovarian suppression"}, "letrozole", false],
   [{title:"Lactobacillus probiotics in pregnancy"}, "probiotic pregnancy", true],
   [{title:"Lactobacillus probiotics for irritable bowel syndrome"}, "probiotic pregnancy", false],
   [{title:"Folic acid supplementation before conception"}, "Quatrefolic preconception", true],
@@ -116,7 +119,12 @@ const cases = [
   [{title:"Methoxatin in reproductive health research"}, "PQQ reproductive health", true],
   [{title:"Pyrroloquinoline quinone in mitochondrial function"}, "PQQ infertility", false],
   [{title:"Quinone antioxidant supplementation in cardiovascular disease"}, "PQQ infertility", false],
-  [{title:"Pyrroloquinoline quinol in pregnancy research"}, "PQQ pregnancy", true]
+  [{title:"Pyrroloquinoline quinol in pregnancy research"}, "PQQ pregnancy", true],
+  [{title:"PQQ supplementation for iron deficiency anemia"}, "PQQ", false],
+  [{title:"PQQ and anemia in pregnant women"}, "PQQ pregnancy", false],
+  [{title:"Iron supplementation for anemia during pregnancy"}, "PQQ pregnancy", false],
+  [{title:"Pyrroloquinoline quinone in breast cancer treatment"}, "PQQ", false],
+  [{title:"Pyrroloquinoline quinone in women with diminished ovarian reserve"}, "PQQ", true]
 ];
 for (const [record, query, expected] of cases) {
   const actual = queryRelevant(record, query);
