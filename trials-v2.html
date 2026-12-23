@@ -68,6 +68,18 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
  <p class="small" style="margin-top:9px">CTRI is managed by ICMR-NIMS and is free to search. This shortcut opens CTRI’s structured general-search page and copies your search term when browser clipboard access is available; paste it into the relevant field. We have not verified a CAPTCHA-free result submission. Meditrue 360 does not yet display CTRI records inside the portal.</p>
  <div class="actions"><a href="https://www.ctri.nic.in/Clinicaltrials/gsearch.php" target="_blank" rel="noopener">Open CTRI general search ↗</a><a href="https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" target="_blank" rel="noopener">CTRI advanced search ↗</a><a href="https://trialsearch.who.int/" target="_blank" rel="noopener">WHO ICTRP search ↗</a><a href="https://ctri.nic.in/Clinicaltrials/faq.php" target="_blank" rel="noopener">CTRI search guidance ↗</a></div>
 </section>
+<section class="panel" id="ccrasPanel">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>India Clinical Research Projects • CCRAS / Ministry of AYUSH</b><span class="badge green">Official government source</span></div>
+ <p class="small" style="margin:5px 0 9px">Search reproductive-health projects listed by the Central Council for Research in Ayurvedic Sciences. Includes PCOS, female infertility, menstrual disorders, lactation and reproductive-age anaemia. These are CCRAS project-list records, not necessarily registered clinical trials; project codes are not CTRI IDs. Source page last marked updated 25 February 2026.</p>
+ <div class="search"><input id="ccrasQuery" type="search" placeholder="Search PCOS, infertility, letrozole, lactation, AUB, menopause…" aria-label="Search CCRAS reproductive clinical research projects"><button class="btn" id="ccrasSearchBtn" type="button">Search CCRAS projects</button></div>
+ <div class="chips" id="ccrasShortcuts">
+  <button class="chip" data-ccras="PCOS">PCOS</button><button class="chip" data-ccras="female infertility">Female infertility</button><button class="chip" data-ccras="letrozole">Letrozole</button><button class="chip" data-ccras="lactation">Lactation</button><button class="chip" data-ccras="menstrual">Menstrual health</button><button class="chip" data-ccras="uterine bleeding">Uterine bleeding</button><button class="chip" data-ccras="menopause">Menopause</button><button class="chip" data-ccras="iron folic acid">Iron / folic acid</button>
+ </div>
+ <div id="ccrasStatus" class="small" style="margin-top:9px" role="status">Loading the curated CCRAS reproductive-health project index…</div>
+ <div id="ccrasResults" style="margin-top:8px"></div>
+ <div class="actions"><a href="https://ccras.nic.in/services/clinical-research/" target="_blank" rel="noopener">Open official CCRAS clinical research list ↗</a><a href="https://ayushportal.nic.in/" target="_blank" rel="noopener">Open AYUSH Research Portal ↗</a><a href="https://intent.icmr.org.in/" target="_blank" rel="noopener">ICMR INTENT network ↗</a></div>
+ <p class="small" style="margin-top:8px">This is a dated metadata snapshot from the official CCRAS listing, not a live API feed. The AYUSH Research Portal and ICMR INTENT are linked as supplementary discovery resources; neither is presented here as a separate trial registry. Verify current status and any CTRI registration at the original source before clinical interpretation.</p>
+</section>
 <section class="panel" id="ninPanel">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Indian Nutrition Research • ICMR–National Institute of Nutrition</b><span class="badge green">Official evidence source</span></div>
  <p class="small" style="margin:5px 0 9px">Search NIN-affiliated publications indexed in Europe PMC, and open official NIN reports, guidelines and research divisions. This is a literature discovery route—not a complete NIN repository or clinical-trial registry.</p>
@@ -254,6 +266,31 @@ function openCtrSearch(){const term=$('ctriQuery').value.trim();if(term.length<2
 $('ctriSearchBtn').addEventListener('click',openCtrSearch);
 $('ctriQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openCtrSearch()});
 $('ctriShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-ctri]');if(!b)return;$('ctriQuery').value=b.dataset.ctri;openCtrSearch()});
+let ccrasRecords=[];
+async function loadCcrasProjects(){
+ const status=$('ccrasStatus'),results=$('ccrasResults');
+ try{
+  const response=await fetch('./data/ccras-clinical-research.json',{cache:'no-cache'});
+  if(!response.ok)throw Error('CCRAS index HTTP '+response.status);
+  const payload=await response.json();
+  ccrasRecords=Array.isArray(payload.records)?payload.records:[];
+  status.textContent=ccrasRecords.length+' reproductive-health project records indexed from the official CCRAS listing. Snapshot checked 23 Dec 2026; source page last updated 25 Feb 2026.';
+  renderCcrasProjects('');
+ }catch(error){
+  status.textContent='The local CCRAS snapshot could not be loaded. Open the official CCRAS listing below.';
+  results.innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+ }
+}
+function renderCcrasProjects(query){
+ const q=String(query||'').trim().toLowerCase();
+ const rows=ccrasRecords.filter(x=>!q||[x.projectCode,x.title,x.institutions,x.status,x.studyType,x.projectPeriod].join(' ').toLowerCase().includes(q));
+ $('ccrasStatus').textContent=rows.length+' matching CCRAS project records. Project codes are not CTRI IDs; status is as published by CCRAS.';
+ $('ccrasResults').innerHTML=rows.length?rows.map(x=>'<article class="field" style="margin:7px 0"><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><b>'+esc(x.projectCode)+' • '+esc(x.studyType)+'</b><span class="badge '+(x.status.toLowerCase()==='ongoing'?'green':'')+'">'+esc(x.status)+'</span></div><span style="margin-top:5px">'+esc(x.title)+'</span><span class="small" style="margin-top:4px">Institutions: '+esc(x.institutions)+' • Project period: '+esc(x.projectPeriod)+'</span><div class="actions"><a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener">Verify on official CCRAS source ↗</a></div></article>').join(''):'<div class="empty">No matching records in the current CCRAS reproductive-health snapshot. This does not mean no such study exists; try another term or search CTRI and AYUSH Research Portal.</div>';
+}
+$('ccrasSearchBtn').addEventListener('click',()=>renderCcrasProjects($('ccrasQuery').value));
+$('ccrasQuery').addEventListener('keydown',e=>{if(e.key==='Enter')renderCcrasProjects($('ccrasQuery').value)});
+$('ccrasShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-ccras]');if(!b)return;$('ccrasQuery').value=b.dataset.ccras;renderCcrasProjects(b.dataset.ccras)});
+loadCcrasProjects();
 async function searchNinEvidence(q){q=String(q||'').trim();if(q.length<2){$('ninStatus').textContent='Enter at least 2 characters.';return}$('ninSearchBtn').disabled=true;$('ninStatus').textContent='Searching NIN-affiliated publications indexed in Europe PMC…';$('ninResults').innerHTML='';try{const u=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');u.searchParams.set('query','AFFILIATION:"National Institute of Nutrition" AND ('+q+')');u.searchParams.set('format','json');u.searchParams.set('pageSize','15');u.searchParams.set('resultType','core');u.searchParams.set('sort','RELEVANCE');const r=await fetch(u);if(!r.ok)throw Error('Europe PMC HTTP '+r.status);const data=await r.json();const rows=data.resultList?.result||[];$('ninStatus').textContent=rows.length+' publication matches found. These are indexed NIN-affiliated papers, not a complete institutional bibliography.';$('ninResults').innerHTML=rows.length?rows.map(x=>{const link=x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.doi?'https://doi.org/'+x.doi:x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'https://europepmc.org/';return '<article class="field" style="margin:7px 0"><b>'+esc(x.authorString||'Authors not supplied')+' • '+esc(x.journalTitle||'Journal not supplied')+' • '+esc(x.firstPublicationDate||x.pubYear||'')+'</b><span>'+esc(x.title||'Untitled publication')+'</span><div class="actions"><a href="'+esc(link)+'" target="_blank" rel="noopener">Open publication ↗</a><span class="small">'+esc(x.pmid?'PMID '+x.pmid:x.pmcid?'PMCID '+x.pmcid:x.doi||'Identifier not supplied')+'</span></div></article>'}).join(''):'<div class="empty">No NIN-affiliated publications matched this phrase. Try a broader nutrition topic or use the official NIN resources above.'}catch(e){$('ninStatus').textContent='NIN publication search is temporarily unavailable.';$('ninResults').innerHTML='<p class="error">'+esc(e.message)+'</p>'}finally{$('ninSearchBtn').disabled=false}}$('ninSearchBtn').addEventListener('click',()=>searchNinEvidence($('ninQuery').value));
 $('indiaDataTopics').addEventListener('click',e=>{const b=e.target.closest('[data-india-topic]');if(!b)return;const q=b.dataset.indiaTopic;$('indiaDataStatus').textContent='Topic selected: '+q+'. Open the official catalogues above and use this phrase in their search field.';try{navigator.clipboard?.writeText(q)}catch{};});$('ninQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchNinEvidence($('ninQuery').value)});$('ninShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-nin]');if(!b)return;$('ninQuery').value=b.dataset.nin;searchNinEvidence(b.dataset.nin)});
 $('export').onclick=()=>{const rows=filterItems(state.items);const blob=new Blob([JSON.stringify({query:state.query,generatedAt:new Date().toISOString(),records:rows},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='meditrue-trials-results.json';a.click();URL.revokeObjectURL(url)};
