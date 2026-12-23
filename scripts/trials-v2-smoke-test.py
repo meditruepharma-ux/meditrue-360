@@ -88,7 +88,7 @@ def main():
     check("query.locn" in (ROOT / "cloudflare/worker.js").read_text() and "locationQuery:'India'" in page, "ClinicalTrials.gov India search uses API v2 query.locn=India")
     check(r"CTRI\/\d{4}\/\d{2,3}\/\d+" in page and "extractCtrIds" in page, "CTRI identifiers are extracted with the official ID pattern")
     check("strictIndiaIngredientMatch" in page and "x.exclusionText" not in page[page.index("function strictIndiaIngredientMatch"):page.index("function ingredientMatchLabel")], "India CTRI ingredient matching excludes exclusion-criteria text")
-    check("pmid:x.pmid" in page and "doi:x.doi" in page and "PMID: ' +esc(x.pmid)" in page, "CTRI publication cards preserve PMID and DOI")
+    check("pmid:x.pmid" in page and "doi:x.doi" in page and "PMID: '+esc(x.pmid)" in page, "CTRI publication cards preserve PMID and DOI")
     drks_start = page.index("async function drks(q)")
     drks_end = page.index("async function ctgov(q", drks_start)
     check("queryRelevant({" in page[drks_start:drks_end], "DRKS search uses the shared ingredient-synonym and reproductive-health relevance matcher")
