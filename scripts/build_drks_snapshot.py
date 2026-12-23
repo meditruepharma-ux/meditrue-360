@@ -11,7 +11,7 @@ import json
 import re
 import sys
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -189,9 +189,27 @@ def self_test():
     assert row["conditions"] == "Infertility"
     print("PASS: DRKS schema mapping, reproductive filter and personal-data exclusion")
 
+def weekly_limit_reached(now=None):
+    """Respect DRKS guidance: never download the complete dataset more than weekly."""
+    if not OUT.exists():
+        return False
+    try:
+        existing = json.loads(OUT.read_text(encoding="utf-8"))
+        stamp = existing.get("downloadedAt")
+        if not stamp:
+            return False
+        downloaded = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        now = now or datetime.now(timezone.utc)
+        return now - downloaded < timedelta(days=7)
+    except Exception:
+        raise RuntimeError("Cannot verify the previous DRKS download date; refusing another full download.")
+
 def main():
     if "--self-test" in sys.argv:
         self_test()
+        return
+    if weekly_limit_reached():
+        print("SKIP: DRKS full dataset was downloaded within the last 7 days; respecting registry guidance.")
         return
     request = Request(
         SOURCE,
