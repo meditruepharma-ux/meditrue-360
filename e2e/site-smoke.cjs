@@ -27,6 +27,7 @@ const pages = [
         ctgErrorLogs++;
         let body = ''; try { body = await r.text(); } catch (_) {}
         console.log('CTG API ERROR '+r.status()+' '+r.url().slice(0,700)+' BODY '+body.slice(0,900));
+        failures.push('ClinicalTrials.gov API request failed ('+r.status()+'): '+r.url().slice(0,260));
       } else if (r.status() === 200) {
         console.log('CTG API RESPONSE 200 '+r.url().slice(0,300));
       }
@@ -116,7 +117,7 @@ const pages = [
     // most important to Meditrue. These are logged for audit; upstream outages
     // are reported rather than converted into fabricated results.
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
-    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS','PMOS','PCOS infertility','PMOS infertility','fetal growth restriction','male infertility']) {
+    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS','PMOS','PCOS infertility','PMOS infertility','fetal growth restriction','male infertility','anastrozole','tamoxifen','letrozole']) {
       await page.locator('#qInput').fill(query);
       // The universal search runs on the debounced input; do not click again
       // and launch a duplicate request while the first source batch is active.
@@ -132,6 +133,9 @@ const pages = [
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
       if (query==='PCOS' && snapshot.count===0) failures.push('PCOS search returned no reproductive evidence');
       if (query==='PMOS' && snapshot.count===0) failures.push('PMOS typo/synonym search returned no reproductive evidence');
+      if (query==='anastrozole' && !snapshot.nctIds.includes('NCT00213148')) failures.push('Anastrozole search missed known infertility/ovulation study NCT00213148');
+      if (query==='tamoxifen' && !snapshot.nctIds.some(id=>['NCT03011684','NCT02355600'].includes(id))) failures.push('Tamoxifen search missed known fertility-preservation studies');
+      if (query==='letrozole' && snapshot.count===0) failures.push('Letrozole search returned no reproductive evidence');
       if (query==='PQQ' && snapshot.preview.startsWith('IVF & assisted reproduction')) failures.push('ovarian PQQ preclinical evidence was misclassified as IVF');
       if (query==='PCOS infertility' && snapshot.count<2) failures.push('PCOS infertility search returned fewer than two relevant records after synonym expansion');
       if (query==='PMOS infertility' && snapshot.count<2) failures.push('PMOS typo search did not map to PCOS infertility evidence');
