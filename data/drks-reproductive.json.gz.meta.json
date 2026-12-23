@@ -1,11 +1,11 @@
 {
   "downloadedAt": "2026-12-23T14:16:13.764195+00:00",
   "totalTrialRecords": 23278,
-  "reproductiveRecords": 296,
-  "sourceBytes": 1525985,
-  "gzipBytes": 421601,
-  "base64Bytes": 562136,
-  "gzipSha256": "eb1cd0562ef9217a1d88e1f125f5bc99814a370b67ce5145fae580be763db5ba",
+  "reproductiveRecords": 276,
+  "sourceBytes": 1433260,
+  "gzipBytes": 394947,
+  "base64Bytes": 526596,
+  "gzipSha256": "e9911579b5db5bfde21b69e8e752b9bcd5314a3fecb38bfcda1d01738ee11dd6",
   "contentEncoding": "gzip",
   "servedAtPath": "/data/drks-reproductive.json"
 }
