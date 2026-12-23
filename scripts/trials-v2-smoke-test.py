@@ -135,7 +135,13 @@ const cases = [
   [{title:"PQQ and anemia in pregnant women"}, "PQQ pregnancy", true],
   [{title:"Iron supplementation for anemia during pregnancy"}, "PQQ pregnancy", false],
   [{title:"Pyrroloquinoline quinone in breast cancer treatment"}, "PQQ", false],
-  [{title:"Pyrroloquinoline quinone in women with diminished ovarian reserve"}, "PQQ", true]
+  [{title:"Pyrroloquinoline quinone in women with diminished ovarian reserve"}, "PQQ", true],
+  [{title:"A clinical trial in IVF", interventions:"Myo-inositol"}, "myo-inositol IVF", true],
+  [{title:"IVF outcomes after prior melatonin use", summary:"Women with prior melatonin use were excluded", eligibility:"Exclusion: prior melatonin use"}, "melatonin IVF", false],
+  [{title:"Pregnancy nutrition study", interventions:"Routine folic acid given to both arms", summary:"All participants received routine folic acid"}, "folic acid pregnancy", false],
+  [{title:"Myo-inositol trial in PCOS", interventions:"Myo-inositol", summary:"Melatonin is discussed in background literature"}, "myo-inositol + melatonin PCOS", false],
+  [{title:"Combined myo-inositol and melatonin supplementation in women undergoing IVF"}, "myo-inositol + melatonin IVF", true],
+  [{title:"Iron levels in the environment"}, "iron pregnancy", false]
 ];
 for (const [record, query, expected] of cases) {
   const actual = queryRelevant(record, query);
