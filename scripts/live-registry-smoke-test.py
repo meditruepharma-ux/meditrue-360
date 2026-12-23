@@ -43,7 +43,7 @@ def check_error(name, exc):
     record(name, None if blocked or transient else False,
            ("NETWORK_BLOCKED: " if blocked else ("UPSTREAM_TRANSIENT: " if transient else "")) + detail)
 
-# Worker health also checks that the ReBEC credential is configured/authenticated.
+# Worker health checks liveness only; it does not expose registry credentials or XML routes.
 try:
     req = urllib.request.Request(WORKER + "/health", headers={"Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
@@ -91,7 +91,7 @@ for action, name in [
     except Exception as exc:
         check_error(name, exc)
 
-# ReBEC credential is verified by registry-smoke-test.py on its dedicated route.
+# ReBEC /status is checked directly by registry-smoke-test.py when its protected runner secret is available.
 # ANZCTR automated access remains paused pending written permission / approved feed.
 class CTRIFormParser(HTMLParser):
     def __init__(self):
@@ -142,14 +142,14 @@ try:
 except Exception as exc:
     check_error("CTRI public search form", exc)
 
-# ReBEC's authorised date-range endpoint was verified separately on 2026-01-01..2026-01-31:
+# A prior ReBEC date-range endpoint check returned XML for 2026-01-01..2026-01-31:
 # valid XML returned with 133 <trial> nodes. Do not consume its one-per-minute token quota
 # during every routine CI run; parser regression tests run in the static test workflow.
 record("ReBEC date-range endpoint", None,
        "Separately verified: January 2026 returned well-formed XML with 133 trial nodes; routine CI does not repeat quota-limited requests.")
 # Explicit gaps; do not represent these as connected/live sources.
 record("ReBEC trial-record mapping", None,
-       "Actual January XML contains 133 trial nodes with trial_id/public_title fields; parser self-test passes; public display permission and complete field validation remain pending.")
+       "Historical January XML contained 133 trial nodes; private parser self-test passes; public display permission and complete field validation remain pending.")
 record("DRKS imported snapshot", None,
        "Current branch snapshot has 0 reproductive records; first authorised weekly import pending.")
 record("CTRI automatic feed", None,
