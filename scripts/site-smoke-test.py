@@ -106,7 +106,7 @@ def main():
     check("const rawBase = question.replace" in reprolens_search and "stopWords" in reprolens_search, "ReproLens strips conversational filler before sending natural-language queries to APIs")
     check(all(term in reprolens_search for term in ("gynecology", "infertility", "IVF", "male factor", "fetal")), "ReproLens AI retrieval spans gynecology, IVF, infertility, male fertility and fetal medicine")
     check(reprolens_search.count("records.filter(item => isReproductiveScopeMatch(item))") >= 2, "every initial and fallback ReproLens source result passes the reproductive-health relevance gate")
-    check("gynecol\\\\w*" in trials and "gynaecol\\\\w*" in trials, "general gynecology/gynaecology studies are included in reproductive scope")
+    check("gynecol\\w*" in trials and "gynaecol\\w*" in trials, "general gynecology/gynaecology studies are included in reproductive scope")
 
     v2, v2_page = parse_page("trials-v2.html")
     check("Doctor Briefing" in v2 and "Full Registry Details" in v2, "Doctor Briefing and full registry details are preserved")
