@@ -20,8 +20,16 @@ const pages = [
     page.on('pageerror', e => failures.push('pageerror @ '+page.url()+': '+(e.stack||e.message)));
     page.on('response', r => { if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev')) console.log('WORKER RESPONSE '+r.request().method()+' '+r.status()+' '+r.url()+' ACAO='+String(r.headers()['access-control-allow-origin']||'')); });
     page.on('requestfailed', r => { const reason=r.failure()?.errorText||''; if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev') && reason!=='net::ERR_ABORTED') failures.push('worker request failed: '+r.method()+' '+r.url()+' '+reason+' headers='+JSON.stringify(r.headers())); });
-    page.on('response', r => {
-      if (r.url().includes('clinicaltrials.gov/api/v2/studies')) console.log('CTG API RESPONSE '+r.status()+' '+r.url().slice(0,220));
+    let ctgErrorLogs = 0;
+    page.on('response', async r => {
+      if (!r.url().includes('clinicaltrials.gov/api/v2/studies')) return;
+      if (r.status() >= 400 && ctgErrorLogs < 6) {
+        ctgErrorLogs++;
+        let body = ''; try { body = await r.text(); } catch (_) {}
+        console.log('CTG API ERROR '+r.status()+' '+r.url().slice(0,700)+' BODY '+body.slice(0,900));
+      } else if (r.status() === 200) {
+        console.log('CTG API RESPONSE 200 '+r.url().slice(0,300));
+      }
     });
     for (const [path, title] of pages) {
       const response = await page.goto(base+path, {waitUntil:'domcontentloaded'});
