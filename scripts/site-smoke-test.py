@@ -172,6 +172,23 @@ if (reproductiveEvidenceDomain(maleStudy)!=="Male fertility") throw new Error("M
 console.log("PASS: reproductive evidence-domain classification regression cases");
 """
         node_check(node, domain_tests, "reproductive evidence-domain classification regression cases")
+        evidence_start = trials.index("function classifyEvidence(title, abs, sourceKey, phaseStr)")
+        evidence_end = trials.index("\n\n  // Separate evidence by study population/model", evidence_start)
+        evidence_source = trials[evidence_start:evidence_end]
+        research_start = trials.index("function classifyResearchType(item)")
+        research_end = trials.index("\n\n  function extractAppraisal", research_start)
+        research_source = trials[research_start:research_end]
+        type_tests = r"""
+const GUIDELINE_REGEX = /guideline|consensus/i;
+""" + evidence_source + "\n" + research_source + r"""
+const review = classifyEvidence("Melatonin in Pregnancy-Related Disorders: A Review", "", "pubmed", "");
+if (review.label !== "Evidence Synthesis • Review") throw new Error("Review was labelled as a clinical study");
+if (classifyResearchType({title:"Melatonin in Pregnancy-Related Disorders: A Review",sourceKey:"pubmed"}) !== "Reviews & meta-analyses") throw new Error("Review model not labelled correctly");
+if (classifyResearchType({title:"DRKS cohort in fetal medicine",sourceKey:"drks",studyType:"OBSERVATIONAL"}) !== "Registered observational study") throw new Error("DRKS observational record not labelled as registered observational study");
+if (classifyResearchType({title:"DRKS interventional pregnancy study",sourceKey:"drks",studyType:"INTERVENTIONAL"}) !== "Registered human trial") throw new Error("DRKS interventional record not labelled as registered trial");
+console.log("PASS: evidence type and registry study classification regression cases");
+"""
+        node_check(node, type_tests, "evidence type and registry study classification regression cases")
         ingredient_start = trials.index("function matchesIngredientSearch(item, rawQuery)")
         ingredient_end = trials.index("\n  function passesLocalFilters(item)", ingredient_start)
         ingredient_source = trials[ingredient_start:ingredient_end]
