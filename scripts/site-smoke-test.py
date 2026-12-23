@@ -100,6 +100,13 @@ def main():
     check("./data/drks-reproductive.json" in trials and "DRKS Reproductive Health Trials" in trials, "licensed DRKS snapshot is merged into the single universal Trials search")
     check("function isReproductiveScopeMatch(item)" in trials and "stripNonTargetSentences" in trials and "item.eligibility" not in trials[trials.index("function isReproductiveScopeMatch(item)"):trials.index("function isPregnancyIngredientContextMatch", trials.index("function isReproductiveScopeMatch(item)"))], "reproductive relevance excludes pregnancy-only eligibility/exclusion mentions")
     check("return isReproductiveScopeMatch(it) && matchesIngredientSearch(it, plainBase)" in trials and "INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX" not in trials, "cached and live ingredient results share the same strict reproductive-scope gate")
+    reprolens_start = trials.index("async function searchReproLensEvidence(question)")
+    reprolens_end = trials.index("async function askMeditrueEvidence()", reprolens_start)
+    reprolens_search = trials[reprolens_start:reprolens_end]
+    check("const rawBase = question.replace" in reprolens_search and "stopWords" in reprolens_search, "ReproLens strips conversational filler before sending natural-language queries to APIs")
+    check(all(term in reprolens_search for term in ("gynecology", "infertility", "IVF", "male factor", "fetal")), "ReproLens AI retrieval spans gynecology, IVF, infertility, male fertility and fetal medicine")
+    check(reprolens_search.count("records.filter(item => isReproductiveScopeMatch(item))") >= 2, "every initial and fallback ReproLens source result passes the reproductive-health relevance gate")
+    check("gynecol\\\\w*" in trials and "gynaecol\\\\w*" in trials, "general gynecology/gynaecology studies are included in reproductive scope")
 
     v2, v2_page = parse_page("trials-v2.html")
     check("Doctor Briefing" in v2 and "Full Registry Details" in v2, "Doctor Briefing and full registry details are preserved")
