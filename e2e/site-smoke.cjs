@@ -50,6 +50,7 @@ const pages = [
       }));
       if (result.cards.some(text => !/Matched:/.test(text))) failures.push('Exact ingredient result lacks matched-term/field disclosure for '+query);
       if (query.includes('+') && result.cards.some(text => !/myo.?inositol/i.test(text) || !/melatonin/i.test(text))) failures.push('Combination search returned a record without both requested compounds: '+query);
+      if (query === 'melatonin pregnancy' && result.cards.some(text => !/pregnan|gestation|maternal|preeclamp|eclamp|miscarriage|antenatal|prenatal/i.test(text))) failures.push('Melatonin pregnancy search returned an IVF/outcome-only record without pregnancy population context.');
       console.log('PASS V2 live exact search '+query+' — '+result.count+' exact records; '+result.status.slice(0,180));
     }
     await page.goto(base+'/disease.html', {waitUntil:'domcontentloaded'});
