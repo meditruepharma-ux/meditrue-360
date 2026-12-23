@@ -1,4 +1,4 @@
-# Meditrue360 daily trial sync: reproductive-health scope; DRKS CC BY 4.0 filter is enforced before publication.
+# Meditrue360 daily trial sync: approved reproductive-health feeds only; DRKS uses a separate weekly CC BY 4.0 snapshot and ReBEC public display is permission-gated.
 import json
 import urllib.request
 import urllib.parse
