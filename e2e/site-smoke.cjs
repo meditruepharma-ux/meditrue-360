@@ -68,7 +68,7 @@ const pages = [
     assert.equal(drks.status, 200, 'Deployed DRKS snapshot is not reachable');
     assert.ok(drks.count >= 400 && drks.count === drks.declared && drks.metaStatus === 200 && drks.count === drks.metaCount && !!drks.metaSha,
       'Deployed DRKS JSON and compressed-asset metadata do not match; received '+drks.count);
-    assert.ok(/CC BY 4\\.0/.test(drks.licenceNote||'') && /DRKS/.test(drks.attribution||''), 'DRKS attribution/licence disclosure missing');
+    assert.ok(String(drks.licenceNote||'').includes('CC BY 4.0') && String(drks.attribution||'').includes('DRKS'), 'DRKS attribution/licence disclosure missing');
     assert.ok(String(drks.firstUrl||'').startsWith('https://drks.de/'), 'DRKS original-record link missing');
     console.log('PASS deployed DRKS reproductive snapshot '+drks.count+' records');
 
