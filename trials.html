@@ -815,9 +815,9 @@
       <div class="pico-hero"><div><span class="pico-kicker">CLINICAL QUESTION DESIGN</span><h2>Build a focused PICO search</h2><p>Translate a clinical question into a structured search across Meditrue 360 connected evidence sources.</p></div><div class="pico-mark">P<span>I</span>C<span>O</span></div></div>
       <div class="pico-fields">
         <label class="pico-field"><span><b class="pico-letter">P</b> Population</span><small>Who is the clinical question about?</small><input id="picoCond" type="text" placeholder="e.g. Pregnant women with iron-deficiency anaemia" /></label>
-        <label class="pico-field"><span><b class="pico-letter">I</b> Intervention</span><small>What treatment or exposure?</small><input id="picoA" type="text" placeholder="e.g. Oral iron formulation" /></label>
-        <label class="pico-field"><span><b class="pico-letter">C</b> Comparator <em>optional</em></span><small>What is it compared with?</small><input id="picoB" type="text" placeholder="e.g. Standard oral iron care" /></label>
-        <label class="pico-field"><span><b class="pico-letter">O</b> Outcomes <em>optional</em></span><small>What matters to patients and clinicians?</small><input id="picoO" type="text" placeholder="e.g. Haemoglobin, ferritin, tolerability, maternal outcomes" /></label>
+        <label class="pico-field"><span><b class="pico-letter">I</b> Intervention</span><small>What treatment or exposure? Separate alternatives with commas or semicolons.</small><input id="picoA" type="text" placeholder="e.g. Oral iron, ferric maltol, liposomal iron" /></label>
+        <label class="pico-field"><span><b class="pico-letter">C</b> Comparator <em>optional</em></span><small>What is it compared with? Add multiple comparators with commas or semicolons.</small><input id="picoB" type="text" placeholder="e.g. Ferrous sulfate, placebo, usual care" /></label>
+        <label class="pico-field"><span><b class="pico-letter">O</b> Outcomes <em>optional</em></span><small>Enter one or more outcomes, separated by commas or semicolons.</small><input id="picoO" type="text" placeholder="e.g. Haemoglobin, ferritin, tolerability, live birth" /></label>
       </div>
       <div class="pico-tools"><div class="pico-presets"><span>START WITH A CLINICAL EXAMPLE</span>
         <button type="button" class="pico-preset-btn" onclick="fillPico('Oral iron formulation','Usual care','Pregnant women with iron-deficiency anaemia','Haemoglobin, ferritin, tolerability, maternal outcomes')">Pregnancy • Iron therapy</button>
@@ -2010,12 +2010,19 @@
     runPicoSearch();
   }
 
+  function splitPicoTerms(value) {
+    return Array.from(new Set(String(value || '').split(/[;,|]+/).map(term => term.trim()).filter(Boolean)));
+  }
+
   async function runPicoSearch() {
     const a = document.getElementById('picoA').value.trim();
     const b = document.getElementById('picoB').value.trim();
     const cond = document.getElementById('picoCond').value.trim();
     const outcomes = document.getElementById('picoO').value.trim();
-    if (!cond || (!a && !b)) {
+    const aTerms = splitPicoTerms(a);
+    const bTerms = splitPicoTerms(b);
+    const outcomeTerms = splitPicoTerms(outcomes);
+    if (!cond || (!aTerms.length && !bTerms.length)) {
       alert('Enter a Population and at least an Intervention or Comparator to build your PICO search.');
       return;
     }
@@ -2029,17 +2036,20 @@
     if (activeView === 'saved') { activeView = 'ALL'; syncPillStates(); }
     activeTopicObj = null;
     renderChips();
-    // Resolve intervention and comparator aliases before building the PICO
-    // source query; failures never block the exact entered terms.
-    await Promise.all([a, b].filter(Boolean).map(term => resolveDynamicInterventionAliases(term)));
+    // Resolve every intervention/comparator alternative before building the
+    // query. A failed alias lookup never blocks the exact terms entered.
+    await Promise.all([...aTerms, ...bTerms].map(term => resolveDynamicInterventionAliases(term)));
     const expP = expandClinicalSynonyms(cond, 'epmc');
-    const expA = a ? expandClinicalSynonyms(a, 'epmc') : '';
-    const expB = b ? expandClinicalSynonyms(b, 'epmc') : '';
-    const interventionGroup = [expA, expB].filter(Boolean).map(x => '(' + x + ')').join(' OR ');
-    const expO = outcomes ? expandClinicalSynonyms(outcomes, 'epmc') : '';
-    const pubQ = '(' + expP + ') AND (' + interventionGroup + ')' + (expO ? ' AND (' + expO + ')' : '');
-    const ctQ = [cond, a, b, outcomes].filter(Boolean).join(' ');
-    const plainQ = ctQ.replace(/[-()"]/g, ' ').replace(/\\b(OR|AND)\\b/g, ' ').replace(/\\s+/g, ' ').trim();
+    const interventionTerms = [...aTerms, ...bTerms].map(term => expandClinicalSynonyms(term, 'epmc')).filter(Boolean);
+    const outcomeGroups = outcomeTerms.map(term => expandClinicalSynonyms(term, 'epmc')).filter(Boolean);
+    const interventionGroup = interventionTerms.map(term => '(' + term + ')').join(' OR ');
+    const outcomeGroup = outcomeGroups.length ? outcomeGroups.map(term => '(' + term + ')').join(' OR ') : '';
+    const pubQ = '(' + expP + ') AND (' + interventionGroup + ')' + (outcomeGroup ? ' AND (' + outcomeGroup + ')' : '');
+    const quoteTerm = term => '"' + String(term).replace(/"/g, '') + '"';
+    const ctInterventions = [...aTerms, ...bTerms].map(quoteTerm).join(' OR ');
+    const ctOutcomes = outcomeTerms.map(quoteTerm).join(' OR ');
+    const ctQ = '(' + cond + ') AND (' + ctInterventions + ')' + (ctOutcomes ? ' AND (' + ctOutcomes + ')' : '');
+    const plainQ = [cond, ...aTerms, ...bTerms, ...outcomeTerms].join(' ').replace(/[-()"]/g, ' ').replace(/\\b(OR|AND)\\b/g, ' ').replace(/\\s+/g, ' ').trim();
     const label = 'PICO • ' + cond + (a ? ' | I: ' + a : '') + (b ? ' | C: ' + b : '') + (outcomes ? ' | O: ' + outcomes : '');
     executeSearch(pubQ, ctQ, plainQ, label, false);
     document.getElementById('statusText').scrollIntoView({behavior:'smooth',block:'nearest'});
