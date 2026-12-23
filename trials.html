@@ -2797,8 +2797,7 @@
             rec.conditions ? 'Conditions: ' + rec.conditions : '',
             rec.interventions ? 'Interventions: ' + rec.interventions : '',
             rec.designDetails ? 'Study design: ' + rec.designDetails : '',
-            rec.outcomes ? 'Outcomes: ' + rec.outcomes : '',
-            rec.eligibility ? 'Eligibility: ' + rec.eligibility : ''
+            rec.outcomes ? 'Outcomes: ' + rec.outcomes : ''
           ].filter(Boolean).join('\n\n');
           const ev = classifyEvidence(rec.title, fullAbstract, 'drks', rec.studyType || '');
           return {
