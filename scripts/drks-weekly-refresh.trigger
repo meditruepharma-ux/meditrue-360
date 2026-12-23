@@ -1,1 +1,1 @@
-DRKS refresh requested 2026-12-23. Importer now maps study design, randomization, phase, outcomes, eligibility, recruitment dates and sponsor affiliation; excludes personal contact details; preserves source fields under CC BY 4.0 with attribution.
+DRKS metadata-only patch requested 2026-12-23: update CC BY 4.0 attribution, retrieval-date disclosure and design-detail mapping in the already-downloaded 4,191-record snapshot; do not redownload within the 7-day interval.
