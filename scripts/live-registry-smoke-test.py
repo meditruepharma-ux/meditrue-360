@@ -18,8 +18,10 @@ def record(name, ok, detail):
     label = "PASS" if ok is True else ("PENDING" if ok is None else "FAIL")
     print(label + " | " + name + " | " + detail)
 
-def worker_post(action):
-    body = json.dumps({"action": action, "query": QUERY, "limit": 10, "page": 1}).encode()
+def worker_post(action, **extra):
+    payload = {"action": action, "query": QUERY, "limit": 10, "page": 1}
+    payload.update(extra)
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(WORKER, data=body, headers={
         "Content-Type": "application/json", "Origin": ORIGIN, "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"
     }, method="POST")
@@ -82,9 +84,23 @@ for action, name in [
 
 # ReBEC credential is verified by registry-smoke-test.py on its dedicated route.
 # ANZCTR automated access remains paused pending written permission / approved feed.
+# One small, authorised ReBEC date-range request. This consumes one request from
+# the registry's shared one-per-minute XML quota; no full export is downloaded.
+try:
+    data = worker_post("rebec_range", dateFrom="2026-01-01", dateTo="2026-01-31")
+    raw = data.get("raw", "")
+    root = ET.fromstring(raw)
+    if data.get("registry") != "ReBEC" or not root.tag:
+        raise RuntimeError("Unexpected ReBEC response envelope or XML root.")
+    record_count = sum(1 for node in root.iter() if "trial" in node.tag.lower() or "record" in node.tag.lower())
+    record("ReBEC date-range XML", True,
+           f"well-formed XML; root={root.tag}; trial-like elements={record_count}; cached={data.get('cacheHit', False)}")
+except Exception as exc:
+    check_error("ReBEC date-range XML", exc)
+
 # Explicit gaps; do not represent these as connected/live sources.
-record("ReBEC trial records", None,
-       "Not queried: ~83 MB full export; safe segmented retrieval and XML field mapping pending.")
+record("ReBEC trial-record mapping", None,
+       "Range endpoint is being validated; XML element-to-trial schema mapping and public display permission remain pending.")
 record("DRKS imported snapshot", None,
        "Current branch snapshot has 0 reproductive records; first authorised weekly import pending.")
 record("CTRI automatic feed", None,
