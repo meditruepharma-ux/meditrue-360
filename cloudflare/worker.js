@@ -155,7 +155,7 @@ export default {
        return json({registry:"ClinicalTrials.gov",sourceMode:"live-api",studies,totalCount,truncated,nextPageToken,retrievedAt:new Date().toISOString()},200,origin);
      } catch(e){return json({error:"ClinicalTrials.gov is temporarily unavailable. "+clean(e?.message,160),registry:"ClinicalTrials.gov",sourceMode:"live-api"},502,origin)}
    }
-   if(body.action==="europepmc_trials" || body.action==="europepmc_publications" || body.action==="nin_publications" || body.action==="europepmc_preprints" || body.action==="cochrane_search") {
+   if(body.action==="europepmc_trials" || body.action==="europepmc_search" || body.action==="europepmc_publications" || body.action==="nin_publications" || body.action==="europepmc_preprints" || body.action==="cochrane_search") {
      const query=clean(body.query,300).trim();
      if(query.length<2)return json({error:"Enter at least 2 characters for publication search."},400,origin);
      try {
@@ -167,6 +167,26 @@ export default {
        const data=await r.json();
        return json({registry:"Europe PMC",sourceMode:"live-indexed",data,retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"Europe PMC is temporarily unavailable. "+clean(e?.message,160),registry:"Europe PMC",sourceMode:"live-indexed"},502,origin)}
+   }
+   if(body.action==="europepmc_fulltext") {
+     const pmcid=clean(body.pmcid,32).replace(/[^A-Za-z0-9]/g,"");
+     if(!/^PMC\\d+$/i.test(pmcid))return json({error:"A valid PMCID is required for full text retrieval."},400,origin);
+     try {
+       const u="https://www.ebi.ac.uk/europepmc/webservices/rest/"+encodeURIComponent(pmcid)+"/fullTextXML";
+       const r=await fetch(u,{headers:{accept:"application/xml"},signal:AbortSignal.timeout(9000)});
+       if(!r.ok)throw new Error("Europe PMC full text HTTP "+r.status);
+       return json({registry:"Europe PMC",sourceMode:"live-indexed",pmcid,xml:await r.text(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"Europe PMC full text is temporarily unavailable. "+clean(e?.message,160),registry:"Europe PMC"},502,origin)}
+   }
+   if(body.action==="europepmc_doi_lookup") {
+     const doi=clean(body.doi,180).replace(/^https?:\\/\\/doi.org\\//i,"").trim();
+     if(!/^10\\.\\d{4,9}\\//i.test(doi))return json({error:"A valid DOI is required."},400,origin);
+     try {
+       const u=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");u.searchParams.set("query",'DOI:"'+doi+'"');u.searchParams.set("format","json");u.searchParams.set("pageSize","1");u.searchParams.set("resultType","core");
+       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
+       if(!r.ok)throw new Error("Europe PMC DOI lookup HTTP "+r.status);
+       return json({registry:"Europe PMC",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"Europe PMC DOI lookup is temporarily unavailable. "+clean(e?.message,160),registry:"Europe PMC"},502,origin)}
    }
    if(body.action==="pubmed_search") {
      const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for PubMed search."},400,origin);
