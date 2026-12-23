@@ -3,3 +3,5 @@ DRKS authorised refresh/refilter requested 2026-12-23. Refilter the existing CC 
 strict-specialty-filter-refresh
 
 exclude-short-gestation-neonatal-only
+
+require-maternal-fetal-context
