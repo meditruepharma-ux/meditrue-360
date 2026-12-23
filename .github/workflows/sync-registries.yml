@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22.24.0'
+      - name: TypeScript type check
+        run: npx --yes -p typescript@5.9.3 -p @types/node@22 tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --types node scripts/trial-record.ts scripts/sync-registries.ts
       - name: Normalize permitted registry snapshots into shared TrialRecord schema
         run: node scripts/sync-registries.ts
       - name: Commit factual normalized records
