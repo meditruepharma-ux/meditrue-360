@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Meditrue 360 registry access and integration register",
-  "lastReviewed": "2026-12-19",
+  "lastReviewed": "2026-12-23",
   "policy": "A registry is counted as connected only after an authorised access method is confirmed, data reuse terms are documented, an end-to-end fetch succeeds, and records retain registry identifiers, source links and attribution. Public visibility alone is not permission for automated extraction or redistribution.",
   "statuses": {
     "connected": "Authorised feed implemented and tested end-to-end",
@@ -42,10 +42,10 @@
       "url": "https://cris.nih.go.kr/cris/en/",
       "whoDataProvider": true,
       "status": "permission_review",
-      "accessMethod": "Public registry website",
-      "apiVerified": false,
-      "reusePermission": "Not verified",
-      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
+      "accessMethod": "Official data.go.kr REST OpenAPI (JSON/XML); application service key required",
+      "apiVerified": true,
+      "reusePermission": "The official API listing indicates free access with attribution but non-commercial use only. Meditrue 360 is company-branded; do not automate or display data without written permission covering this use.",
+      "nextStep": "Keep disabled. Obtain written permission for a complimentary professional research portal operated by a pharmaceutical company and an approved service key before integration."
     },
     {
       "id": "irct",
@@ -93,7 +93,7 @@
       "accessMethod": "Public website offers user-initiated result downloads",
       "apiVerified": false,
       "reusePermission": "Terms restrict unauthorised third-party software access/collection",
-      "nextStep": "Permission request sent 2026-12-19; await registry response before enabling automated collection."
+      "nextStep": "Automated search and data relay are disabled in the development Worker and Trials V2. Keep the official registry link-out only until written permission is received."
     },
     {
       "id": "rebec",
@@ -101,11 +101,13 @@
       "country": "Brazil",
       "url": "https://ensaiosclinicos.gov.br/",
       "whoDataProvider": true,
-      "status": "configured_not_verified",
-      "accessMethod": "Authorised ICTRP XML API",
+      "status": "permission_review",
+      "accessMethod": "Authorised ICTRP XML API; private direct-to-registry importer only",
       "apiVerified": true,
-      "reusePermission": "Written, named institutional API access issued by ReBEC on 19 Dec 2026; confidential credential and integration manual supplied; access expires 1 Mar 2027.",
-      "nextStep": "Add the issued credential to GitHub Actions as the protected REBEC_API_TOKEN secret, then verify a successful authenticated status check and XML import. Never expose the token in source, logs or chat."
+      "reusePermission": "Written API retrieval access issued 19 Dec 2026; this does not yet confirm public display, caching or redistribution of selected record fields. Clarification request sent 23 Dec 2026; no reply as of the audit date.",
+      "nextStep": "Do not publish, cache or redistribute ReBEC records. Keep any future XML processing private until written confirmation specifies fields, attribution, update dates, caching and redistribution. The 724 ReBEC records were removed from the development public snapshot.",
+      "apiAccessStatus": "authorized",
+      "publicDisplayStatus": "pending_written_confirmation"
     },
     {
       "id": "isrctn",
@@ -128,8 +130,9 @@
       "status": "configured_not_verified",
       "accessMethod": "Official bulk JSON export",
       "apiVerified": true,
-      "reusePermission": "Code filters to records eligible under CC BY 4.0; live job still needs test",
-      "nextStep": "Verify feed run and ensure only records meeting the licence date rule are published."
+      "reusePermission": "The official export is public; only records registered from 2025 or last updated in 2025 are treated as CC BY 4.0 eligible. The builder enforces the date gate and excludes contact/personal fields.",
+      "nextStep": "First weekly import is pending. Run the weekly refresh, verify record count and downloadedAt, then retain source attribution and data-retrieval date on every published snapshot.",
+      "publicDisplayStatus": "cc_by_eligible_records_only"
     },
     {
       "id": "who-ictrp",
@@ -142,18 +145,6 @@
       "apiVerified": true,
       "reusePermission": "Public download is no-charge; terms require attribution, current data and processing date, and prohibit marketing/promotional/commercial use. Separate web service requires an agreement and fee quote.",
       "nextStep": "Assess whether the non-profit educational portal use meets WHO terms; obtain an official downloadable snapshot and schema, then test record/result fields before ingestion."
-    },
-    {
-      "id": "cris",
-      "name": "Clinical Research Information Service (CRiS)",
-      "country": "South Korea",
-      "url": "https://cris.nih.go.kr/cris/en/",
-      "whoDataProvider": true,
-      "status": "permission_review",
-      "accessMethod": "Korea data.go.kr official REST OpenAPI (JSON/XML), application service key",
-      "apiVerified": true,
-      "reusePermission": "Official API listing says free, real-time, attribution-required and non-commercial use only; key and production registration required.",
-      "nextStep": "Owner must obtain service key through data.go.kr; store only as Cloudflare Worker secret, then run end-to-end tests."
     },
     {
       "id": "japan-jrct",
@@ -178,19 +169,35 @@
       "apiVerified": true,
       "reusePermission": "Terms prohibit redistributing the dataset or downloading on behalf of users; software may search internally only if it displays hyperlinks to original UMIN records rather than copied database contents.",
       "nextStep": "Do not import/rehost UMIN records. A compliant link-out-only workflow may be considered separately."
-    }
-  ],
-  "nonRegistrySources": [
+    },
     {
       "id": "clinicaltrials-gov",
       "name": "ClinicalTrials.gov",
       "country": "United States / international",
       "url": "https://clinicaltrials.gov/data-api/api",
-      "type": "registry",
-      "status": "connected_in_collector",
+      "whoDataProvider": false,
+      "status": "connected",
       "accessMethod": "Official REST API v2",
-      "note": "Collector code exists; monitor daily API refresh and workflow success."
+      "apiVerified": true,
+      "publicDisplayStatus": "source_linked_metadata",
+      "reusePermission": "Official public API; retain NCT identifier, source URL and retrieval/update dates. Registry results remain distinct from publication abstracts.",
+      "nextStep": "Monitor API v2 pagination, status fields and live endpoint smoke tests."
     },
+    {
+      "id": "eu-ctis",
+      "name": "EU Clinical Trials Information System (CTIS)",
+      "country": "European Union / EEA",
+      "url": "https://euclinicaltrials.eu/search-for-clinical-trials/",
+      "whoDataProvider": false,
+      "status": "configured_not_verified",
+      "accessMethod": "Public CTIS search API through the development Worker",
+      "apiVerified": true,
+      "publicDisplayStatus": "source_linked_metadata",
+      "reusePermission": "Public registry records are retrieved with original CT numbers and source links; continue review of current portal terms and API changes.",
+      "nextStep": "Keep five-page pagination cap, preserve CT numbers and official links, and monitor live relay tests."
+    }
+  ],
+  "nonRegistrySources": [
     {
       "id": "europe-pmc",
       "name": "Europe PMC",
@@ -206,6 +213,47 @@
       "type": "literature-index",
       "status": "connected_in_collector",
       "note": "Literature records, not trial registry records."
+    },
+    {
+      "id": "pubmed-pmc",
+      "name": "PubMed / PubMed Central",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "type": "literature-index",
+      "status": "connected_in_search",
+      "note": "Bibliographic and full-text publication records; not a trial registry."
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex",
+      "url": "https://openalex.org/",
+      "type": "literature-index",
+      "status": "connected_in_search",
+      "note": "Scholarly works and author/institution metadata; not a trial registry."
+    },
+    {
+      "id": "icmr-research",
+      "name": "ICMR institutional research",
+      "url": "https://www.icmr.gov.in/",
+      "type": "institutional-publication-search",
+      "status": "connected_in_search",
+      "note": "Institution/affiliation-based publication discovery via literature indexes; not an ICMR trial registry."
+    },
+    {
+      "id": "nin-research",
+      "name": "ICMR-NIN research",
+      "url": "https://www.nin.res.in/",
+      "type": "institutional-publication-search",
+      "status": "connected_in_search",
+      "note": "Institution/affiliation-based publication discovery; not a separate clinical-trial registry."
+    },
+    {
+      "id": "ccras-projects",
+      "name": "CCRAS clinical-research project listings",
+      "url": "https://ccras.nic.in/",
+      "type": "government-project-listing",
+      "status": "snapshot_only",
+      "sourceLastUpdated": "2026-02-25",
+      "note": "Curated government project listings, not registry-registered clinical trials. Display project codes as project codes, never CTRI IDs."
     }
   ],
   "references": [
@@ -278,6 +326,14 @@
           "ictrpinfo@who.int"
         ],
         "note": "Requested ICTRP crawler/institutional data access instructions."
+      }
+    ],
+    "followUps": [
+      {
+        "registryId": "rebec",
+        "date": "2026-12-23",
+        "status": "clarification_sent_no_reply_as_of_2026-12-23",
+        "purpose": "Confirm which record fields may be displayed, cached and redistributed in Meditrue 360; public display remains disabled."
       }
     ]
   }
