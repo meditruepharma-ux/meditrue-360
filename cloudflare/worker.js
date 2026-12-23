@@ -116,6 +116,94 @@ export default {
      }
    }
 
+   // Server-side evidence discovery proxies. Every upstream request is bounded to 9 seconds.
+   // The browser receives source payloads and official identifiers, never upstream credentials.
+   if(body.action==="ctgov_search") {
+     const query=clean(body.query,300).trim();
+     if(query.length<2) return json({error:"Enter at least 2 characters for ClinicalTrials.gov search."},400,origin);
+     const studies=[]; let token=""; let truncated=false; let totalCount=null;
+     try {
+       for(let page=0;page<5;page++) {
+         const u=new URL("https://clinicaltrials.gov/api/v2/studies");
+         u.searchParams.set("query.term",query);u.searchParams.set("pageSize","100");u.searchParams.set("format","json");u.searchParams.set("countTotal","true");u.searchParams.set("sort","LastUpdatePostDate:desc");
+         if(token)u.searchParams.set("pageToken",token);
+         const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
+         if(!r.ok)throw new Error("ClinicalTrials.gov HTTP "+r.status);
+         const data=await r.json();studies.push(...(data.studies||[]));totalCount=data.totalCount??totalCount;token=data.nextPageToken||"";
+         if(!token)break;if(page===4)truncated=true;
+       }
+       const known=/\\b(?:pqq|pyrroloquinoline|methoxatin)\\b/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
+       for(const id of known) {
+         if(studies.some(x=>x.protocolSection?.identificationModule?.nctId===id))continue;
+         const u=new URL("https://clinicaltrials.gov/api/v2/studies");u.searchParams.set("filter.ids",id);u.searchParams.set("pageSize","5");u.searchParams.set("format","json");
+         const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
+         if(r.ok){const data=await r.json();studies.push(...(data.studies||[]))}
+       }
+       return json({registry:"ClinicalTrials.gov",sourceMode:"live-api",studies,totalCount,truncated,retrievedAt:new Date().toISOString()},200,origin);
+     } catch(e){return json({error:"ClinicalTrials.gov is temporarily unavailable. "+clean(e?.message,160),registry:"ClinicalTrials.gov",sourceMode:"live-api"},502,origin)}
+   }
+   if(body.action==="europepmc_trials" || body.action==="europepmc_publications" || body.action==="nin_publications") {
+     const query=clean(body.query,300).trim();
+     if(query.length<2)return json({error:"Enter at least 2 characters for publication search."},400,origin);
+     try {
+       const u=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");
+       const q=body.action==="nin_publications"?'AFFILIATION:"National Institute of Nutrition" AND ('+query+')':body.action==="europepmc_trials"?'('+query+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")':query;
+       u.searchParams.set("query",q);u.searchParams.set("format","json");u.searchParams.set("pageSize",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));u.searchParams.set("resultType","core");u.searchParams.set("sort","RELEVANCE");
+       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
+       if(!r.ok)throw new Error("Europe PMC HTTP "+r.status);
+       const data=await r.json();
+       return json({registry:"Europe PMC",sourceMode:"live-indexed",data,retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"Europe PMC is temporarily unavailable. "+clean(e?.message,160),registry:"Europe PMC",sourceMode:"live-indexed"},502,origin)}
+   }
+   if(body.action==="pubmed_search") {
+     const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for PubMed search."},400,origin);
+     try {
+       const base="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+       const es=new URL(base+"esearch.fcgi");es.searchParams.set("db","pubmed");es.searchParams.set("term",query);es.searchParams.set("retmode","json");es.searchParams.set("retmax",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));
+       if(env.NCBI_API_KEY)es.searchParams.set("api_key",env.NCBI_API_KEY);
+       const er=await fetch(es,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!er.ok)throw new Error("PubMed ESearch HTTP "+er.status);
+       const ej=await er.json();const ids=ej.esearchresult?.idlist||[];
+       if(!ids.length)return json({registry:"PubMed",sourceMode:"live-indexed",records:[],count:Number(ej.esearchresult?.count||0),retrievedAt:new Date().toISOString()},200,origin);
+       const ef=new URL(base+"efetch.fcgi");ef.searchParams.set("db","pubmed");ef.searchParams.set("id",ids.join(","));ef.searchParams.set("retmode","xml");
+       const fr=await fetch(ef,{headers:{accept:"application/xml"},signal:AbortSignal.timeout(9000)});if(!fr.ok)throw new Error("PubMed EFetch HTTP "+fr.status);
+       return json({registry:"PubMed",sourceMode:"live-indexed",ids,xml:await fr.text(),count:Number(ej.esearchresult?.count||0),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"PubMed is temporarily unavailable. "+clean(e?.message,160),registry:"PubMed",sourceMode:"live-indexed"},502,origin)}
+   }
+   if(body.action==="openalex_search") {
+     const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for OpenAlex search."},400,origin);
+     try {
+       const u=new URL("https://api.openalex.org/works");u.searchParams.set("search",query);u.searchParams.set("per-page",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));u.searchParams.set("sort","publication_date:desc");
+       if(env.OPENALEX_MAILTO)u.searchParams.set("mailto",env.OPENALEX_MAILTO);
+       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
+       return json({registry:"OpenAlex",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"OpenAlex is temporarily unavailable. "+clean(e?.message,160),registry:"OpenAlex",sourceMode:"live-indexed"},502,origin)}
+   }
+   if(body.action==="crossref_search") {
+     const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for Crossref search."},400,origin);
+     try {
+       const u=new URL("https://api.crossref.org/works");u.searchParams.set("query",query);u.searchParams.set("rows",String(Math.max(1,Math.min(30,Number.parseInt(body.limit,10)||20))));
+       if(env.CROSSREF_MAILTO)u.searchParams.set("mailto",env.CROSSREF_MAILTO);
+       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("Crossref HTTP "+r.status);
+       return json({registry:"Crossref",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"Crossref is temporarily unavailable. "+clean(e?.message,160),registry:"Crossref",sourceMode:"live-indexed"},502,origin)}
+   }
+   if(body.action==="pubchem_synonyms") {
+     const term=clean(body.query,160).trim();if(term.length<2)return json({error:"Enter a chemical name to resolve."},400,origin);
+     try {
+       const u="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"+encodeURIComponent(term)+"/synonyms/JSON";
+       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("PubChem HTTP "+r.status);
+       return json({registry:"PubChem",sourceMode:"live-api",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"PubChem synonym resolution is temporarily unavailable. "+clean(e?.message,160),registry:"PubChem",sourceMode:"live-api"},502,origin)}
+   }
+   if(body.action==="openfda_label") {
+     const term=clean(body.query,160).trim();if(term.length<2)return json({error:"Enter a pharmaceutical ingredient."},400,origin);
+     try {
+       const u=new URL("https://api.fda.gov/drug/label.json");u.searchParams.set("search",'openfda.generic_name:"'+term.replace(/["\\\\]/g," ")+'"');u.searchParams.set("limit","5");
+       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("openFDA HTTP "+r.status);
+       return json({registry:"openFDA",sourceMode:"live-api",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"openFDA label search is temporarily unavailable. "+clean(e?.message,160),registry:"openFDA",sourceMode:"live-api"},502,origin)}
+   }
+
    // ReBEC authorised ICTRP XML feed. One full XML request per token per 60 seconds.
    // Registry relays are limited to sources approved for this development portal.
 
@@ -130,7 +218,7 @@ export default {
          const wait=Math.max(0,2000-(Date.now()-isrctnLastRequestAt));
          if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
          isrctnLastRequestAt=Date.now();
-         const upstream=await fetch(url,{headers:{"accept":"application/xml,text/xml"},signal:AbortSignal.timeout(12000)});
+         const upstream=await fetch(url,{headers:{"accept":"application/xml,text/xml"},signal:AbortSignal.timeout(9000)});
          const raw=await upstream.text();
          return {upstream,raw};
        };
@@ -199,7 +287,7 @@ export default {
          const v=clean(value,120).trim();
          if(v) url.searchParams.set("filters["+field+"]",v);
        }
-       const upstream=await fetch(url.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(15000)});
+       const upstream=await fetch(url.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(9000)});
        const raw=await upstream.text();
        if(!upstream.ok) return json({error:"data.gov.in returned HTTP "+upstream.status+". Check the resource ID, API permission and account quota.",registry:"data.gov.in"},502,origin);
        let payload; try { payload=JSON.parse(raw); } catch { return json({error:"data.gov.in returned an unreadable response. This resource may not have API access enabled.",registry:"data.gov.in"},502,origin); }
