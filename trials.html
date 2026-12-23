@@ -3981,13 +3981,13 @@
   }
 
   const TYPED_QUERY_CONCEPT_GROUPS = [
-    {rx:/\\bmale\\b|male factor|androlog|\\bsperm\\b|\\bsemen\\b/,terms:['male','men','male factor','andrology','sperm','semen','testicular','azoospermia','oligospermia','varicocele'],consume:['male','factor','andrology','sperm','semen']},
-    {rx:/\\bfemale\\b|\\bwomen\\b|\\bwoman\\b/,terms:['female','women','woman','female factor','female infertility','ovarian','oocyte','ovum'],consume:['female','women','woman']},
+    {rx:/\\bmale\\b|male factor|androlog|\\bsperm\\b|\\bsemen\\b/,terms:['male','men','male factor','andrology','sperm','semen','testicular','azoospermia','oligospermia','varicocele'],consume:['male','factor','andrology','sperm','semen'],primaryOnly:true},
+    {rx:/\\bfemale\\b|\\bwomen\\b|\\bwoman\\b/,terms:['female','women','woman','female factor','female infertility','ovarian','oocyte','ovum'],consume:['female','women','woman'],primaryOnly:true},
     {rx:/infertil|subfertil|sterilit|\\bfertility\\b/,terms:['infertility','infertile','subfertility','subfertile','sterility','fertility treatment'],consume:['infertility','infertile','subfertility','subfertile','sterility','fertility']},
-    {rx:/\\bivf\\b|\\bicsi\\b|\\biui\\b|assisted reproduction|embryo transfer/,terms:['ivf','in vitro fertilization','in vitro fertilisation','icsi','iui','assisted reproduction','assisted reproductive technology','embryo transfer','embryology'],consume:['ivf','icsi','iui','assisted','reproduction','embryo','transfer']},
-    {rx:/\\bpcos\\b|\\bpcod\\b|\\bpmos\\b|polycystic/,terms:['pcos','pcod','pmos','polycystic ovary','polycystic ovarian syndrome','stein leventhal'],consume:['pcos','pcod','pmos','polycystic','ovary','ovarian','syndrome']},
-    {rx:/pregnan|gestat|maternal|obstetric|antenatal|prenatal|perinatal/,terms:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','puerperium','postpartum','miscarriage','birth outcome'],consume:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal']},
-    {rx:/\\bfetal\\b|\\bfoetal\\b|\\biugr\\b|\\bfgr\\b|growth restriction/,terms:['fetal','foetal','fetal growth restriction','foetal growth restriction','intrauterine growth restriction','iugr','fgr','fetal growth'],consume:['fetal','foetal','growth','restriction','iugr','fgr']},
+    {rx:/\\bivf\\b|\\bicsi\\b|\\biui\\b|assisted reproduction|embryo transfer/,terms:['ivf','in vitro fertilization','in vitro fertilisation','icsi','iui','assisted reproduction','assisted reproductive technology','embryo transfer','embryology'],consume:['ivf','icsi','iui','assisted','reproduction','embryo','transfer'],primaryOnly:true},
+    {rx:/\\bpcos\\b|\\bpcod\\b|\\bpmos\\b|polycystic/,terms:['pcos','pcod','pmos','polycystic ovary','polycystic ovarian syndrome','stein leventhal'],consume:['pcos','pcod','pmos','polycystic','ovary','ovarian','syndrome'],primaryOnly:true},
+    {rx:/pregnan|gestat|maternal|obstetric|antenatal|prenatal|perinatal/,terms:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','puerperium','postpartum','miscarriage','birth outcome'],consume:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal'],primaryOnly:true},
+    {rx:/\\bfetal\\b|\\bfoetal\\b|\\biugr\\b|\\bfgr\\b|growth restriction/,terms:['fetal','foetal','fetal growth restriction','foetal growth restriction','intrauterine growth restriction','iugr','fgr','fetal growth'],consume:['fetal','foetal','growth','restriction','iugr','fgr'],primaryOnly:true},
     {rx:/gynecol|gynaecol|gynae/,terms:['gynecology','gynaecology','gynecologic','gynaecologic','gynecologist','gynaecologist','endometriosis','adenomyosis','uterine','endometrial','cervical','vaginal','fibroid','leiomyoma','menstrual','ovarian','pcos'],consume:['gynecology','gynaecology','gynecologic','gynaecologic','gynecologist','gynaecologist','gynae']},
     {rx:/endometriosis/,terms:['endometriosis','endometrioma'],consume:['endometriosis']},
     {rx:/adenomyosis/,terms:['adenomyosis'],consume:['adenomyosis']},
@@ -4015,11 +4015,13 @@
       .normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
       .replace(/[‐‑‒–—]/g,'-').replace(/[^a-z0-9]+/g,' ')
       .replace(/\\s+/g,' ').trim() + ' ';
+    const primaryRecord = normalize([item.title,item.topic,item.condition,item.interventions].filter(Boolean).join(' '));
     const record = normalize([
       item.title,item.topic,item.condition,item.interventions,item.outcomes,
       item.shortAbstract,stripNonTargetSentences(item.fullAbstract)
     ].filter(Boolean).join(' '));
     const contains = phrase => record.includes(normalize(phrase));
+    const containsPrimary = phrase => primaryRecord.includes(normalize(phrase));
     const consumed = new Set();
     const consumePhrase = phrase => normalize(phrase).trim().split(/\\s+/).filter(Boolean).forEach(token=>consumed.add(token));
     // Ingredient aliases are already checked by matchesIngredientSearch().
@@ -4038,7 +4040,7 @@
     });
     for (const group of TYPED_QUERY_CONCEPT_GROUPS) {
       if (group.rx.test(raw)) {
-        if (!group.terms.some(contains)) return false;
+        if (!(group.primaryOnly ? group.terms.some(containsPrimary) : group.terms.some(contains))) return false;
         group.consume.forEach(consumePhrase);
       }
     }
