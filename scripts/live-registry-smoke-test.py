@@ -160,7 +160,7 @@ except Exception as exc:
         with urllib.request.urlopen(post, timeout=TIMEOUT) as response:
             result_html = response.read(3000000).decode("utf-8", "replace")
             result_status = response.status
-        trial_ids = sorted(set(re.findall(r"CTRI/\\d{4}/\\d{4,}", result_html, re.I)))
+        trial_ids = sorted(set(re.findall(r"CTRI/\d{4}/\d{4,}", result_html, re.I)))
         blocked_text = re.search(r"captcha|security code|verification code", result_html, re.I)
         if blocked_text:
             record("CTRI low-volume public search", None,
