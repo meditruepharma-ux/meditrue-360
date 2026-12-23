@@ -4070,8 +4070,16 @@
     // PICO and curated specialty shortcuts already carry structured query logic.
     if (activeTopicObj || String(lastQueryState.label||'').startsWith('PICO •') ||
         String(lastQueryState.label||'').includes('Global Reproductive Health Evidence Feed')) return true;
-    const raw = String(lastQueryState.plain || lastQueryState.pub || '').toLowerCase().trim();
+    let raw = String(lastQueryState.plain || lastQueryState.pub || '').toLowerCase().trim();
     if (!raw) return true;
+    // PCOS/PMOS and IVF/ICSI are already reproductive-fertility concepts.
+    // Treat an appended "infertility/fertility" word as context, not a second
+    // mandatory literal term that would hide relevant condition-specific trials.
+    if ((/\\b(?:pcos|pcod|pmos)\\b|polycystic\\s+ovary/i.test(raw) ||
+         /\\b(?:ivf|icsi|iui)\\b|assisted\\s+reproduction/i.test(raw)) &&
+        /\\b(?:fertility|infertility|infertile|subfertility|subfertile|sterility)\\b/i.test(raw)) {
+      raw = raw.replace(/\\b(?:fertility|infertility|infertile|subfertility|subfertile|sterility)\\b/gi, ' ').replace(/\\s+/g, ' ').trim();
+    }
     const normalize = value => ' ' + String(value||'').toLowerCase()
       .normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
       .replace(/[‐‑‒–—]/g,'-').replace(/[^a-z0-9]+/g,' ')
