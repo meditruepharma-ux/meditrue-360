@@ -1,1 +1,1 @@
-Run deployed preview end-to-end browser checks.
+Run deployed Meditrue 360 browser checks after the PICO template guard fix. Verify the PICO route has no page errors, the DRKS snapshot loads 485 records, Doctor Briefing/Full Registry Details render, the Trials search interactions work, and ReproLens AI returns a response.
