@@ -119,8 +119,9 @@ for action, name in [
         data = worker_post(action)
         if action == "ctis_search":
             rows = data.get("data", {}).get("data", [])
-            ok = data.get("registry") == "EU CTIS" and isinstance(rows, list)
-            detail = f"{len(rows)} records; pagination={bool(data.get('data', {}).get('pagination'))}"
+            pagination = data.get("data", {}).get("pagination", {})
+            ok = data.get("registry") == "EU CTIS" and isinstance(rows, list) and len(rows) > 0 and bool(pagination)
+            detail = f"{len(rows)} records; pagination={bool(pagination)}; first CT={rows[0].get('ctNumber') if rows else 'none'}"
         else:
             raw = data.get("raw", "")
             root = ET.fromstring(raw)
