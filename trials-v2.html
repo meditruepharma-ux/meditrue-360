@@ -196,11 +196,13 @@ async function drks(q){
  const payload=await loadDrksSnapshot();
  const rows=Array.isArray(payload.records)?payload.records:[];
  if(!rows.length)throw Error('DRKS snapshot is empty; the first weekly import is still pending.');
- const needle=String(q||'').toLowerCase().split(/\s+/).filter(x=>x.length>2);
- return rows.filter(x=>{
-  const hay=[x.title,x.conditions,x.interventions,x.summary,x.outcomes,x.eligibility].join(' ').toLowerCase();
-  return needle.every(w=>hay.includes(w));
- }).map(x=>mapOther({
+ // Use the same clinical-synonym and reproductive-scope matcher as live
+ // registry results, so DRKS records do not miss CoQ10/PQQ or specialty aliases.
+ return rows.filter(x=>queryRelevant({
+  title:x.title,officialTitle:x.title,conditions:x.conditions,interventions:x.interventions,
+  summary:x.summary,detailed:x.summary,outcomes:x.outcomes,eligibility:x.eligibility,
+  studyDesign:x.designDetails||x.studyType,keywords:x.keywords
+ },q)).map(x=>mapOther({
   regId:x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
   studyDesign:x.designDetails||x.studyType,authors:x.sponsor,condition:x.conditions,
   summary:x.summary,interventions:x.interventions,outcomes:x.outcomes,
