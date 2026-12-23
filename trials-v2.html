@@ -217,13 +217,20 @@ let drksSnapshotPromise=null;
 async function loadDrksSnapshot(){
  if(!drksSnapshotPromise){
   drksSnapshotPromise=(async()=>{
-   const controller=new AbortController();
-   const timer=setTimeout(()=>controller.abort(),10000);
-   try{
-    const r=await fetch('data/drks-reproductive.json',{signal:controller.signal,cache:'no-store'});
-    if(!r.ok)throw Error('DRKS weekly snapshot not available yet (HTTP '+r.status+').');
-    const payload=await r.json();const count=payload.reproductiveRecords??payload.records?.length??0;const label=$('drksSourceCount');if(label)label.textContent=count+' reproductive-health records • retrieved '+(payload.downloadedAt||'date not supplied')+' • strict specialty filter • CC BY 4.0 eligible only';return payload;
-   }finally{clearTimeout(timer)}
+   let lastError=null;
+   for(const path of ['data/trials-unified.json','data/drks-reproductive.json']){
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);
+    try{
+     const r=await fetch(path,{signal:controller.signal,cache:'no-store'});
+     if(!r.ok)throw Error(path+' unavailable (HTTP '+r.status+').');
+     const payload=await r.json();if(!Array.isArray(payload.records))throw Error(path+' has no records array.');
+     const count=payload.sourceCounts?.DRKS??payload.reproductiveRecords??payload.records.length;
+     const date=payload.sourceDates?.DRKS||payload.downloadedAt||payload.generatedAt||'date not supplied';
+     const label=$('drksSourceCount');if(label)label.textContent=count+' reproductive-health records • retrieved '+date+' • strict specialty filter • CC BY 4.0 eligible only';
+     return payload;
+    }catch(error){lastError=error}finally{clearTimeout(timer)}
+   }
+   throw lastError||Error('DRKS weekly snapshot not available yet.');
   })().catch(error=>{drksSnapshotPromise=null;throw error});
  }
  return drksSnapshotPromise;
@@ -232,18 +239,21 @@ async function drks(q){
  const payload=await loadDrksSnapshot();
  const rows=Array.isArray(payload.records)?payload.records:[];
  if(!rows.length)throw Error('DRKS snapshot is empty; the first weekly import is still pending.');
- // Use the same clinical-synonym and reproductive-scope matcher as live
- // registry results, so DRKS records do not miss CoQ10/PQQ or specialty aliases.
  return rows.filter(x=>queryRelevant({
-  title:x.title,officialTitle:x.title,conditions:x.conditions,interventions:x.interventions,
-  summary:x.summary,detailed:x.summary,outcomes:x.outcomes,eligibility:x.eligibility,
-  studyDesign:x.designDetails||x.studyType,keywords:x.keywords
+  title:x.title,officialTitle:x.title,
+  conditions:Array.isArray(x.conditions)?x.conditions.join('; '):x.conditions,
+  interventions:Array.isArray(x.interventions)?x.interventions.join('; '):x.interventions,
+  summary:x.briefSummary||x.summary,detailed:x.detailedText||x.summary,
+  outcomes:Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||x.outcomes),
+  eligibility:x.exclusionText||x.eligibility,studyDesign:x.studyType||x.designDetails,keywords:''
  },q)).map(x=>mapOther({
-  regId:x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
-  studyDesign:x.designDetails||x.studyType,authors:x.sponsor,condition:x.conditions,
-  summary:x.summary,interventions:x.interventions,outcomes:x.outcomes,
-  eligibility:x.eligibility,locations:x.locations,lastUpdateDt:x.lastUpdate,
-  retrievedAt:payload.downloadedAt||'',url:x.url
+  regId:x.externalId||x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
+  studyDesign:x.studyType||x.designDetails,phase:x.phase||x.phases,enrollment:x.enrollment,
+  sponsor:x.sponsor,condition:x.conditions,summary:x.briefSummary||x.summary,
+  interventions:x.interventions,outcomes:x.primaryOutcomes||x.outcomes,
+  exclusionText:x.exclusionText,locations:x.countries||x.locations,
+  lastUpdateDt:x.lastUpdated||x.lastUpdate,retrievedAt:payload.sourceDates?.DRKS||payload.downloadedAt||payload.generatedAt||'',
+  url:x.sourceUrl||x.url
  },'DRKS')).slice(0,200)
 }
 async function ctgov(q){
