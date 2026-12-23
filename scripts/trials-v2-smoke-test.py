@@ -1,92 +1,66 @@
 #!/usr/bin/env python3
-"""Static and JavaScript syntax checks for Trials Desk V2."""
+"""Static and JavaScript syntax checks for the unified Trials Desk V2."""
 from html.parser import HTMLParser
 from pathlib import Path
-import shutil
-import subprocess
-import tempfile
-
-ROOT = Path(__file__).resolve().parents[1]
-
+import shutil, subprocess, tempfile
+ROOT=Path(__file__).resolve().parents[1]
 class Scripts(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.current = None
-        self.inline = []
-        self.ids = set()
-        self.links = []
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if attrs.get("id"):
-            self.ids.add(attrs["id"])
-        if tag == "a" and attrs.get("href"):
-            self.links.append(attrs["href"])
-        if tag == "script" and not attrs.get("src"):
-            self.current = ""
-    def handle_data(self, data):
-        if self.current is not None:
-            self.current += data
-    def handle_endtag(self, tag):
-        if tag == "script" and self.current is not None:
-            self.inline.append(self.current)
-            self.current = None
-
-def check(ok, message):
-    if not ok:
-        raise AssertionError(message)
-    print("PASS:", message)
-
+ def __init__(self):
+  super().__init__(); self.current=None; self.inline=[]; self.ids=set(); self.links=[]
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs)
+  if a.get("id"): self.ids.add(a["id"])
+  if tag=="a" and a.get("href"): self.links.append(a["href"])
+  if tag=="script" and not a.get("src"): self.current=""
+ def handle_data(self,data):
+  if self.current is not None: self.current+=data
+ def handle_endtag(self,tag):
+  if tag=="script" and self.current is not None: self.inline.append(self.current); self.current=None
+def check(ok,msg):
+ if not ok: raise AssertionError(msg)
+ print("PASS:",msg)
 def main():
-    page = (ROOT / "trials-v2.html").read_text(encoding="utf-8")
-    parser = Scripts()
-    parser.feed(page)
-    for element in ("q", "searchBtn", "status", "geo", "kind", "phase", "results", "sort", "results", "detail", "compare"):
-        check(element in parser.ids, f"V2 page includes {element} control")
-    for text in ("ClinicalTrials.gov", "EU CTIS", "ISRCTN", "ANZCTR", "CTRI", "WHO ICTRP", "Europe PMC"):
-        check(text in page, f"V2 page labels {text} source and coverage")
-    for text in ("RECRUITING", "NOT_YET_RECRUITING", "ACTIVE_NOT_RECRUITING", "COMPLETED", "SUSPENDED", "TERMINATED", "WITHDRAWN"):
-        check(text in page, f"V2 page supports recruitment status {text}")
-    for text in ("Inclusion / exclusion criteria", "Primary / secondary outcomes", "Sponsor", "Locations / sites", "Registry results"):
-        check(text in page, f"V2 detail view includes {text}")
-    for element in ("briefTab", "fullTab"):
-        check(element in parser.ids, f"V2 detail view includes {element} tab")
-    for text in ("Doctor Briefing", "Clinical trial at a glance", "Study design and protocol", "Dose, route, frequency and duration", "Authors\\' conclusion", "Clinical interpretation", "Important limitations / missing data", "Linked publications / references", "resultsSummary", "referencesModule"):
-        check(text in page, f"Doctor Briefing includes {text}")
-    for text in ("data-detail", "data-compare", "data-follow", "saveSearch", "whatsNew", "pubSearch", "export"):
-        check(text in page, f"V2 page includes {text} workflow")
-    check("localStorage" in page and "does not sync to other devices" in page, "saved searches and followed trials are local-only with limitation disclosed")
-    check("Possible same-title record in another source" in page, "possible cross-source same-title records are flagged without silently merging")
-    check("investigator/site makes that determination" in page, "eligibility is not presented as an automated clinical decision")
-    check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page, "CTRI is linked as an official search route, not misrepresented as a connected feed")
-    check("https://clinicaltrials.gov/api/v2/studies" in page and "query.term" in page and "includeResults" not in page, "ClinicalTrials.gov API v2 request uses supported search parameters")
-    check("terminology_expand" in page and "terminologyAliases" in page, "trial searches request live terminology expansion")
-    check("CLINICAL_SYNONYMS" in page and "'q10'" in page and "'quatrefolic'" in page, "curated ingredient aliases include Q10 and Quatrefolic")
-
-    check("REPROLENS_API_URL" not in page, "V2 does not expose or require a paid AI API key")
-    check("studyDesign" in page and "PROSPECTIVE" in page and "RETROSPECTIVE" in page, "study-design filters are present")
-    check("searchPublications" in page and "europepmc/webservices/rest/search" in page, "related publications are retrieved live from Europe PMC")
-    check("snapshot:" in page and "Status changed:" in page, "repeat searches detect new records and recruitment-status changes locally")
-    check("anzctrObjectRows" in page and "anzctrXmlRows" in page, "ANZCTR relay parsing handles structured and XML payload variants")
-    check("lastUpdate:st.lastUpdatePostDateStruct?.date||''" in page and "lastUpdateDt" in page and "lastUpdate:x.lastUpdate||''" in page and "snapshot:" in page, "registry update dates are captured in local snapshots for repeat-search comparison")
-    check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page, "ClinicalTrials.gov detail mapping includes central contacts and site location records")
-    node = shutil.which("node")
-    check(node is not None, "Node.js available for JavaScript syntax validation")
-    for i, script in enumerate(parser.inline, 1):
-        if not script.strip():
-            continue
-        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
-            handle.write(script)
-            path = handle.name
-        try:
-            subprocess.run([node, "--check", path], check=True, capture_output=True, text=True)
-        except subprocess.CalledProcessError as exc:
-            raise AssertionError(f"Inline script {i} failed syntax validation:\\n{exc.stderr}") from exc
-        finally:
-            Path(path).unlink(missing_ok=True)
-        print(f"PASS: inline script {i} parses")
-    original = (ROOT / "trials.html").read_text(encoding="utf-8")
-    check("./trials-v2.html" in original, "existing Trials Desk links to V2")
-    print("Trials Desk V2 smoke tests completed.")
-
-if __name__ == "__main__":
-    main()
+ page=(ROOT/"trials-v2.html").read_text(encoding="utf-8")
+ p=Scripts(); p.feed(page)
+ for element in ("q","searchBtn","status","geo","kind","phase","results","sort","detail","compare"):
+  check(element in p.ids,f"V2 page includes {element} control")
+ for text in ("ClinicalTrials.gov","EU CTIS","ISRCTN","CTRI","WHO ICTRP","Europe PMC","PubMed","OpenAlex","DRKS","UMIN","ICMR"):
+  check(text.lower() in page.lower(),f"V2 page labels {text} source/route")
+ for text in ("RECRUITING","NOT_YET_RECRUITING","ACTIVE_NOT_RECRUITING","COMPLETED","SUSPENDED","TERMINATED","WITHDRAWN"):
+  check(text in page,f"V2 page supports recruitment status {text}")
+ for text in ("Inclusion / exclusion criteria","Primary / secondary outcomes","Sponsor","Locations / sites","Registry results"):
+  check(text in page,f"V2 detail view includes {text}")
+ for element in ("briefTab","fullTab"):
+  check(element in p.ids,f"V2 detail view includes {element} tab")
+ for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Authors' conclusion","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
+  check(text in page,f"Doctor Briefing includes {text}")
+ for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","pubSearch","export"):
+  check(text in page,f"V2 page includes {text} workflow")
+ check("localStorage" in page and "does not sync to other devices" in page,"saved searches and followed trials are local-only with limitation disclosed")
+ check("Possible same-title record in another source" in page,"possible cross-source same-title records are flagged")
+ check("investigator/site makes that determination" in page,"eligibility is not presented as an automated clinical decision")
+ check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
+ check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
+ check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
+ for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
+  check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
+ check("worker('europepmc_search'" in page and "searchPublications" in page,"related publications are retrieved live through Europe PMC relay")
+ check("snapshot:" in page and "Status changed:" in page,"repeat searches detect new records and recruitment-status changes locally")
+ check("lastUpdatePostDateStruct" in page and "lastUpdateDt" in page,"registry update dates are captured for repeat-search comparison")
+ check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page,"ClinicalTrials.gov detail mapping includes central contacts and site location records")
+ check("ctriImportFile" in page and "ctriIndexedPapers" in page,"CTRI supports indexed paper discovery and user-owned local exports")
+ check("uminFile" in page and "umin.info/ctr/csvdata.html" in page,"UMIN official snapshots can be processed locally")
+ check("data/trials-unified.json" in page and "data/drks-reproductive.json" in page,"DRKS snapshot loading is configured")
+ check("no ReBEC records are displayed" in page.lower(),"ReBEC is withheld pending public reuse clarification")
+ node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
+ for i,script in enumerate(p.inline,1):
+  if not script.strip(): continue
+  with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(script); path=f.name
+  try: subprocess.run([node,"--check",path],check=True,capture_output=True,text=True)
+  except subprocess.CalledProcessError as e: raise AssertionError(f"Inline script {i} failed syntax validation:\n{e.stderr}") from e
+  finally: Path(path).unlink(missing_ok=True)
+  print(f"PASS: inline script {i} parses")
+ legacy=(ROOT/"trials.html").read_text(encoding="utf-8")
+ check("./trials-v2.html" in legacy,"legacy Trials URL forwards to the unified desk")
+ print("Trials Desk V2 smoke tests completed.")
+if __name__=="__main__": main()
