@@ -151,7 +151,7 @@ export default {
        // reproductive-condition searches; reserve containAll for ingredient or
        // mixed free-text queries. A pregnancy-only search in containAll can
        // return zero despite relevant registered trials being present.
-       const conditionOnly=/^(?:pregnan\\w*|maternal|obstetric|fetal|foetal|preeclampsia|eclampsia|gestational diabetes|gdm|pcos|pcod|polycystic ovary syndrome|infertility|female infertility|male infertility|endometriosis|adenomyosis|ovarian reserve|miscarriage|recurrent pregnancy loss|preterm birth|fetal growth restriction|intrauterine growth restriction|iugr|preeclampsia|lactation|postpartum|menopause)(?:\\s+(?:health|care|complication|complications))?$/i.test(query);
+       const conditionOnly=/^(?:pregnan\w*|maternal|obstetric|fetal|foetal|preeclampsia|eclampsia|gestational diabetes|gdm|pcos|pcod|polycystic ovary syndrome|infertility|female infertility|male infertility|endometriosis|adenomyosis|ovarian reserve|miscarriage|recurrent pregnancy loss|preterm birth|fetal growth restriction|intrauterine growth restriction|iugr|preeclampsia|lactation|postpartum|menopause)(?:\s+(?:health|care|complication|complications))?$/i.test(query);
        const searchCriteria=conditionOnly?{medicalCondition:query}:{containAll:query};
        const upstream=await fetch("https://euclinicaltrials.eu/ctis-public-api/search",{
          method:"POST",
