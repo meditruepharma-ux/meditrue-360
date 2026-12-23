@@ -116,11 +116,14 @@ class CTRIFormParser(HTMLParser):
 # CTRI official public general-search page: inspect its public form only.
 # Do not submit if a CAPTCHA/security field is present; never attempt a bypass.
 try:
+    ctri_url = "https://www.ctri.nic.in/Clinicaltrials/gsearch.php"
+    cookie_jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
     req = urllib.request.Request(
-        "https://www.ctri.nic.in/Clinicaltrials/gsearch.php",
+        ctri_url,
         headers={"User-Agent": "Meditrue360-PublicRegistryCheck/1.0", "Accept": "text/html"}
     )
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+    with opener.open(req, timeout=TIMEOUT) as response:
         html = response.read(1500000).decode("utf-8", "replace")
         status = response.status
     parser = CTRIFormParser()
@@ -155,7 +158,7 @@ try:
                 "Accept": "text/html",
             },
         )
-        with urllib.request.urlopen(post, timeout=TIMEOUT) as response:
+        with opener.open(post, timeout=TIMEOUT) as response:
             result_html = response.read(3000000).decode("utf-8", "replace")
             result_status = response.status
         trial_ids = sorted(set(re.findall(r"CTRI/\d{4}/\d{2}/\d{3,}", result_html, re.I)))
