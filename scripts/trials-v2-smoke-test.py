@@ -110,7 +110,13 @@ const cases = [
   [{title:"Progesterone support in frozen embryo transfer"}, "progesterone IVF", true],
   [{title:"Enoxaparin in recurrent pregnancy loss"}, "heparin recurrent pregnancy loss", true],
   [{title:"Coenzyme Q10 in male infertility and sperm parameters"}, "CoQ10 male infertility", true],
-  [{title:"Coenzyme Q10 in heart failure"}, "CoQ10", false]
+  [{title:"Coenzyme Q10 in heart failure"}, "CoQ10", false],
+  [{title:"Pyrroloquinoline quinone supplementation in women with infertility"}, "PQQ infertility", true],
+  [{title:"PQQ disodium salt in assisted reproductive technology"}, "pyrroloquinoline quinone IVF", true],
+  [{title:"Methoxatin in reproductive health research"}, "PQQ reproductive health", true],
+  [{title:"Pyrroloquinoline quinone in mitochondrial function"}, "PQQ infertility", false],
+  [{title:"Quinone antioxidant supplementation in cardiovascular disease"}, "PQQ infertility", false],
+  [{title:"Pyrroloquinoline quinol in pregnancy research"}, "PQQ pregnancy", true]
 ];
 for (const [record, query, expected] of cases) {
   const actual = queryRelevant(record, query);
