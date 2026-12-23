@@ -107,7 +107,8 @@ const pages = [
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
     for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS infertility','fetal growth restriction','male infertility']) {
       await page.locator('#qInput').fill(query);
-      await page.locator('#stdSearchRow .search-btn').click();
+      // The universal search runs on the debounced input; do not click again
+      // and launch a duplicate request while the first source batch is active.
       await page.waitForTimeout(9000);
       const snapshot = await page.evaluate(() => ({
         status:document.getElementById('statusText')?.innerText||'',
@@ -117,6 +118,7 @@ const pages = [
       }));
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('melatonin pregnancy search included an ART-only review with pregnancy outcomes but no pregnancy population');
+      if (query==='fetal growth restriction' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('fetal growth restriction search included an unrelated PCOS/ART review');
       console.log('LIVE SEARCH AUDIT '+JSON.stringify({query,...snapshot}));
     }
 
