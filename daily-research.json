@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T14:03:46+00:00",
+  "generatedAt": "2026-12-23T16:53:37+00:00",
   "windowStart": "2026-12-16",
   "windowEnd": "2026-12-23",
   "windowLabel": "First publication date within the last 7 days",
   "source": "Europe PMC REST API",
   "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
-  "count": 40,
+  "count": 39,
   "items": [
     {
-      "key": "43230539",
-      "topic": "Maternal nutrition",
-      "title": "The Arabidopsis transcription factor MYB30 activates the Fe transporter IRT1 and protects the Fe regulator FIT to optimize iron acquisition.",
-      "authors": "Zhao J, Jiang J, Zhao H, Zheng Y.",
-      "journal": "Journal of experimental botany",
+      "key": "PMC:PMC13894347",
+      "topic": "Pregnancy & maternal health",
+      "title": "Women's empowerment and quality antenatal care in Kenya: an analysis of the SWPER global index in the 2022 Kenya demographic health survey",
+      "authors": "Koray M, Mugisha J, Abdalla T, Kwasi Afriyie E, Makweza C, Ali H, Baatiema L.",
+      "journal": "Frontiers in reproductive health",
       "publicationDate": "2026-12-23",
-      "year": "2026",
-      "doi": "10.1093/jxb/erag657",
-      "pmid": "43230539",
-      "pmcid": "",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13894347",
       "publicationTypes": [
-        "IM",
+        "research-article",
         "Journal Article"
       ],
-      "abstractExcerpt": "Iron (Fe) is essential for plant growth and development. In Arabidopsis, the bHLH transcription factor FER-LIKE IRON DEFICIENCY-INDUCED TRANSCRIPTION FACTOR (FIT) is central to Fe deficiency responses. We previously reported that the R2R3-MYB transcription factor MYB30 competitively interacts with the E3 ubiquitin ligase BRUTUS-LIKE 1 (BTSL1) to protect FIT from degradation, but whether MYB30 possesses direct transcr",
+      "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43230539/"
+      "url": "https://europepmc.org/article/PMC/PMC13894347"
     },
     {
       "key": "43229665",
@@ -45,6 +45,26 @@
       "abstractExcerpt": "Psychosocial disorders are socially patterned and may be associated across generations. However, less is known about how socioeconomic status (SES) shapes the concordance of psychosocial disorders within mother-daughter dyads. We aimed to identify the intergenerational concordance of psychosocial disorders and determine the relative contribution of SES. Data were drawn from the Grandmothers, Mothers and Their Childre",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229665/"
+    },
+    {
+      "key": "PMC:PMC13893624",
+      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia; Preterm birth & fetal growth; Pregnancy loss",
+      "title": "Maternal and Fetal Outcomes in Women With Preeclampsia: A Narrative Review",
+      "authors": "Rath K, Parween S, Dash R, Behera A.",
+      "journal": "Cureus",
+      "publicationDate": "2026-12-23",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13893624",
+      "publicationTypes": [
+        "review-article",
+        "Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13893624"
     },
     {
       "key": "43229432",
@@ -85,6 +105,25 @@
       "abstractExcerpt": "Lactating adenomas in extramammary sites are exceptionally rare, typically occurring along the embryonic mammary ridge or in anogenital mammary-like glands. Ectopic breast tissue and anogenital mammary-like glands can develop the full spectrum of mammary pathology, including hormonally responsive tumors during pregnancy and lactation. We present a case of a 26-year-old woman who developed a rapidly enlarging 12 cm gl",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229765/"
+    },
+    {
+      "key": "PMC:PMC13895831",
+      "topic": "Pregnancy & maternal health",
+      "title": "Epignathus Caused by an Immature Teratoma With Rapid and Extensive Intracranial Extension: A Case Report",
+      "authors": "Miyagawa K, Yasuda S, Sato Y, Sugeno M, Matsuoka R, Fukuda T, Yamaguchi A, Sekine R, Suzuki E, Kiko Y, Hashimoto Y, Fujimori K.",
+      "journal": "Cureus",
+      "publicationDate": "2026-12-23",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13895831",
+      "publicationTypes": [
+        "Case Reports",
+        "case-report"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13895831"
     },
     {
       "key": "43229689",
@@ -202,24 +241,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228682/"
     },
     {
-      "key": "10.21203/rs.3.rs-11581673/v1",
-      "topic": "Preterm birth & fetal growth",
-      "title": "The neonatal buccal epigenome as an informative molecular lens into preterm brain injury",
-      "authors": "Kobor M, Konwar C, Edwards K, Zhuang B, Selvanathan T, Au-Young S, Guo T, Chau V, Chau C, MacIsaac JJL, Grunau R, Miller S.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11581673/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background White matter injury (WMI) is a prevalent brain injury in preterm infants. Although MRI can identify WMI early in life, mechanisms underlying WMI heterogeneity remain unclear. DNA methylation (DNAme), an epigenetic mark responsive to environmental exposures, may capture molecular variation relevant to WMI. Methods We prospectively recruited infants born very preterm at 3 Canadian neonatal intensive",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11581673/v1"
-    },
-    {
       "key": "43229448",
       "topic": "Pregnancy & maternal health",
       "title": "The Relationship Between Climate Change Anxiety and Breastfeeding Motivation Among Primiparous Mothers of Infants Aged 0-6 Months.",
@@ -237,63 +258,6 @@
       "abstractExcerpt": "This study was conducted to examine the relationship between climate change anxiety and breastfeeding motivation among primiparous mothers. The sample of this descriptive, cross-sectional study consisted of 256 primiparous mothers with infants aged 0-6 months who presented to pediatric outpatient clinics. Data with a normal distribution were analyzed using parametric tests. Correlation and regression analyses were pe",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229448/"
-    },
-    {
-      "key": "43227189",
-      "topic": "Pregnancy & maternal health",
-      "title": "Testing of the Endurance Loading Hypothesis identifies no (obstetrical) dilemma while walking: Women's mobility is not hindered by pregnancy.",
-      "authors": "Wall-Scheffler CM.",
-      "journal": "PloS one",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1371/journal.pone.0364805",
-      "pmid": "43227189",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Bipedalism is generally considered the hallmark of the hominin lineage, and as such requires special explanation. Terrestrial bipedalism emerges in concert with other traits, like hairlessness, sweating, and changes in limb proportions-- traits which taken together allow for long distance travel across varying climatic and ecological zones. This increased endurance is sometimes equated with a specific subsistence con",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227189/"
-    },
-    {
-      "key": "43227544",
-      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
-      "title": "Species composition is altered but nitrate metabolism fate is preserved in the preeclamptic gut microbiome: a shotgun metagenomic reanalysis of 37 samples.",
-      "authors": "Zhuge Z, Zheng X, Zhao Y.",
-      "journal": "Nitric oxide : biology and chemistry",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1016/j.niox.2026.12.008",
-      "pmid": "43227544",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Dietary nitrate is reduced by commensal bacteria to nitrite and nitric oxide (NO). Human intervention studies indicate that circulating nitrite and blood pressure depend more on how microbial nitrate reduction is partitioned between dissimilatory nitrate reduction to ammonium (DNRA) and denitrification than on taxon abundance. Preeclampsia is characterized by impaired NO bioavailability, yet all microbiome studies in",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227544/"
-    },
-    {
-      "key": "43227364",
-      "topic": "Pregnancy & maternal health",
-      "title": "Spatial Patterns and Factors Related to Maternal Death Surveillance and Response Readiness in Ethiopia: National Cross-Sectional Study.",
-      "authors": "Tesfay N, Habtetsion M, Zenebe A, Firdie H, Dejene Z, Tadesse H, Woldeyohannes F.",
-      "journal": "JMIR public health and surveillance",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.2196/110317",
-      "pmid": "43227364",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Ethiopia introduced maternal death surveillance and response (MDSR) in 2013 to count every maternal death, identify its causes, and act to prevent similar deaths. However, how ready health facilities are to implement this system, and how readiness differs across the country, has not been evaluated nationally. This study aimed to assess the spatial pattern of health facility readiness to implement MDSR in Ethiopia and",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227364/"
     },
     {
       "key": "43227898",
@@ -334,42 +298,6 @@
       "url": "https://europepmc.org/article/PMC/PMC13889645"
     },
     {
-      "key": "10.31234/2q6up",
-      "topic": "Pregnancy & maternal health",
-      "title": "Rethinking the organizing schema of risk in youth mental health: from high risk of future illness to existing health at high risk",
-      "authors": "Koren D, Cowan HR, Schiffman J, Smith LL, Mittal VA.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.31234/2q6up",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Clinical high risk for psychosis (CHR-P) services have made the prediction of psychosis routine, yet most young people identified do not develop psychosis, and many remain unwell. Because both predictions and risk information are disclosed to young people, how they are communicated may shape what follows. Debate on disclosure has focused on whether to disclose, how much, and how. We argue that a further question has ",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.31234/2q6up"
-    },
-    {
-      "key": "10.31234/2q6up_v1",
-      "topic": "Pregnancy & maternal health",
-      "title": "Rethinking the organizing schema of risk in youth mental health: from high risk of future illness to existing health at high risk",
-      "authors": "Koren D, Cowan HR, Schiffman J, Smith LL, Mittal VA.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.31234/2q6up_v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Clinical high risk for psychosis (CHR-P) services have made the prediction of psychosis routine, yet most young people identified do not develop psychosis, and many remain unwell. Because both predictions and risk information are disclosed to young people, how they are communicated may shape what follows. Debate on disclosure has focused on whether to disclose, how much, and how. We argue that a further question has ",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.31234/2q6up_v1"
-    },
-    {
       "key": "43227957",
       "topic": "Pregnancy & maternal health",
       "title": "Research priorities to improve the prevention, detection, and management of maternal infections and sepsis.",
@@ -390,24 +318,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43227957/"
     },
     {
-      "key": "10.21203/rs.3.rs-12077347/v1",
-      "topic": "Pregnancy & maternal health",
-      "title": "Prevalence and factors associated with early sexual debut among sexually experienced adolescent girls and young women in Uganda: a secondary analysis of the Uganda Population- Based HIV Impact Assessment 2020–2021",
-      "authors": "Okello MO, Ouma S, Amoko RD, Oringtho S, Nyero J, Pebolo PF.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-12077347/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background. Early sexual debut is a recognized driver of HIV acquisition, unintended pregnancy, and adverse sexual and reproductive health outcomes among adolescent girls and young women (AGYW) in sub-Saharan Africa. We aimed to estimate the prevalence and factors associated with early sexual debut among AGYW in Uganda using the Uganda Population-Based HIV Impact Assessment (UPHIA) 2020–2021. Methods. We con",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-12077347/v1"
-    },
-    {
       "key": "43228318",
       "topic": "Pregnancy & maternal health",
       "title": "Prenatal RNF213-associated disorder with severe cardiac dysfunction and hydramnios.",
@@ -426,43 +336,6 @@
       "abstractExcerpt": "Moyamoya disease (MMD) is a rare cerebrovascular disorder caused by progressive stenosis of the terminal internal carotid arteries, leading to collateral vessel formation and strokes. RNF213 acts as a major genetic determinant of MMD, mainly through the founder common variant p.(Arg4810Lys) associated with high risk of adult-onset MMD in Asian populations. Recently, more severe and mostly de novo variants in RNF213 h",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228318/"
-    },
-    {
-      "key": "43227528",
-      "topic": "Pregnancy & maternal health",
-      "title": "Perceived social support amplifies the association between harsh parenting and children's externalizing symptoms.",
-      "authors": "Alves F, Pinto TM, Antunes C, Costa R, Jongenelen I, Lamela D.",
-      "journal": "Child abuse & neglect",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1016/j.chiabu.2026.108473",
-      "pmid": "43227528",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "In families exposed to intimate partner violence (IPV), harsh parenting occurs within contexts of chronic interpersonal threat and parenting stress, increasing children's risk for externalizing symptoms. Perceived social support is often conceptualized as protective, but stress-buffering and depleting models yield opposing predictions about whether it attenuates or amplifies the association between harsh parenting an",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227528/"
-    },
-    {
-      "key": "10.21203/rs.3.rs-11908069/v1",
-      "topic": "Pregnancy & maternal health; Maternal nutrition",
-      "title": "Nutritional Status, Knowledge, Dietary Practices and Selected Haematological Measurements among Pregnant Women Living with HIV Receiving Mother-to-Child Transmission Services in the Buea and Limbe Health Districts, Cameroon",
-      "authors": "Aka AE, Esum EM, Fon MH, Afuam AA.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11908069/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background Human immunodeficiency virus (HIV) infection during pregnancy may adversely affect nutritional status through increased nutrient requirements, altered metabolism, inflammation, and infection-related factors. This study assessed nutritional knowledge, dietary practices, nutritional status, micronutrient supplementation, selected haematological measurements, and viral load among pregnant women livin",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11908069/v1"
     },
     {
       "key": "43229544",
@@ -504,25 +377,6 @@
       "url": "https://europepmc.org/article/PMC/PMC13890391"
     },
     {
-      "key": "PMC:PMC13893339",
-      "topic": "Pregnancy & maternal health",
-      "title": "Mifepristone-Misoprostol Combination Versus Misoprostol Alone for Termination of Pregnancy With Intrauterine Fetal Demise",
-      "authors": "Anuragi H, Gaikwad H, Tripathi A, Raghav M, Nirban P, Yadav P, Gautam V, Bajaj B.",
-      "journal": "Cureus",
-      "publicationDate": "2026-12-22",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13893339",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13893339"
-    },
-    {
       "key": "43228577",
       "topic": "Pregnancy & maternal health",
       "title": "Midlife job features as effect modifiers of the association between early-life lead exposure and later-life cognitive function.",
@@ -540,26 +394,6 @@
       "abstractExcerpt": "Early-life lead exposure is linked to poorer adult cognition, but whether midlife factors mediate or modify this association is unclear. We examined whether work physicality, work environment and work variability mediate or modify the association between prenatal lead exposure and later-life cognition. We included 637 adults aged 55-73 years who donated deciduous teeth in the 1960s and completed cognitive testing beg",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228577/"
-    },
-    {
-      "key": "43226869",
-      "topic": "Pregnancy & maternal health",
-      "title": "Metabolic and Bariatric Surgery in Women with Obesity and Polyendocrine Metabolic Ovarian Syndrome (PMOS; Formerly PCOS): Clinical Evidence, Mechanisms, and Research Gaps.",
-      "authors": "Hu G, Wang H, Xin Y, Lu Y, He Y.",
-      "journal": "Obesity surgery",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1007/s11695-026-09080-8",
-      "pmid": "43226869",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Polycystic ovary syndrome (PCOS), recently redesignated as polyendocrine metabolic ovarian syndrome (PMOS), is a heterogeneous endocrine-metabolic disorder. This narrative review appraises metabolic and bariatric surgery (MBS) in women with PMOS/PCOS and obesity who meet established surgical criteria. Predominantly observational evidence, supplemented by one randomized trial in women with PCOS, obesity, and oligo- or",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43226869/"
     },
     {
       "key": "43227575",
@@ -600,61 +434,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228882/"
     },
     {
-      "key": "43227193",
-      "topic": "Pregnancy & maternal health",
-      "title": "Knowledge, awareness, and perceptions of genetic testing towards hereditary diseases among university students in Lebanon: A cross-sectional study.",
-      "authors": "Affan R, Bou Akar S, Karam E, Diarbakerly A, Jarrouge G, Assaad S.",
-      "journal": "PloS one",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1371/journal.pone.0364620",
-      "pmid": "43227193",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Genetic testing has become an essential component of modern healthcare by facilitating the early detection, prevention, and management of hereditary diseases. Despite its increasing clinical application, public understanding and acceptance remain variable, particularly in countries where hereditary disorders are prevalent. This study assessed the knowledge, awareness, and perceptions of genetic testing for hereditary",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227193/"
-    },
-    {
-      "key": "43226857",
-      "topic": "Maternal nutrition",
-      "title": "Impact of iron deficiency and iron supplementation during Pseudomonas aeruginosa pneumonia in mice: IRON MICE study.",
-      "authors": "Campfort M, Perrault T, Blanchard-Daguet A, Bourreau J, Beauvillain C, Jeannin P, Eveillard M, Henrion D, Lasocki S.",
-      "journal": "Intensive care medicine experimental",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1186/s40635-026-01007-y",
-      "pmid": "43226857",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Iron is essential to cellular metabolism in both the host and pathogens, and iron therapy is therefore often considered contraindicated during sepsis. However, iron deficiency itself may impair the immune response and aggravate infection. We aimed to evaluate the impact of iron deficiency and iron supplementation in a murine model of severe Pseudomonas aeruginosa pneumonia. Seventy C57BL/6J mice were allocated to fiv",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43226857/"
-    },
-    {
-      "key": "10.21203/rs.3.rs-11711315/v1",
-      "topic": "Pregnancy & maternal health",
-      "title": "Identification of intergeneric hybrids between Hippeastrum and Lycoris aurea",
-      "authors": "Chen H, Zhou Y, Lv Y, Gao Y, Tang J.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11711315/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract To broaden the genetic variation of Hippeastrum and improve its cold tolerance, an intergeneric cross was made between a red-flowered tetraploid Hippeastrum as the maternal parent and the cold-tolerant diploid Lycoris aurea as the paternal parent. Seeds were sown in vitro and the F1 flowered after four years. The parents and the F1 were compared for morphological traits, leaf epidermis and cross-sectional an",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11711315/v1"
-    },
-    {
       "key": "43227763",
       "topic": "Pregnancy & maternal health",
       "title": "From crisis to strategy: Developing a national child health strategy through a multidisciplinary, evidence-informed consultation-The French experience.",
@@ -672,24 +451,6 @@
       "abstractExcerpt": "The winter of 2022-2023 exposed the structural weaknesses of the French child health system. The saturation of pediatric emergency departments highlighted long-standing challenges, including a shortage of professionals trained in child health, marked territorial disparities, shortcomings in school health and Maternal and Child Protection (PMI) services, increasing waiting times in child and adolescent mental health s",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43227763/"
-    },
-    {
-      "key": "10.21203/rs.3.rs-12112779/v1",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
-      "title": "Female Knowledge and the Cosmology of Birth Among the Ticuna: Bodily Opening, Placenta, and Belonging in the Upper Solimões",
-      "authors": "Campos AMdM.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-12112779/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract This article examines the conceptions of body, territory, and vital substances that shape pregnancy, childbirth, and postpartum care among women of the Ticuna (Magüta) Indigenous people in the Upper Solimões region of Amazonas, Brazil. Based on ethnographic fieldwork conducted between 2021 and 2025 in the communities of Filadélfia, Bom Caminho, and Porto Espiritual in the municipality of Benjamin Constant, t",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-12112779/v1"
     },
     {
       "key": "43229667",
@@ -766,6 +527,236 @@
       "abstractExcerpt": "Several factors related to the child, family, sociocultural context, and mother influence the cessation of exclusive breastfeeding. Not breastfeeding a child has important long-term effects on the child's health, nutrition, and development; it also affects maternal health. We aimed to assess the occurrence of, and factors associated with, cessation of exclusive breastfeeding among literate Mexican women who benefit f",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229447/"
+    },
+    {
+      "key": "43228060",
+      "topic": "Pregnancy & maternal health",
+      "title": "Expression of concern: \"Superoxide dismutase 2 overexpression alleviates maternal diabetes-induced neural tube defects, restores mitochondrial function and suppresses cellular stress in diabetic embryopathy\" [Free Radical Biology and Medicine 96 (2016) 234-244].",
+      "authors": "",
+      "journal": "Free radical biology & medicine",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.freeradbiomed.2026.12.029",
+      "pmid": "43228060",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228060/"
+    },
+    {
+      "key": "43228090",
+      "topic": "Pregnancy & maternal health",
+      "title": "Effectiveness of a Motivational Interviewing-Based Intervention on Mothers' Oral Health Behaviors and Dental Plaque in Preschool Children: A Quasi-Experimental Study.",
+      "authors": "Patiwikraiwong P, Kallawicha K.",
+      "journal": "Journal of dentistry",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.jdent.2026.107268",
+      "pmid": "43228090",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Early childhood caries (ECC) remains a significant public health problem, particularly in low-resource settings. This study evaluated the effectiveness of a motivational interviewing (MI)-based oral health education program in improving mothers' knowledge, attitudes, and practices (KAP) and reducing dental plaque among their preschool children. A quasi-experimental two-group pretest-posttest study was conducted among",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228090/"
+    },
+    {
+      "key": "43229676",
+      "topic": "Pregnancy & maternal health",
+      "title": "Early Bioprosthetic Mitral Valve Failure in a Young Female: Case Report and Overview of Current Evidence.",
+      "authors": "Maurya P, Goyal P, Singh N, Gupta A.",
+      "journal": "Catheterization and cardiovascular interventions : official journal of the Society for Cardiac Angiography & Interventions",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1002/ccd.71109",
+      "pmid": "43229676",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article",
+        "Case Reports"
+      ],
+      "abstractExcerpt": "Selecting a valve for replacement in females of childbearing age is challenging. Better pregnancy outcomes are noted with bioprosthetic valves, however bioprosthetic valve dysfunction (BVD) occurs much earlier in young age population requiring a repeat intervention. While the leading causes of BVD are typically calcification, cusp tear and thrombosis, early pannus formation (less than 5 years) is an exceptionally unc",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43229676/"
+    },
+    {
+      "key": "PMC:PMC13890354",
+      "topic": "Pregnancy & maternal health",
+      "title": "Dynamic LH changes assessed by the LH4/LH0 ratio in OC-pretreated IVF/ICSI cycles: association with ovarian response but not pregnancy outcomes",
+      "authors": "Hu F, Li W, Zhang X, Wu X.",
+      "journal": "Frontiers in endocrinology",
+      "publicationDate": "2026-12-22",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13890354",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13890354"
+    },
+    {
+      "key": "43227934",
+      "topic": "Pregnancy & maternal health",
+      "title": "Deeply divergent mammalian mitogenomes from Middle Pleistocene Schöningen.",
+      "authors": "Weingarten A, Verheijen I, Serangeli J, Fotiadou CM, Häusler M, Stoessel A, Conard NJ, Posth C.",
+      "journal": "Current biology : CB",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.cub.2026.11.065",
+      "pmid": "43227934",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Open-air Middle Pleistocene sites are challenging for ancient DNA (aDNA) preservation, yet recent work at Schöningen recovered mitochondrial DNA (mtDNA) genomes from horse remains.1 Here, we extend the genetic record from locality 13II to four additional mammals: straight-tusked elephant, aurochs, red deer, and roe deer. Situated along a paleolake, locality 13II preserves a rich late Lower Paleolithic assemblage of w",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43227934/"
+    },
+    {
+      "key": "43228688",
+      "topic": "Pregnancy & maternal health",
+      "title": "Deacetylation of STING by HDAC8 ameliorates adverse pregnancy outcomes in systemic lupus erythematosus.",
+      "authors": "Li H, Hu H, Guo J, Zeng Q, Wang X, Zeng K, Xie Y, Zhang Y, Han Z, Peng W, Liu Z, Hou X, Zhong M, Yu X.",
+      "journal": "Annals of the rheumatic diseases",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.ard.2026.11.001",
+      "pmid": "43228688",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Systemic lupus erythematosus (SLE) predominantly affects women with childbearing age and is associated with an increased risk of adverse pregnancy outcomes. We investigate the regulation of stimulator of interferon genes (STING) by histone deacetylase 8 (HDAC8) and its potential contribution to type I interferon (IFN-I)-associated inflammation during SLE pregnancy (SP). We performed single-cell RNA sequencing and bul",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228688/"
+    },
+    {
+      "key": "43228876",
+      "topic": "Preterm birth & fetal growth",
+      "title": "Correction: Enabling evidence generation for extremely preterm neonates: the use of neonatal real-world data.",
+      "authors": "Kilpatrick R, Greenberg RG, Boyce D, Singh K, Davis JM.",
+      "journal": "Pediatric research",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1038/s41390-026-05792-w",
+      "pmid": "43228876",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Published Erratum"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228876/"
+    },
+    {
+      "key": "43228660",
+      "topic": "Pregnancy & maternal health",
+      "title": "Computed Tomography Coronary Angiography as an Alternative to Invasive Coronary Angiography in Detecting Left Main In-Stent Restenosis.",
+      "authors": "Warren J, Cheung Y, Vandernet R, Stub D, Taylor AJ, Shaw J.",
+      "journal": "Heart, lung & circulation",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.hlc.2026.07.1153",
+      "pmid": "43228660",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Although routine invasive coronary angiography (ICA) after left main coronary artery (LMCA) percutaneous coronary intervention (PCI) is no longer mandated, the consequences of LMCA in-stent restenosis (ISR) can be fatal. The aim of this study was to compare the performance of high-resolution 256-slice computed tomography coronary angiography (CTCA [Canon Aquilion One Genesis CT, Otawara, Japan]) with that of ICA in t",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228660/"
+    },
+    {
+      "key": "43229512",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Clinical Application of Breastfeeding Assessment Tool in Preterm Infants: Reliability Using Test Weights.",
+      "authors": "O'Neill K, Kinoshita M, Keenan N, Doolan A.",
+      "journal": "Breastfeeding medicine : the official journal of the Academy of Breastfeeding Medicine",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1177/15568253261500919",
+      "pmid": "43229512",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Maternal breast milk is the optimal nutrition for preterm infants, improving survival, reducing complications, and supporting neurodevelopment. Establishing direct breastfeeding in this population is complex, requiring assessment of milk intake to guide supplementary feeding. The Breastfeeding Assessment Tool (BAT) is a subjective observational tool, but its accuracy in estimating intake and guiding top-up volumes re",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43229512/"
+    },
+    {
+      "key": "43228288",
+      "topic": "Pregnancy & maternal health",
+      "title": "Biochemical screening profiles suggestive of primary aldosteronism in women with hypertensive disorders of pregnancy.",
+      "authors": "Davies-Tuck M, Palmer KR, Wong M, Ng E, Baruah A, Mahajan A, Rolnik DL, Marshall S, Davies E, Reddy M, Lockie SH, Lu ZX, Da Silva Costa F, Fuller PJ, Yang J.",
+      "journal": "American journal of obstetrics and gynecology",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.ajog.2026.12.011",
+      "pmid": "43228288",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Primary aldosteronism is the leading endocrine cause of hypertension, but its contribution to hypertensive disorders of pregnancy and the pregnancy-specific biochemical and blood pressure profiles that may identify it are unknown. To estimate the proportion of biochemical profiles suggestive of primary aldosteronism for non-pregnant populations in women with hypertensive disorders of pregnancy and examine associated ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228288/"
+    },
+    {
+      "key": "PMC:PMC13890040",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Association of Endometrial Thickness, Cervical Length, and Maternal Inflammatory Dermatoses With Preterm Birth in Pregnant Women: A Retrospective Clinical Study",
+      "authors": "Gill O, Bhutta A, Ali S, Ali R, Munir U, Waheed S, Shuja A, Shahid M.",
+      "journal": "Cureus",
+      "publicationDate": "2026-12-22",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13890040",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13890040"
+    },
+    {
+      "key": "43228317",
+      "topic": "Pregnancy & maternal health",
+      "title": "A 'leaky' hypomorphic splicing variant in BLTP1 explains prolonged survival in a patient with Alkuraya-Kučinskas syndrome.",
+      "authors": "Pintus F, Sukarova-Angelovska E, Spagliardi A, Giovenino C, Dimartino P, Pullano V, Cardaropoli S, Carestiato S, Angelkova N, Petlichkovski A, Pippucci T, Ferrero GB, Brusco A, Trajkova S.",
+      "journal": "European journal of medical genetics",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1016/j.ejmg.2026.105120",
+      "pmid": "43228317",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article",
+        "Case Reports"
+      ],
+      "abstractExcerpt": "Alkuraya-Kučinskas syndrome (ALKKUCS, MIM #617822) is a severe neurodevelopmental disorder caused by biallelic variants in the Bridge-Like Lipid Transfer Protein 1 (BLTP1) gene, previously known as KIAA1109. It typically presents with severe brain malformations, arthrogryposis, and clubfoot, often leading to pregnancy termination or perinatal death. Here, we describe a proband of Macedonian ancestry with a prolonged ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228317/"
     }
   ],
   "topicSearchFailures": [],
