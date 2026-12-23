@@ -136,6 +136,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
 const WORKER='https://meditrue360-trials-dev.wani-vijay.workers.dev';
 const STORE='m360_trials_v2_';
 const state={items:[],selected:new Set(),query:'',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],lastRun:'',changes:[],ctgovTruncated:false};
+let activeSearchSequence=0;
 function read(k,f){try{const v=JSON.parse(localStorage.getItem(STORE+k)||'null');return Array.isArray(v)?v:f}catch{return f}}
 function write(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v))}catch{}}
 const $=id=>document.getElementById(id);
@@ -325,11 +326,41 @@ $('results').innerHTML=list.map(x=>{const id=esc(x.uid),status=esc(x.status.repl
 function byUid(uid){return state.items.find(x=>x.uid===uid)}
 function detail(uid){const x=byUid(uid);if(!x)return;$('detailTitle').textContent=x.title;$('detailBody').innerHTML=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',x.studyType+' • '+x.phases],['Sponsor',x.sponsor],['Study summary',x.summary],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Posted trial results (outcomes / adverse events)',x.resultsSummary||'No structured results details supplied by the registry response'],['Inclusion / exclusion criteria',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.results?'Results section indicated by source':'No registry results flag supplied']].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';$('detail').classList.add('open')}
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-async function search(q){q=clean(q);if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}state.query=q;state.sourceErrors=[];$('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';$('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
- const tasks=[['ClinicalTrials.gov',()=>ctgov(q)],['EU CTIS',()=>ctis(q)],['ISRCTN',()=>isrctn(q)],['ReBEC',()=>rebec(q)],['DRKS',()=>drks(q)]];
- const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
- let all=[];settled.forEach((r,i)=>{if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records retrieved',true)}else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],r.reason?.message||'Unavailable',false)}});
- const retrieved=dedupe(all);const fresh=retrieved.filter(x=>queryRelevant(x,q));const excluded=retrieved.length-fresh.length;const previous=read('snapshot:'+q,[]);const prevById=new Map(previous.map(x=>[x.uid,x]));state.changes=[];fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});write('snapshot:'+q,fresh.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));state.items=fresh;state.lastRun=new Date().toISOString();if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('')}else{$('changeLog').style.display='none'}render();if(excluded){$('statusLine').textContent+=' '+excluded+' registry matches excluded: required ingredient/medicine terms or reproductive-health context were absent.'} $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
+async function search(q){
+ q=clean(q);
+ if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
+ const sequence=++activeSearchSequence;
+ state.query=q;state.sourceErrors=[];state.ctgovTruncated=false;
+ $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
+ $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
+ try{
+  const tasks=[['ClinicalTrials.gov',()=>ctgov(q)],['EU CTIS',()=>ctis(q)],['ISRCTN',()=>isrctn(q)],['ReBEC',()=>rebec(q)],['DRKS',()=>drks(q)]];
+  const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
+  if(sequence!==activeSearchSequence)return;
+  let all=[];
+  settled.forEach((r,i)=>{
+   if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records retrieved',true)}
+   else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],r.reason?.message||'Unavailable',false)}
+  });
+  const retrieved=dedupe(all),fresh=retrieved.filter(x=>queryRelevant(x,q)),excluded=retrieved.length-fresh.length;
+  const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
+  state.changes=[];
+  fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
+  write('snapshot:'+q,fresh.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));
+  state.items=fresh;state.lastRun=new Date().toISOString();
+  if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('')}
+  else{$('changeLog').style.display='none'}
+  render();
+  if(excluded)$('statusLine').textContent+=' '+excluded+' registry matches excluded: required ingredient/medicine terms or reproductive-health context were absent.';
+  if(!fresh.length&&state.sourceErrors.length===tasks.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
+ }catch(error){
+  if(sequence===activeSearchSequence){
+   $('statusLine').textContent='The search could not be completed: '+(error?.message||'Unexpected error')+'. Please retry.';
+   $('results').innerHTML='<div class="panel empty">Search interrupted. Your saved searches and followed trials have not been deleted.</div>';
+  }
+ }finally{
+  if(sequence===activeSearchSequence){$('searchBtn').disabled=false;$('searchBtn').textContent='Search trials'}
+ }
 }
 function openRegistrySearch(term,url){
  const q=clean(term);
