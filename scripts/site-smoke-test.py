@@ -92,7 +92,7 @@ def main():
     check("coenzyme\\s*q" in trials.lower() and "ubiquinol" in trials.lower(), "CoQ10 and ubiquinol synonyms are present")
     check("resolveDynamicInterventionAliases" in trials and "pubchem.ncbi.nlm.nih.gov" in trials and "rxnav.nlm.nih.gov" in trials, "dynamic ingredient expansion uses public chemistry/drug vocabularies")
     check("const runAnzctr = false" in trials and "const runCris = false" in trials, "ANZCTR and CRiS automated retrieval remain disabled")
-    check("ReBEC • public display pending" in trials, "ReBEC public-display status is not overstated")
+    check("ReBEC • public display pending written confirmation" in trials, "ReBEC public-display status is not overstated")
     check("window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials, "trial registry relays use the development Worker")
     check("window.REPROLENS_API_URL = 'https://reprolens-evidence.wani-vijay.workers.dev'" in trials, "ReproLens AI remains on the existing production Worker until a dev Groq secret is provisioned")
     check("const SUITE_URL = new URL('./', location.href).href;" in trials, "development snapshot and static assets resolve from the current deployment")
