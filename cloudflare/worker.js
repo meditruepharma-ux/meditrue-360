@@ -60,7 +60,7 @@ export default {
      const history=Array.isArray(body.history)?body.history.slice(-6):[];
      if(!question) return json({error:"Enter a clinical evidence question."},400,origin);
      try {
-       const upstream=await fetch("https://reprolens-evidence.wani-vijay.workers.dev",{
+       const upstream=await env.REPROLENS_AI.fetch("https://reprolens-evidence/",{
          method:"POST",
          headers:{"content-type":"application/json","origin":"https://meditruepharma-ux.github.io"},
          body:JSON.stringify({question,evidence,history}),
