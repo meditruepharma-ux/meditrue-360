@@ -1727,7 +1727,7 @@
         })()
       ];
       await Promise.allSettled(jobs);
-      const terms = [...found].filter(term => term.toLowerCase() !== q.toLowerCase() && !/[\\[\\]{}]/.test(term)).slice(0, 12);
+      const terms = [...found].filter(term => term.toLowerCase() !== q.toLowerCase() && !/[\[\]{}]/.test(term)).slice(0, 12);
       dynamicInterventionAliases.set(key, terms);
       return terms;
     })().finally(() => dynamicAliasInFlight.delete(key));
