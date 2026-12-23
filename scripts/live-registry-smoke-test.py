@@ -41,6 +41,18 @@ try:
 except Exception as exc:
     check_error("Development Worker health", exc)
 
+# Verify the ReBEC token separately without exposing it or downloading trial XML.
+try:
+    req = urllib.request.Request(WORKER + "/health/rebec", headers={
+        "Origin": ORIGIN, "Accept": "application/json"
+    })
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+        status = json.loads(response.read().decode())
+    record("ReBEC credential health", response.status == 200 and status.get("rebec") == "authenticated",
+           f"authenticated={status.get('rebec') == 'authenticated'}; accessLimitDate={status.get('accessLimitDate')}")
+except Exception as exc:
+    check_error("ReBEC credential health", exc)
+
 # ClinicalTrials.gov: use separate condition and intervention fields for precision.
 try:
     params = urllib.parse.urlencode({
