@@ -6,6 +6,13 @@ on:
     paths:
       - 'e2e/site-smoke.cjs'
       - '.github/workflows/e2e-preview.yml'
+      - 'index.html'
+      - 'trials.html'
+      - 'trials-v2.html'
+      - 'cloudflare/worker.js'
+      - 'data/drks-reproductive.json'
+      - 'data/drks-reproductive.json.gz.b64'
+      - 'data/drks-reproductive.json.gz.meta.json'
       - 'e2e/run-e2e.trigger'
   workflow_dispatch:
 jobs:
@@ -24,5 +31,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test deployed preview pages and interactions
         env:
-          BASE_URL: https://31b17ea6.meditrue360-dev-preview.pages.dev
+          BASE_URL: https://meditrue360-dev-preview.pages.dev
         run: node e2e/site-smoke.cjs
