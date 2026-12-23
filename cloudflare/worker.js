@@ -20,9 +20,15 @@ const clean=(v,n=2500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").slic
 export default {
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
-   const allowed=[ "https://meditruepharma-ux.github.io", "https://meditrue360-dev-preview.pages.dev", "https://1225f275.meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
+   const allowed=[ "https://meditruepharma-ux.github.io", "https://meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
+   // Every hash-based deployment preview for this single Pages project is
+   // owned by Meditrue. Allow those exact HTTPS subdomains so preview QA and
+   // browser AI requests work without adding a new CORS entry per deployment.
+   let pagesPreviewOrigin=false;
+   try { const u=new URL(origin); pagesPreviewOrigin=u.protocol==="https:"&&(u.hostname==="meditrue360-dev-preview.pages.dev"||u.hostname.endsWith(".meditrue360-dev-preview.pages.dev")); } catch {}
+   const isAllowedOrigin=allowed.includes(origin)||pagesPreviewOrigin;
    if(request.method==="OPTIONS") {
-     if(!origin||!allowed.includes(origin)) return new Response(null,{status:403});
+     if(!origin||!isAllowedOrigin) return new Response(null,{status:403});
      return new Response(null,{status:204,headers:{
        "access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS",
        "access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"
@@ -33,7 +39,7 @@ export default {
      return json({ok:true,worker:"meditrue360-trials-dev",status:"alive"},200,origin);
    }
    if(request.method!=="POST") return json({error:"POST requests only."},405,origin);
-   if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
+   if(!origin||!isAllowedOrigin) return json({error:"This website is not authorised."},403,origin);
    // Bound public request bodies before parsing to reduce memory and abuse risk.
    const contentType=request.headers.get("Content-Type")||"";
    if(!/^application\/json(?:\s*;|$)/i.test(contentType)) return json({error:"Send a JSON request body."},415,origin);
