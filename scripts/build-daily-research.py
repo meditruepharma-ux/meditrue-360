@@ -36,7 +36,7 @@ TOPICS = {
 # context in the article title, abstract or indexed keywords. This blocks general
 # plant/animal nutrition and other incidental "iron/folate" hits.
 REPRODUCTIVE_CONTEXT = re.compile(
-    r'\\b(pregnan\\w*|gestation\\w*|maternal|obstetric\\w*|antenatal|prenatal|perinatal|fetal|foetal|placent\\w*|preterm|preeclampsia|eclampsia|gestational|fertilit\\w*|infertilit\\w*|subfertil\\w*|reproduct\\w*|gynecol\\w*|gynaecol\\w*|pcos|pcod|pmos|polycystic|ovarian|ovul\\w*|endometriosis|adenomyosis|fibroid\\w*|uterine|uterus|embryo\\w*|oocyte\\w*|ivf|icsi|iui|menstrual|menopaus\\w*|sperm\\w*|semen|spermat\\w*|azoospermia|oligospermia|varicocele|androlog\\w*|lactat\\w*|breastfeed\\w*|neonat\\w*|miscarriage|stillbirth)\\b',
+    r'\b(pregnan\w*|gestation\w*|maternal|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|placent\w*|preterm|preeclampsia|eclampsia|gestational|fertilit\w*|infertilit\w*|subfertil\w*|reproduct\w*|gynecol\w*|gynaecol\w*|pcos|pcod|pmos|polycystic|ovarian|ovul\w*|endometriosis|adenomyosis|fibroid\w*|uterine|uterus|embryo\w*|oocyte\w*|ivf|icsi|iui|menstrual|menopaus\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|varicocele|androlog\w*|lactat\w*|breastfeed\w*|neonat\w*|miscarriage|stillbirth)\b',
     re.I
 )
 
