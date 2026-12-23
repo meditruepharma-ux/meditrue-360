@@ -413,7 +413,7 @@ function ingredientMatchLabel(item,q){
 }
 function dedupe(items){
  const map=new Map(),index=new Map();
- const trialIdPattern=/^(?:NCT\\d{8}|ISRCTN\\d{8,}|EUCTR\\d{4}-\\d{6}-\\d{2}|CTRI\\/\\d{4}\\/\\d{2,3}\\/\\d+|ACTRN\\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\\d{9}|DRKS\\d{8}|RBR-[a-z0-9]+|PACTR\\d+|IRCT\\d+|NTR\\d+|NL-OMON\\d+)$/i;
+ const trialIdPattern=/^(?:NCT\d{8}|ISRCTN\d{8,}|EUCTR\d{4}-\d{6}-\d{2}|CTRI\/\d{4}\/\d{2,3}\/\d+|ACTRN\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\d{9}|DRKS\d{8}|RBR-[a-z0-9]+|PACTR\d+|IRCT\d+|NTR\d+|NL-OMON\d+)$/i;
  const isPaper=x=>/publication|PubMed|OpenAlex|Europe PMC|Crossref|Preprints|Cochrane|Semantic Scholar/i.test(x.registry||'');
  for(const x of items){
   const ids=[x.externalId,x.registryId,...(x.secondaryIds||[])].filter(Boolean).map(v=>String(v).trim());
@@ -615,11 +615,11 @@ async function generateManualBrief(){
 }
 function regionalRegistryName(text){
  const t=String(text||'');
- if(/CTRI\\/\\d{4}\\/\\d{2,3}\\/\\d+|Clinical Trials Registry[- ]India/i.test(t))return 'CTRI India';
- if(/ACTRN\\d{14}|ANZCTR/i.test(t))return 'ANZCTR';
+ if(/CTRI\/\d{4}\/\d{2,3}\/\d+|Clinical Trials Registry[- ]India/i.test(t))return 'CTRI India';
+ if(/ACTRN\d{14}|ANZCTR/i.test(t))return 'ANZCTR';
  if(/ChiCTR[A-Z0-9-]{6,18}|Chinese Clinical Trial Registry/i.test(t))return 'ChiCTR';
  if(/jRCT[A-Za-z0-9]+/i.test(t))return 'jRCT Japan';
- if(/UMIN\\d{9}|JPRN|Japan Registry of Clinical Trials/i.test(t))return 'UMIN Japan';
+ if(/UMIN\d{9}|JPRN|Japan Registry of Clinical Trials/i.test(t))return 'UMIN Japan';
  return '';
 }
 async function regionalIndexedTrials(q){
