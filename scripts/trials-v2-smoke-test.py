@@ -73,6 +73,8 @@ def main():
     check("anzctrObjectRows" in page and "anzctrXmlRows" in page, "ANZCTR relay parsing handles structured and XML payload variants")
     check("lastUpdate:st.lastUpdatePostDateStruct?.date||''" in page and "lastUpdate:x.lastUpdateDt||x.publicationDate||''" in page and "snapshot:" in page and "lastUpdate:x.lastUpdate||''" in page, "registry update dates are captured in local snapshots for repeat-search comparison")
     check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page, "ClinicalTrials.gov detail mapping includes central contacts and site location records")
+    check(r"split(/\s+/)" in page, "multi-word registry searches split query terms correctly")
+    check("let activeSearchSequence=0;" in page and "finally{" in page and "sequence!==activeSearchSequence" in page, "search UI recovers from errors and ignores stale overlapping requests")
     node = shutil.which("node")
     check(node is not None, "Node.js available for JavaScript syntax validation")
     if node:
