@@ -363,7 +363,11 @@ function queryRelevant(item,q){
  const contains=(hay,phrase)=>hay.includes(' '+String(phrase).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ');
  // Exact compound gate: exclusion criteria are deliberately omitted.
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
- const matchedAliases=aliases.filter(g=>g.some(a=>contains(raw,a)));
+ const matchedAliasesRaw=aliases.filter(g=>g.some(a=>contains(raw,a)));
+ const matchedAliases=matchedAliasesRaw.filter(group=>{
+  const own=group.filter(term=>contains(raw,term));
+  return !matchedAliasesRaw.some(other=>other!==group&&other.some(term=>contains(raw,term)&&own.some(short=>term.length>short.length&&term.includes(short))));
+ });
  const isIngredient=matchedAliases.length>0||matchedGroups.length===0;
  if(isIngredient){
   const queryGroups=matchedAliases.length?matchedAliases:[raw.trim().split(/\\s+/).filter(Boolean)];
