@@ -58,13 +58,16 @@ const pages = [
       const response = await fetch('./data/drks-reproductive.json');
       if (!response.ok) return {status:response.status};
       const data = await response.json();
+      const metaResponse = await fetch('./data/drks-reproductive.json.gz.meta.json');
+      const meta = metaResponse.ok ? await metaResponse.json() : {};
       return {status:response.status, count:data.records?.length||0,
         declared:data.reproductiveRecords, downloadedAt:data.downloadedAt,
-        attribution:data.attribution, licenceNote:data.licenceNote, firstUrl:data.records?.[0]?.url||''};
+        attribution:data.attribution, licenceNote:data.licenceNote, firstUrl:data.records?.[0]?.url||'',
+        metaStatus:metaResponse.status, metaCount:meta.reproductiveRecords, metaSha:meta.gzipSha256};
     });
     assert.equal(drks.status, 200, 'Deployed DRKS snapshot is not reachable');
-    assert.ok(drks.count >= 400 && drks.count === drks.declared,
-      'Expected the complete strict-scope DRKS snapshot; received '+drks.count);
+    assert.ok(drks.count >= 400 && drks.count === drks.declared && drks.metaStatus === 200 && drks.count === drks.metaCount && !!drks.metaSha,
+      'Deployed DRKS JSON and compressed-asset metadata do not match; received '+drks.count);
     assert.ok(/CC BY 4\\.0/.test(drks.licenceNote||'') && /DRKS/.test(drks.attribution||''), 'DRKS attribution/licence disclosure missing');
     assert.ok(String(drks.firstUrl||'').startsWith('https://drks.de/'), 'DRKS original-record link missing');
     console.log('PASS deployed DRKS reproductive snapshot '+drks.count+' records');
