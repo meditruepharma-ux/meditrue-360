@@ -179,8 +179,8 @@ def build_digest(now):
                 continue
             topic_tags = []
             for candidate_topic, candidate_expression in TOPICS.items():
-                terms = re.findall(r'"([^"]+)"|([A-Za-z][A-Za-z0-9-]+)', re.sub(r"\\bOR\\b", " ", candidate_expression, flags=re.I))
-                if any((phrase and phrase.lower() in search_text) or (word and re.search(r"\\b" + re.escape(word.lower()) + r"\\b", search_text)) for phrase, word in terms):
+                terms = re.findall(r'"([^"]+)"|([A-Za-z][A-Za-z0-9-]+)', re.sub(r"\bOR\b", " ", candidate_expression, flags=re.I))
+                if any((phrase and phrase.lower() in search_text) or (word and re.search(r"\b" + re.escape(word.lower()) + r"\b", search_text)) for phrase, word in terms):
                     topic_tags.append(candidate_topic)
             if not topic_tags:
                 topic_tags = [topic]
