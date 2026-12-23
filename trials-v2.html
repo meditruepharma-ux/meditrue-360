@@ -83,7 +83,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
  <p class="small" style="margin:5px 0 9px">UMIN publishes a free daily CSV snapshot in Japanese/English and English-only formats. Its terms prohibit commercial/promotional use of extracted records and prohibit a commercial web service from displaying extracted UMIN data. Meditrue therefore provides official search and record discovery links only; it does not ingest or display snapshot contents.</p>
  <div class="search"><input id="uminQuery" type="search" placeholder="e.g. PCOS, IVF, infertility, pregnancy, CoQ10…" aria-label="Search UMIN Clinical Trials Registry"><button class="btn" id="uminSearchBtn" type="button">Open UMIN search ↗</button></div>
  <div class="chips" id="uminShortcuts"><button class="chip" data-umin="PCOS">PCOS</button><button class="chip" data-umin="infertility">Infertility</button><button class="chip" data-umin="IVF">IVF</button><button class="chip" data-umin="pregnancy">Pregnancy</button><button class="chip" data-umin="endometriosis">Endometriosis</button><button class="chip" data-umin="CoQ10">CoQ10</button></div>
- <div class="actions"><a href="https://center9.umin.ac.jp/FAQ/UMIN-CTR/" target="_blank" rel="noopener">Official UMIN-CTR search & FAQ ↗</a><a href="https://umin.info/ctr/csvdata.html" target="_blank" rel="noopener">Daily snapshot & usage terms ↗</a><a href="https://upload.umin.ac.jp/ctr_csv/ctr_data_j.csv.gz" target="_blank" rel="noopener">Bilingual daily snapshot (download yourself) ↗</a><a href="https://upload.umin.ac.jp/ctr_csv/ctr_data_e.csv.gz" target="_blank" rel="noopener">English daily snapshot (download yourself) ↗</a></div>
+ <div class="actions"><a href="https://www.umin.ac.jp/ctr/" target="_blank" rel="noopener">Official UMIN-CTR search & FAQ ↗</a><a href="https://umin.info/ctr/csvdata.html" target="_blank" rel="noopener">Daily snapshot & usage terms ↗</a><a href="https://upload.umin.ac.jp/ctr_csv/ctr_data_j.csv.gz" target="_blank" rel="noopener">Bilingual daily snapshot (download yourself) ↗</a><a href="https://upload.umin.ac.jp/ctr_csv/ctr_data_e.csv.gz" target="_blank" rel="noopener">English daily snapshot (download yourself) ↗</a></div>
  <p class="small" style="margin-top:8px">Snapshot downloads are provided by UMIN for users to obtain themselves. Meditrue does not download, store, parse or redistribute these records. Search terms are copied for manual use on the official registry.</p>
 </section>
 <section class="panel" id="ccrasPanel">
@@ -376,9 +376,9 @@ function openRegistrySearch(term,url){
  window.open(url,'_blank','noopener');
 }
 $('anzctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('anzctrQuery').value,'https://anzctr.org.au/TrialSearch.aspx'));
- $('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://center9.umin.ac.jp/FAQ/UMIN-CTR/'));
- $('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://center9.umin.ac.jp/FAQ/UMIN-CTR/')});
- $('uminQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openRegistrySearch($('uminQuery').value,'https://center9.umin.ac.jp/FAQ/UMIN-CTR/')});
+ $('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/'));
+ $('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://www.umin.ac.jp/ctr/')});
+ $('uminQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/')});
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 $('specialties').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q)});
