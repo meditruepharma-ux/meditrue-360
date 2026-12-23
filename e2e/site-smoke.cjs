@@ -55,22 +55,29 @@ const pages = [
     // to clinicians, not merely present in the GitHub repository.
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
     const drks = await page.evaluate(async () => {
-      const response = await fetch('./data/drks-reproductive.json');
-      if (!response.ok) return {status:response.status};
-      const data = await response.json();
+      async function read(url) {
+        const response = await fetch(url);
+        const contentType = response.headers.get('content-type') || '';
+        const body = await response.text();
+        try {
+          const data = JSON.parse(body);
+          return {status:response.status,contentType,count:data.records?.length||0,
+            declared:data.reproductiveRecords,downloadedAt:data.downloadedAt,
+            attribution:data.attribution,licenceNote:data.licenceNote,firstUrl:data.records?.[0]?.url||''};
+        } catch (_) { return {status:response.status,contentType,preview:body.slice(0,180)}; }
+      }
+      const stable = await read('./data/drks-reproductive.json');
+      const deployment = await read('https://514c1370.meditrue360-dev-preview.pages.dev/data/drks-reproductive.json');
       const metaResponse = await fetch('./data/drks-reproductive.json.gz.meta.json');
       const meta = metaResponse.ok ? await metaResponse.json() : {};
-      return {status:response.status, count:data.records?.length||0,
-        declared:data.reproductiveRecords, downloadedAt:data.downloadedAt,
-        attribution:data.attribution, licenceNote:data.licenceNote, firstUrl:data.records?.[0]?.url||'',
-        metaStatus:metaResponse.status, metaCount:meta.reproductiveRecords, metaSha:meta.gzipSha256};
+      return {stable,deployment,metaStatus:metaResponse.status,metaCount:meta.reproductiveRecords,metaSha:meta.gzipSha256};
     });
-    assert.equal(drks.status, 200, 'Deployed DRKS snapshot is not reachable');
-    assert.ok(drks.count >= 400 && drks.count === drks.declared && drks.metaStatus === 200 && drks.count === drks.metaCount && !!drks.metaSha,
-      'Deployed DRKS JSON and compressed-asset metadata do not match; received '+drks.count);
-    assert.ok(String(drks.licenceNote||'').includes('CC BY 4.0') && String(drks.attribution||'').includes('DRKS'), 'DRKS attribution/licence disclosure missing');
-    assert.ok(String(drks.firstUrl||'').startsWith('https://drks.de/'), 'DRKS original-record link missing');
-    console.log('PASS deployed DRKS reproductive snapshot '+drks.count+' records');
+    assert.equal(drks.stable.status, 200, 'Stable DRKS asset response: '+JSON.stringify(drks.stable)+'; versioned deployment: '+JSON.stringify(drks.deployment));
+    assert.ok(drks.stable.count >= 400 && drks.stable.count === drks.stable.declared && drks.metaStatus === 200 && drks.stable.count === drks.metaCount && !!drks.metaSha,
+      'Stable DRKS JSON and compressed-asset metadata do not match; stable='+JSON.stringify(drks.stable)+'; deployment='+JSON.stringify(drks.deployment));
+    assert.ok(String(drks.stable.licenceNote||'').includes('CC BY 4.0') && String(drks.stable.attribution||'').includes('DRKS'), 'DRKS attribution/licence disclosure missing');
+    assert.ok(String(drks.stable.firstUrl||'').startsWith('https://drks.de/'), 'DRKS original-record link missing');
+    console.log('PASS deployed DRKS reproductive snapshot '+drks.stable.count+' records');
 
     // Ensure the restored physician-facing briefing and registry-detail views remain present.
     await page.goto(base+'/trials-v2.html', {waitUntil:'domcontentloaded'});
