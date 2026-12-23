@@ -112,8 +112,11 @@ const pages = [
       const snapshot = await page.evaluate(() => ({
         status:document.getElementById('statusText')?.innerText||'',
         count:document.querySelectorAll('#resultsList .trial-card').length,
+        titles:Array.from(document.querySelectorAll('#resultsList .trial-card .trial-title')).map(el=>el.innerText.trim()).slice(0,12),
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
+      if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
+      if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('melatonin pregnancy search included an ART-only review with pregnancy outcomes but no pregnancy population');
       console.log('LIVE SEARCH AUDIT '+JSON.stringify({query,...snapshot}));
     }
 
