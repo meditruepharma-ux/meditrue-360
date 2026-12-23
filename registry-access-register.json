@@ -200,7 +200,7 @@
       "apiVerified": true,
       "publicDisplayStatus": "source_linked_metadata",
       "reusePermission": "Public registry records are retrieved with original CT numbers and source links; continue review of current portal terms and API changes.",
-      "nextStep": "Keep five-page pagination cap, preserve CT numbers and official links, and monitor live relay tests."
+      "nextStep": "Live pregnancy medicalCondition query returned a non-empty paginated response on 2026-12-23 after correcting the query field. Keep status configured_not_verified because the public API is undocumented and the reuse terms/long-term stability still need review; preserve EU CT numbers and official links."
     },
     {
       "id": "omon",
