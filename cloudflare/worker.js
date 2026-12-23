@@ -106,6 +106,43 @@ export default {
      } finally { rebecInFlight=null; }
    }
 
+   // ReBEC authorised date-range feed. Use small date windows rather than the ~83 MB full export.
+   // The registry's one-XML-request-per-token-per-60-seconds limit is shared with /xml/all.
+   if(body.action==="rebec_range") {
+     if(!env.REBEC_API_TOKEN) return json({error:"ReBEC authorised feed is not configured.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
+     const dateFrom=String(body.dateFrom||"");
+     const dateTo=String(body.dateTo||"");
+     const validDate=v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
+     if(!validDate(dateFrom)||!validDate(dateTo)||dateFrom>dateTo) return json({error:"Use valid dateFrom and dateTo values in YYYY-MM-DD format, with dateFrom no later than dateTo.",registry:"ReBEC"},400,origin);
+     const cache=caches.default;
+     const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/range/"+dateFrom+"/"+dateTo);
+     try {
+       const hit=await cache.match(cacheKey);
+       if(hit) return json({registry:"ReBEC",dateFrom,dateTo,raw:await hit.text(),cacheHit:true,cachedAt:hit.headers.get("x-rebec-cached-at")||""},200,origin);
+       if(rebecInFlight) return json({error:"A ReBEC XML request is already in progress. Retry after it completes.",registry:"ReBEC",retryAfterSeconds:60},503,origin);
+       const elapsed=Date.now()-rebecLastXmlFetchAt;
+       if(elapsed<60000) return json({error:"ReBEC XML request cooldown active. Retry after the stated interval.",registry:"ReBEC",retryAfterSeconds:Math.ceil((60000-elapsed)/1000)},429,origin);
+       rebecLastXmlFetchAt=Date.now();
+       rebecInFlight=(async()=>{
+         const url="https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/range?date_from="+encodeURIComponent(dateFrom)+"&date_to="+encodeURIComponent(dateTo);
+         const upstream=await fetch(url,{headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/xml,text/xml"},signal:AbortSignal.timeout(300000)});
+         if(!upstream.ok) {
+           const retry=upstream.headers.get("retry-after")||"60";
+           throw new Error(upstream.status===429?"ReBEC rate limit reached; retry after "+retry+" seconds.":"ReBEC date-range request returned HTTP "+upstream.status+".");
+         }
+         const raw=await upstream.text();
+         if(!raw||raw.length>20000000||!raw.includes("<")||!raw.includes(">")) throw new Error("ReBEC range returned empty, oversized or unreadable XML ("+raw.length+" characters).");
+         const cached=new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600","x-rebec-cached-at":new Date().toISOString()}});
+         await cache.put(cacheKey,cached);
+         return raw;
+       })();
+       const raw=await rebecInFlight;
+       return json({registry:"ReBEC",dateFrom,dateTo,raw,cacheHit:false,cachedAt:new Date().toISOString()},200,origin);
+     } catch(e) {
+       return json({error:"ReBEC date-range retrieval failed. "+clean(e?.message,220),registry:"ReBEC"},503,origin);
+     } finally { rebecInFlight=null; }
+   }
+
    // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
    if(body.action==="isrctn_search") {
      const query=clean(body.query,180).trim();
