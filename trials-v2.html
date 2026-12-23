@@ -344,7 +344,8 @@ function queryRelevant(item,q){
   const backgroundOnly=/\\b(routine|standard[- ]of[- ]care|background|both arms|all participants|usual care)\\b/i.test(abstractText+' '+interventionField);
   const abstractOnly=abstractComplete&&explicitTest&&!backgroundOnly;
   if(!primaryComplete&&!abstractOnly)return false;
-  if(backgroundOnly&&!titleField.trim())return false;
+  const titleHasAll=queryGroups.every(group=>group.some(term=>contains(titleField,term)));
+  if(backgroundOnly&&!titleHasAll)return false;
   const contextFields=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.outcomes].join(' '));
   if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
   const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','assisted reproductive technology','infertility','subfertility','fertility','pcos','polycystic ovary','polycystic ovarian','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','before conception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
