@@ -111,7 +111,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
 <script>
 (()=> {
 'use strict';
-const WORKER='https://reprolens-evidence.wani-vijay.workers.dev';
+const WORKER='https://meditrue360-trials-dev.wani-vijay.workers.dev';
 const STORE='m360_trials_v2_';
 const state={items:[],selected:new Set(),query:'',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],lastRun:'',changes:[],ctgovTruncated:false};
 function read(k,f){try{const v=JSON.parse(localStorage.getItem(STORE+k)||'null');return Array.isArray(v)?v:f}catch{return f}}
