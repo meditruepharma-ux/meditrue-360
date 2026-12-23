@@ -1,38 +1,61 @@
-# Meditrue 360 secure AI backend setup
+# ReproLens AI backend — Cloudflare Workers AI
 
-The Trials Desk now contains a Vercel serverless endpoint at `/api/ask`. It calls the OpenAI Responses API server-side. The browser never receives the OpenAI API key.
+Last reviewed: 23 December 2026.
 
-## 1. Connect the repository to Vercel
+## Active development configuration
 
-1. Connect the GitHub repository `meditruepharma-ux/meditrue-360` to your Vercel account.
-2. Deploy the repository from the `main` branch with the project root set to the repository root.
-3. Vercel serves the static HTML pages and deploys `api/ask.js` as a serverless function.
-4. Open the deployed Vercel URL and copy its exact origin, for example `https://your-project.vercel.app` (do not include a path).
+The Meditrue 360 Trials page sends AI requests to the development Worker:
 
-## 2. Add private environment variables
+- Worker: `meditrue360-trials-dev`
+- Public endpoint: `https://meditrue360-trials-dev.wani-vijay.workers.dev`
+- Request action: `reprolens_ai`
+- Cloudflare binding: `AI`
+- Model: `@cf/zai-org/glm-4.7-flash`
 
-In Vercel: Project → Settings → Environment Variables. Add these for Production (and Preview only if you intend to test previews):
+The development Worker runs inference through Cloudflare Workers AI. No Groq or OpenAI API key is required for this development path. The old paid Groq route is no longer used by the development Trials page. The production Worker `reprolens-evidence` has not been modified.
 
-- `OPENAI_API_KEY`: your OpenAI API key. Keep it private; never commit it or paste it into website code.
-- `OPENAI_MODEL`: a model identifier enabled for your API project.
-- `APP_ALLOWED_ORIGINS`: the exact deployed site origin, e.g. `https://your-project.vercel.app`. If using a custom domain, include that exact origin too, comma-separated.
+## Free-tier usage
 
-Redeploy after adding or changing environment variables.
+Cloudflare Workers AI includes a free allocation of 10,000 Neurons per day on Workers Free. The allowance resets daily at 00:00 UTC. On the Free plan, requests stop when the daily allocation is exhausted; this is a daily allowance, not unlimited inference. Monitor usage in the Cloudflare Workers AI dashboard. The selected model has per-token pricing if the account is moved to a paid Workers plan or otherwise incurs billable usage.
 
-## 3. Use the Vercel-hosted website
+Keep responses concise and cap retrieved evidence records and output tokens to protect the free allocation.
 
-Open the Trials Desk on the Vercel domain. On Vercel-hosted pages, the assistant calls the same-origin `/api/ask` endpoint automatically. The existing GitHub Pages address cannot run this serverless endpoint; keep it as a static fallback or later point its frontend to the deployed API with a configured API URL and matching allowed origin.
+## Clinical and evidence safeguards
 
-## Security and clinical safeguards
+The Worker prompt is designed to:
 
-- The API key is read only from the server environment.
-- The endpoint accepts POST requests only, validates the calling website origin, limits payload size by field length, and has a best-effort per-instance request throttle.
-- The in-memory throttle is not a durable distributed rate limiter. Before public launch, enable Vercel Firewall/rate limiting or add a persistent rate-limit store and consider user authentication.
-- Do not send patient names, contact details, medical record numbers, or other identifiable patient information.
-- AI responses are constrained to the supplied retrieved records. Missing trial results must remain missing; the assistant must not invent outcomes, sample sizes, statistics, or citations.
-- The answer is a rapid evidence synthesis, not a systematic review, formal GRADE assessment, diagnosis, or patient-specific treatment recommendation.
-- OpenAI API usage is billed separately from ChatGPT subscriptions. Check API project billing and usage limits before enabling public access.
+- Stay within reproductive medicine: female and male fertility, infertility, IVF/ICSI/IUI, PCOS, ovulation, ovarian reserve, endometriosis, uterine/endometrial conditions, andrology, reproductive hormones, preconception, pregnancy, maternal/fetal/obstetric health, postpartum and lactation.
+- Use supplied retrieved records for study-specific claims.
+- Never invent sample sizes, study designs, interventions, comparators, outcomes, effect sizes, p-values, adverse events, guidelines or citations.
+- Distinguish protocols and registrations without results from studies with posted or published results.
+- Rank exact-question relevance before evidence hierarchy and disclose missing fields.
+- Avoid patient-specific diagnosis, prescribing, dosage or treatment instructions.
+- Label answers without matching records as general background, not a study synthesis.
+- State that the output is a rapid synthesis, not a systematic review, formal GRADE assessment or substitute for full-paper appraisal.
 
-## Current deployment status
+The browser sends bounded study metadata to the Worker. Do not send patient names, contact details, medical record numbers or other identifiable patient information.
 
-Code is committed, but the live AI service is not active until Vercel is connected, the three environment variables are configured, and the Vercel deployment is completed and tested.
+## Cloudflare deployment notes
+
+The development Worker requires an AI binding named `AI` with type `ai`. The model is invoked using the native binding:
+
+```js
+await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+  messages,
+  max_completion_tokens: 1400,
+  temperature: 0.15
+});
+```
+
+The model's chat response is read from `choices[0].message.content`. The Worker validates the approved website origin and returns CORS headers for the development portal.
+
+## Operational limits
+
+- CORS is not authentication. Before broad public launch, add robust per-IP rate limiting or an appropriate access-control layer.
+- A Workers AI quota/rate-limit response should be shown as temporary unavailability, not replaced with fabricated evidence.
+- Keep the AI binding and model selection in the development Worker until the owner approves a production change.
+- Never put API keys or secret values in GitHub, browser JavaScript, email or chat.
+
+## Verification
+
+The deployed browser check should confirm that the development endpoint returns HTTP 200 and a non-empty answer. The GitHub smoke-test workflow checks Worker syntax, binding assumptions and the deployed portal. A failed AI request must be investigated; deployment success alone does not certify inference availability.
