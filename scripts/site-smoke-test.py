@@ -150,8 +150,8 @@ def main():
             finally:
                 Path(temp_path).unlink(missing_ok=True)
             print(f"PASS: {filename} inline script {i} parses")
-    check("fetch(event.request)" in sw, "service worker uses network-first requests")
-    check("meditrue-360-v52" in sw and "./daily-research.json" in sw and "./guideline-watch.json" in sw, "service worker refreshes its cache and includes current research data")
+    check("addEventListener('fetch'" not in sw and "Deliberately no fetch handler" in sw, "service worker never intercepts requests or serves stale cached responses")
+    check("caches.keys()" in sw and "caches.delete(key)" in sw and "clients.claim()" in sw, "service worker removes old caches and activates the network-only policy")
     check("q10:[" in molecule and "coenzyme q10" in molecule and "ubiquinol" in molecule, "molecular search expands Q10, CoQ10 and ubiquinol synonyms")
     m = PageParser()
     m.feed(molecule)
