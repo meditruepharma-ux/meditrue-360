@@ -21,7 +21,7 @@ results = []
 
 def record(name, ok, detail):
     results.append((name, ok, detail))
-    print(("PASS" if ok else "FAIL") + " | " + name + " | " + detail)
+    label = "PASS" if ok is True else ("PENDING" if ok is None else "FAIL")\n    print(label + " | " + name + " | " + detail)
 
 def worker_post(action, query=QUERY):
     body = json.dumps({"action": action, "query": query, "limit": 10, "page": 1}).encode()
