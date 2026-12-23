@@ -142,12 +142,12 @@ export default {
        return json({registry:"ClinicalTrials.gov",sourceMode:"live-api",studies,totalCount,truncated,retrievedAt:new Date().toISOString()},200,origin);
      } catch(e){return json({error:"ClinicalTrials.gov is temporarily unavailable. "+clean(e?.message,160),registry:"ClinicalTrials.gov",sourceMode:"live-api"},502,origin)}
    }
-   if(body.action==="europepmc_trials" || body.action==="europepmc_publications" || body.action==="nin_publications") {
+   if(body.action==="europepmc_trials" || body.action==="europepmc_publications" || body.action==="nin_publications" || body.action==="europepmc_preprints" || body.action==="cochrane_search") {
      const query=clean(body.query,300).trim();
      if(query.length<2)return json({error:"Enter at least 2 characters for publication search."},400,origin);
      try {
        const u=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");
-       const q=body.action==="nin_publications"?'AFFILIATION:"National Institute of Nutrition" AND ('+query+')':body.action==="europepmc_trials"?'('+query+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")':query;
+       const q=body.action==="nin_publications"?'AFFILIATION:"National Institute of Nutrition" AND ('+query+')':body.action==="europepmc_trials"?'('+query+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")':body.action==="europepmc_preprints"?'SRC:PPR AND ('+query+')':body.action==="cochrane_search"?'JOURNAL:"Cochrane Database of Systematic Reviews" AND ('+query+')':query;
        u.searchParams.set("query",q);u.searchParams.set("format","json");u.searchParams.set("pageSize",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));u.searchParams.set("resultType","core");u.searchParams.set("sort","RELEVANCE");
        const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
        if(!r.ok)throw new Error("Europe PMC HTTP "+r.status);
@@ -177,6 +177,15 @@ export default {
        const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
        return json({registry:"OpenAlex",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"OpenAlex is temporarily unavailable. "+clean(e?.message,160),registry:"OpenAlex",sourceMode:"live-indexed"},502,origin)}
+   }
+   if(body.action==="semantic_scholar_search") {
+     const query=clean(body.query,300).trim();if(query.length<3)return json({error:"Enter at least 3 characters for related research search."},400,origin);
+     try {
+       const u=new URL("https://api.semanticscholar.org/graph/v1/paper/search");u.searchParams.set("query",query);u.searchParams.set("limit",String(Math.max(1,Math.min(20,Number.parseInt(body.limit,10)||10))));u.searchParams.set("fields","title,abstract,year,venue,externalIds,url,publicationTypes,citationCount,referenceCount");
+       const headers={accept:"application/json"};if(env.SEMANTIC_SCHOLAR_API_KEY)headers["x-api-key"]=env.SEMANTIC_SCHOLAR_API_KEY;
+       const r=await fetch(u,{headers,signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("Semantic Scholar HTTP "+r.status);
+       return json({registry:"Semantic Scholar",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
+     }catch(e){return json({error:"Semantic Scholar is temporarily unavailable or rate-limited. "+clean(e?.message,160),registry:"Semantic Scholar",sourceMode:"live-indexed"},502,origin)}
    }
    if(body.action==="crossref_search") {
      const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for Crossref search."},400,origin);
