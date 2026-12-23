@@ -47,15 +47,15 @@ REPRODUCTIVE_CONTEXT = re.compile(
 )
 
 PREGNANCY_FETAL_CONTEXT = re.compile(
-    r'\\b(pregnan\\w*|gestation\\w*|obstetric\\w*|antenatal|prenatal|perinatal|fetal|foetal|preeclampsia|eclampsia|gestational)\\b',
+    r'\b(pregnan\w*|gestation\w*|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|preeclampsia|eclampsia|gestational)\b',
     re.I
 )
 PLANT_RESEARCH_CONTEXT = re.compile(
-    r'\\b(plant|crop|maize|corn|arabidopsis|striga|weed|seed|grain|haploid|agricultur\\w*|botanical|photosynth\\w*|seedling|haustoria|haustorium)\\b',
+    r'\b(plant|crop|maize|corn|arabidopsis|striga|weed|seed|grain|haploid|agricultur\w*|botanical|photosynth\w*|seedling|haustoria|haustorium)\b',
     re.I
 )
 MAMMAL_REPRODUCTIVE_CONTEXT = re.compile(
-    r'\\b(human|women|woman|female|men|male|patients?|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?|pcos|pcod|pmos|polycystic|infertilit\\w*|fertilit\\w*|sperm|semen|spermat\\w*|testicular|androlog\\w*|endometriosis|adenomyosis|uterine|uterus|menstrual|oocyte|follicles?)\\b',
+    r'\b(human|women|woman|female|men|male|patients?|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?|pcos|pcod|pmos|polycystic|infertilit\w*|fertilit\w*|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|menstrual|oocyte|follicles?)\b',
     re.I
 )
 
