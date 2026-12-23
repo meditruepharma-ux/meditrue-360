@@ -184,7 +184,7 @@ function mapCt(s){
 }
 function mapOther(x,registry){
  const id=x.regId||x.registryId||x.id||'',title=x.title||x.publicTitle||'Untitled trial';
- const sourceMode=registry==='DRKS'?'bulk-sync':(/publication|PubMed|OpenAlex|Europe PMC|Preprints|Cochrane|Crossref/i.test(registry)?'live-indexed':'live-api');
+ const sourceMode=registry==='DRKS'?'bulk-sync':(/publication|PubMed|OpenAlex|Europe PMC|Preprints|Cochrane|Crossref|CTRI|ANZCTR|ChiCTR|jRCT|UMIN/i.test(registry)?'live-indexed':'live-api');
  const ids=String([id,title,x.summary,x.fullAbstract,x.condition].join(' ')).match(/NCT\d{8}|ISRCTN\d{8,}|EUCTR\d{4}-\d{6}-\d{2}|CTRI\/\d{4}\/\d{2,3}\/\d+|ACTRN\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\d{9}|DRKS\d{8}|RBR-[a-z0-9]+|PACTR\d+|IRCT\d+|NTR\d+|NL-OMON\d+/gi)||[];
  return {
   sourceMode,registryName:registry,externalId:id,secondaryIds:[...new Set(ids.filter(v=>v!==id))],
@@ -411,7 +411,38 @@ function ingredientMatchLabel(item,q){
  if(item.matchedTerms?.length)return 'Matched: '+item.matchedTerms.join(' + ')+' • '+(item.matchedFields||[]).join(', ');
  return 'Reproductive-topic match';
 }
-function dedupe(items){const map=new Map();for(const x of items){const id=clean(x.registryId).toLowerCase();const key=id?x.registry.toLowerCase()+':'+id:x.uid;const prev=map.get(key);if(!prev)map.set(key,x);else map.set(key,{...prev,...Object.fromEntries(Object.entries(x).filter(([k,v])=>!prev[k]&&v))})}return [...map.values()]}
+function dedupe(items){
+ const map=new Map(),index=new Map();
+ const trialIdPattern=/^(?:NCT\\d{8}|ISRCTN\\d{8,}|EUCTR\\d{4}-\\d{6}-\\d{2}|CTRI\\/\\d{4}\\/\\d{2,3}\\/\\d+|ACTRN\\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\\d{9}|DRKS\\d{8}|RBR-[a-z0-9]+|PACTR\\d+|IRCT\\d+|NTR\\d+|NL-OMON\\d+)$/i;
+ const isPaper=x=>/publication|PubMed|OpenAlex|Europe PMC|Crossref|Preprints|Cochrane|Semantic Scholar/i.test(x.registry||'');
+ for(const x of items){
+  const ids=[x.externalId,x.registryId,...(x.secondaryIds||[])].filter(Boolean).map(v=>String(v).trim());
+  const trialIds=ids.filter(v=>trialIdPattern.test(v));
+  const candidates=[...trialIds.map(v=>v.toUpperCase()),...(x.registryId?[String(x.registry).toLowerCase()+':'+String(x.registryId).toLowerCase()]:[])];
+  let key=candidates.map(v=>index.get(v)).find(Boolean);
+  if(!key)key=candidates[0]||x.uid;
+  const prev=map.get(key);
+  if(!prev){map.set(key,x);for(const v of candidates)index.set(v,key);continue}
+  const previousIsPaper=isPaper(prev),nextIsPaper=isPaper(x);
+  const primary=previousIsPaper&&!nextIsPaper?x:prev;
+  const paper=previousIsPaper?prev:(nextIsPaper?x:null);
+  const merged={
+   ...prev,...(previousIsPaper&&!nextIsPaper?x:{}),
+   secondaryIds:[...new Set([...(prev.secondaryIds||[]),...(x.secondaryIds||[]),...(prev.externalId?[prev.externalId]:[]),...(x.externalId?[x.externalId]:[])].filter(v=>v&&v!==primary.externalId))],
+   registries:[...new Set([...(prev.registries||[prev.registry]),...(x.registries||[x.registry])].filter(Boolean))],
+   sourceLinks:[...new Map([...(prev.sourceLinks||[]),...(x.sourceLinks||[]),{registry:prev.registry,url:prev.sourceUrl||prev.url},{registry:x.registry,url:x.sourceUrl||x.url}].filter(v=>v.url).map(v=>[v.registry+'|'+v.url,v])).values()],
+   relatedPaperUrl:primary.relatedPaperUrl||(paper?.sourceUrl||paper?.url||null),
+   journal:primary.journal||paper?.journal||'',
+   hasResults:Boolean(prev.hasResults||x.hasResults||prev.results||x.results),
+   results:Boolean(prev.results||x.results||prev.hasResults||x.hasResults),
+   interventions:[...new Set([...(prev.interventions||[]),...(x.interventions||[])].filter(Boolean))],
+   conditions:[...new Set([...(prev.conditions||[]),...(x.conditions||[])].filter(Boolean))],
+   primaryOutcomes:[...new Set([...(prev.primaryOutcomes||[]),...(x.primaryOutcomes||[])].filter(Boolean))]
+  };
+  map.set(key,merged);for(const v of candidates)index.set(v,key);
+ }
+ return [...map.values()];
+}
 function classifySpecialty(x){
  const t=[x.title,x.conditions,x.summary,x.detailed,x.interventions,x.outcomes].join(' ').toLowerCase();
  if(/fetal|foetal|placenta|placental|iugr|growth restriction|maternal.?fetal|preeclampsia|eclampsia|fetal medicine/.test(t))return 'Fetal Medicine';
@@ -582,6 +613,37 @@ async function generateManualBrief(){
  }catch(e){output.textContent='Brief not generated: '+e.message}
  finally{button.disabled=false}
 }
+function regionalRegistryName(text){
+ const t=String(text||'');
+ if(/CTRI\\/\\d{4}\\/\\d{2,3}\\/\\d+|Clinical Trials Registry[- ]India/i.test(t))return 'CTRI India';
+ if(/ACTRN\\d{14}|ANZCTR/i.test(t))return 'ANZCTR';
+ if(/ChiCTR[A-Z0-9-]{6,18}|Chinese Clinical Trial Registry/i.test(t))return 'ChiCTR';
+ if(/jRCT[A-Za-z0-9]+/i.test(t))return 'jRCT Japan';
+ if(/UMIN\\d{9}|JPRN|Japan Registry of Clinical Trials/i.test(t))return 'UMIN Japan';
+ return '';
+}
+async function regionalIndexedTrials(q){
+ const registryTerms='("CTRI/" OR "Clinical Trials Registry-India" OR ACTRN OR ANZCTR OR ChiCTR OR "Chinese Clinical Trial Registry" OR jRCT OR UMIN OR JPRN OR "Japan Registry of Clinical Trials")';
+ const query='('+q+') AND '+registryTerms;
+ const [ep,pm]=await Promise.all([worker('europepmc_publications',query,1,40),worker('pubmed_search',query,1,30)]);
+ const out=[];
+ for(const x of ep.data?.resultList?.result||[]){
+  const text=[x.title,x.abstractText,x.authorString,x.doi].join(' '),registry=regionalRegistryName(text);
+  if(!registry)continue;
+  const url=x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.doi?'https://doi.org/'+x.doi:x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'https://europepmc.org/';
+  out.push(mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled indexed regional trial paper',statusLabel:'PUBLICATION',studyType:'Indexed publication containing a regional registry identifier',summary:x.abstractText||'',condition:x.abstractText||'',journal:x.journalTitle||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url,relatedPaperUrl:url},registry));
+ }
+ const doc=new DOMParser().parseFromString(String(pm.xml||''),'text/xml');
+ for(const n of doc.querySelectorAll('PubmedArticle')){
+  const pmid=n.querySelector('PMID')?.textContent||'',title=n.querySelector('ArticleTitle')?.textContent||'Untitled PubMed paper';
+  const abstract=[...n.querySelectorAll('AbstractText')].map(x=>x.textContent||'').join(' ');
+  const text=[title,abstract,n.textContent||''].join(' '),registry=regionalRegistryName(text);
+  if(!registry)continue;
+  const url=pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://pubmed.ncbi.nlm.nih.gov/';
+  out.push(mapOther({regId:pmid?'PMID:'+pmid:'',title,statusLabel:'PUBLICATION',studyType:'PubMed-indexed publication containing a regional registry identifier',summary:abstract,condition:abstract,journal:n.querySelector('ISOAbbreviation')?.textContent||'',lastUpdateDt:n.querySelector('PubDate Year')?.textContent||'',url,relatedPaperUrl:url},registry));
+ }
+ return dedupe(out);
+}
 async function search(q){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
@@ -590,7 +652,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchIsrctnSequential(q)],['DRKS',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications',()=>crossrefTrials(q)],['Preprints',()=>preprintTrials(q)],['Cochrane',()=>cochraneTrials(q)]];
+  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchIsrctnSequential(q)],['DRKS',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications',()=>crossrefTrials(q)],['Preprints',()=>preprintTrials(q)],['Cochrane',()=>cochraneTrials(q)],['Regional registry IDs • indexed',()=>regionalIndexedTrials(q)]];
   const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
   if(sequence!==activeSearchSequence)return;
   let all=[];
