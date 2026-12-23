@@ -1,1 +1,1 @@
-Run deployed Meditrue 360 browser checks after the PICO template guard fix. Verify the PICO route has no page errors, the DRKS snapshot loads 485 records, Doctor Briefing/Full Registry Details render, the Trials search interactions work, and ReproLens AI returns a response.
+Re-run deployed browser checks after successful Pages deployment 5c509a06-1241-471c-9fe0-6c7e25d579e8. Verify the deployed PICO fix, 485-record DRKS snapshot, Doctor Briefing, Full Registry Details, Trials interactions and Workers AI ReproLens.
