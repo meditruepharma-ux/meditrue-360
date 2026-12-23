@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 SOURCE = "https://drks.de/search/en/download/all-json"
 OUT = Path("data/drks-reproductive.json")
 MAX_BYTES = 250 * 1024 * 1024
-ID_RE = re.compile(r"^DRKS\\d{5,}$", re.I)
+ID_RE = re.compile(r"^DRKS\d{5,}$", re.I)
 REPRODUCTIVE = re.compile(
     r"pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|"
     r"birth|delivery|ivf|in vitro fertil|icsi|assisted reproduct|"
@@ -209,7 +209,7 @@ def main():
     downloaded_at = datetime.now(timezone.utc).isoformat()
     payload = build_payload(parsed_exports, downloaded_at)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"DRKS ZIP import complete ({content_type}): "
         f"{payload['totalTrialRecords']} trial records; "
