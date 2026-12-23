@@ -310,50 +310,47 @@ function queryRelevant(item,q){
   ['vitamin b complex','b complex']
  ];
  const contains=(hay,phrase)=>hay.includes(' '+String(phrase).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ');
- // Strict compound/drug + reproductive indication gate. Search-engine query expansion
- // must not turn a general medical trial into a reproductive-medicine result.
- const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.arms,item.outcomes,item.keywords].join(' '));
- const studyIndication=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.keywords].join(' '));
- const drugField=norm([item.title,item.officialTitle,item.interventions,item.arms,item.summary,item.detailed,item.outcomes,item.eligibility,item.keywords].join(' '));
- const pqqQuery=/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(raw);
- const reproductiveDrugQuery=/\banastrozole\b|\barimidex\b|\btamoxifen\b|\bnolvadex\b/i.test(raw);
- if(reproductiveDrugQuery){
-  const isAnastrozole=/\banastrozole\b|\barimidex\b/i.test(raw);
-  const drugTerms=isAnastrozole?['anastrozole','arimidex']:['tamoxifen','tamoxifen citrate','nolvadex'];
-  const drugAnchor=drugTerms.some(term=>contains(drugField,term));
-  const indicationFields=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.studyDesign,item.arms,item.keywords].join(' '));
-  const reproductiveIndication=['fertility preservation','ovarian function','ovarian reserve','ovarian stimulation','ovulation','ovulatory','infertility','subfertility','pcos','polycystic ovary','iui','ivf','icsi','assisted reproduction','embryo','reproductive health','reproductive medicine','pregnancy','pregnant','gestational','maternal','fetal','foetal','placental','obstetric','antenatal','prenatal','endometriosis','adenomyosis','breast cancer fertility','oncofertility'];
-  const indicationInStudy=reproductiveIndication.some(term=>contains(indicationFields,term));
-  const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','metastatic'].some(term=>contains(studyIndication,term))&&!['fertility preservation','ovarian function','ovarian reserve','oncofertility','reproductive health','reproductive medicine','ovulation','infertility','subfertility'].some(term=>contains(indicationFields,term));
-  return drugAnchor&&indicationInStudy&&!oncologyOnly;
- }
- if(pqqQuery){
-  const compoundTerms=['pyrroloquinoline quinone','pyrroloquinoline quinone disodium salt','pqq disodium salt','methoxatin','pyrroloquinoline quinol','pqq'];
-  const compoundInStudy=compoundTerms.some(term=>contains(drugField,term));
-  const reproductiveIndication=['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','fetal','foetal','placenta','placental','preeclampsia','pre eclampsia','gestational diabetes','ivf','icsi','assisted reproduction','assisted reproductive technology','embryo transfer','infertility','subfertility','fertility','ovarian reserve','ovarian aging','ovarian ageing','oocyte','oocytes','follicular','ovulation','preconception','reproductive health','reproductive medicine'];
-  const pqqIndicationFields=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.studyDesign,item.arms,item.keywords].join(' '));
-  const indicationInStudy=reproductiveIndication.some(term=>contains(pqqIndicationFields,term));
-  return compoundInStudy&&indicationInStudy;
- }
- const letrozoleQuery=/\bletrozole\b|\bletrozol\b/i.test(raw);
- if(letrozoleQuery){
-  const drugAnchor=['letrozole','letrozol'].some(term=>contains(drugField,term));
-  const reproductiveIndication=['ovulation','ovulatory','anovulation','ovulation induction','infertility','subfertility','pcos','polycystic ovary','ovarian stimulation','iui','ivf','icsi','fertility preservation','endometriosis','adenomyosis','reproductive health','reproductive medicine','pregnancy','pregnant','gestational','maternal','fetal','foetal','placental','obstetric','antenatal','prenatal'];
-  const indicationInStudy=reproductiveIndication.some(term=>contains(studyIndication,term));
-  const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','breast cancer','metastatic'].some(term=>contains(studyIndication,term))&&!['fertility preservation','ovarian preservation','ovarian function','ovulation induction','infertility','subfertility','pcos','endometriosis'].some(term=>contains(studyIndication,term));
-  return drugAnchor&&indicationInStudy&&!oncologyOnly;
- }
+ // Exact compound gate: exclusion criteria are deliberately omitted.
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
+ const matchedAliases=aliases.filter(g=>g.some(a=>contains(raw,a)));
+ const isIngredient=matchedAliases.length>0||matchedGroups.length===0;
+ if(isIngredient){
+  const queryGroups=matchedAliases.length?matchedAliases:[raw.trim().split(/\\s+/).filter(Boolean)];
+  const titleField=norm([item.title,item.officialTitle].join(' '));
+  const interventionField=norm([item.interventions,item.arms].join(' '));
+  const summaryField=norm([item.summary,item.detailed].join(' '));
+  const outcomeField=norm(item.outcomes);
+  const highSignal=norm([item.title,item.officialTitle,item.interventions,item.arms,item.summary,item.detailed,item.outcomes].join(' '));
+  const matchedTerms=[];
+  for(const group of queryGroups){
+   const found=group.filter(term=>contains(highSignal,term));
+   if(!found.length)return false;
+   matchedTerms.push(found[0]);
+  }
+  const matchedFields=[];
+  if(queryGroups.some(g=>g.some(t=>contains(titleField,t))))matchedFields.push('Title');
+  if(queryGroups.some(g=>g.some(t=>contains(interventionField,t))))matchedFields.push('Intervention / arm');
+  const abstractText=summaryField+' '+outcomeField;
+  const explicitTest=/\\b(administer(?:ed|ing)?|receiv(?:e|ed|ing)|supplement(?:ed|ation)?|randomi[sz]ed to|allocated to|treated with|compared|evaluat(?:e|ed|ing)|assess(?:ed|ing)|investigat(?:e|ed|ing)|measur(?:e|ed|ing)|dose(?:d)?|given)\\b/i.test(abstractText);
+  const abstractMatch=queryGroups.every(g=>g.some(t=>contains(abstractText,t)))&&explicitTest;
+  const backgroundOnly=/\\b(routine|standard[- ]of[- ]care|background|both arms|all participants|usual care)\\b/i.test(abstractText);
+  if(!matchedFields.length&&(!abstractMatch||backgroundOnly))return false;
+  const contextFields=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.outcomes].join(' '));
+  if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
+  item.matchedTerms=matchedTerms;
+  item.matchedFields=matchedFields.length?matchedFields:['Abstract / outcomes'];
+  item.matchType=queryGroups.length>1?'Exact combination':'Exact ingredient';
+  return true;
+ }
+ const studyIndication=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.keywords].join(' '));
+ const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes].join(' '));
  const reproductive=groups.some(g=>g.some(a=>contains(studyIndication,a)));
  if(!reproductive)return false;
  const requiredContext=matchedGroups.every(g=>g.some(a=>contains(studyIndication,a)));
  if(!requiredContext)return false;
- const matchedAliases=aliases.filter(g=>g.some(a=>contains(raw,a)));
- const requiredIngredients=matchedAliases.every(g=>g.some(a=>contains(drugField,a)));
- if(!requiredIngredients)return false;
  const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects']);
- const consumed=new Set([...groups,...aliases].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
- const tokens=raw.trim().split(/\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\d+$/.test(t));
+ const consumed=new Set([...groups].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
+ const tokens=raw.trim().split(/\\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\\d+$/.test(t));
  return tokens.every(t=>contains(focus,t));
 }
 function ingredientMatchLabel(item,q){
