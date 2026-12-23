@@ -1,12 +1,7 @@
-name: DRKS weekly public-data refresh # official all-record JSON export; one full download per week
+name: DRKS weekly public-data refresh
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - hybrid-platform-v1
-    paths:
-      - scripts/drks-import.mjs
   schedule:
     - cron: "17 3 * * 2"
 
@@ -21,11 +16,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: hybrid-platform-v1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v6
         with:
-          node-version: "20"
-      - name: Download and filter official DRKS JSON export
-        run: node scripts/drks-import.mjs
+          python-version: "3.x"
+      - name: Download and filter official DRKS weekly ZIP export
+        run: python scripts/build_drks_snapshot.py
       - name: Commit filtered factual metadata only
         run: |
           if git diff --quiet -- data/drks-reproductive.json; then
