@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
+      - name: Refresh attribution and field mapping without a second download
+        run: python scripts/build_drks_snapshot.py --patch-existing
       - name: Download and filter official DRKS weekly ZIP export
         run: python scripts/build_drks_snapshot.py
       - name: Commit filtered factual metadata only
