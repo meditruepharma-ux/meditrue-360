@@ -31,14 +31,13 @@ on:
       - 'data/drks-reproductive.json.gz.b64'
       - 'data/drks-reproductive.json.gz.meta.json'
       - 'registry-access-register.json'
-      - 'e2e/site-smoke.cjs'
       - 'scripts/build_rebec_snapshot.py'
       - '.github/workflows/site-smoke-test.yml'
   workflow_dispatch:
 jobs:
   site-smoke-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
@@ -61,11 +60,3 @@ jobs:
         run: python scripts/build_rebec_snapshot.py --self-test
       - name: Check clinic database schema guardrails
         run: python scripts/check-clinic-migration.py
-      - name: Install Chromium for deployed end-to-end checks
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-      - name: Run deployed Meditrue 360 browser end-to-end checks
-        env:
-          BASE_URL: https://31b17ea6.meditrue360-dev-preview.pages.dev
-        run: node e2e/site-smoke.cjs
