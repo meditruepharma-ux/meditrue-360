@@ -236,6 +236,8 @@ def build_payload(parsed_exports, downloaded_at):
 def self_test():
     sample = {
         "drksId": "DRKS12345678",
+        "registrationDrks": "2026-01-10",
+        "lastUpdate": "2026-02-01",
         "trialDescriptions": [{"idLocale": {"locale": "en"}, "title": "IVF trial", "scientificSummary": "Ovarian stimulation and embryo transfer in women with infertility."}],
         "studiedHealthConditions": [{
             "studiedHealthConditionDescriptions": [
