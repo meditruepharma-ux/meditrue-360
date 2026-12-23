@@ -347,7 +347,7 @@ function queryRelevant(item,q){
   if(backgroundOnly&&!titleField.trim())return false;
   const contextFields=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.outcomes].join(' '));
   if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
-  const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','infertility','subfertility','fertility','pcos','polycystic ovary','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
+  const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','assisted reproductive technology','infertility','subfertility','fertility','pcos','polycystic ovary','polycystic ovarian','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','before conception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
   if(!reproductiveContext.some(term=>contains(contextFields,term)))return false;
   const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','metastatic'].some(term=>contains(contextFields,term))&&!['fertility preservation','oncofertility','ovulation','infertility','subfertility','pcos','ivf','icsi','assisted reproduction','oocyte','embryo','reproductive health'].some(term=>contains(contextFields,term));
   if(oncologyOnly)return false;
