@@ -2516,7 +2516,11 @@
   let reproLensSearchDiagnostics = { completed:0, failed:0, fallback:false };
 
   async function searchReproLensEvidence(question) {
-    const base = question.replace(/[()\"]/g,' ').replace(/\s+/g,' ').trim();
+    const rawBase = question.replace(/[()\"]/g,' ').replace(/\s+/g,' ').trim();
+    // Strip conversational filler so source APIs receive the clinical concepts,
+    // not the entire natural-language sentence as a restrictive AND query.
+    const stopWords = new Set(['what','which','when','where','why','how','do','does','did','is','are','was','were','the','a','an','and','or','but','about','for','in','on','of','to','with','from','by','recent','latest','evidence','study','studies','trial','trials','research','show','shows','tell','me','compare','comparing','comparison','assess','assessment','effect','effects','outcome','outcomes','safety','efficacy','effectiveness','regarding','concerning','among','between','versus','vs','please','could','would','should','any','all','use','using','used']);
+    const base = rawBase.split(/\s+/).filter(term=>!stopWords.has(term.toLowerCase())).join(' ') || rawBase;
     // Search the whole intended specialist scope, not pregnancy alone.
     const reproductiveContext = '(pregnancy OR pregnant OR gestation OR maternal OR prenatal OR antenatal OR obstetric OR fetal OR foetal OR preeclampsia OR eclampsia OR "gestational diabetes" OR preterm OR placenta OR gynecology OR gynaecology OR gynecologic OR gynaecologic OR PCOS OR PCOD OR "polycystic ovary" OR infertility OR subfertility OR fertility OR reproductive OR IVF OR ICSI OR IUI OR "assisted reproduction" OR embryo OR oocyte OR ovulation OR "ovarian reserve" OR endometriosis OR adenomyosis OR fibroid OR leiomyoma OR uterine OR endometrial OR cervical OR vaginal OR menstrual OR menstruation OR miscarriage OR "pregnancy loss" OR lactation OR postpartum OR breastfeeding OR sperm OR semen OR spermatogenesis OR azoospermia OR oligospermia OR varicocele OR andrology OR "male factor" OR contraception OR menopause OR pelvic)';
     const pubQuery = '(' + base + ') AND ' + reproductiveContext;
