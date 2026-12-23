@@ -889,8 +889,11 @@
 </footer>
 
 <script>
+  // Always check for the newest service worker; do not let the browser cache its script.
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=20261223-live', { updateViaCache: 'none' })
+      .then(registration => registration.update())
+      .catch(() => {});
   }
 
   const DEV_KEY = 'm360_dev_id';
