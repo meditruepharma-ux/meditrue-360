@@ -2,7 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { normalizeTrialRecord, deduplicateTrialRecords } from "./trial-record.ts";
 
 // Only the current DRKS snapshot is imported here because its eligible records carry a documented redistribution licence.
-// WHO ICTRP, CTRI, ANZCTR, UMIN, ChiCTR and ReBEC are not bulk-imported without source-specific permission.\nconst inputPath = "data/drks-reproductive.json";
+// WHO ICTRP, CTRI, ANZCTR, UMIN, ChiCTR and ReBEC are not bulk-imported without source-specific permission.
+const inputPath = "data/drks-reproductive.json";
 const outputPath = "data/trials-unified.json";
 
 async function main() {
