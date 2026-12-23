@@ -203,7 +203,7 @@ function mapOther(x,registry){
   updated:x.lastUpdateDt||x.publicationDate||'',retrievedAt:x.retrievedAt||''
  };
 }
-function sourceStatus(name,msg,ok){const el=$('sourceStatus');const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small class="'+(ok?'':'error')+'">'+esc(msg)+'</small>'}
+function sourceStatus(name,msg,ok){const el=$('sourceStatus');if(!el)return;const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small>'+esc(msg)+'</small>';}
 async function worker(action,query,page=1,limit=20,extra={}){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
  try{
