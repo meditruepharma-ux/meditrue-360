@@ -405,6 +405,9 @@ function queryRelevant(item,q){
   const titleHasAll=queryGroups.every(group=>group.some(term=>contains(titleField,term)));
   if(backgroundOnly&&!titleHasAll)return false;
   const contextFields=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.outcomes].join(' '));
+  const populationContextFields=norm([item.title,item.officialTitle,item.conditions,item.eligibility,item.exclusionText].join(' '));
+  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal|preeclamp\w*|eclamp\w*|gestational|miscarriage|pregnancy loss)\b/i.test(raw)&&!(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal|preeclamp\w*|eclamp\w*|gestational|miscarriage|pregnancy loss)\b/i.test(populationContextFields)))return false;
+  if(/\b(fetal|foetal|placent\w*|iugr|intrauterine growth restriction|fetal growth restriction)\b/i.test(raw)&&!(/\b(fetal|foetal|placent\w*|iugr|intrauterine growth restriction|fetal growth restriction)\b/i.test(populationContextFields)))return false;
   if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
   const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','assisted reproductive technology','infertility','subfertility','fertility','pcos','polycystic ovary','polycystic ovarian','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','before conception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
   if(!reproductiveContext.some(term=>contains(contextFields,term)))return false;
