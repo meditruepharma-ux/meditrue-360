@@ -95,7 +95,7 @@ const pages = [
         });
         const data = await response.json().catch(()=>({}));
         return {status:response.status,ok:response.ok,hasAnswer:typeof data.answer==='string'&&data.answer.trim().length>20,
-          error:data.error||''};
+          error:data.error||'',upstreamStatus:data.upstreamStatus||0,contentType:data.contentType||'',preview:data.preview||''};
       } catch (error) { return {status:0,ok:false,hasAnswer:false,error:String(error)}; }
     });
     assert.ok(ai.ok && ai.hasAnswer, 'ReproLens AI Worker failed: '+JSON.stringify(ai));
