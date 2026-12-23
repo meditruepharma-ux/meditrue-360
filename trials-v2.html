@@ -354,10 +354,8 @@ function queryRelevant(item,q){
  return tokens.every(t=>contains(focus,t));
 }
 function ingredientMatchLabel(item,q){
- const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ')+' ';
- const terms=[q,...queryVariants(q)].map(norm);
- const primary=norm([item.title,item.officialTitle,item.interventions,item.arms].join(' '));
- return terms.some(t=>t.trim()&&primary.includes(t.trim()))?'Direct ingredient match':'Ingredient mentioned in study description';
+ if(item.matchedTerms?.length)return 'Matched: '+item.matchedTerms.join(' + ')+' • '+(item.matchedFields||[]).join(', ');
+ return 'Reproductive-topic match';
 }
 function dedupe(items){const map=new Map();for(const x of items){const id=clean(x.registryId).toLowerCase();const key=id?x.registry.toLowerCase()+':'+id:x.uid;const prev=map.get(key);if(!prev)map.set(key,x);else map.set(key,{...prev,...Object.fromEntries(Object.entries(x).filter(([k,v])=>!prev[k]&&v))})}return [...map.values()]}
 function filterItems(items){const status=$('status').value,geo=$('geo').value,kind=$('kind').value,design=$('design').value,phase=$('phase').value,res=$('resultsFilter').value;return items.filter(x=>{if(status&&x.status!==status)return false;if(geo&&!([x.locations,x.summary].join(' ').toLowerCase().includes(geo.toLowerCase())))return false;if(kind&&x.studyType!==kind)return false;if(design&&!String(x.studyDesign).toUpperCase().includes(design))return false;if(phase&&!String(x.phases).toUpperCase().includes(phase))return false;if(res==='yes'&&!x.results)return false;if(res==='no'&&x.results)return false;return true})}
