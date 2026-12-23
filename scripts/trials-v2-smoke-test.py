@@ -83,17 +83,31 @@ def main():
 const cases = [
   [{title:"Melatonin supplementation in pregnant women"}, "melatonin pregnancy", true],
   [{title:"Melatonin use during IVF"}, "melatonin pregnancy", false],
-  [{title:"Coenzyme Q10 in assisted reproductive technology"}, "CoQ10 IVF", true],
-  [{title:"Myo-inositol in polycystic ovarian syndrome"}, "myo-inositol PCOS", true],
-  [{title:"Magnesium supplementation in PCOS"}, "magnesium pregnancy", false],
   [{title:"Melatonin for sleep in adults"}, "melatonin", false],
-  [{title:"Dydrogesterone for recurrent miscarriage"}, "dydrogesterone recurrent pregnancy loss", true]
+  [{title:"Coenzyme Q10 in assisted reproductive technology"}, "CoQ10 IVF", true],
+  [{title:"Ubiquinol supplementation in women undergoing IVF"}, "CoQ10 IVF", true],
+  [{title:"Myo-inositol in polycystic ovarian syndrome"}, "myo-inositol PCOS", true],
+  [{title:"D-chiro-inositol in PCOS"}, "D-chiro inositol PCOS", true],
+  [{title:"Magnesium supplementation in pregnant women"}, "magnesium pregnancy", true],
+  [{title:"Magnesium supplementation in PCOS"}, "magnesium pregnancy", false],
+  [{title:"Magnesium for muscle cramps in general adults"}, "magnesium", false],
+  [{title:"Dydrogesterone for recurrent miscarriage"}, "dydrogesterone recurrent pregnancy loss", true],
+  [{title:"Dydrogesterone for abnormal uterine bleeding"}, "dydrogesterone DUB", true],
+  [{title:"Letrozole for ovulation induction in infertility"}, "letrozole infertility", true],
+  [{title:"Letrozole for breast cancer"}, "letrozole infertility", false],
+  [{title:"Lactobacillus probiotics in pregnancy"}, "probiotic pregnancy", true],
+  [{title:"Lactobacillus probiotics for irritable bowel syndrome"}, "probiotic pregnancy", false],
+  [{title:"Folic acid supplementation before conception"}, "Quatrefolic preconception", true],
+  [{title:"Progesterone support in frozen embryo transfer"}, "progesterone IVF", true],
+  [{title:"Enoxaparin in recurrent pregnancy loss"}, "heparin recurrent pregnancy loss", true],
+  [{title:"Coenzyme Q10 in male infertility and sperm parameters"}, "CoQ10 male infertility", true],
+  [{title:"Coenzyme Q10 in heart failure"}, "CoQ10", false]
 ];
 for (const [record, query, expected] of cases) {
   const actual = queryRelevant(record, query);
-  if (actual !== expected) throw new Error(query + ": expected " + expected + ", got " + actual);
+  if (actual !== expected) throw new Error(query + " / " + record.title + ": expected " + expected + ", got " + actual);
 }
-console.log("PASS: reproductive-context and ingredient synonym relevance regression cases");
+console.log("PASS: reproductive-context, ingredient, hormone and medicine relevance regression cases");
 """
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
             handle.write(relevance_fn + "\n" + behavior_tests)
