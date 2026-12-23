@@ -947,7 +947,17 @@
   // records are included only when they concern fertility, gonadal function or reproduction.
   // Broad reproductive-health scope for every portal search: pregnancy, infertility/IVF,
   // female and male fertility, reproductive endocrinology, sexual/reproductive health.
-  const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm\s+(?:birth|labor|labour)|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\s+mortality|maternal\s+morbidity|birth\s+outcome|perinatal\s+outcome|fertilit\w*|infertilit\w*|subfertil\w*|reproduct\w*|preconception|ivf|icsi|iui|assisted\s+reproduction|embryo\w*|implantation|ovarian\s+reserve|ovarian\s+stimulation|oocyte\w*|ovul\w*|follicles?|folliculogenesis|follicular(?!\s+(?:lymphoma|unit|occlusion|thyroid))|pcos|pcod|polycystic\s+ovary|endometriosis|adenomyosis|uter\w*|endometr\w*|cervix|cervicitis|tenaculum|cervical\s+stabili[sz]er|cervical\s+(?:cancer|carcinoma|neoplas\w*|intraepithelial|dysplasia|screening|cytology|smear|lesions?|length|insufficiency|incompetence|cerclage|ripening|dilat\w*|mucus|pregnancy|pessary|coni[sz]ation)|menstrual|menstruat\w*|dysmenorrh\w*|amenorrh\w*|fibroid\w*|leiomyoma\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|astenozoospermia|teratozoospermia|male\s+factor|androlog\w*|testicular|gonadal|varicocele|erectile\s+dysfunction|sexual\s+health|sexually\s+transmitted|contracept\w*|menopaus\w*|vaginal|vulv\w*|pelvic\s+inflammatory\s+disease|hpv|cervical\s+dysplasia|lactat\w*|breastfeed\w*)\b/i;
+  const REPRODUCTIVE_SCOPE_REGEX = /\b(pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|obstetric\w*|maternal|fetal|foetal|preeclampsia|pre\s*eclampsia|eclampsia|HELLP|gestational\s+diabet\w*|GDM|preterm\s+(?:birth|labor|labour)|preterm|placent\w*|intrauterine\s+growth\s+restriction|IUGR|fetal\s+growth|stillbirth|miscarriage|pregnancy\s+loss|recurrent\s+pregnancy\s+loss|ectopic\s+pregnancy|hyperemesis\s+gravidarum|amniotic|chorioamnionitis|puerperal|maternal\s+mortality|maternal\s+morbidity|birth\s+outcome|perinatal\s+outcome|fertilit\w*|infertilit\w*|subfertil\w*|reproduct\w*|preconception|ivf|icsi|iui|assisted\s+reproduction|embryo\w*|embryo\s+implantation|implantation\s+failure|ovarian\s+reserve|ovarian\s+stimulation|oocyte\w*|ovul\w*|follicles?|folliculogenesis|follicular(?!\s+(?:lymphoma|unit|occlusion|thyroid))|pcos|pcod|polycystic\s+ovary|endometriosis|adenomyosis|uter\w*|endometr\w*|cervix|cervicitis|tenaculum|cervical\s+stabili[sz]er|cervical\s+(?:cancer|carcinoma|neoplas\w*|intraepithelial|dysplasia|screening|cytology|smear|lesions?|length|insufficiency|incompetence|cerclage|ripening|dilat\w*|mucus|pregnancy|pessary|coni[sz]ation)|menstrual|menstruat\w*|dysmenorrh\w*|amenorrh\w*|fibroid\w*|leiomyoma\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|astenozoospermia|teratozoospermia|male\s+factor|androlog\w*|gonadal|varicocele|erectile\s+dysfunction|sexual\s+health|sexually\s+transmitted|contracept\w*|menopaus\w*|vaginal|vulv\w*|pelvic\s+inflammatory\s+disease|hpv|cervical\s+dysplasia|lactat\w*|breastfeed\w*)\b/i;
+  const REPRODUCTIVE_DIRECT_CONTEXT_REGEX = /\b(pregnant\s+(?:women|patients|participants|mothers)|women\s+(?:who are\s+)?pregnant|pregnancy\s+(?:outcomes?|rates?|complications?|safety|loss|miscarriage)|maternal(?:[- ]fetal)?|fetal|foetal|obstetric\w*|perinatal\w*|gestational\s+(?:diabetes|age|hypertension)|preeclampsia|eclampsia|preterm\s+(?:birth|labor|labour)|placent\w*|ivf|icsi|iui|assisted\s+reproduction|infertilit\w*|subfertil\w*|fertility\s+(?:treatment|preservation|outcomes?)|ovarian\s+stimulation|ovarian\s+reserve|oocyte\w*|embryo\s+(?:transfer|development|quality|implantation)|implantation\s+failure|ovulation\s+induction|pcos|pcod|polycystic\s+ovary|endometriosis|adenomyosis|recurrent\s+pregnancy\s+loss|miscarriage|uterine\s+fibroid|endometrial\s+(?:receptivity|thickness)|sperm\s+(?:quality|motility|concentration)|semen\s+(?:quality|analysis)|male\s+factor\s+infertility|androlog\w*|azoospermia|oligozoospermia|varicocele|lactation|breastfeed\w*)\b/i;
+  const REPRODUCTIVE_OUTCOME_REGEX = /\b(live\s+birth|clinical\s+pregnancy|ongoing\s+pregnancy|pregnancy\s+rate|pregnancy\s+loss|miscarriage|gestational\s+age|fetal\s+growth|foetal\s+growth|preterm\s+birth|maternal\s+morbidity|maternal\s+mortality|ovulation|oocyte\s+(?:yield|retrieval)|embryo\s+(?:quality|development|transfer)|implantation\s+rate|sperm\s+(?:quality|motility|concentration)|semen\s+parameters|fertilization|fertilisation)\b/i;
+  const NON_TARGET_SENTENCE_REGEX = /\b(exclud(?:e|ed|es|ing)|exclusion\s+criteria|not\s+eligible|contraindicat\w*|not\s+permitted|must\s+not|pregnancy\s+(?:was|is)\s+excluded)\b/i;
+  function stripNonTargetSentences(value) {
+    return String(value || '')
+      .replace(/(?:^|\n)\s*(?:eligibility|inclusion criteria|exclusion criteria)\s*:[\s\S]*$/i, '')
+      .split(/(?<=[.!?])\s+|\n+/)
+      .filter(sentence => !NON_TARGET_SENTENCE_REGEX.test(sentence))
+      .join(' ');
+  }
 
   const NOISE_EXCLUDE_REGEX = /\b(glioblastoma|lung\s+cancer|hepatocellular|colorectal)\b/i;
 
@@ -2082,17 +2092,20 @@
     };
   }
 
-  // Avoid false positives caused by an unrelated study mentioning pregnancy only in background text.
-  // A clear reproductive-health title is sufficient; otherwise the abstract must identify a direct
-  // pregnancy/obstetric/fertility endpoint or population, not a passing reference to pregnancy.
+  // Exclusion criteria are not evidence that a trial studies reproductive health.
+  // Match the title/coded condition first; use strong population or outcome phrases only
+  // when titles are generic. Eligibility fields are deliberately never used for scope.
   function isReproductiveScopeMatch(item) {
-    const title = String(item.title || '');
-    if (REPRODUCTIVE_SCOPE_REGEX.test(title)) return true;
-    const text = [item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' ');
-    return REPRODUCTIVE_SCOPE_REGEX.test(text);
+    const primary = [item.title, item.condition].filter(Boolean).join(' ');
+    if (REPRODUCTIVE_SCOPE_REGEX.test(primary)) return true;
+    const descriptive = [
+      item.shortAbstract,
+      stripNonTargetSentences(item.fullAbstract),
+      item.interventions
+    ].filter(Boolean).join(' ');
+    if (REPRODUCTIVE_DIRECT_CONTEXT_REGEX.test(descriptive)) return true;
+    return REPRODUCTIVE_OUTCOME_REGEX.test(stripNonTargetSentences(item.outcomes));
   }
-
-  // Compatibility wrapper: ingredient evidence follows the full reproductive-health scope.
 
   function isPregnancyIngredientContextMatch(item) {
     // Legacy function name retained for compatibility; ingredient hits must match
@@ -2112,8 +2125,6 @@
   // Ingredient studies are often indexed under general clinical terms (e.g. "healthy women",
   // "maternal", "female participants") without an explicit fertility/gynecology keyword.
   // Permit those records only during ingredient searches; unrelated specialties remain excluded.
-  const INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX = REPRODUCTIVE_SCOPE_REGEX;
-
   // Ingredient queries must match the ingredient (or a true synonym/form) in the
   // record itself. A generic "women" mention is not enough to turn an unrelated
   // medicine trial into an ingredient result.
@@ -2156,9 +2167,7 @@
     // deliberately switch to all medical specialties with the scope toggle. Diagnosis/topic
     // searches remain within the portal's reproductive-health remit.
     const reproductiveMatch = !ingredientSearch || !filters.allMedical
-      ? (ingredientSearch
-          ? INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX.test([item.title,item.topic,item.condition,item.eligibility,item.fullAbstract,item.shortAbstract,item.interventions,item.outcomes].filter(Boolean).join(' '))
-          : isReproductiveScopeMatch(item))
+      ? isReproductiveScopeMatch(item)
       : true;
     if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;
     if (!reproductiveMatch) return false;
