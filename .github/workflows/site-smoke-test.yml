@@ -21,6 +21,7 @@ on:
       - 'sw.js'
       - 'scripts/site-smoke-test.py'
       - 'scripts/build_drks_snapshot.py'
+      - 'scripts/build_rebec_snapshot.py'
       - '.github/workflows/site-smoke-test.yml'
   workflow_dispatch:
 jobs:
@@ -45,5 +46,7 @@ jobs:
         run: node --input-type=module --check < cloudflare/worker.js
       - name: Check DRKS ZIP schema mapping without downloading registry data
         run: python scripts/build_drks_snapshot.py --self-test
+      - name: Check ReBEC XML mapping without making API requests
+        run: python scripts/build_rebec_snapshot.py --self-test
       - name: Check clinic database schema guardrails
         run: python scripts/check-clinic-migration.py
