@@ -68,7 +68,11 @@ export default {
        });
        const raw=await upstream.text();
        let payload;
-       try { payload=JSON.parse(raw); } catch { return json({error:"ReproLens returned an unreadable response."},502,origin); }
+       try { payload=JSON.parse(raw); }
+       catch {
+         return json({error:"ReproLens returned an unreadable response.",upstreamStatus:upstream.status,
+           contentType:clean(upstream.headers.get("content-type"),120),preview:clean(raw,240)},502,origin);
+       }
        return json(payload,upstream.status,origin);
      } catch(e) {
        return json({error:"ReproLens AI service is temporarily unavailable. "+clean(e?.message,120)},503,origin);
