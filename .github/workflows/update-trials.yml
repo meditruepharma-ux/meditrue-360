@@ -2,6 +2,8 @@ name: Daily OB/GYN Trials Auto-Sync
 
 on:
   push:
+    branches:
+      - hybrid-platform-v1
     paths:
       - 'update_trials.py'
       - '.github/workflows/update-trials.yml'
@@ -21,15 +23,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          ref: hybrid-platform-v1
 
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
-      - name: Run daily trial collector
-        env:
-          REBEC_API_TOKEN: ${{ secrets.REBEC_API_TOKEN }}
+      - name: Run daily approved-source trial collector
         run: python update_trials.py
 
       - name: Commit updated trials-db.json
@@ -38,10 +40,10 @@ jobs:
           git config user.email "bot@meditruepharma.local"
           git add trials-db.json
           git diff --cached --quiet || git commit -m "Auto-update daily OB/GYN trials database"
-          git pull --rebase origin main
+          git pull --rebase origin hybrid-platform-v1
           for attempt in 1 2 3; do
-            git push && exit 0
-            git pull --rebase origin main
+            git push origin HEAD:hybrid-platform-v1 && exit 0
+            git pull --rebase origin hybrid-platform-v1
             sleep $((attempt * 3))
           done
           echo 'Unable to push trial database after 3 attempts' >&2
