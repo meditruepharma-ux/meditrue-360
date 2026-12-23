@@ -107,7 +107,7 @@ const pages = [
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
     for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS infertility','fetal growth restriction','male infertility']) {
       await page.locator('#qInput').fill(query);
-      await page.locator('.search-btn').click();
+      await page.locator('#stdSearchRow .search-btn').click();
       await page.waitForTimeout(9000);
       const snapshot = await page.evaluate(() => ({
         status:document.getElementById('statusText')?.innerText||'',
