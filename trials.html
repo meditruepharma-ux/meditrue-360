@@ -2046,9 +2046,12 @@
     const outcomeGroup = outcomeGroups.length ? outcomeGroups.map(term => '(' + term + ')').join(' OR ') : '';
     const pubQ = '(' + expP + ') AND (' + interventionGroup + ')' + (outcomeGroup ? ' AND (' + outcomeGroup + ')' : '');
     const quoteTerm = term => '"' + String(term).replace(/"/g, '') + '"';
-    const ctInterventions = [...aTerms, ...bTerms].map(quoteTerm).join(' OR ');
+    // Keep intervention/comparator terms unquoted so expandCompoundAliases()
+    // can safely place each compound's synonym OR group into the registry query.
+    const ctPopulation = expandClinicalSynonyms(cond, 'ct');
+    const ctInterventions = [...aTerms, ...bTerms].join(' OR ');
     const ctOutcomes = outcomeTerms.map(quoteTerm).join(' OR ');
-    const ctQ = '(' + cond + ') AND (' + ctInterventions + ')' + (ctOutcomes ? ' AND (' + ctOutcomes + ')' : '');
+    const ctQ = '(' + ctPopulation + ') AND (' + ctInterventions + ')' + (ctOutcomes ? ' AND (' + ctOutcomes + ')' : '');
     const plainQ = [cond, ...aTerms, ...bTerms, ...outcomeTerms].join(' ').replace(/[-()"]/g, ' ').replace(/\\b(OR|AND)\\b/g, ' ').replace(/\\s+/g, ' ').trim();
     const label = 'PICO • ' + cond + (a ? ' | I: ' + a : '') + (b ? ' | C: ' + b : '') + (outcomes ? ' | O: ' + outcomes : '');
     executeSearch(pubQ, ctQ, plainQ, label, false);
