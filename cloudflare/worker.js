@@ -124,6 +124,36 @@ export default {
      }
    }
 
+   // India Open Government Data (data.gov.in) resource API.
+   // Requires a user-generated API key stored only as DATA_GOV_IN_API_KEY Worker secret.
+   // Requests are bounded; API key is never returned to the browser or included in error messages.
+   if(body.action==="datagov_resource") {
+     if(!env.DATA_GOV_IN_API_KEY) return json({error:"India Open Government Data API is not activated. The administrator must add DATA_GOV_IN_API_KEY as a Cloudflare Worker secret.",registry:"data.gov.in",code:"DATAGOV_KEY_MISSING"},503,origin);
+     const resourceId=clean(body.resourceId,80).trim();
+     if(!/^[a-f0-9-]{20,40}$/i.test(resourceId)) return json({error:"A valid data.gov.in resource ID is required.",registry:"data.gov.in"},400,origin);
+     const limit=Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20));
+     const offset=Math.max(0,Math.min(5000,Number.parseInt(body.offset,10)||0));
+     const filters=body.filters&&typeof body.filters==="object"&&!Array.isArray(body.filters)?body.filters:{};
+     try {
+       const url=new URL("https://api.data.gov.in/resource/"+encodeURIComponent(resourceId));
+       url.searchParams.set("api-key",env.DATA_GOV_IN_API_KEY);
+       url.searchParams.set("format","json");
+       url.searchParams.set("limit",String(limit));
+       url.searchParams.set("offset",String(offset));
+       for(const [field,value] of Object.entries(filters).slice(0,8)) {
+         if(!/^[A-Za-z0-9_ -]{1,80}$/.test(field)) continue;
+         const v=clean(value,120).trim();
+         if(v) url.searchParams.set("filters["+field+"]",v);
+       }
+       const upstream=await fetch(url.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(15000)});
+       const raw=await upstream.text();
+       if(!upstream.ok) return json({error:"data.gov.in returned HTTP "+upstream.status+". Check the resource ID, API permission and account quota.",registry:"data.gov.in"},502,origin);
+       let payload; try { payload=JSON.parse(raw); } catch { return json({error:"data.gov.in returned an unreadable response. This resource may not have API access enabled.",registry:"data.gov.in"},502,origin); }
+       if(payload?.status==="error"||payload?.error) return json({error:"data.gov.in did not accept this resource request. Check API availability and key permissions.",registry:"data.gov.in"},502,origin);
+       return json({registry:"data.gov.in",resourceId,limit,offset,data:payload,source:"Open Government Data Platform India",license:"Check the individual dataset's licence and attribution terms.",retrievedAt:new Date().toISOString()},200,origin);
+     } catch(e) { return json({error:"data.gov.in service is temporarily unavailable. "+clean(e?.message,140),registry:"data.gov.in"},502,origin); }
+   }
+
    // CRiS Korea public OpenAPI. Requires approved data.go.kr key in Worker secret.
    // KOGL Type 2: attribution required; non-commercial use only.
    if(body.action==="cris_search") {
