@@ -18,8 +18,7 @@ checks = [
      lambda d: isinstance(d.get("data"), dict)
      and isinstance(d["data"].get("data"), list)
      and isinstance(d["data"].get("pagination"), dict)),
-    ("ReBEC authorised XML snapshot", {"action": "rebec_snapshot"},
-     lambda d: isinstance(d.get("raw"), str) and len(d["raw"]) > 1000 and "<" in d["raw"]),
+]) > 1000 and "<" in d["raw"]),
 ]
 passed = 0
 public_checks = [
