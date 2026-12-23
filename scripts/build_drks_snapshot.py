@@ -20,13 +20,15 @@ OUT = Path("data/drks-reproductive.json")
 MAX_BYTES = 250 * 1024 * 1024
 ID_RE = re.compile(r"^DRKS\d{5,}$", re.I)
 REPRODUCTIVE = re.compile(
-    r"pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|"
+    r"pregnan|gestation|maternal|maternal.?fetal|fetal|foetal|antenatal|prenatal|obstetric|perinatal|perinatolog|"
+    r"fetal medicine|foetal medicine|fetal growth restriction|foetal growth restriction|"
+    r"intrauterine growth restriction|fetal anomaly|foetal anomaly|prenatal diagnosis|fetal surgery|"
     r"birth|delivery|ivf|in vitro fertil|icsi|assisted reproduct|"
     r"infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|"
     r"ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|"
     r"pregnancy loss|implantation|preconception|menstrual|uter|ovari|"
     r"fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|"
-    r"preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate",
+    r"preterm|neonat|intrauterine growth|sperm|semen|androlog|testicular",
     re.I,
 )
 
@@ -112,6 +114,14 @@ def record_from(trial, downloaded_at):
     descriptions = english(trial.get("trialDescriptions"))
     title = next((str(x.get("title") or "").strip() for x in descriptions
                   if str(x.get("title") or "").strip()), "")
+    summaries = []
+    for description in descriptions:
+        for key in ("scientificSummary", "summary"):
+            value = str(description.get(key) or "").strip()
+            if value and value not in summaries:
+                summaries.append(value)
+    summary = "\\n\\n".join(summaries)
+
     conditions = []
     for condition in trial.get("studiedHealthConditions") or []:
         if not isinstance(condition, dict):
@@ -121,12 +131,31 @@ def record_from(trial, downloaded_at):
             if comment and comment not in conditions:
                 conditions.append(comment)
 
-    searchable = " ".join([title, *conditions])
+    recruitment = trial.get("recruitment") or {}
+    eligibility_parts = []
+    for criteria in english(recruitment.get("recruitmentDescriptions")):
+        for key in ("inclusionCriteria", "exclusionCriteria"):
+            value = str(criteria.get(key) or "").strip()
+            if value and value not in eligibility_parts:
+                eligibility_parts.append(value)
+    eligibility = "\\n\\n".join(eligibility_parts)
+
+    design = trial.get("studyCharacteristic") or {}
+    outcome_parts = []
+    for outcome in english(design.get("characteristicDescriptions")):
+        for key in ("primaryOutcome", "secondaryOutcome"):
+            value = str(outcome.get(key) or "").strip()
+            if value and value not in outcome_parts:
+                outcome_parts.append(value)
+    outcomes = "\\n\\n".join(outcome_parts)
+
+    searchable = " ".join([
+        title, summary, *conditions, eligibility, outcomes,
+        str(design.get("purpose") or ""), str(design.get("type") or "")
+    ])
     if not title or not REPRODUCTIVE.search(searchable):
         return None
 
-    recruitment = trial.get("recruitment") or {}
-    design = trial.get("studyCharacteristic") or {}
     locations = []
     for country in recruitment.get("countries") or []:
         code = ((country or {}).get("idCountry") or {}).get("code")
@@ -141,6 +170,7 @@ def record_from(trial, downloaded_at):
         str(design.get("type") or "").replace("_", " ").title(),
         str(design.get("allocation") or "").replace("_", " ").title(),
         str(design.get("phase") or "").replace("_", " ").title(),
+        str(design.get("purpose") or "").replace("_", " ").title(),
     ]
     rid = str(trial["drksId"]).strip()
     return {
@@ -149,6 +179,9 @@ def record_from(trial, downloaded_at):
         "title": title,
         "status": str(recruitment.get("status") or ""),
         "conditions": "; ".join(conditions),
+        "summary": summary,
+        "outcomes": outcomes,
+        "eligibility": eligibility,
         "studyType": " / ".join(x for x in study_type if x),
         "locations": "; ".join(dict.fromkeys(locations)),
         "startDate": str(recruitment.get("actualStartDate")
@@ -203,14 +236,14 @@ def build_payload(parsed_exports, downloaded_at):
 def self_test():
     sample = {
         "drksId": "DRKS12345678",
-        "trialDescriptions": [{"idLocale": {"locale": "en"}, "title": "IVF trial"}],
+        "trialDescriptions": [{"idLocale": {"locale": "en"}, "title": "IVF trial", "scientificSummary": "Ovarian stimulation and embryo transfer in women with infertility."}],
         "studiedHealthConditions": [{
             "studiedHealthConditionDescriptions": [
                 {"idLocale": {"locale": "en"}, "comment": "Infertility"}
             ]
         }],
-        "recruitment": {"status": "RECRUITING", "countries": [{"idCountry": {"code": "DE"}}]},
-        "studyCharacteristic": {"type": "INTERVENTIONAL", "phase": "PHASE_II"},
+        "recruitment": {"status": "RECRUITING", "countries": [{"idCountry": {"code": "DE"}}], "recruitmentDescriptions": [{"idLocale": {"locale": "en"}, "inclusionCriteria": "Women with infertility", "exclusionCriteria": "Other causes excluded"}]},
+        "studyCharacteristic": {"type": "INTERVENTIONAL", "phase": "PHASE_II", "characteristicDescriptions": [{"idLocale": {"locale": "en"}, "primaryOutcome": "Clinical pregnancy rate"}]},
         "trialContacts": [{"contact": {"firstName": "Do not export", "email": "private@example.org"}}],
     }
     row = record_from(sample, "2026-12-23T00:00:00Z")
@@ -218,7 +251,11 @@ def self_test():
     assert "Do not export" not in json.dumps(row)
     assert "private@example.org" not in json.dumps(row)
     assert row["conditions"] == "Infertility"
-    print("PASS: DRKS schema mapping, reproductive filter, CC BY date gate and personal-data exclusion")
+    assert "embryo transfer" in row["summary"].lower()
+    assert "clinical pregnancy rate" in row["outcomes"].lower()
+    assert "women with infertility" in row["eligibility"].lower()
+    assert REPRODUCTIVE.search("Maternal-fetal medicine and fetal growth restriction")
+    print("PASS: DRKS schema mapping, reproductive/fetal filter, summary/outcomes/eligibility, CC BY date gate and personal-data exclusion")
 
 def weekly_limit_reached(now=None):
     """Respect DRKS guidance: never download the complete dataset more than weekly."""
