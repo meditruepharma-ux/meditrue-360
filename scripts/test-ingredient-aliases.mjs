@@ -106,7 +106,7 @@ assert.ok(scopeStart >= 0 && scopeEnd > scopeStart && matchStart >= 0 && matchEn
   'Reproductive-scope helper and regex declarations must exist');
 const scopeContext = vm.createContext({});
 vm.runInContext(
-  source.slice(scopeStart, scopeEnd) + '\\n' +
+  source.slice(scopeStart, scopeEnd) + '\n' +
   source.slice(matchStart, matchEnd) + '\\nthis.__scope = isReproductiveScopeMatch;',
   scopeContext
 );
