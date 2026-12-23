@@ -50,7 +50,7 @@ const pages = [
     for (const query of ['myo-inositol','coenzyme Q10 + melatonin','L-methylfolate preeclampsia','dienogest endometriosis']) {
       await page.locator('#q').fill(query);
       await page.locator('#searchBtn').click();
-      await page.waitForFunction(() => { const b=document.querySelector('#searchBtn'); return b && !b.disabled; }, {timeout:60000});
+      await page.waitForFunction(() => { const b=document.querySelector('#searchBtn'); return b && !b.disabled; }, undefined, {timeout:60000});
       const result = await page.evaluate(() => ({
         count:document.querySelectorAll('#results .card').length,
         cards:Array.from(document.querySelectorAll('#results .card')).map(x=>x.innerText),
