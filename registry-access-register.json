@@ -152,11 +152,11 @@
       "country": "Japan",
       "url": "https://jrct.mhlw.go.jp/search?language=en",
       "whoDataProvider": true,
-      "status": "restricted",
-      "accessMethod": "Public search interface",
+      "status": "permission_review",
+      "accessMethod": "Public search interface; MHLW has offered two possible routes subject to application review: monthly direct dataset delivery or low-frequency crawler collection, preferably at night.",
       "apiVerified": false,
-      "reusePermission": "Official notice prohibits automated-program downloads beyond personal-use scope.",
-      "nextStep": "Do not automate. Reconsider only if jRCT grants written feed/API permission."
+      "reusePermission": "No automated collection or public redistribution approval yet. Official site notice discourages automated bulk collection beyond personal use; MHLW email dated 23 Dec 2026 says monthly delivery or low-frequency crawler may be considered after reviewing a written application. Application submitted 23 Dec 2026; await written decision.",
+      "nextStep": "Keep automated retrieval disabled. Await MHLW/jRCT decision on the submitted application, approved fields, data delivery method, attribution, retrieval date and refresh frequency. Official search link-out only in the meantime."
     },
     {
       "id": "japan-umin",
@@ -334,6 +334,12 @@
         "date": "2026-12-23",
         "status": "clarification_sent_no_reply_as_of_2026-12-23",
         "purpose": "Confirm which record fields may be displayed, cached and redistributed in Meditrue 360; public display remains disabled."
+      },
+      {
+        "registryId": "japan-jrct",
+        "date": "2026-12-23",
+        "status": "application_submitted_awaiting_written_decision",
+        "purpose": "Submitted written application for monthly dataset delivery or approved low-frequency crawler, selected reproductive-health metadata, source attribution, retrieval dates and direct links. No automated collection before written approval."
       }
     ]
   }
