@@ -1786,6 +1786,9 @@
 
   function expandClinicalSynonyms(rawQuery, target) {
     let q = rawQuery.trim();
+    // Prebuilt boolean feeds already contain their own OR vocabulary. Do not
+    // re-expand individual terms inside them, which can leave empty OR clauses.
+    if (target === 'ct' && /\bOR\b/i.test(q)) return q;
     const hasPcosConcept = /\b(?:pcos|pcod|pmos)\b|polycystic\s+ovary/i.test(q);
     const hasAssistedReproduction = /\b(?:ivf|icsi|iui)\b|assisted\s+reproduction/i.test(q);
     const hasFertilityQualifier = /\b(?:fertility|infertility|infertile|subfertility|subfertile|sterility)\b/i.test(q);
@@ -1814,7 +1817,7 @@
     // then repair the surrounding OR group while retaining usable common names.
     return String(rawQuery || '')
       .replace(/"[^"]*[\[\]][^"]*"/g, '')
-      .replace(/\bOR\s+OR\b/gi, 'OR')
+      .replace(/\bOR(?:\s+OR)+\b/gi, 'OR')
       .replace(/\(\s*OR\b/gi, '(')
       .replace(/\bOR\s*\)/gi, ')')
       .replace(/\(\s*\)/g, '')
