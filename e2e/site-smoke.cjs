@@ -126,11 +126,13 @@ const pages = [
         count:document.querySelectorAll('#resultsList .trial-card').length,
         titles:Array.from(document.querySelectorAll('#resultsList .trial-card .trial-title')).map(el=>el.innerText.trim()).slice(0,12),
         nctIds:Array.from(document.querySelectorAll('#resultsList .trial-card')).flatMap(el=>(el.innerText.match(/NCT\d{8}/g)||[])),
+        melatoninReviewCard:Array.from(document.querySelectorAll('#resultsList .trial-card')).find(el=>/Melatonin in Pregnancy-Related Disorders/i.test(el.innerText))?.innerText.slice(0,500)||null,
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
       if (query==='male infertility' && snapshot.titles.some(t=>/Gonadotropin Dose in Young IVF Population/i.test(t))) failures.push('male infertility search included a female-only IVF study');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Transgenerational effects of sleep deprivation/i.test(t))) failures.push('melatonin pregnancy search included a sleep-deprivation paper with only an incidental hormone mention');
+      if (query==='melatonin pregnancy' && snapshot.melatoninReviewCard && !snapshot.melatoninReviewCard.includes('Evidence Synthesis • Review')) failures.push('melatonin review was labelled as an unclassified clinical study');
       if (query==='CoQ10 IVF' && snapshot.titles.some(t=>/MySyndrome - Rare Disease Patient Registry/i.test(t))) failures.push('CoQ10 IVF search included an unrelated rare-disease registry with incidental CoQ10 mention');
       if (query==='melatonin pregnancy' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('melatonin pregnancy search included an ART-only review with pregnancy outcomes but no pregnancy population');
       if (query==='fetal growth restriction' && snapshot.titles.some(t=>/Effects of Melatonin in Women with PCOS Undergoing ART/i.test(t))) failures.push('fetal growth restriction search included an unrelated PCOS/ART review');
