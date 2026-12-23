@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Smoke tests for public/authorised Meditrue 360 registry connections.
+"""Smoke tests for approved Meditrue 360 registry connections.
 
 ANZCTR automated collection remains disabled pending written permission.
-ReBEC authentication is checked without downloading its oversized full XML feed.
+ReBEC status is checked only when the protected runner secret is present; no XML is downloaded.
 """
 import json
 import os
@@ -10,8 +10,8 @@ import urllib.request
 import urllib.error
 from urllib.parse import urlencode
 
-WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
-ORIGIN = os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://meditruepharma-ux.github.io")
+WORKER = os.environ.get("MEDITRUE_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
+ORIGIN = os.environ.get("MEDITRUE_ALLOWED_ORIGIN", "https://meditrue360-dev-preview.pages.dev")
 passed = 0
 failed = 0
 
@@ -48,14 +48,33 @@ for name, url, validate in public_checks:
     except Exception as error:
         report(name, False, type(error).__name__ + ": " + str(error)[:300])
 
-health_req = urllib.request.Request(WORKER + "/health/rebec", headers={"Accept":"application/json","Origin":ORIGIN,"User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
+health_req = urllib.request.Request(WORKER + "/health", headers={"Accept":"application/json","Origin":ORIGIN,"User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
 try:
     with urllib.request.urlopen(health_req, timeout=20) as response:
         health_data = json.loads(response.read(100_000).decode())
-        health_ok = response.status == 200 and health_data.get("ok") is True and health_data.get("rebec") == "authenticated"
-        report("ReBEC authentication health", health_ok, "authenticated; secret value not exposed" if health_ok else json.dumps(health_data)[:300])
+        report("Development Worker health", response.status == 200 and health_data.get("ok") is True,
+               "alive" if health_data.get("ok") is True else json.dumps(health_data)[:300])
 except Exception as error:
-    report("ReBEC authentication health", False, type(error).__name__ + ": " + str(error)[:250])
+    report("Development Worker health", False, type(error).__name__ + ": " + str(error)[:250])
+
+# ReBEC's /status endpoint does not consume the one-per-minute XML quota.
+# Never log or display the credential; no XML is downloaded by this smoke test.
+rebec_token = os.environ.get("REBEC_API_TOKEN", "").strip()
+if rebec_token:
+    status_req = urllib.request.Request(
+        "https://ensaiosclinicos.gov.br/api2/api/ictrp/status",
+        headers={"Authorization":"Bearer " + rebec_token,"User-Agent":"ReBEC-ICTRP-Client/1.0","Accept":"application/json"}
+    )
+    try:
+        with urllib.request.urlopen(status_req, timeout=20) as response:
+            status_data = json.loads(response.read(100_000).decode())
+            ok = response.status == 200 and status_data.get("status") == "ok"
+            report("ReBEC authenticated status", ok,
+                   "authenticated; access expiry " + str(status_data.get("limit_date") or "not supplied") if ok else json.dumps(status_data)[:300])
+    except Exception as error:
+        report("ReBEC authenticated status", False, type(error).__name__ + ": " + str(error)[:250])
+else:
+    print("HOLD | ReBEC authenticated status | REBEC_API_TOKEN is not configured in this workflow; no request made.")
 
 relay_checks = [
     ("ISRCTN", {"action":"isrctn_search","query":"pregnancy","limit":2},
@@ -77,7 +96,7 @@ for name, payload, validate in relay_checks:
     except Exception as error:
         report(name + " relay", False, type(error).__name__ + ": " + str(error)[:250])
 
-print("HOLD | ReBEC XML | authentication is verified; full export is ~83 MB and segmented retrieval is pending.")
+print("HOLD | ReBEC public display | API retrieval is authorised; public field-level display permission is still awaiting written confirmation.")
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed.")
 print(f"RESULT: {passed} passed; {failed} failed; 2 registry integrations explicitly on hold.")
 if failed:
