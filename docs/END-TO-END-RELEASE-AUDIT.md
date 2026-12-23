@@ -26,6 +26,7 @@ This audit records the verified state of the doctor-facing research workspace an
 | Europe PMC | Live publication and trial-publication search | Publications are labelled as publications, not registry trials. |
 | OpenAlex | Live scholarly-work search | Publication metadata and original DOI/source links; not a trial registry. |
 | ICMR and ICMR-NIN | Affiliation-filtered publication streams via Europe PMC | These are institutional publication streams, **not Indian trial registries**. |
+| Daily reproductive literature digest | Europe PMC, queried separately for pregnancy, PCOS, infertility, IVF, gynaecology, male factor and fetal-medicine topics | 40 recent records in the 23 Dec snapshot; requires explicit reproductive context and excludes botanical, parasite-only and unrelated preterm-drug false positives. |
 | Curated reproductive evidence pack | Supplemental indexed records | Used as a supplementary source, not represented as a complete registry. |
 
 ## 3. Relevance and classification safeguards
@@ -63,10 +64,13 @@ The source register in `registry-access-register.json` is the authoritative stat
 ## 6. Automated verification
 
 - Doctor Experience Smoke Tests: passed, including JavaScript syntax, source guards, DRKS mapping, ReBEC XML parser privacy checks and clinic schema guardrails.
+- Daily digest regression tests: passed for pregnancy, PCOS, IVF, male fertility and gynaecology inclusions, and for excluding plant, parasite-only, non-obstetric placenta, generic preterm-drug and unrelated sex-difference research.
+- Multi-option PICO regression tests: passed for comma/semicolon alternatives and OR grouping; ClinicalTrials.gov query construction was corrected to avoid quoted nested compound-alias OR groups.
+- Latest development Pages deployment: `3189ef8c-c94f-4c08-8ff1-5519f683f10e` (`https://3189ef8c.meditrue360-dev-preview.pages.dev`), success, 17 assets. Stable workspace URL: `https://meditrue360-dev-preview.pages.dev/`.
 - Ingredient alias audit: passed.
 - Registry relay smoke test: **7 passed, 0 failed**. ClinicalTrials.gov, Europe PMC, NIH DSLD, development Worker health, authenticated ReBEC status, ISRCTN relay and EU CTIS relay passed. ReBEC public display and ANZCTR remain explicit holds.
 - Browser E2E previously passed against the development preview for page loading, search interaction, 485-record DRKS snapshot, Doctor Briefing, Full Registry Details, ReproLens response and the reproductive search regression set.
-- A fresh browser E2E run is being executed against the latest deployment to verify the newest PMOS, India-cohort and multi-option PICO changes. Do not mark that final browser pass complete until its GitHub Actions run reports success.
+- A fresh browser E2E run has been queued against deployment 3189ef8c to verify the final PMOS, India-cohort, multi-option PICO and daily-digest changes. Do not mark that final browser pass complete until its GitHub Actions run reports success.
 
 ## 7. Deployment boundary
 
