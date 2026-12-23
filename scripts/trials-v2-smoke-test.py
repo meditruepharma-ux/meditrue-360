@@ -77,7 +77,7 @@ def main():
     check(node is not None, "Node.js available for JavaScript syntax validation")
     if node:
         start = page.index("function queryRelevant(item,q){")
-        end = page.index("\\nfunction dedupe", start)
+        end = page.index("\nfunction dedupe", start)
         relevance_fn = page[start:end]
         behavior_tests = r"""
 const cases = [
@@ -96,7 +96,7 @@ for (const [record, query, expected] of cases) {
 console.log("PASS: reproductive-context and ingredient synonym relevance regression cases");
 """
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
-            handle.write(relevance_fn + "\\n" + behavior_tests)
+            handle.write(relevance_fn + "\n" + behavior_tests)
             test_path = handle.name
         try:
             subprocess.run([node, test_path], check=True, capture_output=True, text=True)
