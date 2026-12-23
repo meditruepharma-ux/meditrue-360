@@ -185,6 +185,8 @@ const review = classifyEvidence("Melatonin in Pregnancy-Related Disorders: A Rev
 if (review.label !== "Evidence Synthesis • Review") throw new Error("Review was labelled as a clinical study");
 if (classifyResearchType({title:"Melatonin in Pregnancy-Related Disorders: A Review",sourceKey:"pubmed"}) !== "Reviews & meta-analyses") throw new Error("Review model not labelled correctly");
 if (classifyResearchType({title:"DRKS cohort in fetal medicine",sourceKey:"drks",studyType:"OBSERVATIONAL"}) !== "Registered observational study") throw new Error("DRKS observational record not labelled as registered observational study");
+const drksObsEvidence = classifyEvidence("DRKS cohort in fetal medicine", "observational", "drks", "OBSERVATIONAL");
+if (drksObsEvidence.label !== "Registered Study • Observational") throw new Error("DRKS observational record was labelled as a trial");
 if (classifyResearchType({title:"DRKS interventional pregnancy study",sourceKey:"drks",studyType:"INTERVENTIONAL"}) !== "Registered human trial") throw new Error("DRKS interventional record not labelled as registered trial");
 console.log("PASS: evidence type and registry study classification regression cases");
 """
