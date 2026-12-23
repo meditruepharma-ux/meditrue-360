@@ -42,7 +42,7 @@ def get_text(url):
         return response.read().decode("utf-8", "replace")
 
 def main():
-    total_ctgov = total_epmc = total_pubmed = 0
+    total_ctgov = 0\n    epmc_ctr_ids = set()\n    pubmed_ctr_ids = set()
     for term in ("myo-inositol PCOS", "ashwagandha gynecology"):
         params = {"query.term":term, "query.locn":"India", "format":"json", "pageSize":100, "countTotal":"true"}
         ct = get_json("https://clinicaltrials.gov/api/v2/studies?"+urllib.parse.urlencode(params))
@@ -53,7 +53,7 @@ def main():
         ep = get_json("https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+urllib.parse.urlencode({"query":q,"format":"json","pageSize":100,"resultType":"core"}))
         ep_rows = ep.get("resultList",{}).get("result",[])
         ep_ids = {m.group(0).upper() for x in ep_rows for m in CTRI_RE.finditer(" ".join([x.get("title",""),x.get("abstractText","")]))}
-        total_epmc += len(ep_ids)
+        epmc_ctr_ids.update(ep_ids)
         print(f"Europe PMC CTRI indexed | {term} | papers={len(ep_rows)} | unique CTRI IDs={len(ep_ids)}")
         pmq = f'(("CTRI/"[All Fields] OR "Clinical Trials Registry-India"[All Fields] OR "Clinical Trials Registry India"[All Fields] OR "ctri.nic.in"[All Fields]) AND (gynecology OR obstetric OR pregnancy OR infertility OR IVF OR PCOS OR reproductive) AND ({term}))'
         es = get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?"+urllib.parse.urlencode({"db":"pubmed","term":pmq,"retmode":"json","retmax":100}))
@@ -64,8 +64,8 @@ def main():
             xml = get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?"+urllib.parse.urlencode({"db":"pubmed","id":",".join(pmids),"retmode":"xml"}))
             root = ET.fromstring(xml)
             for article in root.findall(".//PubmedArticle"):
-                matched.update(m.group(0).upper() for m in CTRI_RE.finditer(" ".join(article.itertext())))
-        total_pubmed += len(matched)
+                paper_text = " ".join([article.findtext(".//ArticleTitle", default="")] + [x.text or "" for x in article.findall(".//Abstract/AbstractText")])\n                matched.update(m.group(0).upper() for m in CTRI_RE.finditer(paper_text))
+        pubmed_ctr_ids.update(matched)
         print(f"PubMed CTRI indexed | {term} | PMID hits={len(pmids)} | unique CTRI IDs={len(matched)}")
     sample = parse_who_xml(WHO_SAMPLE)
     assert len(sample)==1 and sample[0]["trial_id"]=="CTRI/2024/01/061234"
