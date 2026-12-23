@@ -143,6 +143,7 @@ try:
         action = urllib.parse.urljoin("https://www.ctri.nic.in/Clinicaltrials/gsearch.php", form["action"])
         fields = dict(form["hidden"])
         fields["ptitle"] = "PCOS"
+        fields["stitle"] = "PCOS"
         body = urllib.parse.urlencode(fields, doseq=True).encode()
         post = urllib.request.Request(
             action, data=body, method="POST",
@@ -170,8 +171,9 @@ try:
             title_text = re.sub(r"\s+", " ", page_title.group(1)).strip() if page_title else "no page title"
             no_results = bool(re.search(r"no records|no trials|no result", result_html, re.I))
             form_again = "gsearch2.php" in result_html or "ptitle" in result_html
+            text_preview = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", result_html)).strip()[:500]
             record("CTRI low-volume public search", None,
-                   f"HTTP {result_status}; IDs=0; no_results_text={no_results}; search_form_repeated={form_again}; title={title_text[:100]}")
+                   f"HTTP {result_status}; IDs=0; no_results_text={no_results}; search_form_repeated={form_again}; title={title_text[:100]}; page={text_preview}")
 
 except Exception as exc:
     check_error("CTRI public search form", exc)
