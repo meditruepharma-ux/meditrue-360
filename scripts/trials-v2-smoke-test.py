@@ -34,6 +34,8 @@ def main():
   check(element in p.ids,f"V2 detail view includes {element} tab")
  for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Authors' conclusion","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
+ check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
+ check("quercetin ovarian function" in page and "quercetin female infertility" in page,"quercetin search expands across reproductive-health contexts")
  for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","pubSearch","export"):
   check(text in page,f"V2 page includes {text} workflow")
  check("localStorage" in page and "does not sync to other devices" in page,"saved searches and followed trials are local-only with limitation disclosed")
