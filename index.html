@@ -21,6 +21,9 @@
 @media(max-width:680px){.hero{padding:20px 17px 94px}.top-tag{font-size:9px;padding:6px 8px}.brand-name{font-size:16px}.hero-copy{padding-top:65px}.hero h1{font-size:43px;letter-spacing:-1.2px}.hero-copy p{font-size:13px}.main{padding:0 13px;margin-top:-48px}.workspace{grid-template-columns:1fr;padding:22px 19px;gap:20px;border-radius:18px}.workspace:after{right:-90px}.workspace .desc{font-size:12px}.capabilities{gap:6px;margin-top:15px}.cap{font-size:9px;padding:6px 7px}.open{min-height:51px}.action-note{text-align:left}.principle{gap:9px;padding:22px 5px 18px;font-size:9px}.footer{font-size:9px}}
 @media(max-width:360px){.hero h1{font-size:37px}.top-tag{display:none}.workspace{padding:19px 15px}}
 a:focus-visible{outline:3px solid #0b9e91;outline-offset:4px}
+
+.upcoming{padding:7px 2px 28px}.upcoming-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 2px 13px}.upcoming-kicker{font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:850;color:#168b80}.upcoming h3{font-size:17px;letter-spacing:-.35px;color:#18384b;margin:4px 0 0}.upcoming-note{font-size:10px;color:#82939b}.soon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.soon-card{position:relative;min-height:126px;overflow:hidden;background:linear-gradient(145deg,#fff,#f7fbfa);border:1px solid #dce8e5;border-radius:14px;padding:15px 15px 13px;box-shadow:0 5px 16px rgba(11,42,59,.035)}.soon-card:after{content:"";position:absolute;width:88px;height:88px;border:1px solid #e0eeeb;border-radius:50%;right:-38px;top:-39px;box-shadow:0 0 0 13px #f9fcfb,0 0 0 27px #fbfdfc}.soon-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.soon-icon{width:29px;height:29px;border-radius:9px;background:#eaf6f3;color:#13877d;display:grid;place-items:center;font-size:15px;font-weight:800}.soon-label{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#188b80;font-weight:850}.soon-card h4{position:relative;z-index:1;margin:0 0 5px;font-size:13px;color:#18384b}.soon-card p{position:relative;z-index:1;margin:0;color:#71838e;font-size:10px;line-height:1.55;max-width:95%}.soon-pill{position:absolute;right:12px;top:13px;z-index:1;border:1px solid #d9e9e5;background:#f5fbf9;color:#65827d;border-radius:99px;padding:4px 7px;font-size:8px;font-weight:800;letter-spacing:.04em}
+@media(max-width:680px){.upcoming{padding:5px 1px 23px}.upcoming-head{align-items:start;flex-direction:column;gap:4px}.soon-grid{grid-template-columns:1fr;gap:8px}.soon-card{min-height:0;padding:13px 14px}.soon-card p{max-width:90%}}
 </style>
 </head>
 <body>
@@ -52,6 +55,14 @@ a:focus-visible{outline:3px solid #0b9e91;outline-offset:4px}
   </div>
  </section>
  <div class="principle"><strong>Discover the evidence</strong><span class="dot"></span><span>Review the original sources</span><span class="dot"></span><strong>You make the clinical call</strong></div>
+ <section class="upcoming" aria-labelledby="upcoming-title">
+  <div class="upcoming-head"><div><div class="upcoming-kicker">The Meditrue 360 roadmap</div><h3 id="upcoming-title">More support for your everyday practice</h3></div><div class="upcoming-note">Thoughtfully designed. Coming soon.</div></div>
+  <div class="soon-grid">
+   <article class="soon-card"><span class="soon-pill">COMING SOON</span><div class="soon-top"><span class="soon-icon">✦</span><span class="soon-label">Nutrition intelligence</span></div><h4>NutriCare 360</h4><p>Evidence-informed nutrition resources for pregnancy, women’s health, fertility and patient conversations.</p></article>
+   <article class="soon-card"><span class="soon-pill">COMING SOON</span><div class="soon-top"><span class="soon-icon">⌁</span><span class="soon-label">Quick clinic tools</span></div><h4>OB/GYN Calculators</h4><p>Practical date, gestational-age and pregnancy-related calculators for quick reference in clinic.</p></article>
+   <article class="soon-card"><span class="soon-pill">COMING SOON</span><div class="soon-top"><span class="soon-icon">◷</span><span class="soon-label">Stay current</span></div><h4>Guideline &amp; Evidence Watch</h4><p>A concise view of noteworthy research and professional-guideline updates, with links to original sources.</p></article>
+  </div>
+ </section>
 </main>
 <footer class="footer"><strong>Meditrue 360™</strong> · A complimentary scientific research initiative by Meditrue Pharmaceuticals, Pune<br>For healthcare professionals · AI summaries are research assistance, not clinical recommendations.</footer>
 </div>
