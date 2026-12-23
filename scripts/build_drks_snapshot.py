@@ -299,6 +299,46 @@ def self_test():
     assert REPRODUCTIVE.search("Maternal-fetal medicine and fetal growth restriction")
     print("PASS: DRKS schema mapping, reproductive/fetal filter, summary/outcomes/eligibility, CC BY date gate and personal-data exclusion")
 
+def patch_existing_snapshot():
+    """Correct snapshot disclosure/field mapping without downloading the registry again."""
+    if not OUT.exists():
+        print("SKIP: no DRKS snapshot exists to patch.")
+        return
+    payload = json.loads(OUT.read_text(encoding="utf-8"))
+    downloaded_at = str(payload.get("downloadedAt") or "")
+    if not downloaded_at or not isinstance(payload.get("records"), list) or not payload["records"]:
+        raise RuntimeError("Existing DRKS snapshot is incomplete; refusing metadata-only patch.")
+    retrieval_date = downloaded_at[:10]
+    for row in payload["records"]:
+        if not isinstance(row, dict):
+            continue
+        # The first import already retained these source fields; expose the
+        # registered design descriptor under the detail-view field as well.
+        row.setdefault("designDetails", row.get("studyType") or "")
+        row.setdefault("sponsor", "")
+    payload["attribution"] = (
+        "Source: BfArM – German Clinical Trials Register (DRKS). "
+        f"Data downloaded: {retrieval_date}. Selected record fields reproduced under CC BY 4.0."
+    )
+    payload["licenceNote"] = (
+        "Only records registered or last updated on/after 2025-01-01 are included under CC BY 4.0. "
+        "Selected source text fields (title, summary, conditions, outcomes and eligibility) are "
+        "preserved as supplied and linked to the original record. Personal contact details, "
+        "uploaded documents and the DRKS logo are excluded. Records are filtered to the "
+        "reproductive-health scope; field mapping and filtering are disclosed. The original "
+        "DRKS record remains authoritative."
+    )
+    payload["fieldMappingNote"] = (
+        "The studyType/design descriptor is also exposed as designDetails for the portal detail view; "
+        "the original studyType value is retained."
+    )
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"PATCHED existing DRKS snapshot without network access: "
+        f"{payload.get('reproductiveRecords', len(payload['records']))} records; "
+        f"retrieved {retrieval_date}."
+    )
+
 def weekly_limit_reached(now=None):
     """Respect DRKS guidance: never download the complete dataset more than weekly."""
     if not OUT.exists():
@@ -317,6 +357,9 @@ def weekly_limit_reached(now=None):
 def main():
     if "--self-test" in sys.argv:
         self_test()
+        return
+    if "--patch-existing" in sys.argv:
+        patch_existing_snapshot()
         return
     if weekly_limit_reached():
         print("SKIP: DRKS full dataset was downloaded within the last 7 days; respecting registry guidance.")
