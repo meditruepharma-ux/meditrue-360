@@ -27,7 +27,7 @@ Production: unchanged; no merge or deployment to `main`.
 | ClinicalTrials.gov | Direct public API v2 query | Live query at search time; pagination is currently limited to first 100 records per query |
 | EU CTIS | Existing Worker public relay | Search attempted when relay is reachable; fields depend on returned payload |
 | ISRCTN | Existing Worker XML relay | Search attempted when relay is reachable; parser is defensive and may omit unfamiliar payload variants |
-| ANZCTR | Existing Worker relay | Search attempted when relay is reachable; parser supports structured/XML response variants |
+| ANZCTR | Official registry link-out only | Automated retrieval disabled pending written permission; no live-feed claim |
 | CTRI | Official registry link-out | No automated CTRI integration claimed |
 | WHO ICTRP | Official registry link-out | No automated WHO ICTRP integration claimed |
 | PubMed / Europe PMC | Europe PMC publication search | Publication records, not registry records |
