@@ -210,7 +210,11 @@ async function drks(q){
   retrievedAt:payload.downloadedAt||'',url:x.url
  },'DRKS')).slice(0,200)
 }
-async function ctgov(q){const all=[];let token='';state.ctgovTruncated=false;for(let page=0;page<5;page++){const u=new URL('https://clinicaltrials.gov/api/v2/studies');u.searchParams.set('query.term',q);u.searchParams.set('pageSize','100');u.searchParams.set('format','json');u.searchParams.set('countTotal','true');u.searchParams.set('sort','LastUpdatePostDate:desc');if(token)u.searchParams.set('pageToken',token);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status+' on page '+(page+1));const j=await r.json();all.push(...(j.studies||[]).map(mapCt));token=j.nextPageToken||'';if(!token)break}state.ctgovTruncated=Boolean(token);const qn=String(q||'').toLowerCase();const known= /pqq|pyrroloquinoline|methoxatin/.test(qn)?['NCT06245083']:/anastrozole|arimidex/.test(qn)?['NCT00213148']:/tamoxifen|nolvadex/.test(qn)?['NCT03011684','NCT02355600']:[];if(known.length){const u=new URL('https://clinicaltrials.gov/api/v2/studies');u.searchParams.set('filter.ids',known.join(','));u.searchParams.set('pageSize','100');u.searchParams.set('format','json');const r=await fetch(u,{headers:{Accept:'application/json'}});if(r.ok){const j=await r.json();all.push(...(j.studies||[]).map(mapCt))}}return dedupe(all)}
+async function ctgov(q){
+ const j=await worker('ctgov_search',q,1,500);
+ state.ctgovTruncated=Boolean(j.truncated);
+ return dedupe((j.studies||[]).map(mapCt));
+}
 async function ctis(q){const all=[];for(let page=1;page<=5;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
@@ -390,19 +394,42 @@ function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('co
 function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}return [...variants].filter(Boolean)}
 async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
 async function europePmcTrials(q){
- const u=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
- u.searchParams.set('query','('+q+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")');
- u.searchParams.set('format','json');u.searchParams.set('pageSize','50');u.searchParams.set('resultType','core');
- const r=await fetch(u,{headers:{Accept:'application/json'}});
- if(!r.ok)throw Error('Europe PMC HTTP '+r.status);
- const data=await r.json();
- return (data.resultList?.result||[]).filter(x=>{
+ const j=await worker('europepmc_trials',q,1,50);
+ const rows=j.data?.resultList?.result||[];
+ return rows.filter(x=>{
   const types=(x.pubTypeList?.pubType||[]).map(v=>String(v).toLowerCase());
   return types.some(v=>v.includes('clinical trial')||v.includes('randomized controlled trial')||v.includes('randomised controlled trial'));
  }).map(x=>{
   const id=x.pmid?'PMID:'+x.pmid:x.pmcid||x.doi||x.id;
   const url=x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:x.doi?'https://doi.org/'+x.doi:'https://europepmc.org/';
   return mapOther({regId:id,title:x.title||'Untitled published trial report',statusLabel:'PUBLICATION',studyType:'Published clinical-trial article',summary:x.abstractText||'',condition:x.abstractText||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url},'Europe PMC • Trial publication');
+ });
+}
+async function pubmedTrials(q){
+ const j=await worker('pubmed_search',q,1,20);
+ const doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');
+ if(doc.querySelector('parsererror'))throw Error('PubMed returned unreadable XML');
+ return [...doc.querySelectorAll('PubmedArticle')].map(n=>{
+  const pmid=n.querySelector('PMID')?.textContent||'';
+  const title=n.querySelector('ArticleTitle')?.textContent||'Untitled PubMed record';
+  const abstract=[...n.querySelectorAll('AbstractText')].map(x=>x.textContent||'').join(' ');
+  const journal=n.querySelector('Journal Title')?.textContent||n.querySelector('ISOAbbreviation')?.textContent||'';
+  const date=n.querySelector('PubDate Year')?.textContent||'';
+  if(!/clinical trial|randomi[sz]ed|trial protocol|controlled trial/i.test(title+' '+abstract))return null;
+  return mapOther({regId:pmid?'PMID:'+pmid:'',title,statusLabel:'PUBLICATION',studyType:'PubMed-indexed clinical research publication',summary:abstract,condition:abstract,authors:n.querySelector('AuthorList')?.textContent||'',lastUpdateDt:date,url:pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://pubmed.ncbi.nlm.nih.gov/'},'PubMed • Trial publication');
+ }).filter(Boolean);
+}
+async function openAlexTrials(q){
+ const j=await worker('openalex_search',q,1,25);
+ const rows=j.data?.results||[];
+ return rows.filter(x=>{
+  const text=[x.title,x.abstract_inverted_index?Object.keys(x.abstract_inverted_index).join(' '):''].join(' ');
+  return /clinical trial|randomi[sz]ed|trial protocol|controlled trial/i.test(text);
+ }).map(x=>{
+  let abstract='';
+  if(x.abstract_inverted_index){const words=[];for(const [word,positions] of Object.entries(x.abstract_inverted_index))for(const p of positions)words[p]=word;abstract=words.filter(Boolean).join(' ')}
+  const doi=String(x.doi||'').replace(/^https?:\\/\\/doi.org\\//i,'');
+  return mapOther({regId:doi||x.id,title:x.title||'Untitled OpenAlex work',statusLabel:'PUBLICATION',studyType:'OpenAlex-indexed clinical research publication',summary:abstract,condition:abstract,authors:(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(', '),lastUpdateDt:x.publication_date||'',url:x.doi||x.id||'https://openalex.org/'},'OpenAlex • Trial publication');
  });
 }
 async function search(q){
@@ -413,7 +440,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchIsrctnSequential(q)],['DRKS',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications',()=>searchAcrossVariants(europePmcTrials,q)]];
+  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchIsrctnSequential(q)],['DRKS',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications',()=>searchAcrossVariants(openAlexTrials,q)]];
   const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
   if(sequence!==activeSearchSequence)return;
   let all=[];
