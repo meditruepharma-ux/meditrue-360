@@ -35,6 +35,15 @@ export default {
        "access-control-allow-headers":"Content-Type","access-control-max-age":"86400","vary":"Origin"
      }});
    }
+   if(request.method==="GET" && new URL(request.url).pathname==="/health") {
+     if(!env.REBEC_API_TOKEN) return json({ok:false,rebec:"not_configured"},503,origin);
+     try {
+       const check=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/status",{headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/json"},signal:AbortSignal.timeout(10000)});
+       if(!check.ok) return json({ok:false,rebec:"upstream_error",httpStatus:check.status},502,origin);
+       const status=await check.json();
+       return json({ok:status.status==="ok",worker:"meditrue360-trials-dev",rebec:status.status==="ok"?"authenticated":"unexpected_status",accessLimitDate:status.limit_date||null},200,origin);
+     } catch(e) { return json({ok:false,rebec:"unreachable",error:clean(e?.message,160)},502,origin); }
+   }
    if(request.method!=="POST") return json({error:"POST requests only."},405,origin);
    if(!origin||!allowed.includes(origin)) return json({error:"This website is not authorised."},403,origin);
    // Bound public request bodies before parsing to reduce memory and abuse risk.
