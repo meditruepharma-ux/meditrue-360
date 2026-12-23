@@ -107,10 +107,11 @@ for name, payload, validate in relay_checks:
             ok = response.status == 200 and validate(data)
             report(name + " relay", ok, str(latency_ms) + " ms • " + ("valid response" if ok else json.dumps(data)[:400]))
     except urllib.error.HTTPError as error:
-        if name == "OpenAlex" and error.code in (429, 502, 503, 504):
-            print("HOLD | " + name + " relay | upstream rate limit/unavailable; portal fallback remains active; HTTP " + str(error.code))
+        body = error.read(2000).decode("utf-8", errors="replace")
+        if error.code in (429, 502, 503, 504):
+            print("HOLD | " + name + " relay | upstream rate limit/unavailable; portal fallback remains active; HTTP " + str(error.code) + " " + body[:350])
         else:
-            report(name + " relay", False, "HTTP " + str(error.code))
+            report(name + " relay", False, "HTTP " + str(error.code) + " " + body[:350])
     except Exception as error:
         report(name + " relay", False, type(error).__name__ + ": " + str(error)[:250])
 
