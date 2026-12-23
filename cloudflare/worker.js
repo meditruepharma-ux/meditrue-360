@@ -161,7 +161,7 @@ export default {
      try {
        const u=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");
        const q=body.action==="nin_publications"?'AFFILIATION:"National Institute of Nutrition" AND ('+query+')':body.action==="europepmc_trials"?'('+query+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")':body.action==="europepmc_preprints"?'SRC:PPR AND ('+query+')':body.action==="cochrane_search"?'JOURNAL:"Cochrane Database of Systematic Reviews" AND ('+query+')':query;
-       u.searchParams.set("query",q);u.searchParams.set("format","json");u.searchParams.set("pageSize",String(Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||20))));u.searchParams.set("resultType",clean(body.resultType,20)||"core");u.searchParams.set("sort","RELEVANCE");if(body.cursorMark)u.searchParams.set("cursorMark",clean(body.cursorMark,300));if(body.synonym===false)u.searchParams.set("synonym","false");
+       u.searchParams.set("query",q);u.searchParams.set("format","json");u.searchParams.set("pageSize",String(Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||20))));u.searchParams.set("resultType",clean(body.resultType,20)||"core");if(body.cursorMark)u.searchParams.set("cursorMark",clean(body.cursorMark,300));if(body.synonym===false)u.searchParams.set("synonym","false");
        const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
        if(!r.ok)throw new Error("Europe PMC HTTP "+r.status);
        const data=await r.json();
@@ -217,7 +217,7 @@ export default {
        u.searchParams.set("per-page",String(Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||20))));
        u.searchParams.set("sort","publication_date:desc");
        if(env.OPENALEX_MAILTO)u.searchParams.set("mailto",env.OPENALEX_MAILTO);
-       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
+       const r=await fetch(u,{headers:{accept:"application/json","User-Agent":"Meditrue360-EvidenceDesk/1.0"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
        return json({registry:"OpenAlex",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"OpenAlex is temporarily unavailable. "+clean(e?.message,160),registry:"OpenAlex",sourceMode:"live-indexed"},502,origin)}
    }
