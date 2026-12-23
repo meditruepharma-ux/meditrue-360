@@ -1647,89 +1647,18 @@
     if (dynamicInterventionAliases.has(key)) return dynamicInterventionAliases.get(key);
     if (dynamicAliasInFlight.has(key)) return dynamicAliasInFlight.get(key);
     const task = (async () => {
-      const found = new Set();
-      const safeFetchJson = async url => {
-        const response = await fetchWithTimeout(url, 3500);
-        if (!response.ok) return null;
-        return response.json();
-      };
-      const pubchemNames = [...new Set([q,
-        /^(pqq)$/i.test(q) ? 'pyrroloquinoline quinone' : '',
-        /^(q\s*[- ]?10|coq\s*[- ]?10)$/i.test(q) ? 'coenzyme Q10' : ''
-      ].filter(Boolean))];
-      const jobs = [
-        (async () => {
-          // Resolve common abbreviations by their expanded chemical name as
-          // well as the literal query; PUG name lookup may not resolve acronyms.
-          for (const name of pubchemNames) {
-            const data = await safeFetchJson('https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/' + encodeURIComponent(name) + '/synonyms/JSON');
-            const synonyms = data?.InformationList?.Information?.[0]?.Synonym || [];
-            synonyms.slice(0, 40).forEach(value => {
-              const term = String(value || '').trim();
-              if (term.length >= 3 && term.length <= 90 && !/[<>]/.test(term)) found.add(term);
-            });
-            if (synonyms.length) break;
-          }
-        })(),
-        (async () => {
-          // ChEBI terms add curated chemical names and synonyms for nutrients,
-          // metabolites and bioactive compounds not consistently represented
-          // as drug concepts in RxNorm.
-          const url = 'https://www.ebi.ac.uk/ols4/api/search?q=' + encodeURIComponent(q) + '&ontology=chebi&queryFields=label,synonym&rows=12';
-          const data = await safeFetchJson(url);
-          const docs = data?.response?.docs || [];
-          docs.slice(0, 8).forEach(doc => {
-            const label = String(doc.label || '').trim();
-            if (label.length >= 3 && label.length <= 90) found.add(label);
-            (Array.isArray(doc.synonym) ? doc.synonym : []).slice(0, 8).forEach(value => {
-              const term = String(value || '').trim();
-              if (term.length >= 3 && term.length <= 90 && !/[<>]/.test(term)) found.add(term);
-            });
-          });
-        })(),
-        (async () => {
-          // NIH ODS Dietary Supplement Label Database (DSLD) resolves
-          // supplement ingredient groups and their recognised alternate names.
-          // This is a label/ingredient ontology, not a clinical-trial source.
-          const url = 'https://api.ods.od.nih.gov/dsld/v9/ingredient-groups/?method=factsheet&term=' + encodeURIComponent(q) + '&size=12';
-          const data = await safeFetchJson(url);
-          const hits = Array.isArray(data?.hits) ? data.hits : [];
-          const collectNames = (value, depth = 0) => {
-            if (depth > 3 || value == null) return;
-            if (typeof value === 'string') {
-              const term = value.trim();
-              if (term.length >= 3 && term.length <= 90 && !/[<>]/.test(term) &&
-                  !/^https?:|^[0-9a-f-]{12,}$/i.test(term)) found.add(term);
-            } else if (Array.isArray(value)) {
-              value.slice(0, 30).forEach(item => collectNames(item, depth + 1));
-            } else if (typeof value === 'object') {
-              Object.entries(value).forEach(([name, item]) => {
-                if (/name|label|synonym|ingredient|term|common/i.test(name)) collectNames(item, depth + 1);
-              });
-            }
-          };
-          hits.slice(0, 8).forEach(hit => collectNames(hit?._source || hit));
-        })(),
-        (async () => {
-          // RxNorm approximate matching resolves generic and brand drug names;
-          // retrieve related concept names for the best matching concepts.
-          const data = await safeFetchJson('https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=' + encodeURIComponent(q) + '&maxEntries=3');
-          const candidates = data?.approximateGroup?.candidate || [];
-          for (const candidate of candidates.slice(0, 2)) {
-            if (!candidate.rxcui || Number(candidate.score || 0) < 70) continue;
-            const related = await safeFetchJson('https://rxnav.nlm.nih.gov/REST/rxcui/' + encodeURIComponent(candidate.rxcui) + '/allrelated.json');
-            const groups = related?.allRelatedGroup?.conceptGroup || [];
-            groups.forEach(group => (group.concept || []).forEach(concept => {
-              const term = String(concept.name || '').trim();
-              if (term.length >= 3 && term.length <= 90) found.add(term);
-            }));
-          }
-        })()
-      ];
-      await Promise.allSettled(jobs);
-      const terms = [...found].filter(term => term.toLowerCase() !== q.toLowerCase() && !/[\[\]{}]/.test(term)).slice(0, 12);
-      dynamicInterventionAliases.set(key, terms);
-      return terms;
+      try {
+        const payload = await fetchTrialRelay('ingredient_aliases', { query: q });
+        const terms = (payload.aliases || [])
+          .map(value => String(value || '').trim())
+          .filter(term => term.length >= 3 && term.length <= 90 && term.toLowerCase() !== key && !/[<>\[\]{}]/.test(term))
+          .slice(0, 40);
+        dynamicInterventionAliases.set(key, terms);
+        return terms;
+      } catch (_) {
+        dynamicInterventionAliases.set(key, []);
+        return [];
+      }
     })().finally(() => dynamicAliasInFlight.delete(key));
     dynamicAliasInFlight.set(key, task);
     return task;
