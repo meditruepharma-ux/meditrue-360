@@ -131,12 +131,12 @@
       "accessMethod": "Official full JSON export, filtered locally to CC BY 4.0 eligible records; scheduled weekly refresh (Monday 02:00 UTC) with source date and direct record links.",
       "apiVerified": true,
       "reusePermission": "BfArM terms allow CC BY 4.0 reuse for records registered or last updated from 2025 onward. The importer applies that date gate, preserves selected source fields, excludes personal contact details and uploaded documents, provides attribution and retrieval date, and links to each original record.",
-      "nextStep": "Verified official import 2026-12-23: 23,278 total DRKS records scanned; 485 records retained after strict relevance filtering against registered study titles and coded studied conditions. Generic mentions in unrelated exclusion criteria/outcomes are excluded. Snapshot download date 2026-12-23; 7-day full-export interval enforced. Continue weekly refresh and monitor schema/terms.",
+      "nextStep": "Verified official DRKS export 2026-12-23: 23278 total records scanned; 296 retained after strict specialty, pediatric and oncology filtering. Only CC BY 4.0 eligible records are published. Weekly refresh; original record links retained.",
       "publicDisplayStatus": "cc_by_eligible_records_only",
       "lastSuccessfulImport": "2026-12-23T14:16:13.764195+00:00",
       "totalTrialRecords": 23278,
-      "reproductiveRecords": 485,
-      "relevanceFilter": "Registered study title + coded studied conditions; not eligibility/exclusion criteria or generic outcome mentions."
+      "reproductiveRecords": 296,
+      "relevanceFilter": "Registered title and coded studied conditions; excludes neonatal/pediatric-only records unless explicitly fetal/obstetric or adolescent gynecology, and excludes oncology-only records unless fertility preservation/oncofertility is explicit."
     },
     {
       "id": "who-ictrp",
