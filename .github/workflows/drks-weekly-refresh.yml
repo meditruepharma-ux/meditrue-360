@@ -1,9 +1,11 @@
 name: DRKS weekly public-data refresh
 
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * 2"
+  push:
+    branches:
+      - hybrid-platform-v1
+    paths:
+      - 'scripts/drks-weekly-refresh.trigger'
 
 permissions:
   contents: write
@@ -11,7 +13,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
