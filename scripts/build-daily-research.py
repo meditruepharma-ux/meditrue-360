@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a dated pregnancy and maternal-health literature digest and monitor official guideline index pages.
+"""Build a dated reproductive-health literature digest and monitor official guideline index pages.
 
 The script stores bibliographic metadata and short abstract excerpts only. It does not
 re-host full text, infer clinical recommendations, or label an index-page change as a
@@ -29,7 +29,13 @@ TOPICS = {
     "Hypertension & preeclampsia": 'preeclampsia OR eclampsia OR "gestational hypertension" OR HELLP',
     "Preterm birth & fetal growth": 'preterm OR "fetal growth restriction" OR IUGR OR placenta',
     "Maternal nutrition": '"maternal nutrition" OR "pregnancy nutrition" OR "iron deficiency" OR folate OR micronutrient',
-    "Pregnancy loss": '"pregnancy loss" OR miscarriage OR stillbirth OR "recurrent pregnancy loss"'
+    "Pregnancy loss": '"pregnancy loss" OR miscarriage OR stillbirth OR "recurrent pregnancy loss"',
+    "PCOS & ovulation": 'PCOS OR PCOD OR PMOS OR "polycystic ovary syndrome" OR ovulation induction',
+    "Infertility & ovarian reserve": 'infertility OR subfertility OR "diminished ovarian reserve" OR AMH OR ovarian reserve',
+    "IVF & assisted reproduction": 'IVF OR ICSI OR IUI OR "assisted reproductive technology" OR embryo transfer OR oocyte',
+    "Gynaecology & menstrual health": 'endometriosis OR adenomyosis OR fibroid OR "abnormal uterine bleeding" OR dysmenorrhea OR menstrual',
+    "Male factor infertility": '"male infertility" OR sperm OR semen OR azoospermia OR oligospermia OR varicocele',
+    "Fetal medicine & prenatal diagnosis": '"fetal anomaly" OR "prenatal diagnosis" OR "fetal echocardiography" OR "fetal medicine" OR IUGR'
 }
 
 # Topic-keyword hits alone are not enough: require a real reproductive-health
@@ -148,48 +154,63 @@ def build_digest(now):
     end_date = now.date()
     start_date = end_date - timedelta(days=7)
     start, end = start_date.isoformat(), end_date.isoformat()
-    combined_expression = " OR ".join("(" + expression + ")" for expression in TOPICS.values())
-    query = "(" + combined_expression + ") AND FIRST_PDATE:[" + start + " TO " + end + "] sort_date:y"
-    params = urlencode({"query": query, "format": "json", "pageSize": 100, "resultType": "core"})
-    payload = get_json(API + "?" + params)
-    records = payload.get("resultList", {}).get("result", [])
     found = {}
-    for record in records:
-        title = clean(record.get("title"), 600)
-        if not title:
+    topic_search_failures = []
+    # Query each specialty separately so high-volume pregnancy terms cannot crowd
+    # out IVF, PCOS, male infertility, gynaecology or fetal-medicine literature.
+    for topic, expression in TOPICS.items():
+        query = "(" + expression + ") AND FIRST_PDATE:[" + start + " TO " + end + "] sort_date:y"
+        params = urlencode({"query": query, "format": "json", "pageSize": 20, "resultType": "core"})
+        try:
+            payload = get_json(API + "?" + params)
+        except (HTTPError, URLError, TimeoutError, RuntimeError, ValueError) as exc:
+            topic_search_failures.append({"topic": topic, "error": str(exc)[:240]})
+            time.sleep(0.4)
             continue
-        abstract = clean(record.get("abstractText"), 1800)
-        keywords = " ".join((record.get("keywordList") or {}).get("keyword") or [])
-        search_text = (title + " " + abstract + " " + keywords).lower()
-        if not is_reproductive_research(title, abstract, keywords):
-            continue
-        topic_tags = []
-        for topic, expression in TOPICS.items():
-            terms = re.findall(r'"([^"]+)"|([A-Za-z][A-Za-z0-9-]+)', re.sub(r"\bOR\b", " ", expression, flags=re.I))
-            if any((phrase and phrase.lower() in search_text) or (word and re.search(r"\b" + re.escape(word.lower()) + r"\b", search_text)) for phrase, word in terms):
-                topic_tags.append(topic)
-        if not topic_tags:
-            continue
-        journal_info = record.get("journalInfo") or {}
-        journal = journal_info.get("journal") or {}
-        key = str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", ""))))
-        pub_types = ((record.get("pubTypeList") or {}).get("pubType") or [])[:4]
-        found[key] = {
-            "key": key,
-            "topic": "; ".join(topic_tags),
-            "title": title,
-            "authors": clean(record.get("authorString"), 240),
-            "journal": clean(record.get("journalTitle") or journal.get("title"), 180),
-            "publicationDate": record.get("firstPublicationDate") or record.get("firstIndexDate") or (str(record.get("pubYear", "")) if record.get("pubYear") else ""),
-            "year": record.get("pubYear"),
-            "doi": clean(record.get("doi"), 160),
-            "pmid": clean(record.get("pmid"), 30),
-            "pmcid": clean(record.get("pmcid"), 30),
-            "publicationTypes": [clean(x, 80) for x in pub_types],
-            "abstractExcerpt": abstract[:420],
-            "source": "Europe PMC",
-            "url": article_url(record)
-        }
+        records = payload.get("resultList", {}).get("result", [])
+        for record in records:
+            title = clean(record.get("title"), 600)
+            if not title:
+                continue
+            abstract = clean(record.get("abstractText"), 1800)
+            keywords = " ".join((record.get("keywordList") or {}).get("keyword") or [])
+            search_text = (title + " " + abstract + " " + keywords).lower()
+            if not is_reproductive_research(title, abstract, keywords):
+                continue
+            topic_tags = []
+            for candidate_topic, candidate_expression in TOPICS.items():
+                terms = re.findall(r'"([^"]+)"|([A-Za-z][A-Za-z0-9-]+)', re.sub(r"\\bOR\\b", " ", candidate_expression, flags=re.I))
+                if any((phrase and phrase.lower() in search_text) or (word and re.search(r"\\b" + re.escape(word.lower()) + r"\\b", search_text)) for phrase, word in terms):
+                    topic_tags.append(candidate_topic)
+            if not topic_tags:
+                topic_tags = [topic]
+            journal_info = record.get("journalInfo") or {}
+            journal = journal_info.get("journal") or {}
+            key = str(record.get("pmid") or record.get("doi") or (record.get("source", "") + ":" + str(record.get("id", ""))))
+            pub_types = ((record.get("pubTypeList") or {}).get("pubType") or [])[:4]
+            item = {
+                "key": key,
+                "topic": "; ".join(topic_tags),
+                "title": title,
+                "authors": clean(record.get("authorString"), 240),
+                "journal": clean(record.get("journalTitle") or journal.get("title"), 180),
+                "publicationDate": record.get("firstPublicationDate") or record.get("firstIndexDate") or (str(record.get("pubYear", "")) if record.get("pubYear") else ""),
+                "year": record.get("pubYear"),
+                "doi": clean(record.get("doi"), 160),
+                "pmid": clean(record.get("pmid"), 30),
+                "pmcid": clean(record.get("pmcid"), 30),
+                "publicationTypes": [clean(x, 80) for x in pub_types],
+                "abstractExcerpt": abstract[:420],
+                "source": "Europe PMC",
+                "url": article_url(record)
+            }
+            existing = found.get(key)
+            if existing:
+                merged = sorted(set(existing["topic"].split("; ") + topic_tags))
+                existing["topic"] = "; ".join(merged)
+            else:
+                found[key] = item
+        time.sleep(0.4)
     items = sorted(found.values(), key=lambda x: (x.get("publicationDate", ""), x.get("title", "")), reverse=True)[:40]
     return {
         "schemaVersion": 1,
@@ -201,7 +222,7 @@ def build_digest(now):
         "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
         "count": len(items),
         "items": items,
-        "topicSearchFailures": [],
+        "topicSearchFailures": topic_search_failures,
         "limitations": [
             "This is a discovery digest, not a systematic review or clinical recommendation.",
             "Publication dates and indexing may be delayed or corrected by the source.",
