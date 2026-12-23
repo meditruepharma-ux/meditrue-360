@@ -2768,7 +2768,7 @@
       if (drksRes.ok) {
         const drksData = await drksRes.json();
         drksItems = (Array.isArray(drksData.records) ? drksData.records : []).map(rec => {
-          const status = String(rec.status || 'Status not supplied');
+          const status = String(rec.status || 'Status not supplied').replace(/_/g, ' ');
           const statusLower = status.toLowerCase();
           const statusGroup = /not yet recruiting|planned|pending/.test(statusLower) ? 'future'
             : /recruit|active not recruiting|ongoing/.test(statusLower) ? 'ongoing' : 'other';
@@ -2812,7 +2812,7 @@
             shortAbstract: fullAbstract.slice(0, 240) || 'Open the original DRKS record for study details.',
             fullAbstract: fullAbstract,
             url: rec.url || 'https://drks.de/search/en/trial/' + encodeURIComponent(rec.registryId || ''),
-            isIndia: /\bindia\b/i.test((rec.locations || '') + ' ' + fullAbstract),
+            isIndia: /\bindia\b/i.test((rec.locations || '') + ' ' + fullAbstract) || /(?:^|[;,\s])IN(?:$|[;,\s])/i.test(rec.locations || ''),
             retrievedAt: rec.downloadedAt || drksData.downloadedAt || ''
           };
         });
