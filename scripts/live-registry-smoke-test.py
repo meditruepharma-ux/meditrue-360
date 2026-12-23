@@ -147,11 +147,25 @@ except Exception as exc:
 # during every routine CI run; parser regression tests run in the static test workflow.
 record("ReBEC date-range endpoint", None,
        "Separately verified: January 2026 returned well-formed XML with 133 trial nodes; routine CI does not repeat quota-limited requests.")
-# Explicit gaps; do not represent these as connected/live sources.
+# ReBEC's private XML parser is tested without exposing records publicly.
 record("ReBEC trial-record mapping", None,
-       "Historical January XML contained 133 trial nodes; private parser self-test passes; public display permission and complete field validation remain pending.")
-record("DRKS imported snapshot", None,
-       "Current branch snapshot has 0 reproductive records; first authorised weekly import pending.")
+       "Private parser self-test passes; public display permission remains pending written confirmation.")
+# DRKS is a separately licensed public snapshot, not a live API relay.
+try:
+    root = Path(__file__).resolve().parents[1]
+    drks = json.loads((root / "data/drks-reproductive.json").read_text(encoding="utf-8"))
+    drks_rows = drks.get("records", [])
+    drks_count = len(drks_rows) if isinstance(drks_rows, list) else 0
+    drks_ok = (
+        drks_count > 0
+        and drks_count == drks.get("reproductiveRecords")
+        and bool(drks.get("downloadedAt"))
+        and all(row.get("registryId") and str(row.get("url", "")).startswith("https://") for row in drks_rows)
+    )
+    record("DRKS licensed reproductive snapshot", drks_ok,
+           f"{drks_count} strict-scope records; source date={drks.get('downloadedAt', 'missing')}; source IDs/links validated")
+except Exception as exc:
+    record("DRKS licensed reproductive snapshot", False, str(exc))
 record("CTRI automatic feed", None,
        "No approved machine-readable feed yet; official CTRI search link remains available.")
 
