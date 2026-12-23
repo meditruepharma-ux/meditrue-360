@@ -41,7 +41,7 @@ jobs:
           for attempt in 1 2 3; do
             echo "Publication attempt $attempt: sync with the latest development branch."
             git fetch origin hybrid-platform-v1
-            git reset --hard origin/main
+            git reset --hard origin/hybrid-platform-v1
 
             python scripts/build-daily-research.py
 
