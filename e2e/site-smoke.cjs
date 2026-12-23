@@ -18,7 +18,8 @@ const pages = [
     const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
     page.setDefaultTimeout(12000);
     page.on('pageerror', e => failures.push('pageerror: '+e.message));
-    page.on('requestfailed', r => { if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev')) failures.push('worker request failed: '+r.url()+' '+(r.failure()?.errorText||'')); });
+    page.on('response', r => { if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev')) console.log('WORKER RESPONSE '+r.request().method()+' '+r.status()+' '+r.url()+' ACAO='+String(r.headers()['access-control-allow-origin']||'')); });
+    page.on('requestfailed', r => { if (r.url().includes('meditrue360-trials-dev.wani-vijay.workers.dev')) failures.push('worker request failed: '+r.request().method()+' '+r.url()+' '+(r.failure()?.errorText||'')+' headers='+JSON.stringify(r.headers())); });
     for (const [path, title] of pages) {
       const response = await page.goto(base+path, {waitUntil:'domcontentloaded'});
       assert(response && response.status()===200, path+' HTTP status '+(response&&response.status()));
