@@ -12,6 +12,7 @@ on:
       - 'trials-v2.html'
       - 'data/ccras-clinical-research.json'
       - 'scripts/trials-v2-smoke-test.py'
+      - 'scripts/live-registry-smoke-test.py'
       - 'trials-db.json'
       - 'daily-research.json'
       - 'guideline-watch.json'
@@ -38,6 +39,8 @@ jobs:
         run: python scripts/site-smoke-test.py
       - name: Check Trials Desk V2
         run: python scripts/trials-v2-smoke-test.py
+      - name: Live read-only registry endpoint smoke tests
+        run: python scripts/live-registry-smoke-test.py
       - name: Check ReproLens Worker JavaScript syntax
         run: node --input-type=module --check < cloudflare/worker.js
       - name: Check DRKS ZIP schema mapping without downloading registry data
