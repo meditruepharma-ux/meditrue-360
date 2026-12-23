@@ -96,6 +96,8 @@ def main():
     check("window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials, "trial registry relays use the development Worker")
     check("window.REPROLENS_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials and "action:'reprolens_ai'" in trials, "ReproLens AI uses the development Worker proxy")
     check("includeResults" not in trials, "main ClinicalTrials.gov API v2 requests use supported parameters only")
+    check(r"isIndia: /\bindia\b|\bindian\b/i.test(`${titleClean} ${fullAbs}`)" in trials, "India cohort tagging for indexed papers does not rely on author affiliation alone")
+    check(r"isIndia: /\bindia\b/i.test(rec.locations || '')" in trials, "DRKS India cohort tagging uses registered study locations rather than abstract mentions")
     check(r"if (target === 'ct' && /\bOR\b/i.test(q)) return q;" in trials, "prebuilt boolean ClinicalTrials feed is not synonym-expanded twice")
     check(r"!/[\[\]{}]/.test(term)" in trials, "dynamic chemical aliases cannot inject unsupported bracket syntax into ClinicalTrials.gov")
     check("fertilityQualifier" in trials and "hasPcosConcept" in trials and "hasAssistedReproduction" in trials, "PCOS/IVF searches do not require an extra literal infertility token")
