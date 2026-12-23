@@ -1,1 +1,1 @@
-DRKS refresh requested 2026-12-23. Retry after import verified 23,278 total records and 4,191 reproductive-health records; rebase before push to preserve concurrent development commits.
+DRKS refresh requested 2026-12-23. Importer now maps study design, randomization, phase, outcomes, eligibility, recruitment dates and sponsor affiliation; excludes personal contact details; preserves source fields under CC BY 4.0 with attribution.
