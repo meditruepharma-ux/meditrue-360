@@ -8,6 +8,7 @@ the permitted display fields and reuse conditions in writing.
 """
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -16,9 +17,8 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-WORKER = "https://meditrue360-trials-dev.wani-vijay.workers.dev"
-ORIGIN = "https://meditruepharma-ux.github.io"
-OUT = Path("data/rebec-reproductive.json")
+API = "https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/range"
+OUT = Path("private-data/rebec-reproductive.json")
 REPRODUCTIVE = re.compile(
     r"pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|"
     r"ivf|in vitro fertil|icsi|assisted reproduct|infertil|subfertil|fertilit|"
@@ -104,23 +104,25 @@ def parse_xml(raw, downloaded_at):
     return sorted(rows.values(), key=lambda x: x["registryId"])
 
 def fetch_range(date_from, date_to):
-    payload = json.dumps({
-        "action": "rebec_range", "dateFrom": date_from, "dateTo": date_to
-    }).encode()
+    token = os.environ.get("REBEC_API_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("REBEC_API_TOKEN is required in the private runner environment.")
+    url = API + "?" + urllib.parse.urlencode({
+        "date_from": date_from, "date_to": date_to
+    })
     request = urllib.request.Request(
-        WORKER, data=payload, method="POST",
+        url,
         headers={
-            "Content-Type": "application/json",
-            "Origin": ORIGIN,
-            "Accept": "application/json",
-            "User-Agent": "Meditrue360-ReBEC-Importer/1.0",
+            "Authorization": "Bearer " + token,
+            "User-Agent": "ReBEC-ICTRP-Client/1.0",
+            "Accept": "application/xml,text/xml",
         },
     )
     with urllib.request.urlopen(request, timeout=300) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    if result.get("registry") != "ReBEC" or not result.get("raw"):
-        raise RuntimeError("Worker returned an unexpected ReBEC response.")
-    return result["raw"]
+        raw = response.read(20_000_001)
+        if len(raw) > 20_000_000:
+            raise RuntimeError("ReBEC date-range response exceeded the 20 MB safety limit.")
+        return raw.decode("utf-8")
 
 def self_test():
     xml = """<root><trials><trial><main>
@@ -174,12 +176,12 @@ def main():
         "dateTo": end.isoformat(),
         "reproductiveRecords": len(rows),
         "attribution": "Source: Brazilian Clinical Trials Registry (ReBEC). Factual metadata only.",
-        "licenceNote": "Display/reuse fields remain subject to written confirmation from ReBEC.",
+        "licenceNote": "Private processing only. Public display, caching and redistribution are disabled pending written field-level confirmation from ReBEC.",
         "records": rows,
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Parsed {len(rows)} reproductive ReBEC records from {start} to {end}.")
-    print("Do not publish this snapshot until ReBEC confirms display/reuse permission.")
+    print("PRIVATE OUTPUT ONLY: do not upload or publish this snapshot until ReBEC confirms display/reuse permission.")
 
 if __name__ == "__main__":
     main()
