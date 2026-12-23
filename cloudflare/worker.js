@@ -50,6 +50,31 @@ export default {
      if(!body||typeof body!=="object"||Array.isArray(body)) return json({error:"Request body must be a JSON object."},400,origin);
    } catch { return json({error:"Invalid request body."},400,origin); }
 
+   // ReproLens AI proxy for the development site.
+   // The existing production AI Worker retains the Groq secret and is not modified.
+   // This server-side hop avoids exposing the production Worker to a new browser origin;
+   // the development Worker returns CORS headers only for its own approved site origins.
+   if(body.action==="reprolens_ai") {
+     const question=clean(body.question,1200).trim();
+     const evidence=Array.isArray(body.evidence)?body.evidence.slice(0,10):[];
+     const history=Array.isArray(body.history)?body.history.slice(-6):[];
+     if(!question) return json({error:"Enter a clinical evidence question."},400,origin);
+     try {
+       const upstream=await fetch("https://reprolens-evidence.wani-vijay.workers.dev",{
+         method:"POST",
+         headers:{"content-type":"application/json","origin":"https://meditruepharma-ux.github.io"},
+         body:JSON.stringify({question,evidence,history}),
+         signal:AbortSignal.timeout(30000)
+       });
+       const raw=await upstream.text();
+       let payload;
+       try { payload=JSON.parse(raw); } catch { return json({error:"ReproLens returned an unreadable response."},502,origin); }
+       return json(payload,upstream.status,origin);
+     } catch(e) {
+       return json({error:"ReproLens AI service is temporarily unavailable. "+clean(e?.message,120)},503,origin);
+     }
+   }
+
    // ReBEC authorised ICTRP XML feed. One full XML request per token per 60 seconds.
    // Registry relays are limited to sources approved for this development portal.
 
