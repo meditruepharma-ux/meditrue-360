@@ -2089,6 +2089,26 @@
     return fetch(url, { signal: c.signal, cache: 'no-store' }).finally(() => clearTimeout(timer));
   }
 
+  async function fetchTrialRelay(action, params = {}) {
+    const endpoint = window.TRIALS_RELAY_API_URL;
+    if (!endpoint) throw new Error('Development evidence relay is not configured.');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9500);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...params }),
+        signal: controller.signal
+      });
+      const payload = await response.json();
+      if (!response.ok || payload.error) throw new Error(payload.error || ('Evidence source returned HTTP ' + response.status));
+      return payload;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function cleanAbstractText(raw) {
     if (!raw) return '';
     return String(raw)
@@ -3012,10 +3032,8 @@
 
   async function fetchEuropePMC(q, cursor, isExact) {
     // Sort by relevance (default) with year cap <= CURRENT_MAX_YEAR so high-impact RCTs appear first without ahead-of-print noise
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=${PAGE_SIZE}&cursorMark=${encodeURIComponent(cursor || '*')}&resultType=core&synonym=true`;
-    const res = await fetchWithTimeout(url, 4500);
-    if (!res.ok) throw new Error('EPMC failed');
-    const data = await res.json();
+    const relay = await fetchTrialRelay('europepmc_search', { query: q, cursorMark: cursor || '*', pageSize: PAGE_SIZE, resultType: 'core', synonym: true });
+    const data = relay.data || {};
     const list = (data.resultList && data.resultList.result) || [];
     const items = list.map((item, i) => {
       const jInfo = item.journalInfo || {};
@@ -3095,15 +3113,11 @@
       const minYr = CURRENT_MAX_YEAR - parseInt(filters.recency, 10);
       filterStr += `,publication_year:>=${minYr}`;
     }
-    let url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=${encodeURIComponent(filterStr)}&per-page=${PAGE_SIZE}&page=${pageNum || 1}&sort=publication_date:desc`;
-    if (exactId && exactId.type === 'doi') {
-      url = `https://api.openalex.org/works?filter=doi:${encodeURIComponent('https://doi.org/' + exactId.val)}&per-page=${PAGE_SIZE}&sort=publication_date:desc`;
-    } else if (exactId && exactId.type === 'pmid') {
-      url = `https://api.openalex.org/works?filter=pmid:${encodeURIComponent(exactId.val)}&per-page=${PAGE_SIZE}&sort=publication_date:desc`;
-    }
-    const res = await fetchWithTimeout(url, 5000);
-    if (!res.ok) throw new Error('OpenAlex failed');
-    const data = await res.json();
+    const relay = await fetchTrialRelay('openalex_search', {
+      query: q, filter: filterStr, page: pageNum || 1, pageSize: PAGE_SIZE,
+      exactId: exactId ? { type: exactId.type, value: exactId.val } : null
+    });
+    const data = relay.data || {};
     const items = (data.results || [])
       .filter(w => exactId || !w.publication_year || w.publication_year <= CURRENT_MAX_YEAR)
       .map(w => {
@@ -3161,17 +3175,13 @@
     const tomorrowIso = getTomorrowIso();
     const ingredientSearch = isIngredientSearchQuery(q);
     const ctSearchParam = searchParam || 'query.term';
-    let url = `https://clinicaltrials.gov/api/v2/studies?${ctSearchParam}=${encodeURIComponent(sanitizeClinicalTrialsQuery(q))}&pageSize=${pageSize}&sort=LastUpdatePostDate:desc`;
-    if (statusList) url += `&filter.overallStatus=${encodeURIComponent(statusList)}`;
-    if (exactId && exactId.type === 'nct') {
-      url = `https://clinicaltrials.gov/api/v2/studies?query.id=${encodeURIComponent(exactId.val)}&pageSize=${PAGE_SIZE}`;
-    } else if (group === 'future') {
-      url += `&filter.advanced=${encodeURIComponent(`AREA[StartDate]RANGE[${tomorrowIso},MAX]`)}`;
-    }
-    if (token) url += `&pageToken=${encodeURIComponent(token)}`;
-    const res = await fetchWithTimeout(url, 5500);
-    if (!res.ok) throw new Error('CT.gov failed');
-    const data = await res.json();
+    const advancedFilter = group === 'future' ? `AREA[StartDate]RANGE[${tomorrowIso},MAX]` : '';
+    const relay = await fetchTrialRelay('ctgov_search', {
+      query: sanitizeClinicalTrialsQuery(q), searchParam: ctSearchParam, pageSize, pageToken: token || '',
+      statusList: statusList || '', exactId: exactId && exactId.type === 'nct' ? exactId.val : '',
+      advancedFilter, paginate: true
+    });
+    const data = { studies: relay.studies || [], nextPageToken: relay.nextPageToken || '' };
     const mapped = (data.studies || []).map(s => {
       const p = s.protocolSection || {};
       const idMod = p.identificationModule || {};
@@ -3638,10 +3648,11 @@
   async function loadPmcFullTextXml(pmcid) {
     if (!pmcid) return null;
     if (fullTextCache.has(pmcid)) return fullTextCache.get(pmcid);
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/${encodeURIComponent(pmcid)}/fullTextXML`;
-    const res = await fetchWithTimeout(url, 10000);
-    if (!res.ok) return null;
-    const xmlStr = await res.text();
+    let xmlStr = '';
+    try {
+      const relay = await fetchTrialRelay('europepmc_fulltext', { pmcid });
+      xmlStr = relay.xml || '';
+    } catch (_) { return null; }
     const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
     const body = doc.querySelector('body');
     if (!body) return null;
@@ -3673,9 +3684,9 @@
     if (!doi) return null;
     if (fullTextCache.has('doi:' + doi)) return fullTextCache.get('doi:' + doi);
     try {
-      const epmcRes = await fetchWithTimeout(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%22${encodeURIComponent(doi)}%22&format=json&resultType=core`, 7000);
-      if (epmcRes.ok) {
-        const d = await epmcRes.json();
+      const epmcPayload = await fetchTrialRelay('europepmc_doi_lookup', { doi });
+      {
+        const d = epmcPayload.data || {};
         const hit = d.resultList && d.resultList.result && d.resultList.result[0];
         if (hit) {
           const abs = cleanAbstractText(hit.abstractText);
@@ -3686,10 +3697,10 @@
           return out;
         }
       }
-      const crRes = await fetchWithTimeout(`https://api.crossref.org/works/${encodeURIComponent(doi)}`, 7000);
-      if (crRes.ok) {
-        const crData = await crRes.json();
-        const rawAbs = crData.message && crData.message.abstract;
+      const crData = await fetchTrialRelay('crossref_search', { query: doi, limit: 5 });
+      {
+        const hit = (crData.data?.message?.items || [])[0];
+        const rawAbs = hit && hit.abstract;
         if (rawAbs) {
           const out = { abstract: cleanAbstractText(rawAbs), pmcid: '', sections: null };
           fullTextCache.set('doi:' + doi, out);
