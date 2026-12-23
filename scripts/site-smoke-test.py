@@ -87,6 +87,10 @@ def main():
     check(not daily_builder.is_reproductive_research("Iron transporter IRT1 protects plant growth", "Iron is essential for Arabidopsis growth and iron deficiency responses."), "daily literature digest excludes unrelated plant iron research")
     check(daily_builder.is_reproductive_research("Iron deficiency anaemia in pregnancy", "Pregnant women with maternal iron deficiency were studied."), "daily literature digest retains pregnancy and maternal nutrition research")
     check(daily_builder.is_reproductive_research("Ovarian reserve in women with PCOS", "A reproductive endocrinology study of polycystic ovary syndrome."), "daily literature digest retains reproductive medicine research")
+    check(not daily_builder.is_reproductive_research("Development of lateral haustoria in Striga", "The plant's maternal ovulation and seed development are described in maize crops."), "daily literature digest excludes botanical use of reproductive terms")
+    check(not daily_builder.is_reproductive_research("Placenta-derived dressing for diabetic foot ulcers", "Human placenta-derived mesenchymal cells were used in a diabetic foot wound cohort."), "daily literature digest excludes non-obstetric placenta-derived wound research")
+    check(not daily_builder.is_reproductive_research("Tedizolid in preterm infants", "A phase 1 antibiotic pharmacokinetic study in preterm paediatric inpatients."), "daily literature digest excludes generic preterm-infant drug studies")
+    check(daily_builder.is_reproductive_research("PQQ improves ovarian reserve in mice", "Pyrroloquinoline quinone improved follicular development and fertility in a mouse model."), "daily literature digest retains preclinical reproductive studies")
 
     trials, trial_page = parse_page("trials.html")
     for element in ("qInput", "reprolens-workspace", "evidenceQuestion", "resultsList", "compareTray"):
