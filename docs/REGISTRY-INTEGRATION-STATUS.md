@@ -49,7 +49,7 @@ Source identity and original-record links must remain visible. A registry record
 
 - **CTRI (India)** — access request sent; no approval or feed credentials received yet.
 - **ChiCTR (China)** — automatic response directs registry-record audit/update questions to the contact corresponding to the record PID; no API permission confirmed.
-- **ReBEC (Brazil)** — written, named API access and confidential credential/manual received 19 Dec 2026. The daily collector is implemented and reads `REBEC_API_TOKEN`; access expires 1 Mar 2027. The credential still needs to be installed as a protected GitHub Actions secret before an authenticated end-to-end run can be verified.
+- **ReBEC (Brazil)** — written, named API access and confidential credential/manual received 19 Dec 2026. The daily collector is implemented and reads `REBEC_API_TOKEN`; access expires 1 Mar 2027. The protected GitHub Actions secret is configured; an authenticated ReBEC `/status` smoke test passed on 23 Dec 2026 and confirmed access expiry on 1 Mar 2027. This verifies credential access only: no ReBEC trial XML records are queried for public display, and field-level display, caching and redistribution remain pending written confirmation.
 - **DRKS (Germany)** — now connected as a weekly licensed snapshot; first verified import on 23 Dec 2026 produced 485 reproductive records from 23,278 scanned records. Continue weekly refresh and schema/terms monitoring.
 - **IRCT (Iran), jRCT (Japan), PACTR, LBCTR** — no permission to automate reuse confirmed. jRCT remains restricted; do not automate without written permission.
 - **ANZCTR** — automated collection intentionally disabled pending written permission or an approved feed.
