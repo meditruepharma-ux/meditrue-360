@@ -143,7 +143,9 @@ const cases = [
   [{title:"Combined myo-inositol and melatonin supplementation in women undergoing IVF"}, "myo-inositol + melatonin IVF", true],
   [{title:"Iron levels in the environment"}, "iron pregnancy", false],
   [{title:"Dienogest for endometriosis pain"}, "dienogest endometriosis", true],
-  [{title:"Dienogest for abnormal uterine bleeding"}, "dienogest endometriosis", false]
+  [{title:"Dienogest for abnormal uterine bleeding"}, "dienogest endometriosis", false],
+  [{title:"Spermidine supplementation in pregnant women"}, "spermidine pregnancy", true],
+  [{title:"Spermidine for cardiovascular disease"}, "spermidine pregnancy", false]
 ];
 for (const [record, query, expected] of cases) {
   const actual = queryRelevant(record, query);
@@ -152,7 +154,7 @@ for (const [record, query, expected] of cases) {
 console.log("PASS: reproductive-context, ingredient, hormone and medicine relevance regression cases");
 """
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
-            handle.write(relevance_fn + "\n" + behavior_tests)
+            handle.write("let dynamicIngredientGroups=[];\n" + relevance_fn + "\n" + behavior_tests)
             test_path = handle.name
         try:
             subprocess.run([node, test_path], check=True, capture_output=True, text=True)
