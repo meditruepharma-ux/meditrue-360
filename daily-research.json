@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T16:59:58+00:00",
+  "generatedAt": "2026-12-23T17:00:43+00:00",
   "windowStart": "2026-12-16",
   "windowEnd": "2026-12-23",
   "windowLabel": "First publication date within the last 7 days",
@@ -221,6 +221,24 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228682/"
     },
     {
+      "key": "10.21203/rs.3.rs-11581673/v1",
+      "topic": "Preterm birth & fetal growth",
+      "title": "The neonatal buccal epigenome as an informative molecular lens into preterm brain injury",
+      "authors": "Kobor M, Konwar C, Edwards K, Zhuang B, Selvanathan T, Au-Young S, Guo T, Chau V, Chau C, MacIsaac JJL, Grunau R, Miller S.",
+      "journal": "",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11581673/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Background White matter injury (WMI) is a prevalent brain injury in preterm infants. Although MRI can identify WMI early in life, mechanisms underlying WMI heterogeneity remain unclear. DNA methylation (DNAme), an epigenetic mark responsive to environmental exposures, may capture molecular variation relevant to WMI. Methods We prospectively recruited infants born very preterm at 3 Canadian neonatal intensive",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11581673/v1"
+    },
+    {
       "key": "PMC:PMC13889809",
       "topic": "Male factor infertility; Maternal nutrition",
       "title": "The endocrine disrupting chemicals genistein and MEHP, alone or mixed, alter the functions and interactions of macrophages and spermatogonia in basal and inflammatory conditions",
@@ -331,6 +349,24 @@
       "abstractExcerpt": "ObjectiveThe study aimed to elicit preferences of pregnant individuals with and without epilepsy on maternal and fetal health states resulting from the use of anti-seizure medications.MethodsWe conducted a cross-sectional study on pregnant individuals with epilepsy and other medical conditions attending a tertiary referral center in Toronto, Canada. We asked participants to score seven combined maternal-fetal health ",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43226179/"
+    },
+    {
+      "key": "43224642",
+      "topic": "Preterm birth & fetal growth",
+      "title": "Oral and Intravenous Tedizolid Phosphate in Inpatients <2 Years of Age: A Phase 1, Single- and Multiple-Dose Study.",
+      "authors": "Tøndel C, Newland JG, Piedrahita J, Molnár Z, Koseoglu S, Lee M, Romero L, Kapoor Y, Liu Y, Sears P.",
+      "journal": "The Pediatric infectious disease journal",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1097/inf.0000000000005491",
+      "pmid": "43224642",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Background Tedizolid phosphate, a prodrug of tedizolid, was initially approved in 2014 in multiple countries for the treatment of acute bacterial skin and skin structure infections in adults. Since then, a series of studies have been conducted to support its use in children. In this nonrandomized, open-label, uncontrolled, single- and multiple-dose phase 1 study (NCT03217565), we aimed to describe the pharmacokinetic",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43224642/"
     },
     {
       "key": "43230417",
@@ -595,27 +631,6 @@
       "url": "https://doi.org/10.21203/rs.3.rs-12023944/v1"
     },
     {
-      "key": "43227332",
-      "topic": "Maternal nutrition",
-      "title": "Efficacy and Safety of Punarnavadi Mandura Alone and in Combination With Drakshavaleha Compared to Iron Folic Acid in the Treatment of Moderate Iron Deficiency Anemia Among Nonpregnant Women of Reproductive Age Group: Protocol for a Community-Based, Three-Arm, Multicenter, Randomized Controlled Trial.",
-      "authors": "Anand T, Rao BC, Mukherjee A, Dubey N, Kumar G, Khanduri S, Sharma L, Yadav B, Thakur R, Srikanth N, Acharya R, Singh KJ, Purakayastha DR, Lyngdoh T, Velamuri PS, Satija A, Madan T.",
-      "journal": "JMIR research protocols",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.2196/95406",
-      "pmid": "43227332",
-      "pmcid": "PMC13895576",
-      "publicationTypes": [
-        "Clinical Trial Protocol",
-        "IM",
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Iron deficiency anemia (IDA) among women of reproductive age (WRA) continues to be a major public health problem. Iron folic acid for the management of IDA has remained the mainstay treatment for over the past 5 decades; however, uptake of and adherence to the therapy remain limited. Punarnavadi Mandura and Drakshavaleha, classical Ayurvedic formulations, are indicated for the management of anemia. However, the evide",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43227332/"
-    },
-    {
       "key": "43223226",
       "topic": "IVF & assisted reproduction; Male factor infertility",
       "title": "Effects of fatty acid supplementation in vitrification and/or warming solutions on post-warming survival of mouse oocytes and subsequent blastocyst formation.",
@@ -690,6 +705,44 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43226478/"
     },
     {
+      "key": "43228876",
+      "topic": "Preterm birth & fetal growth",
+      "title": "Correction: Enabling evidence generation for extremely preterm neonates: the use of neonatal real-world data.",
+      "authors": "Kilpatrick R, Greenberg RG, Boyce D, Singh K, Davis JM.",
+      "journal": "Pediatric research",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1038/s41390-026-05792-w",
+      "pmid": "43228876",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Published Erratum"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43228876/"
+    },
+    {
+      "key": "PMC:PMC13889650",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Clinical value of CDO1/BHLHE22 gene methylation detection combined with transvaginal ultrasound in endometrial cancer screening",
+      "authors": "Bai X, Liu J, Zhong D, Wang L, Zhu J.",
+      "journal": "Frontiers in genetics",
+      "publicationDate": "2026-12-22",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13889650",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13889650"
+    },
+    {
       "key": "43229512",
       "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; IVF & assisted reproduction",
       "title": "Clinical Application of Breastfeeding Assessment Tool in Preterm Infants: Reliability Using Test Weights.",
@@ -707,63 +760,6 @@
       "abstractExcerpt": "Maternal breast milk is the optimal nutrition for preterm infants, improving survival, reducing complications, and supporting neurodevelopment. Establishing direct breastfeeding in this population is complex, requiring assessment of milk intake to guide supplementary feeding. The Breastfeeding Assessment Tool (BAT) is a subjective observational tool, but its accuracy in estimating intake and guiding top-up volumes re",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43229512/"
-    },
-    {
-      "key": "10.21203/rs.3.rs-11528979/v1",
-      "topic": "Gynaecology & menstrual health",
-      "title": "Clincal Assessment of Endometrial Biopsy by Pipelle Device in Chronic Abnormal Uterine Bleeding: Tertiary Care Center Experience",
-      "authors": "Sharma J, Chaudhary S, Bhardwaj MG, Verma T.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11528979/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background Abnormal uterine bleeding (AUB) requires reliable endometrial examination to eliminate hyperplasia and cancer. Although pipelle biopsy is a less intrusive option than operational sample, its diagnostic efficacy may be limited by insufficient tissue and localized abnormalities. Objective To evaluate Pipelle endometrial biopsy's effectiveness, diagnostic precision, sample sufficiency, and tolerabili",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11528979/v1"
-    },
-    {
-      "key": "43226806",
-      "topic": "Gestational diabetes",
-      "title": "Climate change- and environment-related factors and diabetes: an umbrella review of systematic reviews and meta-analyses.",
-      "authors": "Lang A, Barbaresko J, Metzendorf MI, Tönnies T, Herder C, Krüger M, Heinemann L, Landgraf R, Petry SF, Schlesinger S.",
-      "journal": "Diabetologia",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1007/s00125-026-06951-8",
-      "pmid": "43226806",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Systematic Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "The objective of this umbrella review was to systematically summarise and evaluate the existing evidence on how climate change-related and environmental exposures and mitigation strategies influence diabetes onset, management and progression. We also aimed to assess the environmental impact of diabetes care, focusing on type 1 diabetes, type 2 diabetes or gestational diabetes. Systematic literature searches were perf",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43226806/"
-    },
-    {
-      "key": "PMC:PMC13890040",
-      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
-      "title": "Association of Endometrial Thickness, Cervical Length, and Maternal Inflammatory Dermatoses With Preterm Birth in Pregnant Women: A Retrospective Clinical Study",
-      "authors": "Gill O, Bhutta A, Ali S, Ali R, Munir U, Waheed S, Shuja A, Shahid M.",
-      "journal": "Cureus",
-      "publicationDate": "2026-12-22",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13890040",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13890040"
     }
   ],
   "topicSearchFailures": [],
