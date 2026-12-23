@@ -27,7 +27,10 @@ export interface TrialRecord {
   matchedTerms: string[];
   matchedFields: string[];
   sourceUrl: string;
-  relatedPaperUrl: string | null;\n  pmid?: string;\n  doi?: string;\n  sourceLinks?: Array<{ registry: string; url: string }>;
+  relatedPaperUrl: string | null;
+  pmid?: string;
+  doi?: string;
+  sourceLinks?: Array<{ registry: string; url: string }>;
 }
 
 const asText = (value: unknown): string => value == null ? "" : String(value).trim();
@@ -77,7 +80,10 @@ export function normalizeTrialRecord(input: Record<string, unknown>): TrialRecor
     matchedTerms: asList(input.matchedTerms),
     matchedFields: asList(input.matchedFields),
     sourceUrl: asText(input.sourceUrl || input.url),
-    relatedPaperUrl: asText(input.relatedPaperUrl) || null,\n    pmid: asText(input.pmid),\n    doi: asText(input.doi),\n    sourceLinks: Array.isArray(input.sourceLinks) ? input.sourceLinks.filter((v): v is { registry: string; url: string } => Boolean(v && typeof v === "object" && asText((v as Record<string, unknown>).registry) && asText((v as Record<string, unknown>).url))).map(v => ({ registry: asText(v.registry), url: asText(v.url) })) : []
+    relatedPaperUrl: asText(input.relatedPaperUrl) || null,
+    pmid: asText(input.pmid),
+    doi: asText(input.doi),
+    sourceLinks: Array.isArray(input.sourceLinks) ? input.sourceLinks.filter((v): v is { registry: string; url: string } => Boolean(v && typeof v === "object" && asText((v as Record<string, unknown>).registry) && asText((v as Record<string, unknown>).url))).map(v => ({ registry: asText(v.registry), url: asText(v.url) })) : []
   };
 }
 
