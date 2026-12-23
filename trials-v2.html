@@ -450,7 +450,7 @@ function queryRelevant(item,q){
  return tokens.every(t=>contains(focus,t));
 }
 function strictIndiaIngredientMatch(item,q){
- const text=[item.title,item.officialTitle,item.interventions,item.summary,item.detailed,item.outcomes,item.primaryOutcomes].flat().join(' ');
+ const text=[item.title,item.officialTitle,item.interventions,item.summary,item.outcomes,item.primaryOutcomes].flat().join(' ');
  const groups=[
   [/myo.?inositol|myoinositol/i,/\\bmyo[ -]?inositol\\b|\\bmyoinositol\\b/i],
   [/ashwagandha|withania/i,/\\bashwagandha\\b|\\bwithania somnifera\\b/i],
@@ -637,7 +637,8 @@ function importCtriRows(rows){
   if(!id||!title)return null;
   const get=(...keys)=>{for(const k of keys)if(r[k]!=null&&String(r[k]).trim())return String(r[k]).trim();return ''};
   const fields=[get('Intervention','intervention'),get('Condition','condition'),get('Primary_outcome','Primary_outcomes','primary_outcome'),get('Public_title','public_title'),get('Scientific_title','scientific_title')];
-  return mapOther({regId:id,title,statusLabel:get('Recruitment_Status','Recruitment status','recruitment_status')||'UNKNOWN',studyType:get('Study_type','Study type'),summary:fields.filter(Boolean).join(' • '),condition:get('Condition','condition'),interventions:get('Intervention','intervention'),outcomes:get('Primary_outcome','Primary_outcome(s)','primary_outcome'),enrollment:get('Target_size','Target size','target_size'),authors:get('Primary_sponsor','Primary sponsor','primary_sponsor'),phase:get('Phase','phase'),lastUpdateDt:get('Date_registration','Date registration','date_registration'),url:get('web_address','Web_address','URL')||CTRI_OFFICIAL,countries:['India']},'CTRI India (Imported WHO XML)');
+  const suppliedUrl=get('web_address','Web_address','URL');const safeUrl=/^https?:\\/\\//i.test(suppliedUrl)?suppliedUrl:CTRI_OFFICIAL;
+  return mapOther({regId:id,title,statusLabel:get('Recruitment_Status','Recruitment status','recruitment_status')||'UNKNOWN',studyType:get('Study_type','Study type'),summary:fields.filter(Boolean).join(' • '),condition:get('Condition','condition'),interventions:get('Intervention','intervention'),outcomes:get('Primary_outcome','Primary_outcome(s)','primary_outcome'),enrollment:get('Target_size','Target size','target_size'),authors:get('Primary_sponsor','Primary sponsor','primary_sponsor'),phase:get('Phase','phase'),lastUpdateDt:get('Date_registration','Date registration','date_registration'),url:safeUrl,countries:['India']},'CTRI India (Imported WHO XML)');
  }).filter(Boolean);
  return dedupe(records);
 }
