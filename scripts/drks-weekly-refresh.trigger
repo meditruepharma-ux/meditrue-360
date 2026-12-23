@@ -1,1 +1,1 @@
-Prepare the already-downloaded DRKS snapshot for efficient Cloudflare Pages delivery: patch attribution, enforce weekly download interval, gzip/base64 encode the 4,191-record JSON and commit the delivery asset without another registry download.
+Prepare and commit the deterministic gzip/base64 DRKS asset and checksum metadata for Pages; patch current snapshot, then skip full registry download because it was retrieved within the last 7 days.
