@@ -34,6 +34,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     sourceModes: ["bulk-sync"],
     sourceCounts: { DRKS: deduplicated.length },
+    sourceDates: { DRKS: raw.downloadedAt || null },
     records: deduplicated
   };
   await writeFile(outputPath, JSON.stringify(output), "utf8");
