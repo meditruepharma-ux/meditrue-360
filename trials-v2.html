@@ -177,7 +177,7 @@ function mapOther(x,registry){
 }
 function sourceStatus(name,msg,ok){const el=$('sourceStatus');const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small class="'+(ok?'':'error')+'">'+esc(msg)+'</small>'}
 async function worker(action,query,page=1,limit=20){
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),9500);
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
  try{
   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit}),signal:controller.signal});
   const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Registry relay failed');return j;
