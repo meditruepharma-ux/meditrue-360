@@ -372,10 +372,11 @@ function queryRelevant(item,q){
   }
   const explicitTest=/\b(administer(?:ed|ing)?|receiv(?:e|ed|ing)|supplement(?:ed|ation)?|randomi[sz]ed to|allocated to|treated with|compared|evaluat(?:e|ed|ing)|assess(?:ed|ing)|investigat(?:e|ed|ing)|measur(?:e|ed|ing)|dose(?:d)?|given)\b/i.test(abstractText);
   const backgroundOnly=/\b(routine|standard[- ]of[- ]care|background|both arms|all participants|usual care)\b/i.test(abstractText+' '+interventionField);
-  const eligibilityText=norm(item.eligibility||item.exclusionText||'');
+  const eligibilityText=String(item.eligibility||item.exclusionText||'');
   const interventionHasAll=queryGroups.every(group=>group.some(term=>contains(interventionField,term)));
-  const priorUseExclusion=/\b(prior|previous|history of|preexisting|pre existing)\b/i.test(titleField+' '+abstractText)&&/\b(excluded|exclusion|ineligible|not eligible)\b/i.test(eligibilityText+' '+abstractText);
-  if(priorUseExclusion&&!interventionHasAll)return false;
+  const exclusionContext=eligibilityText+' '+String(item.summary||'')+' '+String(item.detailed||'');
+  const priorUseExclusion=/(?:prior|previous|history of|preexisting|pre existing).{0,80}/i.test(String(item.title||'')+' '+String(item.summary||''))&&/(?:excluded|exclusion|ineligible|not eligible)/i.test(exclusionContext);
+  if(priorUseExclusion&&!interventionField.trim())return false;
   const abstractOnly=abstractComplete&&explicitTest&&!backgroundOnly;
   if(!primaryComplete&&!abstractOnly)return false;
   const titleHasAll=queryGroups.every(group=>group.some(term=>contains(titleField,term)));
