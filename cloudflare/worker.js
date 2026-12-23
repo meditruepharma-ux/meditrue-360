@@ -170,7 +170,7 @@ export default {
    }
    if(body.action==="europepmc_fulltext") {
      const pmcid=clean(body.pmcid,32).replace(/[^A-Za-z0-9]/g,"");
-     if(!/^PMC\\d+$/i.test(pmcid))return json({error:"A valid PMCID is required for full text retrieval."},400,origin);
+     if(!/^PMC\d+$/i.test(pmcid))return json({error:"A valid PMCID is required for full text retrieval."},400,origin);
      try {
        const u="https://www.ebi.ac.uk/europepmc/webservices/rest/"+encodeURIComponent(pmcid)+"/fullTextXML";
        const r=await fetch(u,{headers:{accept:"application/xml"},signal:AbortSignal.timeout(9000)});
@@ -179,8 +179,8 @@ export default {
      }catch(e){return json({error:"Europe PMC full text is temporarily unavailable. "+clean(e?.message,160),registry:"Europe PMC"},502,origin)}
    }
    if(body.action==="europepmc_doi_lookup") {
-     const doi=clean(body.doi,180).replace(/^https?:\\/\\/doi.org\\//i,"").trim();
-     if(!/^10\\.\\d{4,9}\\//i.test(doi))return json({error:"A valid DOI is required."},400,origin);
+     const doi=clean(body.doi,180).replace(/^https?:\/\/doi.org\//i,"").trim();
+     if(!/^10\.\d{4,9}\//i.test(doi))return json({error:"A valid DOI is required."},400,origin);
      try {
        const u=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");u.searchParams.set("query",'DOI:"'+doi+'"');u.searchParams.set("format","json");u.searchParams.set("pageSize","1");u.searchParams.set("resultType","core");
        const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
@@ -203,9 +203,19 @@ export default {
      }catch(e){return json({error:"PubMed is temporarily unavailable. "+clean(e?.message,160),registry:"PubMed",sourceMode:"live-indexed"},502,origin)}
    }
    if(body.action==="openalex_search") {
-     const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for OpenAlex search."},400,origin);
+     const query=clean(body.query,300).trim();
+     if(query.length<2&&!body.exactId)return json({error:"Enter at least 2 characters for OpenAlex search."},400,origin);
      try {
-       const u=new URL("https://api.openalex.org/works");u.searchParams.set("search",query);u.searchParams.set("per-page",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));u.searchParams.set("sort","publication_date:desc");
+       const u=new URL("https://api.openalex.org/works");
+       if(body.exactId?.type==="doi")u.searchParams.set("filter","doi:"+clean(body.exactId.value,180));
+       else if(body.exactId?.type==="pmid")u.searchParams.set("filter","pmid:"+clean(body.exactId.value,40));
+       else {
+         if(query)u.searchParams.set("search",query);
+         if(body.filter)u.searchParams.set("filter",clean(body.filter,300));
+         u.searchParams.set("page",String(Math.max(1,Number.parseInt(body.page,10)||1)));
+       }
+       u.searchParams.set("per-page",String(Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||20))));
+       u.searchParams.set("sort","publication_date:desc");
        if(env.OPENALEX_MAILTO)u.searchParams.set("mailto",env.OPENALEX_MAILTO);
        const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
        return json({registry:"OpenAlex",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
