@@ -21,7 +21,7 @@ def record(name, ok, detail):
 def worker_post(action):
     body = json.dumps({"action": action, "query": QUERY, "limit": 10, "page": 1}).encode()
     req = urllib.request.Request(WORKER, data=body, headers={
-        "Content-Type": "application/json", "Origin": ORIGIN, "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"
+        "Content-Type": "application/json", "Origin": ORIGIN, "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"
     }, method="POST")
     with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
         return json.loads(response.read().decode())
