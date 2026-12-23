@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Live, read-only endpoint checks for Meditrue 360. No bulk exports or CAPTCHA bypass."""
 import json
+import http.cookiejar
 from html.parser import HTMLParser
 import os
 import re
