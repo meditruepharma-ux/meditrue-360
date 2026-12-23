@@ -295,7 +295,7 @@ def self_test():
     assert "placebo" in row["designDetails"].lower()
     assert "PQQ supplementation group" in row["designDetails"]
     assert row["sponsor"] == "University IVF Unit"
-    assert "CC BY 4.0" in build_payload([[sample]], "2026-12-23T00:00:00Z")["licenceNote"]
+    assert "CC BY 4.0" in build_payload([[sample] * 1000], "2026-12-23T00:00:00Z")["licenceNote"]
     assert REPRODUCTIVE.search("Maternal-fetal medicine and fetal growth restriction")
     print("PASS: DRKS schema mapping, reproductive/fetal filter, summary/outcomes/eligibility, CC BY date gate and personal-data exclusion")
 
