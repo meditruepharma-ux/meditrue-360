@@ -1,1 +1,1 @@
-DRKS refresh requested 2026-12-23. Manual authorised run: fetch the official bulk JSON export once, enforce CC BY 4.0 date eligibility, and publish only factual reproductive-health metadata with attribution.
+DRKS refresh requested 2026-12-23. Retry after increasing the bounded large-JSON member allowance and streaming ZIP parsing; enforce CC BY 4.0 eligibility and publish factual reproductive-health metadata only.
