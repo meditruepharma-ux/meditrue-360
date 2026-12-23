@@ -4052,11 +4052,19 @@
   // Classify retrieved records by reproductive-health population/domain.
   // Display taxonomy only: it does not change source data or evidence quality.
   function reproductiveEvidenceDomain(item) {
-    const text = [item.title,item.topic,item.condition,item.interventions,item.outcomes,item.shortAbstract,item.fullAbstract,item.eligibility].filter(Boolean).join(' ');
-    if (/\b(ivf|icsi|iui|assisted reproduction|embryo transfer|embryo quality|blastocyst|oocyte|ovum pickup|fertilization rate|fertilisation rate|implantation rate|controlled ovarian stimulation|ovarian stimulation)\b/i.test(text)) return 'IVF & assisted reproduction';
-    if (/\b(sperm|semen|spermat|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male factor|androlog|testicular|varicocele|male infertilit)\b/i.test(text)) return 'Male fertility';
-    if (/\b(pregnan|gestation|antenatal|prenatal|perinatal|obstetric|maternal|fetal|foetal|preeclampsia|eclampsia|placent|preterm|miscarriage|stillbirth|birth outcome|lactat|breastfeed)\b/i.test(text)) return 'Pregnancy & maternal health';
-    if (/\b(gynecol|gynaecol|femal|woman|women|infertil|fertilit|ovarian|ovary|oocyte|ovul|follic|pcos|pcod|polycystic|endometriosis|adenomyosis|endometr|uter|cervic|menstrual|menstru|dysmenorrh|amenorrh|fibroid|leiomyoma|reproductive endocrinology)\b/i.test(text)) return 'Female fertility & gynaecology';
+    // Classify from source population/intervention fields first. Do not let a
+    // secondary abstract mention or an already-derived topic label turn a
+    // pregnancy/fetal study into an IVF study (or vice versa).
+    const primary = [item.title,item.condition,item.interventions].filter(Boolean).join(' ');
+    const broader = [primary,item.outcomes,item.shortAbstract,stripNonTargetSentences(item.fullAbstract),item.eligibility].filter(Boolean).join(' ');
+    if (/\b(pregnan|gestation|antenatal|prenatal|perinatal|obstetric|maternal|fetal|foetal|preeclampsia|eclampsia|placent|preterm|miscarriage|stillbirth|birth outcome|lactat|breastfeed)\b/i.test(primary)) return 'Pregnancy & maternal health';
+    if (/\b(sperm|semen|spermat|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male factor|androlog|testicular|varicocele|male infertilit)\b/i.test(primary)) return 'Male fertility';
+    if (/\b(ivf|icsi|iui|assisted reproduction|embryo transfer|embryo quality|blastocyst|oocyte|ovum pickup|fertilization rate|fertilisation rate|implantation rate|controlled ovarian stimulation|ovarian stimulation)\b/i.test(primary)) return 'IVF & assisted reproduction';
+    if (/\b(gynecol|gynaecol|femal|woman|women|infertil|fertilit|ovarian|ovary|oocyte|ovul|follic|pcos|pcod|polycystic|endometriosis|adenomyosis|endometr|uter|cervic|menstrual|menstru|dysmenorrh|amenorrh|fibroid|leiomyoma|reproductive endocrinology)\b/i.test(primary)) return 'Female fertility & gynaecology';
+    if (/\b(pregnan|gestation|antenatal|prenatal|perinatal|obstetric|maternal|fetal|foetal|preeclampsia|eclampsia|placent|preterm|miscarriage|stillbirth|birth outcome|lactat|breastfeed)\b/i.test(broader)) return 'Pregnancy & maternal health';
+    if (/\b(sperm|semen|spermat|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male factor|androlog|testicular|varicocele|male infertilit)\b/i.test(broader)) return 'Male fertility';
+    if (/\b(ivf|icsi|iui|assisted reproduction|embryo transfer|embryo quality|blastocyst|oocyte|ovum pickup|fertilization rate|fertilisation rate|implantation rate|controlled ovarian stimulation|ovarian stimulation)\b/i.test(broader)) return 'IVF & assisted reproduction';
+    if (/\b(gynecol|gynaecol|femal|woman|women|infertil|fertilit|ovarian|ovary|oocyte|ovul|follic|pcos|pcod|polycystic|endometriosis|adenomyosis|endometr|uter|cervic|menstrual|menstru|dysmenorrh|amenorrh|fibroid|leiomyoma|reproductive endocrinology)\b/i.test(broader)) return 'Female fertility & gynaecology';
     return 'Other reproductive-health evidence';
   }
 
