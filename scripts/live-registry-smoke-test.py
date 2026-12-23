@@ -2,6 +2,7 @@
 """Live, read-only endpoint checks for Meditrue 360. No bulk exports or CAPTCHA bypass."""
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -99,14 +100,20 @@ try:
     root = ET.fromstring(raw)
     if data.get("registry") != "ReBEC" or not root.tag:
         raise RuntimeError("Unexpected ReBEC response envelope or XML root.")
-    record_count = sum(1 for node in root.iter() if "trial" in node.tag.lower() or "record" in node.tag.lower())
     tag_counts = {}
+    candidates = []
     for node in root.iter():
         tag = node.tag.split("}")[-1]
         tag_counts[tag] = tag_counts.get(tag, 0) + 1
+        leaves = [el.tag.split("}")[-1].lower() for el in node.iter()
+                  if len(list(el)) == 0 and (el.text or "").strip()]
+        norm = {re.sub(r"[^a-z0-9]", "", name) for name in leaves}
+        if norm.intersection({"trialid", "registrationnumber", "primarysourceregister", "trialregistrationnumber"}) and norm.intersection({"publictitle", "scientifictitle", "title"}):
+            candidates.append(sorted(norm))
     preview = ", ".join(f"{k}:{v}" for k, v in list(tag_counts.items())[:12])
+    fields = ",".join(candidates[0][:24]) if candidates else "no id/title pair detected"
     record("ReBEC date-range XML", True,
-           f"well-formed XML; root={root.tag}; trial-like elements={record_count}; tags={preview}; cached={data.get('cacheHit', False)}")
+           f"well-formed XML; root={root.tag}; candidate trials={len(candidates)}; fields={fields}; tags={preview}; cached={data.get('cacheHit', False)}")
 except Exception as exc:
     check_error("ReBEC date-range XML", exc)
 
