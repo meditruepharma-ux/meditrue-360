@@ -2133,13 +2133,22 @@
     const query = String(rawQuery || '').trim();
     const matched = COMPOUND_ALIASES.filter(entry => entry.rx.test(query));
     const normalize = value => String(value || '').toLowerCase()
+      .normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
       .replace(/[‐‑‒–—]/g, '-')
       .replace(/[^a-z0-9]+/g, ' ')
-      .replace(/\s+/g, ' ')
+      .replace(/\\s+/g, ' ')
       .trim();
-    const hay = normalize([item.title,item.interventions,item.topic,item.condition,item.fullAbstract,item.shortAbstract,item.outcomes]
-      .filter(Boolean).join(' '));
-    const paddedHay = ' ' + hay + ' ';
+    // Strong fields: named intervention, arms, title or condition. Do not let a
+    // background mention, eligibility exclusion or outcome-only mention create
+    // a false ingredient trial match.
+    const directHay = normalize([
+      item.title,item.officialTitle,item.interventions,item.arms,item.armGroups,
+      item.studyDrug,item.treatment,item.condition
+    ].filter(Boolean).join(' '));
+    const contextText = [
+      item.summary,item.detailed,item.shortAbstract,
+      stripNonTargetSentences(item.fullAbstract)
+    ].filter(Boolean).join(' ');
     const normalizedQuery = normalize(query);
     const dynamicMatches = [];
     dynamicInterventionAliases.forEach((terms, key) => {
@@ -2149,15 +2158,28 @@
     const rawCandidates = [...new Set([query, ...matched.flatMap(entry => entry.terms), ...dynamicMatches])];
     // Indexes variously store chemical names with hyphens, spaces, or joined
     // letter/number forms (e.g. CoQ-10, CoQ 10, CoQ10; 5-MTHF, 5 MTHF).
-    // Test both the normalized spelling and its letter-number spacing variant.
     const candidates = [...new Set(rawCandidates.flatMap(value => {
       const term = normalize(String(value).replace(/["']/g, ''));
       if (term.length < 3) return [];
       const spaced = term.replace(/([a-z])([0-9])/gi, '$1 $2');
       return [term, spaced];
     }))].filter(term => term.length >= 3);
-    // Keep short, established clinical abbreviations bounded to whole tokens.
-    return candidates.some(term => paddedHay.includes(' ' + term + ' '));
+    const paddedDirect = ' ' + directHay + ' ';
+    if (candidates.some(term => paddedDirect.includes(' ' + term + ' '))) return true;
+    // Abstract-only matches count only when the compound is discussed as an
+    // intervention/exposure (supplemented, administered, dosed, treated, etc.).
+    // This excludes incidental background references such as melatonin as a
+    // circadian hormone in a sleep-deprivation paper.
+    const actionContext = /\\b(supplement\\w*|administer\\w*|receiv\\w*|treat\\w*|intervention|dose|oral|drug|therapy|randomi[sz]\\w*|placebo|expos\\w*|intake|daily|pretreat\\w*|precondition\\w*|capsule|tablet|infusion|injection|provided|given|took|taking|supplementation)\\b/i;
+    const sentences = contextText.split(/(?<=[.!?])\\s+|[;\\n]+/);
+    return candidates.some(term => sentences.some(sentence => {
+      const normalizedSentence = normalize(sentence);
+      const padded = ' ' + normalizedSentence + ' ';
+      const index = padded.indexOf(' ' + term + ' ');
+      if (index < 0) return false;
+      const window = padded.slice(Math.max(0,index-120),Math.min(padded.length,index+term.length+120));
+      return actionContext.test(window);
+    }));
   }
   function passesLocalFilters(item) {
     if (item.regId && /^ISRCTN-0$/i.test(String(item.regId).trim())) return false;
