@@ -20,18 +20,29 @@ OUT = Path("data/drks-reproductive.json")
 MAX_BYTES = 500 * 1024 * 1024
 MAX_MEMBER_BYTES = 750 * 1024 * 1024
 ID_RE = re.compile(r"^DRKS\d{5,}$", re.I)
+# Match explicit reproductive, obstetric, fetal, neonatal and andrology terms.
+# Word boundaries prevent unrelated words such as "implantation" (hip implant)
+# or "testicular" (hyaluronidase source tissue) from pulling in unrelated trials.
 REPRODUCTIVE = re.compile(
-    r"pregnan|gestation|maternal|maternal.?fetal|fetal|foetal|antenatal|prenatal|obstetric|perinatal|perinatolog|"
-    r"fetal medicine|foetal medicine|fetal growth restriction|foetal growth restriction|"
-    r"intrauterine growth restriction|fetal anomaly|foetal anomaly|prenatal diagnosis|fetal surgery|"
-    r"birth|delivery|ivf|in vitro fertil|icsi|assisted reproduct|"
-    r"infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|"
-    r"ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|"
-    r"pregnancy loss|implantation|preconception|menstrual|uter|ovari|"
-    r"fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|"
-    r"preterm|neonat|intrauterine growth|sperm|semen|androlog|testicular",
+    r"\\b(pregnan\\w*|gestation\\w*|maternal(?:[- ]fetal)?|fetal|foetal|antenatal|prenatal|"
+    r"obstetric\\w*|perinatal\\w*|ivf|in vitro fertil\\w*|icsi|assisted reproduct\\w*|"
+    r"infertil\\w*|subfertil\\w*|fertility|reproductive health|pcos|polycystic ovary|"
+    r"ovulat\\w*|oocyte\\w*|ovarian reserve|endometri\\w*|adenomy\\w*|miscarriage\\w*|"
+    r"pregnancy loss|preconception|menstrual\\w*|uterine|uterus|ovarian|ovary|fallopian|tubal|"
+    r"placent\\w*|preeclamp\\w*|eclamp\\w*|gestational diabetes|preterm|neonat\\w*|"
+    r"sperm\\w*|semen|androlog\\w*|gynaecolog\\w*|gynecolog\\w*|hysterectom\\w*|"
+    r"contracept\\w*|menopaus\\w*|lactation|breastfeeding|vaginal|vulvar|vulvovaginal|"
+    r"cervix|cervical cancer|cervical intraepithelial|leiomyoma|uterine fibroid|uterine myoma)\\b",
     re.I,
 )
+
+def is_reproductive_record(record):
+    """Use the trial title and coded studied conditions, not exclusion criteria/outcomes."""
+    primary = " ".join([
+        str(record.get("title") or ""),
+        str(record.get("conditions") or ""),
+    ])
+    return bool(REPRODUCTIVE.search(primary))
 
 def english(items):
     return [
@@ -153,11 +164,11 @@ def record_from(trial, downloaded_at):
                 outcome_parts.append(value)
     outcomes = "\\n\\n".join(outcome_parts)
 
-    searchable = " ".join([
-        title, summary, *conditions, eligibility, outcomes,
-        str(design.get("purpose") or ""), str(design.get("type") or "")
-    ])
-    if not title or not REPRODUCTIVE.search(searchable):
+    # Scope by the registered study title and coded health conditions. Do not
+    # classify a trial as reproductive merely because pregnancy appears in an
+    # exclusion criterion, a generic safety paragraph, or an unrelated outcome.
+    scope_record = {"title": title, "conditions": "; ".join(conditions)}
+    if not title or not is_reproductive_record(scope_record):
         return None
 
     locations = []
@@ -297,7 +308,11 @@ def self_test():
     assert row["sponsor"] == "University IVF Unit"
     assert "CC BY 4.0" in build_payload([[sample] * 1000], "2026-12-23T00:00:00Z")["licenceNote"]
     assert REPRODUCTIVE.search("Maternal-fetal medicine and fetal growth restriction")
-    print("PASS: DRKS schema mapping, reproductive/fetal filter, summary/outcomes/eligibility, CC BY date gate and personal-data exclusion")
+    assert is_reproductive_record({"title": "IVF trial", "conditions": "Infertility"})
+    assert not is_reproductive_record({"title": "Dexamethasone bioequivalence in healthy volunteers", "conditions": "Not applicable"})
+    assert not is_reproductive_record({"title": "Hip endoprosthesis implantation", "conditions": "Hip pain"})
+    assert not is_reproductive_record({"title": "Hylase testicular hyaluronidase in wound healing", "conditions": "Healthy volunteers"})
+    print("PASS: DRKS schema mapping, strict reproductive/fetal scope, CC BY date gate, and personal-data exclusion")
 
 def patch_existing_snapshot():
     """Correct snapshot disclosure/field mapping without downloading the registry again."""
@@ -309,6 +324,11 @@ def patch_existing_snapshot():
     if not downloaded_at or not isinstance(payload.get("records"), list) or not payload["records"]:
         raise RuntimeError("Existing DRKS snapshot is incomplete; refusing metadata-only patch.")
     retrieval_date = downloaded_at[:10]
+    before_count = len(payload["records"])
+    payload["records"] = [row for row in payload["records"] if is_reproductive_record(row)]
+    if not payload["records"]:
+        raise RuntimeError("Strict DRKS reproductive filter returned no records; refusing to overwrite snapshot.")
+    payload["reproductiveRecords"] = len(payload["records"])
     for row in payload["records"]:
         if not isinstance(row, dict):
             continue
@@ -325,8 +345,9 @@ def patch_existing_snapshot():
         "Selected source text fields (title, summary, conditions, outcomes and eligibility) are "
         "preserved as supplied and linked to the original record. Personal contact details, "
         "uploaded documents and the DRKS logo are excluded. Records are filtered to the "
-        "reproductive-health scope; field mapping and filtering are disclosed. The original "
-        "DRKS record remains authoritative."
+        "reproductive-health scope using the registered title and coded studied conditions; "
+        "generic pregnancy mentions in exclusions/outcomes do not qualify. Field mapping and "
+        "filtering are disclosed. The original DRKS record remains authoritative."
     )
     payload["fieldMappingNote"] = (
         "The studyType/design descriptor is also exposed as designDetails for the portal detail view; "
@@ -334,8 +355,8 @@ def patch_existing_snapshot():
     )
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
-        f"PATCHED existing DRKS snapshot without network access: "
-        f"{payload.get('reproductiveRecords', len(payload['records']))} records; "
+        f"REFILTERED existing DRKS snapshot without another download: "
+        f"{before_count} before; {len(payload['records'])} in strict reproductive scope; "
         f"retrieved {retrieval_date}."
     )
 
