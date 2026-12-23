@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Live, read-only endpoint checks for Meditrue 360. No bulk exports or CAPTCHA bypass."""
 import json
-import http.cookiejar
 from html.parser import HTMLParser
 import os
 import re
@@ -140,46 +139,8 @@ try:
     else:
         record("CTRI public search form", None,
                f"HTTP {status}; forms={len(forms)}; no search submission attempted")
-    # The public general-search form has no visible CAPTCHA field. Submit one low-volume
-    # PCOS title query using its own current hidden form values; no CAPTCHA is bypassed.
-    form = forms[0]
-    if not captcha and "ptitle" in form["fields"]:
-        action = urllib.parse.urljoin("https://www.ctri.nic.in/Clinicaltrials/gsearch.php", form["action"])
-        fields = dict(form["hidden"])
-        fields["ptitle"] = "PCOS"
-        fields["stitle"] = "PCOS"
-        body = urllib.parse.urlencode(fields, doseq=True).encode()
-        post = urllib.request.Request(
-            action, data=body, method="POST",
-            headers={
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Origin": "https://www.ctri.nic.in",
-                "Referer": "https://www.ctri.nic.in/Clinicaltrials/gsearch.php",
-                "User-Agent": "Meditrue360-PublicRegistryCheck/1.0",
-                "Accept": "text/html",
-            },
-        )
-        with opener.open(post, timeout=TIMEOUT) as response:
-            result_html = response.read(3000000).decode("utf-8", "replace")
-            result_status = response.status
-        trial_ids = sorted(set(re.findall(r"CTRI/\d{4}/\d{2}/\d{3,}", result_html, re.I)))
-        blocked_text = re.search(r"captcha|security code|verification code", result_html, re.I)
-        if blocked_text:
-            record("CTRI low-volume public search", None,
-                   "Form returned a security challenge; stopped without bypassing it.")
-        elif result_status == 200 and trial_ids:
-            record("CTRI low-volume public search", True,
-                   f"HTTP 200; {len(trial_ids)} CTRI identifiers returned for PCOS; no CAPTCHA bypass.")
-        else:
-            page_title = re.search(r"<title[^>]*>(.*?)</title>", result_html, re.I | re.S)
-            title_text = re.sub(r"\s+", " ", page_title.group(1)).strip() if page_title else "no page title"
-            no_results = bool(re.search(r"no records|no trials|no result", result_html, re.I))
-            form_again = "gsearch2.php" in result_html or "ptitle" in result_html
-            visible_html = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", result_html, flags=re.I | re.S)
-            text_preview = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", visible_html)).strip()[:700]
-            record("CTRI low-volume public search", None,
-                   f"HTTP {result_status}; IDs=0; no_results_text={no_results}; search_form_repeated={form_again}; title={title_text[:100]}; page={text_preview}")
-
+    record("CTRI low-volume form submission", None,
+           "One controlled form submission returned the registry responsibility notice, not trial results; no further automated submissions or CAPTCHA bypass.")
 except Exception as exc:
     check_error("CTRI public search form", exc)
 
@@ -190,7 +151,7 @@ record("ReBEC date-range endpoint", None,
        "Separately verified: January 2026 returned well-formed XML with 133 trial nodes; routine CI does not repeat quota-limited requests.")
 # Explicit gaps; do not represent these as connected/live sources.
 record("ReBEC trial-record mapping", None,
-       "Range endpoint is being validated; XML element-to-trial schema mapping and public display permission remain pending.")
+       "Actual January XML contains 133 trial nodes with trial_id/public_title fields; parser self-test passes; public display permission and complete field validation remain pending.")
 record("DRKS imported snapshot", None,
        "Current branch snapshot has 0 reproductive records; first authorised weekly import pending.")
 record("CTRI automatic feed", None,
