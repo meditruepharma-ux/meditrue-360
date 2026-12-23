@@ -24,15 +24,15 @@ ID_RE = re.compile(r"^DRKS\d{5,}$", re.I)
 # Word boundaries prevent unrelated words such as "implantation" (hip implant)
 # or "testicular" (hyaluronidase source tissue) from pulling in unrelated trials.
 REPRODUCTIVE = re.compile(
-    r"\\b(pregnan\\w*|gestation\\w*|maternal(?:[- ]fetal)?|fetal|foetal|antenatal|prenatal|"
-    r"obstetric\\w*|perinatal\\w*|ivf|in vitro fertil\\w*|icsi|assisted reproduct\\w*|"
-    r"infertil\\w*|subfertil\\w*|fertility|reproductive health|pcos|polycystic ovary|"
-    r"ovulat\\w*|oocyte\\w*|ovarian reserve|endometri\\w*|adenomy\\w*|miscarriage\\w*|"
-    r"pregnancy loss|preconception|menstrual\\w*|uterine|uterus|ovarian|ovary|fallopian|tubal|"
-    r"placent\\w*|preeclamp\\w*|eclamp\\w*|gestational diabetes|preterm|neonat\\w*|"
-    r"sperm\\w*|semen|androlog\\w*|gynaecolog\\w*|gynecolog\\w*|hysterectom\\w*|"
-    r"contracept\\w*|menopaus\\w*|lactation|breastfeeding|vaginal|vulvar|vulvovaginal|"
-    r"cervix|cervical cancer|cervical intraepithelial|leiomyoma|uterine fibroid|uterine myoma)\\b",
+    r"\b(pregnan\w*|gestation\w*|maternal(?:[- ]fetal)?|fetal|foetal|antenatal|prenatal|"
+    r"obstetric\w*|perinatal\w*|ivf|in vitro fertil\w*|icsi|assisted reproduct\w*|"
+    r"infertil\w*|subfertil\w*|fertility|reproductive health|pcos|polycystic ovary|"
+    r"ovulat\w*|oocyte\w*|ovarian reserve|endometri\w*|adenomy\w*|miscarriage\w*|"
+    r"pregnancy loss|preconception|menstrual\w*|uterine|uterus|ovarian|ovary|fallopian|tubal|"
+    r"placent\w*|preeclamp\w*|eclamp\w*|gestational diabetes|preterm|neonat\w*|"
+    r"sperm\w*|semen|androlog\w*|gynaecolog\w*|gynecolog\w*|hysterectom\w*|"
+    r"contracept\w*|menopaus\w*|lactation|breastfeeding|vaginal|vulvar|vulvovaginal|"
+    r"cervix|cervical cancer|cervical intraepithelial|leiomyoma|uterine fibroid|uterine myoma)\b",
     re.I,
 )
 
