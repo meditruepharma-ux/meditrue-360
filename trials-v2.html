@@ -644,9 +644,27 @@ function importCtriRows(rows){
  }).filter(Boolean);
  return dedupe(records);
 }
-function loadImportedCtri(){try{return JSON.parse(localStorage.getItem(STORE+'ctri-imported')||'[]')}catch{return []}}
-function saveImportedCtri(records){try{localStorage.setItem(STORE+'ctri-imported',JSON.stringify(records));return true}catch{return false}}
-function refreshCtriImportStatus(){const rows=loadImportedCtri(),date=localStorage.getItem(STORE+'ctri-import-date');$('ctriImportCount').textContent=rows.length+' imported records';$('ctriImportStatus').textContent=rows.length?'Imported '+rows.length+' CTRI records • last imported '+(date||'date not recorded')+' • stored locally in this browser':'No WHO/CTRI export imported yet.'}
+function openCtriDb(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(Error('IndexedDB unavailable'));return}
+  const request=indexedDB.open('meditrue360-ctri-imports',1);
+  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('records'))request.result.createObjectStore('records')};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error('IndexedDB open failed'));
+ });
+}
+async function loadImportedCtri(){
+ try{const db=await openCtriDb();return await new Promise((resolve,reject)=>{const tx=db.transaction('records','readonly'),req=tx.objectStore('records').get('all');req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result:[]);req.onerror=()=>reject(req.error)})}
+ catch{try{return JSON.parse(localStorage.getItem(STORE+'ctri-imported')||'[]')}catch{return []}}
+}
+async function saveImportedCtri(records){
+ try{const db=await openCtriDb();await new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(records,'all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});return true}
+ catch{try{localStorage.setItem(STORE+'ctri-imported',JSON.stringify(records));return true}catch{return false}}
+}
+async function refreshCtriImportStatus(){
+ const rows=await loadImportedCtri(),date=localStorage.getItem(STORE+'ctri-import-date');
+ $('ctriImportCount').textContent=rows.length+' imported records';
+ $('ctriImportStatus').textContent=rows.length?'Imported '+rows.length+' CTRI records • last imported '+(date||'date not recorded')+' • stored locally in this browser':'No WHO/CTRI export imported yet.';
+}
 async function handleCtriImport(file){
  const status=$('ctriImportStatus');if(!file)return;
  if(file.size>25*1024*1024){status.textContent='File exceeds the 25 MB limit.';return}
@@ -666,7 +684,7 @@ async function handleCtriImport(file){
    imported=importCtriRows(rows);
   }
   if(!imported.length)throw Error('No rows with a CTRI ID and trial title were found. Check the WHO export columns.');
-  const combined=dedupe([...loadImportedCtri(),...imported]);if(!saveImportedCtri(combined))throw Error('Browser storage is full. Try a smaller export.');
+  const combined=dedupe([...(await loadImportedCtri()),...imported]);if(!await saveImportedCtri(combined))throw Error('Browser storage is full. Try a smaller export.');
   localStorage.setItem(STORE+'ctri-import-date',new Date().toISOString());refreshCtriImportStatus();
   state.items=dedupe([...state.items,...combined]);render();
   status.textContent='Imported '+imported.length+' valid CTRI records; '+combined.length+' unique records stored locally. Last import '+new Date().toLocaleString()+'.';
@@ -855,7 +873,7 @@ async function search(q){
    if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records • '+mode+' • '+latency+' ms',true)}
    else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
-  const imported=loadImportedCtri().filter(x=>queryRelevant(x,q));
+  const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q));
   const retrieved=dedupe([...all,...imported]),fresh=retrieved.filter(x=>queryRelevant(x,q)&&(!/India · ClinicalTrials\.gov|CTRI India/i.test(x.registry||'')||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
   const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
