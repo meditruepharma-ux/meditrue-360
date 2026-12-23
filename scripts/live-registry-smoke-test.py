@@ -139,6 +139,39 @@ try:
 except Exception as exc:
     check_error("CTRI public search form", exc)
 
+    # The public general-search form has no visible CAPTCHA field. Submit one low-volume
+    # PCOS title query using its own current hidden form values; no CAPTCHA is bypassed.
+    form = forms[0]
+    if not captcha and "ptitle" in form["fields"]:
+        action = urllib.parse.urljoin("https://www.ctri.nic.in/Clinicaltrials/gsearch.php", form["action"])
+        fields = dict(form["hidden"])
+        fields["ptitle"] = "PCOS"
+        body = urllib.parse.urlencode(fields, doseq=True).encode()
+        post = urllib.request.Request(
+            action, data=body, method="POST",
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Origin": "https://www.ctri.nic.in",
+                "Referer": "https://www.ctri.nic.in/Clinicaltrials/gsearch.php",
+                "User-Agent": "Meditrue360-PublicRegistryCheck/1.0",
+                "Accept": "text/html",
+            },
+        )
+        with urllib.request.urlopen(post, timeout=TIMEOUT) as response:
+            result_html = response.read(3000000).decode("utf-8", "replace")
+            result_status = response.status
+        trial_ids = sorted(set(re.findall(r"CTRI/\\d{4}/\\d{4,}", result_html, re.I)))
+        blocked_text = re.search(r"captcha|security code|verification code", result_html, re.I)
+        if blocked_text:
+            record("CTRI low-volume public search", None,
+                   "Form returned a security challenge; stopped without bypassing it.")
+        elif result_status == 200 and trial_ids:
+            record("CTRI low-volume public search", True,
+                   f"HTTP 200; {len(trial_ids)} CTRI identifiers returned for PCOS; no CAPTCHA bypass.")
+        else:
+            record("CTRI low-volume public search", None,
+                   f"HTTP {result_status}; no CTRI identifiers recognised; response not republished.")
+
 # ReBEC's authorised date-range endpoint was verified separately on 2026-01-01..2026-01-31:
 # valid XML returned with 133 <trial> nodes. Do not consume its one-per-minute token quota
 # during every routine CI run; parser regression tests run in the static test workflow.
