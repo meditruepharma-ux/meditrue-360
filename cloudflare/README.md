@@ -1,44 +1,36 @@
-# ReproLens — Groq API setup
+# Meditrue 360 — development Worker
 
-ReproLens uses Groq for AI inference. The Cloudflare Worker in this folder is a secure server-side proxy: the Groq API key stays in Cloudflare and is never exposed in the browser or GitHub.
+This directory contains the **development-only** Cloudflare Worker used by the Meditrue 360 Trials workspace.
 
-## Important capacity and pricing notes
+- Worker name: `meditrue360-trials-dev`
+- Public endpoint: `https://meditrue360-trials-dev.wani-vijay.workers.dev`
+- Model: Cloudflare Workers AI `@cf/zai-org/glm-4.7-flash`
+- Binding: `AI`
+- Configuration: `wrangler.toml`
 
-- Groq Free is suitable for testing, not for a 100,000-question/day public service. Free limits are model- and account-specific and are shown in the Groq Console. The published limits can be restrictive.
-- Groq's Developer plan provides substantially higher throughput and usage-based billing. Its published base limits include high requests-per-minute and token throughput; exact daily limits and eligibility must be checked in the account's Limits page. Higher or enterprise workloads require confirmation from Groq.
-- Do not assume 100,000 questions/day is automatically included. The real ceiling is whichever comes first: requests/day, requests/minute, tokens/minute, tokens/day, account approval, or budget.
-- Model configured: `openai/gpt-oss-120b`. Groq's model catalogue currently lists this production model at $0.33 per million input tokens and $0.71 per million output tokens. Prices and availability can change.
-- Set a monthly spend limit in Groq before allowing public usage. Start with a low cap and increase only after measuring real prompt and answer sizes.
+## Safety
 
-## Deploy / update the Worker
+**Do not rename this Worker to `reprolens-evidence` or deploy this configuration to production.** The production Worker is separate and must remain unchanged unless a separate production release is explicitly approved.
 
-1. Sign in to Cloudflare and open Workers & Pages.
-2. Open the existing Worker named `reprolens-evidence` (or create it if it does not exist).
-3. Replace its module code with `cloudflare/worker.js` from this repository and deploy.
-4. In Worker Settings → Variables and Secrets, add a secret named exactly `GROQ_API_KEY`; paste the API key generated in the Groq Console. Do not put this key in GitHub, `trials.html`, or a chat message.
-5. Add a plain-text variable named `ALLOWED_ORIGIN` with exactly `https://meditruepharma-ux.github.io` (no trailing slash).
-6. Deploy. No Cloudflare AI binding is needed.
+## Deploy the development Worker
 
-## Connect the frontend
+From this directory, after authenticating Wrangler to the correct Cloudflare account:
 
-The Trials Desk already reads `window.REPROLENS_API_URL`. Once the Worker is deployed, its public URL must be set in `trials.html` before the main Trials Desk script runs:
-
-```html
-<script>
-  window.REPROLENS_API_URL = "https://reprolens-evidence.YOUR-SUBDOMAIN.workers.dev";
-</script>
+```bash
+wrangler deploy
 ```
 
-Replace the example with the exact Worker URL. Do not include the Groq API key here.
+The checked-in `wrangler.toml` targets `meditrue360-trials-dev` and binds Cloudflare Workers AI. Confirm the target account and Worker name before deployment. No Groq or OpenAI key is required for the development AI path.
 
-## Clinical safeguards
+## Frontend connection
 
-- Only the first 8 retrieved study records are sent, with bounded text fields.
-- The model is instructed to use only supplied records, not invent outcomes or statistics, and to disclose absent results.
-- Do not enter patient names, contact information, medical record numbers or other identifiable patient data.
-- This is a rapid evidence synthesis, not a systematic review, GRADE assessment, diagnosis or patient-specific treatment recommendation.
-- There is no per-doctor question counter. Groq's organization-level request/token limits and the configured account spend limit govern shared usage.
+The development Trials page sends `reprolens_ai` requests to the development Worker. The Worker validates the approved website origin and returns source-grounded research synthesis only from the bounded evidence records supplied by the page.
 
-## Deployment status
+## Usage limits and safeguards
 
-The Groq proxy code is committed in GitHub, but it is not live until the Worker owner adds the Groq secret, deploys the Worker, and connects its URL in the frontend. The actual account limits and AI responses must then be tested.
+- Workers AI Free includes a daily Neuron allocation, not unlimited use. Check the current Cloudflare dashboard allocation and usage before wider public promotion.
+- A quota or upstream failure must be shown as temporary unavailability; do not fabricate an answer.
+- The Worker is not an authentication or patient-data service. Do not send patient-identifiable information.
+- AI output is a research aid, not diagnosis, prescribing, formal GRADE or a substitute for clinician appraisal.
+
+See `../AI_BACKEND_SETUP.md` for the current model, architecture, prompt safeguards and verification requirements.
