@@ -65,7 +65,7 @@ export default {
    if(body.action==="rebec_snapshot") {
      if(!env.REBEC_API_TOKEN) return json({error:"ReBEC authorised feed is not configured in the secure Worker settings.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
      const cache=caches.default;
-     const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/ict rp/all-v1");
+     const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/ict-rp/all-v1");
      try {
        const hit=await cache.match(cacheKey);
        if(hit) return json({registry:"ReBEC",raw:await hit.text(),cacheHit:true,cachedAt:hit.headers.get("x-rebec-cached-at")||""},200,origin);
