@@ -251,7 +251,7 @@ export default {
          method:"POST",
          headers:{"accept":"application/json","content-type":"application/json","user-agent":"Mozilla/5.0 (compatible; Meditrue360/1.0)"},
          body:JSON.stringify({pagination:{page,size:100},sort:{property:"decisionDate",direction:"DESC"},searchCriteria}),
-         signal:AbortSignal.timeout(12000)
+         signal:AbortSignal.timeout(9000)
        });
        const raw=await upstream.text();
        if(!upstream.ok) return json({error:"EU CTIS search returned HTTP "+upstream.status+".",registry:"EU CTIS"},502,origin);
@@ -306,7 +306,7 @@ export default {
      try {
        const url=new URL("https://apis.data.go.kr/1352159/crisinfodataview/list");
        url.search=new URLSearchParams({serviceKey:env.CRIS_SERVICE_KEY,resultType:"JSON",srchWord:query,numOfRows:"50",pageNo:String(page)}).toString();
-       const upstream=await fetch(url.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(15000)});
+       const upstream=await fetch(url.toString(),{headers:{"accept":"application/json"},signal:AbortSignal.timeout(9000)});
        const raw=await upstream.text();
        if(!upstream.ok) return json({error:"CRiS API returned HTTP "+upstream.status+".",registry:"CRiS Korea"},502,origin);
        let payload; try { payload=JSON.parse(raw); } catch { return json({error:"CRiS returned an unreadable JSON response.",registry:"CRiS Korea"},502,origin); }
