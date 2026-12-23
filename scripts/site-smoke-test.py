@@ -99,6 +99,7 @@ def main():
     check("askMeditrueEvidence()" in trials and "id=\"evidenceQuestion\"" in trials, "source-linked AI research assistant remains available inside the Trials workspace")
     check("./data/drks-reproductive.json" in trials and "DRKS Reproductive Health Trials" in trials, "licensed DRKS snapshot is merged into the single universal Trials search")
     check("function isReproductiveScopeMatch(item)" in trials and "stripNonTargetSentences" in trials and "item.eligibility" not in trials[trials.index("function isReproductiveScopeMatch(item)"):trials.index("function isPregnancyIngredientContextMatch", trials.index("function isReproductiveScopeMatch(item)"))], "reproductive relevance excludes pregnancy-only eligibility/exclusion mentions")
+    check("return isReproductiveScopeMatch(it) && matchesIngredientSearch(it, plainBase)" in trials and "INGREDIENT_REPRODUCTIVE_CONTEXT_REGEX" not in trials, "cached and live ingredient results share the same strict reproductive-scope gate")
 
     v2, v2_page = parse_page("trials-v2.html")
     check("Doctor Briefing" in v2 and "Full Registry Details" in v2, "Doctor Briefing and full registry details are preserved")
