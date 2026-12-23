@@ -132,7 +132,7 @@ export default {
          const data=await r.json();studies.push(...(data.studies||[]));totalCount=data.totalCount??totalCount;token=data.nextPageToken||"";
          if(!token)break;if(page===4)truncated=true;
        }
-       const known=/\\b(?:pqq|pyrroloquinoline|methoxatin)\\b/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
+       const known=/(?:pqq|pyrroloquinoline|methoxatin)/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
        for(const id of known) {
          if(studies.some(x=>x.protocolSection?.identificationModule?.nctId===id))continue;
          const u=new URL("https://clinicaltrials.gov/api/v2/studies");u.searchParams.set("filter.ids",id);u.searchParams.set("pageSize","5");u.searchParams.set("format","json");
