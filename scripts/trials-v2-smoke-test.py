@@ -141,7 +141,9 @@ const cases = [
   [{title:"Pregnancy nutrition study", interventions:"Routine folic acid given to both arms", summary:"All participants received routine folic acid"}, "folic acid pregnancy", false],
   [{title:"Myo-inositol trial in PCOS", interventions:"Myo-inositol", summary:"Melatonin is discussed in background literature"}, "myo-inositol + melatonin PCOS", false],
   [{title:"Combined myo-inositol and melatonin supplementation in women undergoing IVF"}, "myo-inositol + melatonin IVF", true],
-  [{title:"Iron levels in the environment"}, "iron pregnancy", false]
+  [{title:"Iron levels in the environment"}, "iron pregnancy", false],
+  [{title:"Dienogest for endometriosis pain"}, "dienogest endometriosis", true],
+  [{title:"Dienogest for abnormal uterine bleeding"}, "dienogest endometriosis", false]
 ];
 for (const [record, query, expected] of cases) {
   const actual = queryRelevant(record, query);
