@@ -180,7 +180,7 @@ def main():
             node_check(node, script, relative + " inline script " + str(number))
     node_check(node, load_text("sw.js"), "service worker")
     node_check(node, load_text("e2e/site-smoke.cjs"), "browser E2E script")
-    node_check(node, load_text("scripts/test-ingredient-aliases.mjs"), "ingredient alias regression test")
+    node_check(node, load_text("scripts/test-ingredient-aliases.mjs"), "ingredient alias regression test", module=True)
 
     if FAILURES:
         print(f"SMOKE RESULT: {FAILURES} failure(s)")
