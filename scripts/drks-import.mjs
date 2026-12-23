@@ -71,7 +71,10 @@ if (!raw || raw.length < 100 || raw.length > MAX_BYTES) {
 }
 let parsed;
 try { parsed = JSON.parse(raw); }
-catch { throw new Error("DRKS export was not valid JSON; no output was published."); }
+catch {
+  const preview = raw.slice(0, 180).replace(/[\\r\\n\\t]+/g, " ").replace(/[^\\x20-\\x7E]/g, "?");
+  throw new Error(`DRKS export was not valid JSON (content-type: ${response.headers.get("content-type") || "unknown"}; preview: ${preview}); no output was published.`);
+}
 
 const downloadedAt = new Date().toISOString();
 collect(parsed);
