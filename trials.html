@@ -2037,6 +2037,9 @@
     if (!isRegistryRecord && /meta-analysis|systematic\s+review|cochrane/i.test(txt)) {
       return { label: 'Level 1A • Meta-Analysis', cls: 'b-lvl1a', isLevel1: true, isGuideline: false };
     }
+    if (!isRegistryRecord && /\b(review|scoping\s+review|narrative\s+review|literature\s+review|overview)\b/i.test(txt)) {
+      return { label: 'Evidence Synthesis • Review', cls: 'b-lvl2', isLevel1: false, isGuideline: false };
+    }
     if (/randomi[sz]ed|random allocation|double-blind|placebo-controlled|\brct\b/i.test(txt)) {
       return { label: 'Level 1B • RCT', cls: 'b-lvl1b', isLevel1: true, isGuideline: false };
     }
@@ -2053,10 +2056,14 @@
   // Separate evidence by study population/model; evidence level is not
   // inferred from publication type alone. Ambiguous records remain unclassified.
   function classifyResearchType(item) {
-    const text = [item.title,item.fullAbstract,item.shortAbstract,item.interventions,item.eligibility,item.evLabel].filter(Boolean).join(' ');
+    const text = [item.title,item.fullAbstract,item.shortAbstract,item.interventions,item.eligibility,item.evLabel,item.studyType,item.studyDesign,item.design].filter(Boolean).join(' ');
     const source = String(item.sourceKey || '');
-    if (['ctgov','isrctn','anzctr','ctis','cris','rebec'].includes(source)) return 'Registered human trial';
-    if (/\b(systematic review|meta-analysis|scoping review|narrative review)\b/i.test(text)) return 'Reviews & meta-analyses';
+    if (['ctgov','isrctn','anzctr','ctis','cris','rebec','drks'].includes(source)) {
+      if (/observational|cohort|case-control|cross-sectional/i.test(String(item.studyType || item.studyDesign || item.design || ''))) return 'Registered observational study';
+      if (/interventional|clinical trial/i.test(String(item.studyType || item.studyDesign || item.design || ''))) return 'Registered human trial';
+      return 'Registered study';
+    }
+    if (/\b(systematic review|meta-analysis|scoping review|narrative review|literature review|review)\b/i.test(text)) return 'Reviews & meta-analyses';
     if (/\b(in vitro|in-vitro|cell line|cell culture|granulosa cells|oocyte culture|follicle culture|ex vivo|ex-vivo)\b/i.test(text)) return 'Laboratory / mechanistic';
     if (/\b(mice|mouse model|rats|rat model|murine|rodents?|animal model|in vivo|zebrafish|rabbits?|sheep|cows|pigs?|sows?|porcine|bovine|ovine)\b/i.test(text)) return 'Animal / preclinical';
     if (/\b(human|women|woman|men|patients|participants|volunteers|clinical trial|prospective study|cohort study|case-control)\b/i.test(text)) return 'Published human research';
