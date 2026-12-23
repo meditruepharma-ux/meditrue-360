@@ -54,6 +54,11 @@ PLANT_RESEARCH_CONTEXT = re.compile(
     r'\b(plant|crop|maize|corn|arabidopsis|striga|weed|seed|grain|haploid|agricultur\w*|botanical|photosynth\w*|seedling|haustoria|haustorium)\b',
     re.I
 )
+
+PRETERM_OBSTETRIC_CONTEXT = re.compile(
+    r'\b(pregnan\w*|gestation\w*|obstetric\w*|antenatal|prenatal|perinatal|fetal|foetal|preeclampsia|eclampsia|gestational|preterm\s+(?:birth|labor|labour|delivery)|breastfeed\w*|lactat\w*)\b',
+    re.I
+)
 MAMMAL_REPRODUCTIVE_CONTEXT = re.compile(
     r'\b(pregnan\w*|gestation\w*|infertilit\w*|pcos|pcod|pmos|polycystic|women|woman|men|patients?|sperm|semen|spermat\w*|testicular|androlog\w*|endometriosis|adenomyosis|uterine|uterus|endometrial|menstrual|dysmenorr\w*|oocyte|mice|mouse|rats?|sows?|pigs?|porcine|bovine|sheep|goats?|rabbits?|hamsters?|primates?)\b',
     re.I
@@ -73,7 +78,9 @@ def is_reproductive_research(title, abstract, keywords=""):
         return False
     # Placenta-derived wound products and generic preterm infant drug studies
     # are not maternal-fetal evidence unless pregnancy/obstetric context is present.
-    if re.search(r'\b(placent\w*|preterm)\b', text, re.I) and not PREGNANCY_FETAL_CONTEXT.search(text):
+    if re.search(r'\bplacent\w*\b', text, re.I) and not PREGNANCY_FETAL_CONTEXT.search(text):
+        return False
+    if re.search(r'\bpreterm\b', text, re.I) and not PRETERM_OBSTETRIC_CONTEXT.search(text):
         return False
     if re.search(r'\bmaternal\b', text, re.I) and not PREGNANCY_FETAL_CONTEXT.search(text) and not MAMMAL_REPRODUCTIVE_CONTEXT.search(text):
         return False
