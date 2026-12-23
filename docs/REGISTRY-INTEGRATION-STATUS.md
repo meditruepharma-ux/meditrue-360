@@ -33,7 +33,7 @@ Clinical-trial and publication sources currently implemented in the search pipel
 - **ClinicalTrials.gov API v2** — public registry API.
 - **Europe PMC / PubMed** — publication and abstract index; literature records are not registry records.
 - **OpenAlex** — scholarly works index; literature records are not registry records.
-- **EU CTIS** — public search API relayed through the Meditrue Cloudflare Worker.
+- **EU CTIS** — public search API relayed through the development Worker; a pregnancy medical-condition query returned a non-empty paginated response on 23 Dec 2026. The endpoint is undocumented, so the registry remains `configured_not_verified` pending reuse-terms and stability review; preserve EU CT numbers and official links.
 - **ISRCTN** — WHO-format XML API relayed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allows low-volume sequential queries and selected metadata display with original-record links and attribution. Keep requests sequential with at least two seconds between them; no parallel bulk downloads.
 - **DRKS (Germany)** — verified weekly snapshot of 485 reproductive-health records from 23,278 total records scanned. Only records eligible under CC BY 4.0 (registered or last updated on/after 1 Jan 2025) are included, with attribution, processing date, disclosed field mapping and original-record links. This is a snapshot, not a live query API.\n- **Curated local evidence snapshot** — 119 mixed records (58 ClinicalTrials.gov, 50 Semantic Scholar, 11 Europe PMC); this is not a count of 119 registered clinical trials.
 
