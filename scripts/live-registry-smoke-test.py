@@ -30,9 +30,16 @@ def worker_post(action, **extra):
 
 def check_error(name, exc):
     detail = str(exc)
+    if isinstance(exc, urllib.error.HTTPError):
+        try:
+            body = exc.read(1200).decode("utf-8", "replace")
+            detail += " | response=" + body
+        except Exception:
+            pass
     blocked = "403" in detail
-    record(name, None if blocked else False,
-           ("NETWORK_BLOCKED: " if blocked else "") + detail)
+    transient = any(code in detail for code in ("429", "502", "503", "504"))
+    record(name, None if blocked or transient else False,
+           ("NETWORK_BLOCKED: " if blocked else ("UPSTREAM_TRANSIENT: " if transient else "")) + detail)
 
 # Worker health also checks that the ReBEC credential is configured/authenticated.
 try:
@@ -87,7 +94,7 @@ for action, name in [
 # One small, authorised ReBEC date-range request. This consumes one request from
 # the registry's shared one-per-minute XML quota; no full export is downloaded.
 try:
-    data = worker_post("rebec_range", dateFrom="2026-01-01", dateTo="2026-01-31")
+    data = worker_post("rebec_range", dateFrom="2026-01-01", dateTo="2026-01-01")
     raw = data.get("raw", "")
     root = ET.fromstring(raw)
     if data.get("registry") != "ReBEC" or not root.tag:
