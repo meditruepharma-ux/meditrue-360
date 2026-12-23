@@ -2,6 +2,11 @@ name: DRKS weekly public-data refresh
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - hybrid-platform-v1
+    paths:
+      - scripts/drks-import.mjs
   schedule:
     - cron: "17 3 * * 2"
 
