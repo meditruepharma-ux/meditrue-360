@@ -25,6 +25,13 @@ on:
       - 'sw.js'
       - 'scripts/site-smoke-test.py'
       - 'scripts/build_drks_snapshot.py'
+      - 'scripts/compress_drks_snapshot.py'
+      - 'scripts/drks-weekly-refresh.trigger'
+      - 'data/drks-reproductive.json'
+      - 'data/drks-reproductive.json.gz.b64'
+      - 'data/drks-reproductive.json.gz.meta.json'
+      - 'registry-access-register.json'
+      - 'e2e/site-smoke.cjs'
       - 'scripts/build_rebec_snapshot.py'
       - '.github/workflows/site-smoke-test.yml'
   workflow_dispatch:
