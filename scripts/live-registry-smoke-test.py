@@ -95,13 +95,7 @@ record("ReBEC trial records", None, "Not queried: full export is ~83 MB; safe se
 record("DRKS imported snapshot", None, "Current branch snapshot is empty (0 reproductive records); first authorised weekly import is pending.")
 record("CTRI automatic feed", None, "No approved machine-readable feed yet; portal currently links to official CTRI search.")
 
-failed = [name for name, ok, _ in results if not ok and name not in {
-    "ReBEC trial records", "DRKS imported snapshot", "CTRI automatic feed"
-}]
-print(f"\nLive endpoint checks: {len(results)-3-1} attempted, {sum(ok for n,ok,_ in results if n not in {'ReBEC trial records','DRKS imported snapshot','CTRI automatic feed'})} passed.")
-if failed:
-    print("Live endpoint failures: " + ", ".join(failed))
-    sys.exit(1)failed = [name for name, ok, _ in results if ok is False]
+failed = [name for name, ok, _ in results if ok is False]
 blocked = [name for name, ok, detail in results if ok is None and "NETWORK_BLOCKED" in detail]
 pending = [name for name, ok, _ in results if ok is None and name not in blocked]
 print(f"\nLive endpoint checks: {len(results)-3} tested; {sum(ok is True for _,ok,_ in results)} passed; {len(blocked)} blocked by runner egress; {len(pending)} not yet integrated/queried.")
