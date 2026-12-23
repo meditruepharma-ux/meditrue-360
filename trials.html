@@ -1895,7 +1895,7 @@
     resultsToken: '',
     resultsHasMore: true,
     interventionToken: '',
-    interventionHasMore: true,
+    interventionHasMore: false,
     dailyPackDone: false,
     isrctnDone: false
   };
@@ -3798,7 +3798,7 @@
         otherToken: '',
         otherHasMore: true,
         interventionToken: '',
-        interventionHasMore: true,
+        interventionHasMore: isIngredientSearchQuery(plainBase),
         dailyPackDone: false,
         isrctnDone: false,
         anzctrPage: 1,
@@ -3825,7 +3825,7 @@
     const runOther = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'other') && pageCursors.otherHasMore;
     const ingredientInterventionQuery = isIngredientSearchQuery(plainBase) ? buildCompoundInterventionQuery(plainBase) : '';
     const runIntervention = Boolean(ingredientInterventionQuery) && !exactId && !filters.guidelines && pageCursors.interventionHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctgov');
-    const knownIngredientIds = !isLoadMore && !exactId ? getKnownIngredientTrialIds(plainBase) : [];
+    const knownIngredientIds = !isLoadMore && !exactId && (activeView === 'ALL' || activeView === 'ctgov') ? getKnownIngredientTrialIds(plainBase) : [];
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
     const runAnzctr = false; // pending written registry authorisation
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
@@ -4266,7 +4266,7 @@
 
     let visible = rankByEvidenceAndRecency((activeView === 'saved' ? [...savedTrials] : [...allResults]).filter(passesLocalFilters).filter(matchesSelectedTopic));
     if (activeView !== 'saved') visible = visible.filter(matchesTypedSearchWording);
-    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.otherHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore || pageCursors.crisHasMore || pageCursors.icmrHasMore || pageCursors.ninHasMore;
+    let hasMoreInStream = pageCursors.ongoingHasMore || pageCursors.futureHasMore || pageCursors.resultsHasMore || pageCursors.otherHasMore || pageCursors.interventionHasMore || pageCursors.epmcHasMore || pageCursors.oaHasMore || pageCursors.anzctrHasMore || pageCursors.ctisHasMore || pageCursors.crisHasMore || pageCursors.icmrHasMore || pageCursors.ninHasMore;
 
     const viewNames = {
       ALL: 'All Connected Sources',
