@@ -439,7 +439,7 @@ function ingredientMatchLabel(item,q){
 }
 function dedupe(items){
  const map=new Map(),index=new Map(),titleIndex=new Map();
- const normalizeTitle=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const normalizeTitle=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
  const trialIdPattern=/^(?:NCT\d{8}|ISRCTN\d{8,}|EUCTR\d{4}-\d{6}-\d{2}|CTRI\/\d{4}\/\d{2,3}\/\d+|ACTRN\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\d{9}|DRKS\d{8}|RBR-[a-z0-9]+|PACTR\d+|IRCT\d+|NTR\d+|NL-OMON\d+)$/i;
  const isPaper=x=>/publication|PubMed|OpenAlex|Europe PMC|Crossref|Preprints|Cochrane|Semantic Scholar/i.test(x.registry||'');
  for(const x of items){
