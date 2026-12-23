@@ -38,5 +38,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/trials-unified.json
           git commit -m "Refresh normalized licensed trial index"
-          git pull --rebase origin hybrid-platform-v1
-          git push origin HEAD:hybrid-platform-v1
+          for attempt in 1 2 3; do
+            git pull --rebase origin hybrid-platform-v1
+            git push origin HEAD:hybrid-platform-v1 && exit 0
+            sleep $((attempt * 3))
+          done
+          echo "Unable to push normalized trial index after 3 attempts" >&2
+          exit 1
