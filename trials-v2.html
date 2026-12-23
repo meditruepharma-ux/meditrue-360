@@ -335,7 +335,7 @@ function queryRelevant(item,q){
  const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.arms,item.outcomes,item.keywords].join(' '));
  const studyIndication=norm([item.title,item.officialTitle,item.conditions].join(' '));
  const drugField=norm([item.title,item.officialTitle,item.interventions].join(' '));
- const pqqQuery=/\\bpqq\\b|pyrroloquinoline\\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(raw);
+ const pqqQuery=/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(raw);
  if(pqqQuery){
   const compoundTerms=['pyrroloquinoline quinone','pyrroloquinoline quinone disodium salt','pqq disodium salt','methoxatin','pyrroloquinoline quinol','pqq'];
   const compoundInStudy=compoundTerms.some(term=>contains(drugField,term));
@@ -343,7 +343,7 @@ function queryRelevant(item,q){
   const indicationInStudy=reproductiveIndication.some(term=>contains(studyIndication,term));
   return compoundInStudy&&indicationInStudy;
  }
- const letrozoleQuery=/\\bletrozole\\b|\\bletrozol\\b/i.test(raw);
+ const letrozoleQuery=/\bletrozole\b|\bletrozol\b/i.test(raw);
  if(letrozoleQuery){
   const drugAnchor=['letrozole','letrozol'].some(term=>contains(drugField,term));
   const reproductiveIndication=['ovulation','ovulatory','anovulation','ovulation induction','infertility','subfertility','pcos','polycystic ovary','ovarian stimulation','iui','ivf','icsi','fertility preservation','endometriosis','adenomyosis','reproductive health','reproductive medicine','pregnancy','pregnant','gestational','maternal','fetal','foetal','placental','obstetric','antenatal','prenatal'];
