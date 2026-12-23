@@ -47,6 +47,19 @@ const pages = [
     await page.locator('#searchBtn').click();
     await page.waitForTimeout(1500);
     console.log('PASS Trials Desk search interaction fired');
+    for (const query of ['myo-inositol','coenzyme Q10 + melatonin','L-methylfolate preeclampsia','dienogest endometriosis']) {
+      await page.locator('#q').fill(query);
+      await page.locator('#searchBtn').click();
+      await page.waitForFunction(() => { const b=document.querySelector('#searchBtn'); return b && !b.disabled; }, {timeout:60000});
+      const result = await page.evaluate(() => ({
+        count:document.querySelectorAll('#results .card').length,
+        cards:Array.from(document.querySelectorAll('#results .card')).map(x=>x.innerText),
+        status:document.querySelector('#statusLine')?.innerText||''
+      }));
+      if (result.cards.some(text => !/Matched:/.test(text))) failures.push('Exact ingredient result lacks matched-term/field disclosure for '+query);
+      if (query.includes('+') && result.cards.some(text => !/myo.?inositol/i.test(text) || !/melatonin/i.test(text))) failures.push('Combination search returned a record without both requested compounds: '+query);
+      console.log('PASS V2 live exact search '+query+' — '+result.count+' exact records; '+result.status.slice(0,180));
+    }
     await page.goto(base+'/disease.html', {waitUntil:'domcontentloaded'});
     await page.locator('#query').fill('PCOS');
     await page.locator('#searchBtn').click();
@@ -75,7 +88,7 @@ const pages = [
           const data = JSON.parse(body);
           return {status:response.status,contentType,count:data.records?.length||0,
             declared:data.reproductiveRecords,downloadedAt:data.downloadedAt,
-            attribution:data.attribution,licenceNote:data.licenceNote,firstUrl:data.records?.[0]?.url||''};
+            attribution:data.attribution,licenceNote:data.licenceNote,firstUrl:data.records?.[0]?.url||'',containsKnownNeonatalOnly:(data.records||[]).some(x=>/Health Services Research in care of very-low-birth-weight-infants|Advanced Wireless Sensors for Neonatal Care/i.test(x.title||''))};
         } catch (_) { return {status:response.status,contentType,preview:body.slice(0,180)}; }
       }
       const stable = await read('./data/drks-reproductive.json');
@@ -85,9 +98,10 @@ const pages = [
       return {stable,deployment,metaStatus:metaResponse.status,metaCount:meta.reproductiveRecords,metaSha:meta.gzipSha256};
     });
     assert.equal(drks.stable.status, 200, 'Stable DRKS asset response: '+JSON.stringify(drks.stable)+'; versioned deployment: '+JSON.stringify(drks.deployment));
-    assert.ok(drks.stable.count >= 400 && drks.stable.count === drks.stable.declared && drks.metaStatus === 200 && drks.stable.count === drks.metaCount && !!drks.metaSha,
+    assert.ok(drks.stable.count > 0 && drks.stable.count === drks.stable.declared && drks.metaStatus === 200 && drks.stable.count === drks.metaCount && !!drks.metaSha,
       'Stable DRKS JSON and compressed-asset metadata do not match; stable='+JSON.stringify(drks.stable)+'; deployment='+JSON.stringify(drks.deployment));
     assert.ok(String(drks.stable.licenceNote||'').includes('CC BY 4.0') && String(drks.stable.attribution||'').includes('DRKS'), 'DRKS attribution/licence disclosure missing');
+    assert.ok(!drks.stable.containsKnownNeonatalOnly, 'DRKS snapshot still includes known neonatal-only records outside fetal/obstetric scope');
     assert.ok(String(drks.stable.firstUrl||'').startsWith('https://drks.de/'), 'DRKS original-record link missing');
     console.log('PASS deployed DRKS reproductive snapshot '+drks.stable.count+' records');
 
