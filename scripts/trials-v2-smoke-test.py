@@ -48,6 +48,10 @@ def main():
         check(text in page, f"V2 page supports recruitment status {text}")
     for text in ("Inclusion / exclusion criteria", "Primary / secondary outcomes", "Sponsor", "Locations / sites", "Registry results"):
         check(text in page, f"V2 detail view includes {text}")
+    for element in ("briefTab", "fullTab"):
+        check(element in parser.ids, f"V2 detail view includes {element} tab")
+    for text in ("Doctor Briefing", "Clinical trial at a glance", "Study design and protocol", "Dose, route, frequency and duration", "Authors\\' conclusion", "Clinical interpretation", "Important limitations / missing data", "Linked publications / references", "resultsSummary", "referencesModule"):
+        check(text in page, f"Doctor Briefing includes {text}")
     for text in ("data-detail", "data-compare", "data-follow", "saveSearch", "whatsNew", "pubSearch", "export"):
         check(text in page, f"V2 page includes {text} workflow")
     check("localStorage" in page and "does not sync to other devices" in page, "saved searches and followed trials are local-only with limitation disclosed")
