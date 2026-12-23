@@ -2750,6 +2750,8 @@
     return q;
   }
 
+  let drksSnapshotPromise = null;
+
   async function fetchDailySyncedPack(plainBase, exactId) {
     // The local reference pack and DRKS licensed snapshot are independent sources.
     // A failure in one must never suppress the other or block live searches.
@@ -2764,9 +2766,18 @@
     // CC BY-eligible factual metadata into the same universal result stream.
     let drksItems = [];
     try {
-      const drksRes = await fetchWithTimeout('./data/drks-reproductive.json', 4500);
-      if (drksRes.ok) {
-        const drksData = await drksRes.json();
+      if (!drksSnapshotPromise) {
+        drksSnapshotPromise = (async () => {
+          const drksRes = await fetchWithTimeout('./data/drks-reproductive.json', 10000);
+          if (!drksRes.ok) return { records: [] };
+          return await drksRes.json();
+        })().catch(() => {
+          drksSnapshotPromise = null;
+          return { records: [] };
+        });
+      }
+      const drksData = await drksSnapshotPromise;
+      if (drksData) {
         drksItems = (Array.isArray(drksData.records) ? drksData.records : []).map(rec => {
           const status = String(rec.status || 'Status not supplied').replace(/_/g, ' ');
           const statusLower = status.toLowerCase();
