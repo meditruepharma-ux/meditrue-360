@@ -87,7 +87,7 @@ export default {
            throw new Error(upstream.status===429?"ReBEC rate limit reached; retry after "+(retry||"the registry cooldown")+" seconds.":"ReBEC XML download returned HTTP "+upstream.status+".");
          }
          const raw=await upstream.text();
-         if(!raw||raw.length>20000000||!/<[A-Za-z_:][\\s\\S]*>/.test(raw)) throw new Error("ReBEC returned empty, oversized or unreadable XML.");
+         if(!raw||raw.length>20000000||!(raw.includes("<") && raw.includes(">"))) throw new Error("ReBEC returned empty, oversized or unreadable XML.");
          const cached=new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600","x-rebec-cached-at":new Date().toISOString()}});
          await cache.put(cacheKey,cached);
          return raw;
