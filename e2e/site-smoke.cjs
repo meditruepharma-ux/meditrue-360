@@ -39,7 +39,7 @@ const pages = [
     await page.locator('#searchBtn').click();
     await page.waitForTimeout(1500);
     console.log('PASS Trials Desk search interaction fired');
-    for (const query of ['myo-inositol','coenzyme Q10 + melatonin','L-methylfolate preeclampsia','dienogest endometriosis']) {
+    for (const query of ['myo-inositol','coenzyme Q10 + melatonin','L-methylfolate preeclampsia','dienogest endometriosis','melatonin pregnancy']) {
       await page.locator('#q').fill(query);
       await page.locator('#searchBtn').click();
       await page.waitForFunction(() => { const b=document.querySelector('#searchBtn'); return b && !b.disabled; }, undefined, {timeout:60000});
