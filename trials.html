@@ -2868,7 +2868,7 @@
       const hay = `${it.title || ''} ${it.topic || ''} ${it.fullAbstract || ''} ${it.interventions || ''}`.toLowerCase();
       return tokens.some(tok => hay.includes(tok));
     });
-    return { items: filtered.slice(0, 80) };
+    return { items: filtered.slice(0, 200) };
   }
 
   async function fetchEuropePMC(q, cursor, isExact) {
