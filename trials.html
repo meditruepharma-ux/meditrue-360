@@ -3823,6 +3823,9 @@
     const runFuture = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'future') && pageCursors.futureHasMore;
     const runResults = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'results') && pageCursors.resultsHasMore;
     const runOther = (!exactId) && !filters.guidelines && (!isLoadMore || activeView === 'ALL' || activeView === 'other') && pageCursors.otherHasMore;
+    const ingredientInterventionQuery = isIngredientSearchQuery(plainBase) ? buildCompoundInterventionQuery(plainBase) : '';
+    const runIntervention = Boolean(ingredientInterventionQuery) && !exactId && !filters.guidelines && pageCursors.interventionHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctgov');
+    const knownIngredientIds = !isLoadMore && !exactId ? getKnownIngredientTrialIds(plainBase) : [];
     const runDailyPack = (!isLoadMore && !pageCursors.dailyPackDone);
     const runAnzctr = false; // pending written registry authorisation
     const runCtis = !exactId && pageCursors.ctisHasMore && (!isLoadMore || activeView === 'ALL' || activeView === 'ctis');
@@ -3833,7 +3836,7 @@
 
     if (loadingWatchdog) clearTimeout(loadingWatchdog);
     loadingWatchdog = null;
-    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOther ? 1 : 0) + (runOa ? 1 : 0) + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0) + (runIcmr ? 1 : 0) + (runNin ? 1 : 0);
+    pendingStreams = (runEpmc ? 1 : 0) + (runOngoing ? 1 : 0) + (runFuture ? 1 : 0) + (runResults ? 1 : 0) + (runOther ? 1 : 0) + (runOa ? 1 : 0) + (runIntervention ? 1 : 0) + knownIngredientIds.length + (runDailyPack ? 1 : 0) + (runAnzctr ? 1 : 0) + (runCtis ? 1 : 0) + (runIsrctn ? 1 : 0) + (runCris ? 1 : 0) + (runIcmr ? 1 : 0) + (runNin ? 1 : 0);
     // Never leave the desk looking frozen while slower registries are still responding.
     loadingWatchdog = setTimeout(() => {
       if (epoch !== searchEpoch || pendingStreams === 0) return;
@@ -3982,6 +3985,27 @@
         })
         .catch(() => { pageCursors.otherHasMore = true; })
         .finally(() => finishStream(epoch, label));
+    }
+
+    if (runIntervention) {
+      fetchClinicalTrialsByStatus(ingredientInterventionQuery, '', 'intervention', pageCursors.interventionToken, null, 'query.intr', 100)
+        .then(res => {
+          if (epoch !== searchEpoch) return;
+          pageCursors.interventionToken = res.nextToken;
+          pageCursors.interventionHasMore = res.hasMore;
+          appendUniqueItems(res.items);
+        })
+        .catch(() => { pageCursors.interventionHasMore = false; })
+        .finally(() => finishStream(epoch, label));
+    }
+
+    if (knownIngredientIds.length) {
+      knownIngredientIds.forEach(nctId => {
+        fetchClinicalTrialsByStatus(ingredientInterventionQuery || plainBase, '', 'intervention', '', { type: 'nct', val: nctId, knownIngredient: true })
+          .then(res => { if (epoch === searchEpoch) appendUniqueItems(res.items); })
+          .catch(() => {})
+          .finally(() => finishStream(epoch, label));
+      });
     }
 
     if (runOa) {
