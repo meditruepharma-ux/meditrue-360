@@ -2,6 +2,8 @@ name: Daily Research & Guideline Watch
 
 on:
   push:
+    branches:
+      - hybrid-platform-v1
     paths:
       - 'scripts/build-daily-research.py'
       - '.github/workflows/daily-research-watch.yml'
@@ -24,6 +26,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
+          ref: hybrid-platform-v1
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -36,8 +39,8 @@ jobs:
           git config user.email "bot@meditruepharma.local"
 
           for attempt in 1 2 3; do
-            echo "Publication attempt $attempt: sync with the latest main branch."
-            git fetch origin main
+            echo "Publication attempt $attempt: sync with the latest development branch."
+            git fetch origin hybrid-platform-v1
             git reset --hard origin/main
 
             python scripts/build-daily-research.py
@@ -62,7 +65,7 @@ jobs:
               exit 0
             fi
             git commit -m "Auto-update daily research and guideline watch"
-            if git push origin HEAD:main; then
+            if git push origin HEAD:hybrid-platform-v1; then
               echo "Research data published successfully."
               exit 0
             fi
