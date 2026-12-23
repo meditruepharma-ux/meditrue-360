@@ -6,6 +6,10 @@ const MAX_EVIDENCE = 10;
 // Serialize ISRCTN calls within each Worker isolate and keep at least 2 seconds between requests.
 let isrctnQueue = Promise.resolve();
 let isrctnLastRequestAt = 0;
+// ReBEC permits one XML download per token per 60 seconds. Cache the full snapshot
+// for six hours and coalesce concurrent misses within an isolate.
+let rebecInFlight = null;
+let rebecLastXmlFetchAt = 0;
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -45,6 +49,46 @@ export default {
      body=JSON.parse(rawBody);
      if(!body||typeof body!=="object"||Array.isArray(body)) return json({error:"Request body must be a JSON object."},400,origin);
    } catch { return json({error:"Invalid request body."},400,origin); }
+
+   // ReBEC authorised ICTRP XML feed. One full XML request per token per 60 seconds.
+   // Serve a six-hour edge cache so doctor searches do not consume one upstream request each.
+   // REBEC_API_TOKEN must remain a Cloudflare secret; never return it or log it.
+   if(body.action==="rebec_snapshot") {
+     if(!env.REBEC_API_TOKEN) return json({error:"ReBEC authorised feed is not configured in the secure Worker settings.",registry:"ReBEC",code:"REBEC_TOKEN_MISSING"},503,origin);
+     const cache=caches.default;
+     const cacheKey=new Request("https://meditrue360-internal-cache.invalid/rebec/ict rp/all-v1");
+     try {
+       const hit=await cache.match(cacheKey);
+       if(hit) return json({registry:"ReBEC",raw:await hit.text(),cacheHit:true,cachedAt:hit.headers.get("x-rebec-cached-at")||""},200,origin);
+       if(rebecInFlight) {
+         const raw=await rebecInFlight;
+         return json({registry:"ReBEC",raw,cacheHit:false,coalesced:true},200,origin);
+       }
+       const elapsed=Date.now()-rebecLastXmlFetchAt;
+       if(elapsed<60000) return json({error:"ReBEC snapshot refresh is cooling down to respect its one-XML-request-per-minute limit. Retry shortly.",registry:"ReBEC",retryAfterSeconds:Math.ceil((60000-elapsed)/1000)},503,origin);
+       rebecLastXmlFetchAt=Date.now();
+       rebecInFlight=(async()=>{
+         const upstream=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/all",{
+           method:"GET",
+           headers:{"authorization":"Bearer "+env.REBEC_API_TOKEN,"user-agent":"ReBEC-ICTRP-Client/1.0","accept":"application/xml,text/xml"},
+           signal:AbortSignal.timeout(60000)
+         });
+         if(!upstream.ok) {
+           const retry=upstream.headers.get("retry-after")||"";
+           throw new Error(upstream.status===429?"ReBEC rate limit reached; retry after "+(retry||"the registry cooldown")+" seconds.":"ReBEC XML download returned HTTP "+upstream.status+".");
+         }
+         const raw=await upstream.text();
+         if(!raw||raw.length>20000000||!/<[A-Za-z_:][\\s\\S]*>/.test(raw)) throw new Error("ReBEC returned empty, oversized or unreadable XML.");
+         const cached=new Response(raw,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=21600","x-rebec-cached-at":new Date().toISOString()}});
+         await cache.put(cacheKey,cached);
+         return raw;
+       })();
+       const raw=await rebecInFlight;
+       return json({registry:"ReBEC",raw,cacheHit:false,cachedAt:new Date().toISOString()},200,origin);
+     } catch(e) {
+       return json({error:"ReBEC feed could not be refreshed. "+clean(e?.message,220),registry:"ReBEC"},503,origin);
+     } finally { rebecInFlight=null; }
+   }
 
    // Public ISRCTN XML API relay. Keep requests bounded and sequential per registry guidance.
    if(body.action==="isrctn_search") {
