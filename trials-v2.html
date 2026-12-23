@@ -393,8 +393,8 @@ function parseUminCsv(text){
   if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
   else if(ch==='"'&&field==='')quoted=true;
   else if(ch===','){row.push(field);field=''}
-  else if(ch==='\\n'){row.push(field);rows.push(row);row=[];field=''}
-  else if(ch!=='\\r')field+=ch;
+  else if(ch==='\n'){row.push(field);rows.push(row);row=[];field=''}
+  else if(ch!=='\r')field+=ch;
  }
  if(field.length||row.length){row.push(field);rows.push(row)}
  return rows;
@@ -411,7 +411,7 @@ function processUminLocal(){
    const rows=parseUminCsv(String(reader.result||''));
    const terms=/pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|birth|delivery|ivf|in.?vitro fertil|icsi|assisted reproduct|infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|pregnancy loss|implantation|preconception|menstrual|uter|ovari|fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate|妊娠|不妊|体外受精|生殖|卵巣|子宮|月経|多嚢胞|流産|着床|精子|男性不妊/i;
    const ids=new Set();
-   for(const row of rows){const joined=row.join(' ');if(!terms.test(joined))continue;const found=joined.match(/UMIN\\d{9}/gi);if(found)found.forEach(id=>ids.add(id.toUpperCase()))}
+   for(const row of rows){const joined=row.join(' ');if(!terms.test(joined))continue;const found=joined.match(/UMIN\d{9}/gi);if(found)found.forEach(id=>ids.add(id.toUpperCase()))}
    const links=[...ids].sort().map(id=>'<a href="https://center9.umin.ac.jp/cgi-open-bin/ctr_e/ctr_view.cgi?recptno='+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+esc(id)+' ↗</a>');
    status.textContent='Local processing complete. '+ids.size+' matching UMIN record link(s) found across '+rows.length.toLocaleString()+' CSV rows. No trial text is displayed or uploaded.';
    out.innerHTML=links.length?'<div class="actions" style="flex-wrap:wrap">'+links.join(' · ')+'</div>':'No matching UMIN IDs were detected. Try the bilingual snapshot or search the official registry directly.';
