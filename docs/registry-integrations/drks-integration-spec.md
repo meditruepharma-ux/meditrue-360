@@ -31,7 +31,10 @@ Do not ingest or publicly reproduce narrative descriptions, protocol text, uploa
 
 If a later phase uses contributor-authored content updated on/after 1 January 2025, preserve contributor attribution, include the CC BY 4.0 licence notice and indicate modifications.
 
-## 3. Retrieval and refresh policy
+## 3. Official export route verified
+The current DRKS public-search manual (v1.5, 13 November 2025) documents a direct JSON export of all records at `https://drks.de/search/de/download/all-json`. It also documents JSON Schema 2020-12 at `https://drks.de/search/download/jsonschema`, and selection downloads through the public search UI. The full export route is the preferred import source; the connector must validate the JSON payload and refuse to publish if the record count or schema is unexpectedly small/changed. The public UI explicitly offers CSV, JSON and WHO-XML; WHO-XML is a reduced ICTRP transfer format, so it is not used for the full import.
+
+## 4. Retrieval and refresh policy
 - Use the official DRKS public search/download function described in “DRKS Search-Tool → DRKS Online Help – Public Area”.
 - Do not fetch the complete dataset more than once in any seven-day period.
 - Prefer one scheduled weekly refresh, not per-user downloads.
@@ -41,12 +44,12 @@ If a later phase uses contributor-authored content updated on/after 1 January 20
 - Do not scrape individual records as a workaround for the weekly full-download restriction.
 - Pause the connector if the download endpoint, format or terms change.
 
-## 4. Reproductive-health relevance
+## 5. Reproductive-health relevance
 Index only records relevant to pregnancy, maternal health, obstetrics, preconception, male/female infertility, IVF, ICSI, assisted reproduction, PCOS, ovulation disorders, ovarian reserve, endometriosis, adenomyosis, reproductive endocrinology, implantation, recurrent pregnancy loss, gynaecological conditions and reproductive surgery.
 
 Ingredient or medicine searches must also match reproductive-health context. An ingredient/drug match alone is insufficient.
 
-## 5. Normalised record mapping
+## 6. Normalised record mapping
 | Meditrue field | DRKS source |
 |---|---|
 | registry | Constant DRKS |
@@ -65,7 +68,7 @@ Ingredient or medicine searches must also match reproductive-health context. An 
 
 Do not map investigator/contact personal data into the public schema.
 
-## 6. Validation gates
+## 7. Validation gates
 1. Read current DRKS Online Help – Public Area and identify the exact authorised export format and download route.
 2. Confirm whether filtered/date exports exist and whether they count as a full dataset download.
 3. Obtain a representative permitted sample and verify its schema.
@@ -76,7 +79,7 @@ Do not map investigator/contact personal data into the public schema.
 8. Display source attribution and snapshot date on each DRKS result and source information panel.
 9. Keep the connector disabled if licence/date/personal-data status cannot be reliably established.
 
-## 7. Low-cost technical architecture
+## 8. Low-cost technical architecture
 - A scheduled GitHub Actions workflow or other free scheduler triggers one weekly refresh.
 - A server-side Cloudflare Worker fetches the official DRKS export, validates the response and parses only permitted factual fields.
 - Store a filtered snapshot as a versioned static JSON artifact in the development environment, or another free storage option after checking limits.
@@ -85,9 +88,9 @@ Do not map investigator/contact personal data into the public schema.
 - Keep source-specific parsing isolated in a DRKS adapter so schema changes do not affect other registries.
 - Do not store credentials or tokens in the repository or frontend.
 
-No DRKS API endpoint or download URL is assumed here. It must be confirmed from the current official DRKS help/download page before coding a live fetcher.
+The public all-records JSON URL is documented by DRKS. The importer is configured as a weekly GitHub Actions workflow, with a manual dispatch option. The first run must still validate the real response against the official schema before the connector is described as live.
 
-## 8. Registry source note for UI
+## 9. Registry source note for UI
 **DRKS — German Clinical Trials Register**  
 Source: BfArM – German Clinical Trials Register (DRKS). Data download date: [date]. Only permitted factual metadata is displayed. Original record: [DRKS record link].
 
