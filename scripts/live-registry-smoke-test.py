@@ -41,18 +41,6 @@ try:
 except Exception as exc:
     check_error("Development Worker health", exc)
 
-# Verify the ReBEC token separately without exposing it or downloading trial XML.
-try:
-    req = urllib.request.Request(WORKER + "/health/rebec", headers={
-        "Origin": ORIGIN, "Accept": "application/json"
-    })
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
-        status = json.loads(response.read().decode())
-    record("ReBEC credential health", response.status == 200 and status.get("rebec") == "authenticated",
-           f"authenticated={status.get('rebec') == 'authenticated'}; accessLimitDate={status.get('accessLimitDate')}")
-except Exception as exc:
-    check_error("ReBEC credential health", exc)
-
 # ClinicalTrials.gov: use separate condition and intervention fields for precision.
 try:
     params = urllib.parse.urlencode({
@@ -75,8 +63,7 @@ except Exception as exc:
 # Live relays through the development Worker.
 for action, name in [
     ("ctis_search", "EU CTIS live relay"),
-    ("isrctn_search", "ISRCTN live relay"),
-    ("anzctr_search", "ANZCTR live relay (standalone)")
+    ("isrctn_search", "ISRCTN live relay")
 ]:
     try:
         data = worker_post(action)
@@ -87,12 +74,14 @@ for action, name in [
         else:
             raw = data.get("raw", "")
             root = ET.fromstring(raw)
-            ok = data.get("registry") == ("ISRCTN" if action == "isrctn_search" else "ANZCTR")
+            ok = data.get("registry") == "ISRCTN" and bool(root.tag)
             detail = f"well-formed XML; {len(raw)} characters"
         record(name, ok, detail)
     except Exception as exc:
         check_error(name, exc)
 
+# ReBEC credential is verified by registry-smoke-test.py on its dedicated route.
+# ANZCTR automated access remains paused pending written permission / approved feed.
 # Explicit gaps; do not represent these as connected/live sources.
 record("ReBEC trial records", None,
        "Not queried: ~83 MB full export; safe segmented retrieval and XML field mapping pending.")
