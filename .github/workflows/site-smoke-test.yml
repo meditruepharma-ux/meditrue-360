@@ -10,6 +10,7 @@ on:
       - 'cloudflare/worker.js'
       - 'trials.html'
       - 'trials-v2.html'
+      - 'data/ccras-clinical-research.json'
       - 'scripts/trials-v2-smoke-test.py'
       - 'trials-db.json'
       - 'daily-research.json'
