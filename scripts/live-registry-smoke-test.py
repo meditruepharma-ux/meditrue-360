@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""Live, read-only smoke tests for Meditrue 360 public trial sources.
-
-Uses only public search endpoints and the authorised Meditrue development Worker.
-Does not download ReBEC's large full XML export or bypass registry controls.
-"""
+"""Live, read-only endpoint checks for Meditrue 360. No bulk exports or CAPTCHA bypass."""
 import json
 import os
-import sys
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,88 +15,89 @@ results = []
 
 def record(name, ok, detail):
     results.append((name, ok, detail))
-    label = "PASS" if ok is True else ("PENDING" if ok is None else "FAIL")\n    print(label + " | " + name + " | " + detail)
+    label = "PASS" if ok is True else ("PENDING" if ok is None else "FAIL")
+    print(label + " | " + name + " | " + detail)
 
-def worker_post(action, query=QUERY):
-    body = json.dumps({"action": action, "query": query, "limit": 10, "page": 1}).encode()
+def worker_post(action):
+    body = json.dumps({"action": action, "query": QUERY, "limit": 10, "page": 1}).encode()
     req = urllib.request.Request(WORKER, data=body, headers={
         "Content-Type": "application/json", "Origin": ORIGIN, "Accept": "application/json"
     }, method="POST")
     with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
-        if response.status != 200:
-            raise RuntimeError("HTTP " + str(response.status))
         return json.loads(response.read().decode())
 
-def xml_count(raw, tag):
-    root = ET.fromstring(raw)
-    return len(root.findall(".//" + tag))
+def check_error(name, exc):
+    detail = str(exc)
+    blocked = "403" in detail
+    record(name, None if blocked else False,
+           ("NETWORK_BLOCKED: " if blocked else "") + detail)
 
-# Worker health confirms the development deployment and ReBEC credential status,
-# but does not download the large ReBEC trial export.
+# Worker health also checks that the ReBEC credential is configured/authenticated.
 try:
     req = urllib.request.Request(WORKER + "/health", headers={"Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
         health = json.loads(response.read().decode())
     record("Development Worker health", bool(health.get("ok")), json.dumps(health, sort_keys=True))
 except Exception as exc:
-    record("Development Worker health", None if "403" in str(exc) else False, ("NETWORK_BLOCKED: " if "403" in str(exc) else "") + str(exc))
+    check_error("Development Worker health", exc)
 
-# ClinicalTrials.gov direct public API: verify real study payload and expected schema.
+# ClinicalTrials.gov: use separate condition and intervention fields for precision.
 try:
-    params = urllib.parse.urlencode({"query.cond": "pregnancy", "query.intr": "melatonin", "pageSize": 10, "format": "json"})
-    req = urllib.request.Request("https://clinicaltrials.gov/api/v2/studies?" + params, headers={"Accept": "application/json"})
+    params = urllib.parse.urlencode({
+        "query.cond": "pregnancy", "query.intr": "melatonin",
+        "pageSize": 10, "format": "json"
+    })
+    req = urllib.request.Request(
+        "https://clinicaltrials.gov/api/v2/studies?" + params,
+        headers={"Accept": "application/json"}
+    )
     with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
         data = json.loads(response.read().decode())
     studies = data.get("studies", [])
     valid = all(s.get("protocolSection", {}).get("identificationModule", {}).get("nctId") for s in studies)
-    record("ClinicalTrials.gov live search", bool(studies) and valid, f"{len(studies)} studies; NCT identifiers present={valid}")
+    record("ClinicalTrials.gov live search", bool(studies) and valid,
+           f"{len(studies)} studies; NCT identifiers present={valid}")
 except Exception as exc:
-    record("ClinicalTrials.gov live search", None if "403" in str(exc) else False, ("NETWORK_BLOCKED: " if "403" in str(exc) else "") + str(exc))
+    check_error("ClinicalTrials.gov live search", exc)
 
-# EU CTIS relay.
-try:
-    data = worker_post("ctis_search")
-    rows = data.get("data", {}).get("data", [])
-    record("EU CTIS live relay", data.get("registry") == "EU CTIS" and isinstance(rows, list),
-           f"{len(rows)} records; pagination={bool(data.get('data', {}).get('pagination'))}")
-except Exception as exc:
-    record("EU CTIS live relay", None if "403" in str(exc) else False, ("NETWORK_BLOCKED: " if "403" in str(exc) else "") + str(exc))
+# Live relays through the development Worker.
+for action, name in [
+    ("ctis_search", "EU CTIS live relay"),
+    ("isrctn_search", "ISRCTN live relay"),
+    ("anzctr_search", "ANZCTR live relay (standalone)")
+]:
+    try:
+        data = worker_post(action)
+        if action == "ctis_search":
+            rows = data.get("data", {}).get("data", [])
+            ok = data.get("registry") == "EU CTIS" and isinstance(rows, list)
+            detail = f"{len(rows)} records; pagination={bool(data.get('data', {}).get('pagination'))}"
+        else:
+            raw = data.get("raw", "")
+            root = ET.fromstring(raw)
+            ok = data.get("registry") == ("ISRCTN" if action == "isrctn_search" else "ANZCTR")
+            detail = f"well-formed XML; {len(raw)} characters"
+        record(name, ok, detail)
+    except Exception as exc:
+        check_error(name, exc)
 
-# ISRCTN relay; parse the returned XML rather than trusting HTTP 200 alone.
-try:
-    data = worker_post("isrctn_search")
-    raw = data.get("raw", "")
-    root = ET.fromstring(raw)
-    trials = root.findall(".//trial")
-    record("ISRCTN live relay", data.get("registry") == "ISRCTN" and bool(root.tag) and len(trials) >= 0,
-           f"well-formed XML; {len(trials)} trial elements")
-except Exception as exc:
-    record("ISRCTN live relay", None if "403" in str(exc) else False, ("NETWORK_BLOCKED: " if "403" in str(exc) else "") + str(exc))
-
-# ANZCTR relay is tested separately because it is not currently wired into the
-# main Trials Desk's automatic search fan-out.
-try:
-    data = worker_post("anzctr_search")
-    raw = data.get("raw", "")
-    ET.fromstring(raw)
-    record("ANZCTR live relay (standalone)", data.get("registry") == "ANZCTR",
-           f"well-formed XML; {len(raw)} characters")
-except Exception as exc:
-    record("ANZCTR live relay (standalone)", None if "403" in str(exc) else False, ("NETWORK_BLOCKED: " if "403" in str(exc) else "") + str(exc))
-
-# Explicitly report sources which are not yet live record feeds.
-record("ReBEC trial records", None, "Not queried: full export is ~83 MB; safe segmented retrieval and field mapping remain pending.")
-record("DRKS imported snapshot", None, "Current branch snapshot is empty (0 reproductive records); first authorised weekly import is pending.")
-record("CTRI automatic feed", None, "No approved machine-readable feed yet; portal currently links to official CTRI search.")
+# Explicit gaps; do not represent these as connected/live sources.
+record("ReBEC trial records", None,
+       "Not queried: ~83 MB full export; safe segmented retrieval and XML field mapping pending.")
+record("DRKS imported snapshot", None,
+       "Current branch snapshot has 0 reproductive records; first authorised weekly import pending.")
+record("CTRI automatic feed", None,
+       "No approved machine-readable feed yet; official CTRI search link remains available.")
 
 failed = [name for name, ok, _ in results if ok is False]
 blocked = [name for name, ok, detail in results if ok is None and "NETWORK_BLOCKED" in detail]
 pending = [name for name, ok, _ in results if ok is None and name not in blocked]
-print(f"\nLive endpoint checks: {len(results)-3} tested; {sum(ok is True for _,ok,_ in results)} passed; {len(blocked)} blocked by runner egress; {len(pending)} not yet integrated/queried.")
+print(f"\nLive endpoint checks: {len(results)-3} attempted; {sum(ok is True for _, ok, _ in results)} passed; "
+      f"{len(blocked)} blocked by runner egress; {len(pending)} not yet integrated/queried.")
 if blocked:
     print("Network-blocked checks (inconclusive, not a registry failure): " + ", ".join(blocked))
 if pending:
     print("Pending integrations: " + ", ".join(pending))
 if failed:
     print("Live endpoint failures: " + ", ".join(failed))
-    sys.exit(1)
+    raise SystemExit(1)
