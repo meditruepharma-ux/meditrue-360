@@ -2756,7 +2756,68 @@
     const data = await res.json();
     if (data.updatedAt) dailySyncStamp = data.updatedAt;
     const rawList = Array.isArray(data.items) ? data.items : [];
-    const list = rawList
+    // DRKS is a separately licensed weekly snapshot. Load only public,
+    // CC BY-eligible factual metadata into the same universal result stream.
+    let drksItems = [];
+    try {
+      const drksRes = await fetchWithTimeout('./data/drks-reproductive.json', 4500);
+      if (drksRes.ok) {
+        const drksData = await drksRes.json();
+        drksItems = (Array.isArray(drksData.records) ? drksData.records : []).map(rec => {
+          const status = String(rec.status || 'Status not supplied');
+          const statusLower = status.toLowerCase();
+          const statusGroup = /not yet recruiting|planned|pending/.test(statusLower) ? 'future'
+            : /recruit|active not recruiting|ongoing/.test(statusLower) ? 'ongoing' : 'other';
+          const fullAbstract = [
+            rec.summary ? 'Summary: ' + rec.summary : '',
+            rec.conditions ? 'Conditions: ' + rec.conditions : '',
+            rec.interventions ? 'Interventions: ' + rec.interventions : '',
+            rec.outcomes ? 'Outcomes: ' + rec.outcomes : '',
+            rec.eligibility ? 'Eligibility: ' + rec.eligibility : ''
+          ].filter(Boolean).join('\n\n');
+          const ev = classifyEvidence(rec.title, fullAbstract, 'drks', rec.studyType || '');
+          return {
+            uid: 'drks-' + rec.registryId,
+            topic: 'DRKS Reproductive Health Trials',
+            source: 'German Clinical Trials Register (DRKS)',
+            sourceKey: 'drks',
+            statusGroup: statusGroup,
+            statusLabel: 'DRKS: ' + status,
+            badgeClass: 'b-meth',
+            hasFullText: false,
+            pmcid: '',
+            doi: '',
+            tldr: '',
+            evLabel: ev.label,
+            evClass: ev.cls,
+            isLevel1: ev.isLevel1,
+            isGuideline: false,
+            regId: rec.registryId,
+            title: rec.title || rec.registryId,
+            authors: 'BfArM – German Clinical Trials Register',
+            journal: 'DRKS • Registered ' + (rec.registrationDate || 'date not listed') + ' • Updated ' + (rec.lastUpdate || 'date not listed'),
+            year: String(rec.startDate || '').slice(0, 4),
+            phase: rec.studyType || 'Not listed',
+            enrollment: rec.plannedParticipants || rec.totalParticipants ? String(rec.plannedParticipants || rec.totalParticipants) + ' participants' : 'Not specified',
+            interventions: rec.interventions || 'See original DRKS record',
+            outcomes: rec.outcomes || 'Not supplied in public snapshot',
+            eligibility: rec.eligibility || 'See original DRKS record',
+            condition: rec.conditions || '',
+            locations: rec.locations || 'Not supplied',
+            shortAbstract: fullAbstract.slice(0, 240) || 'Open the original DRKS record for study details.',
+            fullAbstract: fullAbstract,
+            url: rec.url || 'https://drks.de/search/en/trial/' + encodeURIComponent(rec.registryId || ''),
+            isIndia: /\bindia\b/i.test((rec.locations || '') + ' ' + fullAbstract),
+            retrievedAt: rec.downloadedAt || drksData.downloadedAt || ''
+          };
+        });
+      }
+    } catch (_) {
+      // An unavailable weekly snapshot must not block live registries or literature.
+      drksItems = [];
+    }
+    const combinedRawList = rawList.concat(drksItems);
+    const list = combinedRawList
       .filter(it => it && it.regId && !/^ISRCTN-0$/i.test(String(it.regId).trim()))
       .filter(it => {
         // The curated reproductive-health pack is included in all-specialty
