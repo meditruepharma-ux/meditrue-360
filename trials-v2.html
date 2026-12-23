@@ -41,7 +41,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
  </div>
  <div class="filters">
   <select id="specialty" aria-label="Specialty"><option value="">All specialties</option><option>Gynecology</option><option>IVF &amp; ART</option><option>Infertility</option><option>Fetal Medicine</option><option>Reproductive Endocrinology</option></select>
-  <select id="registry" aria-label="Evidence source"><option value="">All sources</option><option>ClinicalTrials.gov</option><option>EU CTIS</option><option>ISRCTN</option><option>DRKS</option><option>Europe PMC</option><option>PubMed</option><option>OpenAlex</option><option>CTRI India</option><option>ANZCTR</option><option>ChiCTR</option><option>jRCT Japan</option><option>UMIN Japan</option><option>Crossref</option><option>Cochrane</option><option>WHO ICTRP</option><option>Preprints</option></select>
+  <select id="registry" aria-label="Evidence source"><option value="">All sources</option><option>ClinicalTrials.gov</option><option>EU CTIS</option><option>ISRCTN</option><option>DRKS</option><option>ReBEC</option><option>PACTR</option><option>IRCT</option><option>Dutch Trial Register</option><option>Europe PMC</option><option>PubMed</option><option>OpenAlex</option><option>CTRI India</option><option>ANZCTR</option><option>ChiCTR</option><option>jRCT Japan</option><option>UMIN Japan</option><option>Crossref</option><option>Cochrane</option><option>WHO ICTRP</option><option>Preprints</option></select>
   <select id="evidenceLevel" aria-label="Evidence level"><option value="">All evidence levels</option><option>Systematic Reviews &amp; Meta-Analyses</option><option>Completed RCTs with Results</option><option>Recruiting Trials</option><option>Observational / Cohort</option><option>Preprints</option></select>
   <select id="status" aria-label="Recruitment status"><option value="">Any recruitment status</option><option>RECRUITING</option><option>NOT_YET_RECRUITING</option><option>ACTIVE_NOT_RECRUITING</option><option>COMPLETED</option><option>SUSPENDED</option><option>TERMINATED</option><option>WITHDRAWN</option></select>
   <select id="geo" aria-label="Geography"><option value="">Any location</option><option value="India">India</option><option value="Maharashtra">Maharashtra</option><option value="Pune">Pune</option></select>
@@ -489,7 +489,7 @@ function filterItems(items){
  });
 }
 function officialRegistrySearchUrl(registry){
- const urls={'CTRI India':'https://ctri.nic.in/Clinicaltrials/advancesearchmain.php','ANZCTR':'https://anzctr.org.au/TrialSearch.aspx','ChiCTR':'https://www.chictr.org.cn/searchproj.html','jRCT Japan':'https://jrct.mhlw.go.jp/search','UMIN Japan':'https://www.umin.ac.jp/ctr/','ClinicalTrials.gov':'https://clinicaltrials.gov/search','EU CTIS':'https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en','ISRCTN':'https://www.isrctn.com/search','DRKS':'https://drks.de/search/en'};
+ const urls={'CTRI India':'https://ctri.nic.in/Clinicaltrials/advancesearchmain.php','ANZCTR':'https://anzctr.org.au/TrialSearch.aspx','ChiCTR':'https://www.chictr.org.cn/searchproj.html','jRCT Japan':'https://jrct.mhlw.go.jp/search','UMIN Japan':'https://www.umin.ac.jp/ctr/','ClinicalTrials.gov':'https://clinicaltrials.gov/search','EU CTIS':'https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en','ISRCTN':'https://www.isrctn.com/search','DRKS':'https://drks.de/search/en','ReBEC':'https://ensaiosclinicos.gov.br/','PACTR':'https://pactr.samrc.ac.za/','IRCT':'https://irct.behdasht.gov.ir/','Dutch Trial Register':'https://www.trialregister.nl/'};
  return urls[registry]||'';
 }
 function render(){const list=filterItems(state.items);const titleCounts=new Map();state.items.forEach(x=>{const k=clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k)titleCounts.set(k,(titleCounts.get(k)||0)+1)});if($('sort').value==='updated')list.sort((a,b)=>String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated)));$('statusLine').textContent=list.length+' trial records shown from '+state.items.length+' retrieved records. '+state.sourceErrors.length+' source(s) unavailable or not queried.'+(state.ctgovTruncated?' ClinicalTrials.gov retrieval is capped at 500 records for this search; narrow the query to explore further results.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No records match these filters. Try a broader query or use the official CTRI link for India registry searches.</div>';return}
@@ -635,10 +635,15 @@ function regionalRegistryName(text){
  if(/ChiCTR[A-Z0-9-]{6,18}|Chinese Clinical Trial Registry/i.test(t))return 'ChiCTR';
  if(/jRCT[A-Za-z0-9]+/i.test(t))return 'jRCT Japan';
  if(/UMIN\d{9}|JPRN|Japan Registry of Clinical Trials/i.test(t))return 'UMIN Japan';
+ if(/DRKS\d{8}|German Clinical Trials Register/i.test(t))return 'DRKS';
+ if(/RBR-[a-z0-9]+|ReBEC|Brazilian Clinical Trials Registry/i.test(t))return 'ReBEC';
+ if(/PACTR\d+|Pan[- ]African Clinical Trials Registry/i.test(t))return 'PACTR';
+ if(/IRCT\d+|Iranian Registry of Clinical Trials/i.test(t))return 'IRCT';
+ if(/NTR\d+|NL-OMON\d+|Dutch Trial Register/i.test(t))return 'Dutch Trial Register';
  return '';
 }
 async function regionalIndexedTrials(q){
- const registryTerms='("CTRI/" OR "Clinical Trials Registry-India" OR ACTRN OR ANZCTR OR ChiCTR OR "Chinese Clinical Trial Registry" OR jRCT OR UMIN OR JPRN OR "Japan Registry of Clinical Trials")';
+ const registryTerms='("CTRI/" OR "Clinical Trials Registry-India" OR ACTRN OR ANZCTR OR ChiCTR OR "Chinese Clinical Trial Registry" OR jRCT OR UMIN OR JPRN OR "Japan Registry of Clinical Trials" OR DRKS OR ReBEC OR RBR OR PACTR OR IRCT OR NTR OR NL-OMON)';
  const query='('+q+') AND '+registryTerms;
  const [ep,pm]=await Promise.all([worker('europepmc_publications',query,1,40),worker('pubmed_search',query,1,30)]);
  const out=[];
@@ -646,7 +651,7 @@ async function regionalIndexedTrials(q){
   const text=[x.title,x.abstractText,x.authorString,x.doi].join(' '),registry=regionalRegistryName(text);
   if(!registry)continue;
   const url=x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.doi?'https://doi.org/'+x.doi:x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'https://europepmc.org/';
-  out.push(mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled indexed regional trial paper',statusLabel:'PUBLICATION',studyType:'Indexed publication containing a regional registry identifier',summary:x.abstractText||'',condition:x.abstractText||'',journal:x.journalTitle||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url,relatedPaperUrl:url},registry));
+  const rec=mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled indexed regional trial paper',statusLabel:'PUBLICATION',studyType:'Indexed publication containing a regional registry identifier',summary:x.abstractText||'',condition:x.abstractText||'',journal:x.journalTitle||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url,relatedPaperUrl:url},registry);rec.sourceMode='live-indexed';out.push(rec);
  }
  const doc=new DOMParser().parseFromString(String(pm.xml||''),'text/xml');
  for(const n of doc.querySelectorAll('PubmedArticle')){
@@ -655,7 +660,7 @@ async function regionalIndexedTrials(q){
   const text=[title,abstract,n.textContent||''].join(' '),registry=regionalRegistryName(text);
   if(!registry)continue;
   const url=pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://pubmed.ncbi.nlm.nih.gov/';
-  out.push(mapOther({regId:pmid?'PMID:'+pmid:'',title,statusLabel:'PUBLICATION',studyType:'PubMed-indexed publication containing a regional registry identifier',summary:abstract,condition:abstract,journal:n.querySelector('ISOAbbreviation')?.textContent||'',lastUpdateDt:n.querySelector('PubDate Year')?.textContent||'',url,relatedPaperUrl:url},registry));
+  const rec=mapOther({regId:pmid?'PMID:'+pmid:'',title,statusLabel:'PUBLICATION',studyType:'PubMed-indexed publication containing a regional registry identifier',summary:abstract,condition:abstract,journal:n.querySelector('ISOAbbreviation')?.textContent||'',lastUpdateDt:n.querySelector('PubDate Year')?.textContent||'',url,relatedPaperUrl:url},registry);rec.sourceMode='live-indexed';out.push(rec);
  }
  return dedupe(out);
 }
