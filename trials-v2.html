@@ -333,7 +333,7 @@ function queryRelevant(item,q){
  // Strict compound/drug + reproductive indication gate. Search-engine query expansion
  // must not turn a general medical trial into a reproductive-medicine result.
  const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.arms,item.outcomes,item.keywords].join(' '));
- const studyIndication=norm([item.title,item.officialTitle,item.conditions].join(' '));
+ const studyIndication=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.keywords].join(' '));
  const drugField=norm([item.title,item.officialTitle,item.interventions,item.arms,item.summary,item.detailed,item.outcomes,item.eligibility,item.keywords].join(' '));
  const pqqQuery=/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(raw);
  const reproductiveDrugQuery=/\banastrozole\b|\barimidex\b|\btamoxifen\b|\bnolvadex\b/i.test(raw);
