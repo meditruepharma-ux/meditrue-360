@@ -1786,6 +1786,18 @@
 
   function expandClinicalSynonyms(rawQuery, target) {
     let q = rawQuery.trim();
+    const hasPcosConcept = /\\b(?:pcos|pcod|pmos)\\b|polycystic\\s+ovary/i.test(q);
+    const hasAssistedReproduction = /\\b(?:ivf|icsi|iui)\\b|assisted\\s+reproduction/i.test(q);
+    const hasFertilityQualifier = /\\b(?:fertility|infertility|infertile|subfertility|subfertile|sterility)\\b/i.test(q);
+    // In the registry index, PCOS/PCOD/PMOS and IVF/ICSI are themselves
+    // reproductive-fertility concepts. Requiring a second literal "infertility"
+    // token hides valid PCOS/ART protocols that describe ovulation or IVF without
+    // repeating that word. Keep the typed qualifier for literature searches;
+    // broaden only the registry query and let the local reproductive-scope gate
+    // retain relevant records.
+    if (target === 'ct' && hasFertilityQualifier && (hasPcosConcept || hasAssistedReproduction)) {
+      q = q.replace(/\\b(?:fertility|infertility|infertile|subfertility|subfertile|sterility)\\b/gi, ' ').replace(/\\s+/g, ' ').trim();
+    }
     CLINICAL_SYNONYMS.forEach(entry => {
       if (entry.rx.test(q)) {
         // Grouped OR synonyms preserve alternate clinical terms without forcing
@@ -4087,8 +4099,18 @@
         (terms||[]).forEach(term=>{ if (normalize(raw).includes(normalize(term).trim())) consumePhrase(term); });
       }
     });
+    const hasPcosConcept = /\\b(?:pcos|pcod|pmos)\\b|polycystic\\s+ovary/i.test(raw);
+    const hasAssistedReproduction = /\\b(?:ivf|icsi|iui)\\b|assisted\\s+reproduction/i.test(raw);
     for (const group of TYPED_QUERY_CONCEPT_GROUPS) {
       if (group.rx.test(raw)) {
+        const fertilityQualifier = group === TYPED_QUERY_CONCEPT_GROUPS[2];
+        // PCOS/PMOS and IVF/ICSI are already explicit reproductive-fertility
+        // concepts; do not reject a relevant record merely because its registry
+        // title/abstract does not repeat the word "infertility".
+        if (fertilityQualifier && (hasPcosConcept || hasAssistedReproduction)) {
+          group.consume.forEach(consumePhrase);
+          continue;
+        }
         if (!(group.primaryOnly ? group.terms.some(containsPrimary) : group.terms.some(contains))) return false;
         group.consume.forEach(consumePhrase);
       }
