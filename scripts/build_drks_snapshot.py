@@ -36,7 +36,7 @@ REPRODUCTIVE = re.compile(
     re.I,
 )
 PEDIATRIC_ONLY = re.compile(r"\b(preterm infant\w*|neonat\w*|newborn\w*|paediatric\w*|pediatric\w*|child\w*|infant\w*)\b", re.I)
-FETAL_OBSTETRIC = re.compile(r"\b(fetal|foetal|maternal[- ]fetal|antenatal|prenatal|obstetric\w*|pregnan\w*|gestational diabetes|preterm birth|placent\w*|preeclamp\w*|eclamp\w*|intrauterine growth restriction|fetal growth restriction)\b", re.I)
+FETAL_OBSTETRIC = re.compile(r"\b(fetal|foetal|maternal[- ]fetal|antenatal|prenatal|pregnan\w*|gestational diabetes|preterm birth|placent\w*|preeclamp\w*|eclamp\w*|intrauterine growth restriction|fetal growth restriction|obstetric anaesth\w*|obstetric anesth\w*|childbirth|labou?r)\b", re.I)
 ADOLESCENT_GYNE = re.compile(r"\b(adolescent|teenage|teen)\b", re.I)
 GYNE_CONTEXT = re.compile(r"\b(gynaecolog\w*|gynecolog\w*|menstrual\w*|endometri\w*|pcos|polycystic|uterine|ovarian|vaginal|cervical|contracept\w*)\b", re.I)
 ONCOLOGY_ONLY = re.compile(r"\b(cancer|carcinoma|neoplasm|malignan\w*|oncolog\w*|metastatic|tumou?r)\b", re.I)
@@ -325,6 +325,9 @@ def self_test():
     assert not is_reproductive_record({"title": "Dexamethasone bioequivalence in healthy volunteers", "conditions": "Not applicable"})
     assert not is_reproductive_record({"title": "Automatic oxygen control in preterm infants", "conditions": "Other preterm infants"})
     assert not is_reproductive_record({"title": "Health services research in very-low-birth-weight infants in NICUs", "conditions": "Disorders related to short gestation and low birth weight"})
+    assert not is_reproductive_record({"title": "Advanced wireless sensors for neonatal care in the delivery room", "conditions": "Monitoring neonates in an obstetrical center"})
+    assert is_reproductive_record({"title": "High fetal catecholamines - a cause for neonatal hypoglycemia", "conditions": "Other neonatal hypoglycaemia"})
+    assert is_reproductive_record({"title": "Extrauterine placental transfusion in neonatal resuscitation", "conditions": "Extreme immaturity"})
     assert is_reproductive_record({"title": "Fetal growth restriction and preterm birth", "conditions": "Pregnancy complication"})
     assert is_reproductive_record({"title": "Menstrual disorders in adolescent girls", "conditions": "Adolescent gynecology"})
     assert not is_reproductive_record({"title": "Cervical cancer chemotherapy", "conditions": "Cervical carcinoma"})
