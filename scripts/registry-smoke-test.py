@@ -8,7 +8,7 @@ until the registry grants written permission or provides an approved feed.
 import json, os, urllib.request, urllib.error
 from urllib.parse import urlencode
 
-WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://reprolens-evidence.wani-vijay.workers.dev")
+WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
 ORIGIN = os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://meditruepharma-ux.github.io")
 
 checks = [
@@ -18,6 +18,8 @@ checks = [
      lambda d: isinstance(d.get("data"), dict)
      and isinstance(d["data"].get("data"), list)
      and isinstance(d["data"].get("pagination"), dict)),
+    ("ReBEC authorised XML snapshot", {"action": "rebec_snapshot"},
+     lambda d: isinstance(d.get("raw"), str) and len(d["raw"]) > 1000 and "<" in d["raw"]),
 ]
 passed = 0
 public_checks = [
@@ -39,9 +41,23 @@ for name, url, validate in public_checks:
     req = urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"Meditrue360-RegistrySmokeTest/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
-            data = json.loads(response.read(2_000_001).decode())
+            data = json.loads(response.read(22_000_001).decode())
             ok = response.status == 200 and validate(data)
-            detail = "valid response" if ok else json.dumps(data)[:500]
+            if name == "ReBEC authorised XML snapshot" and ok:
+                import xml.etree.ElementTree as ET
+                root = ET.fromstring(data["raw"])
+                norm = lambda s: "".join(ch.lower() for ch in s if ch.isalnum())
+                candidate_names = {"clinicaltrial", "clinicalstudy", "trial", "study", "record"}
+                candidates = [node for node in root.iter() if norm(node.tag.split("}")[-1]) in candidate_names]
+                parsed = 0
+                for node in candidates:
+                    leaves = {norm(el.tag.split("}")[-1]): (el.text or "").strip() for el in node.iter() if len(list(el)) == 0 and (el.text or "").strip()}
+                    if any(leaves.get(k) for k in ("trialid", "registrationnumber", "primarysourceregister", "trialregistrationnumber", "id")) and any(leaves.get(k) for k in ("publictitle", "scientifictitle", "title")):
+                        parsed += 1
+                ok = parsed > 0
+                detail = f"valid XML; {len(candidates)} candidate records; {parsed} records match the portal parser"
+            else:
+                detail = "valid response" if ok else json.dumps(data)[:500]
     except Exception as error:
         ok = False
         detail = f"{type(error).__name__}: {str(error)[:400]}"
