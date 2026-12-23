@@ -101,12 +101,14 @@ class CTRIFormParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag.lower() == "form":
-            self.current = {"action": attrs.get("action", ""), "method": attrs.get("method", "get").lower(), "fields": []}
+            self.current = {"action": attrs.get("action", ""), "method": attrs.get("method", "get").lower(), "fields": [], "hidden": {}}
             self.forms.append(self.current)
         elif tag.lower() in ("input", "select", "textarea") and self.current is not None:
             name = attrs.get("name") or attrs.get("id") or ""
             if name:
                 self.current["fields"].append(name)
+                if tag.lower() == "input" and attrs.get("type", "").lower() == "hidden":
+                    self.current["hidden"][name] = attrs.get("value", "")
     def handle_endtag(self, tag):
         if tag.lower() == "form":
             self.current = None
@@ -125,11 +127,12 @@ try:
     parser.feed(html)
     forms = [f for f in parser.forms if f["fields"]]
     captcha = [field for form in forms for field in form["fields"]
-               if any(word in field.lower() for word in ("captcha", "security", "verification", "code"))]
+               if re.search(r"captcha|securitycode|verificationcode|seccode", field, re.I)]
     fields = sorted({field for form in forms for field in form["fields"]})
     if status == 200 and forms:
+        meta = "; ".join("{} {}".format(form["method"].upper(), form["action"]) for form in forms)
         record("CTRI public search form", True,
-               f"HTTP 200; forms={len(forms)}; fields={','.join(fields[:30])}; security_fields={','.join(captcha) or 'none visible'}; submission not attempted")
+               f"HTTP 200; forms={len(forms)}; form={meta}; fields={','.join(fields[:30])}; security_fields={','.join(captcha) or 'none visible'}; submission not attempted")
     else:
         record("CTRI public search form", None,
                f"HTTP {status}; forms={len(forms)}; no search submission attempted")
