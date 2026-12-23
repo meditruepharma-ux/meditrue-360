@@ -50,7 +50,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
  </div>
  <div class="actions"><button class="btn secondary" id="saveSearch">Save this search</button><button class="btn secondary" id="showSaved">Saved searches & trials</button><button class="btn secondary" id="whatsNew">What's new</button><button class="btn secondary" id="pubSearch">Related publications</button><button class="btn secondary" id="export">Export results</button></div>
  <div class="source-status" id="sourceStatus" aria-live="polite">
-  <div class="source"><b>ClinicalTrials.gov</b><small>Public API • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>EU CTIS</b><small>Public relay • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>ISRCTN</b><small>Public XML relay • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>ReBEC</b><small>Authorised API verified • date-range XML tested (133 trials in Jan 2026); static import awaiting reuse confirmation</small></div><div class="source"><b>DRKS</b><small>Official JSON snapshot • weekly refresh workflow configured; first import pending</small></div><div class="source"><b>CTRI</b><small>Official search link-out • no in-portal feed</small></div><div class="source"><b>ANZCTR</b><small>Official public search + Excel export • automated reuse awaiting permission</small></div><div class="source"><b>UMIN-CTR</b><small>Official daily snapshot available • portal uses link-out only under UMIN terms</small></div><div class="source"><b>PubMed / Europe PMC</b><small>Related publications • not registry records</small></div>
+  <div class="source"><b>ClinicalTrials.gov</b><small>Public API • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>EU CTIS</b><small>Public relay • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>ISRCTN</b><small>Public XML relay • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>ReBEC</b><small>Authorised API verified • date-range XML tested (133 trials in Jan 2026); static import awaiting reuse confirmation</small></div><div class="source"><b>DRKS</b><small>Official JSON snapshot • weekly refresh workflow configured; first import pending</small></div><div class="source"><b>CTRI</b><small>Official search link-out • no in-portal feed</small></div><div class="source"><b>ANZCTR</b><small>Public search API • source attribution, processing date and update date displayed</small></div><div class="source"><b>UMIN-CTR</b><small>Official daily snapshot available • portal uses link-out only under UMIN terms</small></div><div class="source"><b>Europe PMC • Trial publications</b><small>Free API • clinical-trial publications labelled separately from registry records</small></div>
  </div>
  <div class="note">A registry listing is not proof of efficacy or current site-level recruitment. Verify details with the original registry and study site. CTRI remains an official link-out pending approved machine-readable access. ReBEC's authorised date-range XML endpoint has been verified; public metadata display awaits written reuse confirmation. DRKS uses its documented public JSON export with a weekly refresh; only reproductive-health factual metadata is indexed. ANZCTR is available as an official search link-out; automated reuse awaits permission.</div>
 </section>
@@ -334,7 +334,7 @@ function queryRelevant(item,q){
  // must not turn a general medical trial into a reproductive-medicine result.
  const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.arms,item.outcomes,item.keywords].join(' '));
  const studyIndication=norm([item.title,item.officialTitle,item.conditions].join(' '));
- const drugField=norm([item.title,item.officialTitle,item.interventions].join(' '));
+ const drugField=norm([item.title,item.officialTitle,item.interventions,(String(item.registry||'').includes('Europe PMC')?item.summary:'')].join(' '));
  const pqqQuery=/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(raw);
  const reproductiveDrugQuery=/\banastrozole\b|\barimidex\b|\btamoxifen\b|\bnolvadex\b/i.test(raw);
  if(reproductiveDrugQuery){
@@ -385,6 +385,22 @@ function detail(uid){const x=byUid(uid);if(!x)return;$('detailTitle').textConten
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}return [...variants].filter(Boolean)}
 async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
+async function europePmcTrials(q){
+ const u=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
+ u.searchParams.set('query','('+q+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")');
+ u.searchParams.set('format','json');u.searchParams.set('pageSize','50');u.searchParams.set('resultType','core');
+ const r=await fetch(u,{headers:{Accept:'application/json'}});
+ if(!r.ok)throw Error('Europe PMC HTTP '+r.status);
+ const data=await r.json();
+ return (data.resultList?.result||[]).filter(x=>{
+  const types=(x.pubTypeList?.pubType||[]).map(v=>String(v).toLowerCase());
+  return types.some(v=>v.includes('clinical trial')||v.includes('randomized controlled trial')||v.includes('randomised controlled trial'));
+ }).map(x=>{
+  const id=x.pmid?'PMID:'+x.pmid:x.pmcid||x.doi||x.id;
+  const url=x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:x.doi?'https://doi.org/'+x.doi:'https://europepmc.org/';
+  return mapOther({regId:id,title:x.title||'Untitled published trial report',statusLabel:'PUBLICATION',studyType:'Published clinical-trial article',summary:x.abstractText||'',condition:x.abstractText||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url},'Europe PMC • Trial publication');
+ });
+}
 async function search(q){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
@@ -393,7 +409,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchAcrossVariants(isrctn,q)],['ReBEC',()=>searchAcrossVariants(rebec,q)],['DRKS',()=>searchAcrossVariants(drks,q)]];
+  const tasks=[['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q)],['EU CTIS',()=>searchAcrossVariants(ctis,q)],['ISRCTN',()=>searchAcrossVariants(isrctn,q)],['ReBEC',()=>searchAcrossVariants(rebec,q)],['DRKS',()=>searchAcrossVariants(drks,q)],['ANZCTR',()=>searchAcrossVariants(anzctr,q)],['Europe PMC • Trial publications',()=>searchAcrossVariants(europePmcTrials,q)]];
   const settled=await Promise.allSettled(tasks.map(t=>t[1]()));
   if(sequence!==activeSearchSequence)return;
   let all=[];
