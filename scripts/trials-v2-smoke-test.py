@@ -103,6 +103,7 @@ def main():
 const cases = [
   [{title:"Melatonin supplementation in pregnant women"}, "melatonin pregnancy", true],
   [{title:"Melatonin use during IVF"}, "melatonin pregnancy", false],
+  [{title:"Melatonin use during IVF", conditions:"Infertility", summary:"Pregnancy rates were measured", outcomes:"Clinical pregnancy rate"}, "melatonin pregnancy", false],
   [{title:"Melatonin for sleep in adults"}, "melatonin", false],
   [{title:"Coenzyme Q10 in assisted reproductive technology"}, "CoQ10 IVF", true],
   [{title:"Ubiquinol supplementation in women undergoing IVF"}, "CoQ10 IVF", true],
