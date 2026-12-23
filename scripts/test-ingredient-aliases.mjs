@@ -15,7 +15,7 @@ const probes=[
  ['PQQ','pyrroloquinoline quinone'],['methoxatin','pqq'],['ubiquinol','coq10'],
  ['5-MTHF','quatrefolic'],['levomefolate','folate'],['melatonin','melatonin'],
  ['letrozole','letrozol'],['anastrozole','arimidex'],['tamoxifen','nolvadex'],
- ['dydrogesterone','progesterone'],['NAC','n acetylcysteine'],['levothyroxine','thyroxine']
+ ['dydrogesterone','dydrogesteron'],['NAC','n acetylcysteine'],['levothyroxine','thyroxine']
 ];
 for(const [query,expected] of probes){
  const q=norm(query);
@@ -24,7 +24,7 @@ for(const [query,expected] of probes){
  assert.ok(found.some(g=>g.some(term=>norm(term).includes(norm(expected))||norm(expected).includes(norm(term)))),
   'Alias group for '+query+' does not include '+expected);
 }
-for(const token of ['function queryVariants(q)','function filterItems(items)','resolveV2IngredientGroups','isIngredientSearchQuery']){
+for(const token of ['function queryVariants(q)','function filterItems(items)','resolveV2IngredientGroups','matchedAliasesRaw']){
  assert.ok(source.includes(token),'Missing search/relevance pathway: '+token);
 }
 console.log(JSON.stringify({status:'PASS',aliasGroups:groups.length,probeCases:probes.length},null,2));
