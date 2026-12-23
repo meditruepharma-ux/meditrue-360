@@ -86,7 +86,7 @@ def main():
     drks_start = page.index("async function drks(q)")
     drks_end = page.index("async function ctgov(q)", drks_start)
     check("queryRelevant({" in page[drks_start:drks_end], "DRKS search uses the shared ingredient-synonym and reproductive-health relevance matcher")
-    check("485 reproductive-health records" in page and "4,191" not in page, "V2 displays the verified strict DRKS reproductive-record count, not the obsolete broad count")
+    check('id="drksSourceCount"' in page and "payload.reproductiveRecords" in page and "4,191" not in page, "V2 displays the verified DRKS record count from the current licensed snapshot, not a hardcoded total")
     check("OMON • Netherlands" in page and "WHO ICTRP" in page, "OMON and WHO access limitations are disclosed as link-out/paid-only sources")
     check("UMIN's 23 Dec 2026 reply" in page and "user-selected local CSV only" in page, "UMIN display restriction and browser-local workflow match the registry's written reply")
     check("lastUpdate:st.lastUpdatePostDateStruct?.date||''" in page and "lastUpdate:x.lastUpdateDt||x.publicationDate||''" in page and "snapshot:" in page and "lastUpdate:x.lastUpdate||''" in page, "registry update dates are captured in local snapshots for repeat-search comparison")
