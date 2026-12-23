@@ -173,9 +173,28 @@ def record_from(trial, downloaded_at):
     study_type = [
         str(design.get("type") or "").replace("_", " ").title(),
         str(design.get("allocation") or "").replace("_", " ").title(),
+        str(design.get("assignment") or "").replace("_", " ").title(),
         str(design.get("phase") or "").replace("_", " ").title(),
         str(design.get("purpose") or "").replace("_", " ").title(),
+        str(design.get("blindingType") or "").replace("_", " ").title(),
+        str(design.get("duration") or "").replace("_", " ").title(),
+        str(design.get("timing") or "").replace("_", " ").title(),
     ]
+    group_details = []
+    for group in trial.get("observationalGroups") or []:
+        value = str((group or {}).get("comment") or "").strip()
+        if value and value not in group_details:
+            group_details.append(value)
+    control_types = []
+    for control in design.get("controlTypes") or []:
+        value = str(((control or {}).get("idControlType") or {}).get("controlType") or "").replace("_", " ").title()
+        if value and value not in control_types:
+            control_types.append(value)
+    sponsors = []
+    for support in trial.get("materialSupports") or []:
+        affiliation = str(((support or {}).get("contact") or {}).get("affiliation") or "").strip()
+        if affiliation and affiliation not in sponsors:
+            sponsors.append(affiliation)
     rid = str(trial["drksId"]).strip()
     return {
         "registry": "DRKS",
@@ -187,6 +206,13 @@ def record_from(trial, downloaded_at):
         "outcomes": outcomes,
         "eligibility": eligibility,
         "studyType": " / ".join(x for x in study_type if x),
+        "designDetails": "; ".join(x for x in [
+            "Groups: " + "; ".join(group_details) if group_details else "",
+            "Control: " + "; ".join(control_types) if control_types else "",
+        ] if x),
+        "sponsor": "; ".join(sponsors),
+        "registrationType": str(trial.get("registrationType") or ""),
+
         "locations": "; ".join(dict.fromkeys(locations)),
         "startDate": str(recruitment.get("actualStartDate")
                          or recruitment.get("scheduledStartDate") or ""),
@@ -228,11 +254,14 @@ def build_payload(parsed_exports, downloaded_at):
         "reproductiveRecords": len(records),
         "attribution": (
             "Source: BfArM – German Clinical Trials Register (DRKS). "
-            f"Data downloaded: {downloaded_at[:10]}. Factual metadata only."
+            f"Data downloaded: {downloaded_at[:10]}. Selected record fields reproduced under CC BY 4.0."
         ),
         "licenceNote": (
-            "Only factual metadata is reproduced. Trial narrative, results text, "
-            "uploaded documents and personal contact data are excluded."
+            "Only records registered or last updated on/after 2025-01-01 are included under CC BY 4.0. "
+            "Selected source text fields (title, summary, conditions, outcomes and eligibility) are "
+            "preserved as supplied and linked to the original record. Personal contact details, "
+            "uploaded documents and the DRKS logo are excluded. Search-scope filtering and field "
+            "mapping are disclosed; the original record remains authoritative."
         ),
         "records": records,
     }
