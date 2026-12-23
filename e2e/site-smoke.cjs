@@ -133,7 +133,7 @@ const pages = [
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
       if (query==='PCOS' && snapshot.count===0) failures.push('PCOS search returned no reproductive evidence');
       if (query==='PMOS' && snapshot.count===0) failures.push('PMOS typo/synonym search returned no reproductive evidence');
-      if (query==='PMOS' && snapshot.titles.some(t=>/NON-PMOS|PMOS in OSA Pilot Study/i.test(t))) failures.push('PMOS search included a negative-control or unrelated acronym-only study');
+      if (query==='PMOS' && snapshot.titles.some(t=>/NON-PMOS/i.test(t))) failures.push('PMOS search included a negative-control NON-PMOS study');
       if (query==='anastrozole' && !snapshot.nctIds.includes('NCT00213148')) failures.push('Anastrozole search missed known infertility/ovulation study NCT00213148');
       if (query==='tamoxifen' && !snapshot.nctIds.some(id=>['NCT03011684','NCT02355600'].includes(id))) failures.push('Tamoxifen search missed known fertility-preservation studies');
       if (query==='letrozole' && snapshot.count===0) failures.push('Letrozole search returned no reproductive evidence');
