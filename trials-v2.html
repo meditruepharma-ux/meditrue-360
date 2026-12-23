@@ -337,7 +337,7 @@ function queryRelevant(item,q){
  if(pqqQuery){
   const compoundTerms=['pyrroloquinoline quinone','pyrroloquinoline quinone disodium salt','pqq disodium salt','methoxatin','pyrroloquinoline quinol','pqq'];
   const strongCompound=compoundTerms.some(term=>contains(focus,term));
-  const reproductiveIndication=['infertility','subfertility','fertility','ivf','icsi','assisted reproduction','assisted reproductive technology','ovarian reserve','ovarian aging','ovarian ageing','oocyte','oocytes','embryo','embryonic','follicular','ovulation','preconception','pregnancy outcome','maternal outcome','fetal growth','foetal growth','preeclampsia','pre eclampsia','gestational diabetes','maternal obesity','placental'];
+  const reproductiveIndication=['infertility','subfertility','fertility','ivf','icsi','assisted reproduction','assisted reproductive technology','ovarian reserve','ovarian aging','ovarian ageing','oocyte','oocytes','embryo','embryonic','follicular','ovulation','preconception','pregnancy outcome','maternal outcome','fetal growth','foetal growth','preeclampsia','pre eclampsia','gestational diabetes','maternal obesity','placental','pregnancy','reproductive health'];
   const relevantIndication=reproductiveIndication.some(term=>contains(focus,term));
   const unrelatedDominant=['anaemia','anemia','iron deficiency','cancer','carcinoma','neoplasm','oncology','heart failure','cardiovascular','stroke','kidney disease','renal failure'];
   const hasUnrelatedDominant=unrelatedDominant.some(term=>contains(focus,term));
