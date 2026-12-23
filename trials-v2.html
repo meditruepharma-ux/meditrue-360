@@ -361,7 +361,10 @@ function queryRelevant(item,q){
   ['cohosh','black cohosh'],
   ['vitamin b complex','b complex']
  ];
- if(dynamicIngredientGroups.length)aliases.push(...dynamicIngredientGroups);
+ if(dynamicIngredientGroups.length)dynamicIngredientGroups.forEach(dynamicGroup=>{
+  const index=aliases.findIndex(group=>group.some(term=>raw.includes(norm(term)))&&dynamicGroup.some(term=>raw.includes(norm(term))));
+  if(index>=0)aliases[index]=[...new Set([...aliases[index],...dynamicGroup])];else aliases.push(dynamicGroup);
+ });
  const contains=(hay,phrase)=>hay.includes(' '+String(phrase).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ');
  // Exact compound gate: exclusion criteria are deliberately omitted.
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
