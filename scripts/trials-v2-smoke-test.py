@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import shutil
+import json
 import subprocess
 import tempfile
 
@@ -54,6 +55,15 @@ def main():
     check("Possible same-title record in another source" in page, "possible cross-source same-title records are flagged without silently merging")
     check("investigator/site makes that determination" in page, "eligibility is not presented as an automated clinical decision")
     check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page, "CTRI is linked as an official search route, not misrepresented as a connected feed")
+    check('id="ccrasPanel"' in page and "loadCcrasProjects" in page, "CCRAS reproductive-health discovery panel is present")
+    ccras = json.loads((ROOT / "data/ccras-clinical-research.json").read_text(encoding="utf-8"))
+    check(ccras.get("sourceType", "").startswith("Government clinical-research project listing"), "CCRAS data is correctly labelled as a project listing, not a trial registry")
+    check(ccras.get("sourceLastUpdated") == "2026-02-25", "CCRAS source freshness date is disclosed")
+    records = ccras.get("records", [])
+    check(len(records) >= 15, "CCRAS reproductive snapshot contains the curated records")
+    check(all(r.get("projectCode") and r.get("title") and r.get("status") and r.get("sourceUrl") for r in records), "CCRAS records retain project code, title, status and source link")
+    check(any("female infertility" in r["title"].lower() for r in records) and any("lactation" in r["title"].lower() for r in records) and any("polycystic" in r["title"].lower() for r in records), "CCRAS index covers infertility, lactation and PCOS")
+    check(all(not r["projectCode"].startswith("CTRI/") for r in records), "CCRAS project codes are not misrepresented as CTRI registration IDs")
     check("https://clinicaltrials.gov/api/v2/studies" in page and "includeResults" in page, "ClinicalTrials.gov API query requests registry results")
     check("REPROLENS_API_URL" not in page, "V2 does not expose or require a paid AI API key")
     check("studyDesign" in page and "PROSPECTIVE" in page and "RETROSPECTIVE" in page, "study-design filters are present")
