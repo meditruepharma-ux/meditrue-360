@@ -231,6 +231,8 @@ console.log("PASS: direct/intervention-context ingredient relevance regression c
         query_tests = synonyms_source + "\n" + expand_source + "\n" + sanitize_source + r"""
 const pcos = expandClinicalSynonyms("PCOS infertility", "ct");
 if (!pcos.includes('(PCOS OR "polycystic ovary syndrome")') || !pcos.includes("infertility")) throw new Error("PCOS synonyms were not OR-grouped");
+const pmos = expandClinicalSynonyms("PMOS infertility", "ct");
+if (!pmos.includes("PCOS OR PCOD OR PMOS") || !pmos.includes("infertility")) throw new Error("PMOS typo was not mapped to PCOS synonyms");
 const ivf = expandClinicalSynonyms("IVF infertility", "ct");
 if (!ivf.includes('(IVF OR "in vitro fertilization" OR ICSI OR ART)')) throw new Error("IVF synonyms were not OR-grouped");
 const raw = '(PQQ OR "P.Q.Q." OR "pyrroloquinoline quinone" OR "4,5-dihydro-4,5-dioxo-1H-pyrrolo[2,3-f]quinoline-2,7,9-tricarboxylic acid") pregnancy';
