@@ -421,7 +421,7 @@ function filterItems(items){
  const status=$('status').value,geo=$('geo').value,kind=$('kind').value,design=$('design').value,phase=$('phase').value,res=$('resultsFilter').value;
  return items.filter(x=>{
   if(specialty&&classifySpecialty(x)!==specialty)return false;
-  if(registry&&x.registry!==registry&&!(registry==='CTRI India'&&x.registry==='CTRI')&&!(registry==='jRCT Japan'&&x.registry==='jRCT'))return false;
+  if(registry&&x.registry!==registry&&!String(x.registry||'').startsWith(registry+' •')&&!(registry==='CTRI India'&&x.registry==='CTRI')&&!(registry==='jRCT Japan'&&x.registry==='jRCT'))return false;
   if(level&&classifyEvidenceLevel(x)!==level)return false;
   if(status&&x.status!==status)return false;
   if(geo&&!([x.locations,x.summary].join(' ').toLowerCase().includes(geo.toLowerCase())))return false;
