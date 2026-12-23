@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T17:02:27+00:00",
+  "generatedAt": "2026-12-23T17:03:16+00:00",
   "windowStart": "2026-12-16",
   "windowEnd": "2026-12-23",
   "windowLabel": "First publication date within the last 7 days",
@@ -202,24 +202,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43228682/"
     },
     {
-      "key": "10.21203/rs.3.rs-11581673/v1",
-      "topic": "Preterm birth & fetal growth",
-      "title": "The neonatal buccal epigenome as an informative molecular lens into preterm brain injury",
-      "authors": "Kobor M, Konwar C, Edwards K, Zhuang B, Selvanathan T, Au-Young S, Guo T, Chau V, Chau C, MacIsaac JJL, Grunau R, Miller S.",
-      "journal": "",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-11581673/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Background White matter injury (WMI) is a prevalent brain injury in preterm infants. Although MRI can identify WMI early in life, mechanisms underlying WMI heterogeneity remain unclear. DNA methylation (DNAme), an epigenetic mark responsive to environmental exposures, may capture molecular variation relevant to WMI. Methods We prospectively recruited infants born very preterm at 3 Canadian neonatal intensive",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-11581673/v1"
-    },
-    {
       "key": "PMC:PMC13889809",
       "topic": "Male factor infertility; Maternal nutrition",
       "title": "The endocrine disrupting chemicals genistein and MEHP, alone or mixed, alter the functions and interactions of macrophages and spermatogonia in basal and inflammatory conditions",
@@ -332,24 +314,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43226179/"
     },
     {
-      "key": "43224642",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Oral and Intravenous Tedizolid Phosphate in Inpatients <2 Years of Age: A Phase 1, Single- and Multiple-Dose Study.",
-      "authors": "Tøndel C, Newland JG, Piedrahita J, Molnár Z, Koseoglu S, Lee M, Romero L, Kapoor Y, Liu Y, Sears P.",
-      "journal": "The Pediatric infectious disease journal",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1097/inf.0000000000005491",
-      "pmid": "43224642",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Background Tedizolid phosphate, a prodrug of tedizolid, was initially approved in 2014 in multiple countries for the treatment of acute bacterial skin and skin structure infections in adults. Since then, a series of studies have been conducted to support its use in children. In this nonrandomized, open-label, uncontrolled, single- and multiple-dose phase 1 study (NCT03217565), we aimed to describe the pharmacokinetic",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43224642/"
-    },
-    {
       "key": "43230417",
       "topic": "Infertility & ovarian reserve; Male factor infertility",
       "title": "Obstructive sleep apnea in male infertility and hypogonadism: a large-scale study in the All of Us Research Program.",
@@ -385,6 +349,25 @@
       "abstractExcerpt": "Abstract Background Human immunodeficiency virus (HIV) infection during pregnancy may adversely affect nutritional status through increased nutrient requirements, altered metabolism, inflammation, and infection-related factors. This study assessed nutritional knowledge, dietary practices, nutritional status, micronutrient supplementation, selected haematological measurements, and viral load among pregnant women livin",
       "source": "Europe PMC",
       "url": "https://doi.org/10.21203/rs.3.rs-11908069/v1"
+    },
+    {
+      "key": "43229544",
+      "topic": "Preterm birth & fetal growth",
+      "title": "Numerical discrepancies in the meta-analysis of nifedipine vs ritodrine for preterm labor: A request for clarification.",
+      "authors": "Unfer V.",
+      "journal": "Acta obstetricia et gynecologica Scandinavica",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1111/aogs.70420",
+      "pmid": "43229544",
+      "pmcid": "",
+      "publicationTypes": [
+        "Letter",
+        "IM"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43229544/"
     },
     {
       "key": "10.20944/preprints202612.2294.v1",
@@ -666,25 +649,6 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43226478/"
     },
     {
-      "key": "43228876",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Correction: Enabling evidence generation for extremely preterm neonates: the use of neonatal real-world data.",
-      "authors": "Kilpatrick R, Greenberg RG, Boyce D, Singh K, Davis JM.",
-      "journal": "Pediatric research",
-      "publicationDate": "2026-12-22",
-      "year": "2026",
-      "doi": "10.1038/s41390-026-05792-w",
-      "pmid": "43228876",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
-        "Published Erratum"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43228876/"
-    },
-    {
       "key": "PMC:PMC13889650",
       "topic": "Gynaecology & menstrual health",
       "title": "Clinical value of CDO1/BHLHE22 gene methylation detection combined with transvaginal ultrasound in endometrial cancer screening",
@@ -759,6 +723,43 @@
       "abstractExcerpt": "The objective of this umbrella review was to systematically summarise and evaluate the existing evidence on how climate change-related and environmental exposures and mitigation strategies influence diabetes onset, management and progression. We also aimed to assess the environmental impact of diabetes care, focusing on type 1 diabetes, type 2 diabetes or gestational diabetes. Systematic literature searches were perf",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43226806/"
+    },
+    {
+      "key": "PMC:PMC13890040",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Association of Endometrial Thickness, Cervical Length, and Maternal Inflammatory Dermatoses With Preterm Birth in Pregnant Women: A Retrospective Clinical Study",
+      "authors": "Gill O, Bhutta A, Ali S, Ali R, Munir U, Waheed S, Shuja A, Shahid M.",
+      "journal": "Cureus",
+      "publicationDate": "2026-12-22",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13890040",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13890040"
+    },
+    {
+      "key": "43225069",
+      "topic": "Pregnancy & maternal health",
+      "title": "Approach to the Patient: Management of type 2 diabetes across preconception and pregnancy.",
+      "authors": "Battarbee AN, Egan AM.",
+      "journal": "The Journal of clinical endocrinology and metabolism",
+      "publicationDate": "2026-12-22",
+      "year": "2026",
+      "doi": "10.1210/clinem/dgag513",
+      "pmid": "43225069",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Type 2 diabetes is increasingly common in pregnancy and is associated with substantial maternal and perinatal morbidity. This morbidity arises from the effects of hyperglycemia, along with associated comorbidities. Optimal management of type 2 diabetes can reduce complications, but requires an individualized, multidisciplinary approach across the reproductive continuum. Preconception care should address pregnancy int",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43225069/"
     }
   ],
   "topicSearchFailures": [],
