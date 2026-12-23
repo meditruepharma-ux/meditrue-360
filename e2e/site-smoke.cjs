@@ -116,7 +116,7 @@ const pages = [
     // most important to Meditrue. These are logged for audit; upstream outages
     // are reported rather than converted into fabricated results.
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
-    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS infertility','PMOS infertility','fetal growth restriction','male infertility']) {
+    for (const query of ['PQQ','melatonin pregnancy','CoQ10 IVF','PCOS','PMOS','PCOS infertility','PMOS infertility','fetal growth restriction','male infertility']) {
       await page.locator('#qInput').fill(query);
       // The universal search runs on the debounced input; do not click again
       // and launch a duplicate request while the first source batch is active.
@@ -130,6 +130,8 @@ const pages = [
         preview:(document.getElementById('resultsList')?.innerText||'').slice(0,1100)
       }));
       if (query==='PQQ' && !snapshot.nctIds.includes('NCT06245083')) failures.push('PQQ search did not surface the withdrawn ClinicalTrials.gov pregnancy study');
+      if (query==='PCOS' && snapshot.count===0) failures.push('PCOS search returned no reproductive evidence');
+      if (query==='PMOS' && snapshot.count===0) failures.push('PMOS typo/synonym search returned no reproductive evidence');
       if (query==='PQQ' && snapshot.preview.startsWith('IVF & assisted reproduction')) failures.push('ovarian PQQ preclinical evidence was misclassified as IVF');
       if (query==='PCOS infertility' && snapshot.count<2) failures.push('PCOS infertility search returned fewer than two relevant records after synonym expansion');
       if (query==='PMOS infertility' && snapshot.count<2) failures.push('PMOS typo search did not map to PCOS infertility evidence');
