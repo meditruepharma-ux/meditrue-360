@@ -2170,7 +2170,7 @@
     // intervention/exposure (supplemented, administered, dosed, treated, etc.).
     // This excludes incidental background references such as melatonin as a
     // circadian hormone in a sleep-deprivation paper.
-    const actionContext = /\\b(supplement\\w*|administer\\w*|receiv\\w*|treat\\w*|intervention|dose|oral|drug|therapy|randomi[sz]\\w*|placebo|expos\\w*|intake|daily|pretreat\\w*|precondition\\w*|capsule|tablet|infusion|injection|provided|given|took|taking|supplementation)\\b/i;
+    const actionContext = /\\b(supplement\\w*|administer\\w*|receiv\\w*|treat\\w*|intervention|dose|oral|drug|therapy|randomi[sz]\\w*|placebo|expos\\w*|intake|daily|pretreat\\w*|precondition\\w*|capsule|tablet|infusion|injection|provided|given|took|taking|supplementation|measur\\w*|concentration|levels|biomarker|serum|plasma|urine)\\b/i;
     const sentences = contextText.split(/(?<=[.!?])\\s+|[;\\n]+/);
     return candidates.some(term => sentences.some(sentence => {
       const normalizedSentence = normalize(sentence);
@@ -4005,7 +4005,7 @@
   const TYPED_QUERY_CONCEPT_GROUPS = [
     {rx:/\\bmale\\b|male factor|androlog|\\bsperm\\b|\\bsemen\\b/,terms:['male','men','male factor','andrology','sperm','semen','testicular','azoospermia','oligospermia','varicocele'],consume:['male','factor','andrology','sperm','semen'],primaryOnly:true},
     {rx:/\\bfemale\\b|\\bwomen\\b|\\bwoman\\b/,terms:['female','women','woman','female factor','female infertility','ovarian','oocyte','ovum'],consume:['female','women','woman'],primaryOnly:true},
-    {rx:/infertil|subfertil|sterilit|\\bfertility\\b/,terms:['infertility','infertile','subfertility','subfertile','sterility','fertility treatment'],consume:['infertility','infertile','subfertility','subfertile','sterility','fertility']},
+    {rx:/infertil|subfertil|sterilit|\\bfertility\\b/,terms:['infertility','infertile','subfertility','subfertile','sterility','fertility','fertility treatment','ovulation induction','anovulatory','conception','pregnancy rate','live birth','reproductive outcomes','fertility outcomes'],consume:['infertility','infertile','subfertility','subfertile','sterility','fertility']},
     {rx:/\\bivf\\b|\\bicsi\\b|\\biui\\b|assisted reproduction|embryo transfer/,terms:['ivf','in vitro fertilization','in vitro fertilisation','icsi','iui','assisted reproduction','assisted reproductive technology','embryo transfer','embryology'],consume:['ivf','icsi','iui','assisted','reproduction','embryo','transfer'],primaryOnly:true},
     {rx:/\\bpcos\\b|\\bpcod\\b|\\bpmos\\b|polycystic/,terms:['pcos','pcod','pmos','polycystic ovary','polycystic ovarian syndrome','stein leventhal'],consume:['pcos','pcod','pmos','polycystic','ovary','ovarian','syndrome'],primaryOnly:true},
     {rx:/pregnan|gestat|maternal|obstetric|antenatal|prenatal|perinatal/,terms:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','puerperium','postpartum','miscarriage','birth outcome'],consume:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal'],primaryOnly:true},
