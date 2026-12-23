@@ -1,6 +1,6 @@
 # Meditrue 360 — Registry and API integration status
 
-Last reviewed: 19 December 2026.
+Last reviewed: 23 December 2026. Older dated notes below are historical and are superseded where they conflict with the current verified status.
 
 ## Module 1 scope
 
@@ -11,6 +11,22 @@ Module 1 is the **Clinical Evidence Desk** with a deliberately split search scop
 - ReproLens remains a separate evidence-question assistant and does not replace the trial search.
 - Module 2 and the later modules remain marked Coming Soon unless separately approved.
 
+## Current verified state — 23 December 2026
+
+- **ClinicalTrials.gov:** live API v2; a live smoke test returned 10 records for the combined melatonin/pregnancy query and confirmed pagination. Results still require relevance review in the browser.
+- **EU CTIS:** relay responds with a valid paginated payload; one live test query returned zero records. Keep status as configured/not fully verified until representative reproductive queries return source records.
+- **ISRCTN:** authorised XML API route responds with valid XML; keep sequential request spacing and continue monitoring real result counts.
+- **DRKS:** first official import succeeded. 23,278 records were scanned; 485 passed the strict reproductive-health filter and are served from the development Pages snapshot. Generic pregnancy mentions in exclusions/outcomes are not sufficient for inclusion.
+- **PubMed/Europe PMC, OpenAlex, Semantic Scholar, ICMR/NIN:** publication discovery/enrichment, not trial registries. Clearly label publications separately from registry records.
+- **CTRI:** official link-out only while written permission/API access remains pending. Do not bypass CAPTCHA or scrape restricted forms.
+- **ReBEC:** private API access/credential is documented, but public display remains pending written confirmation of fields, attribution, caching and redistribution. No ReBEC records are in the public development snapshot.
+- **ANZCTR:** automated retrieval disabled pending written permission; official link-out only.
+- **UMIN:** link-out only; do not import/rehost its dataset.
+- **WHO ICTRP:** not integrated into the company portal under current terms; do not use the export for commercial/marketing/promotional use.
+- **CRiS, ChiCTR, IRCT, TCTR, SLCTR, jRCT and other pending registries:** no public automated feed until the relevant permission/credential conditions are met.
+
+The portal must never claim that it contains every global trial. It searches the connected permitted sources and identifies link-out-only or pending registries transparently.
+
 ## Connected sources and enrichment APIs
 
 Clinical-trial and publication sources currently implemented in the search pipeline:
@@ -19,7 +35,7 @@ Clinical-trial and publication sources currently implemented in the search pipel
 - **OpenAlex** — scholarly works index; literature records are not registry records.
 - **EU CTIS** — public search API relayed through the Meditrue Cloudflare Worker.
 - **ISRCTN** — WHO-format XML API relayed through the Worker. Written confirmation received from ISRCTN (18 Dec 2026) allows low-volume sequential queries and selected metadata display with original-record links and attribution. Keep requests sequential with at least two seconds between them; no parallel bulk downloads.
-- **Curated local trial snapshot** — supplemental cached records, visibly distinguished from live retrieval and subject to local relevance filters.
+- **DRKS (Germany)** — verified weekly snapshot of 485 reproductive-health records from 23,278 total records scanned. Only records eligible under CC BY 4.0 (registered or last updated on/after 1 Jan 2025) are included, with attribution, processing date, disclosed field mapping and original-record links. This is a snapshot, not a live query API.\n- **Curated local evidence snapshot** — 119 mixed records (58 ClinicalTrials.gov, 50 Semantic Scholar, 11 Europe PMC); this is not a count of 119 registered clinical trials.
 
 Ingredient-name enrichment APIs (not clinical-trial sources):
 - **PubChem PUG REST** — chemical names and synonyms.
@@ -34,7 +50,7 @@ Source identity and original-record links must remain visible. A registry record
 - **CTRI (India)** — access request sent; no approval or feed credentials received yet.
 - **ChiCTR (China)** — automatic response directs registry-record audit/update questions to the contact corresponding to the record PID; no API permission confirmed.
 - **ReBEC (Brazil)** — written, named API access and confidential credential/manual received 19 Dec 2026. The daily collector is implemented and reads `REBEC_API_TOKEN`; access expires 1 Mar 2027. The credential still needs to be installed as a protected GitHub Actions secret before an authenticated end-to-end run can be verified.
-- **DRKS (Germany)** — official JSON export collector exists and filters to records eligible under CC BY 4.0 (registered or last updated on/after 1 Jan 2025); personal data is minimised. Verify a successful import before listing as live.
+- **DRKS (Germany)** — now connected as a weekly licensed snapshot; first verified import on 23 Dec 2026 produced 485 reproductive records from 23,278 scanned records. Continue weekly refresh and schema/terms monitoring.
 - **IRCT (Iran), jRCT (Japan), PACTR, LBCTR** — no permission to automate reuse confirmed. jRCT remains restricted; do not automate without written permission.
 - **ANZCTR** — automated collection intentionally disabled pending written permission or an approved feed.
 - **CRiS Korea** — relay code exists but requires the approved CRIS_SERVICE_KEY Cloudflare secret. The key must be obtained by the account holder through the official data.go.kr application. Do not put the key in GitHub, browser code, email or chat.
@@ -45,7 +61,9 @@ Source identity and original-record links must remain visible. A registry record
 
 ## ReproLens AI
 
-The frontend sends bounded retrieved study records to the Cloudflare Worker. The Worker keeps the Groq API key server-side. The source code has been updated so the AI assistant is instructed to stay within pregnancy, maternal, fetal and obstetric evidence and to refuse out-of-scope reproductive topics. **This Worker source change is not live until the Worker is redeployed in Cloudflare.** Never put API keys in the repository or browser.
+The development Trials page sends `reprolens_ai` requests to `meditrue360-trials-dev`. The Worker uses a native Cloudflare Workers AI binding and model `@cf/zai-org/glm-4.7-flash`; the old Groq credential is no longer used by the development path. The production Worker `reprolens-evidence` was not modified. Workers AI currently provides a 10,000-Neuron daily free allocation on Workers Free; it is not unlimited and requests may stop when the allowance is exhausted. See `AI_BACKEND_SETUP.md` for model, quota, deployment and clinical-safeguard details.
+
+The AI uses retrieved records for study-specific claims, distinguishes protocols from results, does not invent missing data or citations, and must not provide patient-specific diagnosis, prescribing or dosing instructions. It is a rapid research synthesis, not a systematic review or formal GRADE assessment.
 
 ## Smoke tests and operational controls
 
