@@ -111,7 +111,7 @@ def main():
     check("investigator/site makes that determination" in v2, "eligibility is not presented as an automated clinical decision")
 
     worker = load_text("cloudflare/worker.js")
-    check('if(body.action==="reprolens_ai")' in worker and 'env.REPROLENS_AI.fetch("https://reprolens-evidence/"' in worker, "development Worker proxies ReproLens through a service binding to the unchanged secured production AI Worker")
+    check('if(body.action==="reprolens_ai")' in worker and 'env.AI.run("@cf/zai-org/glm-4.7-flash"' in worker, "development Worker runs ReproLens on Cloudflare Workers AI")
     check("ctis_search" in worker and "isrctn_search" in worker, "development Worker retains approved CTIS and ISRCTN relay routes")
     check("anzctr_search" not in worker and "rebec_range" not in worker and "rebec_snapshot" not in worker, "development Worker does not expose unapproved ANZCTR or ReBEC data relays")
     node_check(node, worker, "development Worker", module=True)
