@@ -2800,7 +2800,7 @@
             regId: rec.registryId,
             title: rec.title || rec.registryId,
             authors: rec.sponsor || 'BfArM – German Clinical Trials Register',
-            journal: 'DRKS • Registered ' + (rec.registrationDate || 'date not listed') + ' • Updated ' + (rec.lastUpdate || 'date not listed'),
+            journal: 'DRKS • Registered ' + (rec.registrationDate || 'date not listed') + ' • Updated ' + (rec.lastUpdate || 'date not listed') + ' • Data downloaded ' + String(drksData.downloadedAt || '').slice(0, 10),
             year: String(rec.startDate || '').slice(0, 4),
             phase: rec.studyType || 'Not listed',
             enrollment: rec.plannedParticipants || rec.totalParticipants ? String(rec.plannedParticipants || rec.totalParticipants) + ' participants' : 'Not specified',
