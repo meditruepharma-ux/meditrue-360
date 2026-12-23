@@ -126,12 +126,14 @@ function expect(query, item, expected) {
   const actual = matchesTypedSearchWording(item);
   if (actual !== expected) throw new Error(query + " / " + item.title + ": expected " + expected + ", got " + actual);
 }
-const femaleIvf = {title:"Gonadotropin dose in young IVF population with low AMH",condition:"female infertility; diminished ovarian reserve",topic:"women undergoing IVF/ICSI",interventions:"gonadotropin",outcomes:"live birth"};
+const femaleIvf = {title:"Gonadotropin dose in young IVF population with low AMH",condition:"female infertility; diminished ovarian reserve",topic:"women undergoing IVF/ICSI",interventions:"gonadotropin",outcomes:"live birth",fullAbstract:"Male factor infertility was an exclusion criterion."};
 const maleFactor = {title:"Male factor infertility and semen quality",condition:"male infertility",topic:"andrology",interventions:"sperm motility assessment"};
 const pcos = {title:"PCOS and infertility in women undergoing ovulation induction",condition:"polycystic ovary syndrome",topic:"anovulatory infertility"};
 const pcosOnly = {title:"PCOS and metabolic outcomes",condition:"polycystic ovary syndrome",topic:"metabolic health"};
 const coqIvf = {title:"Coenzyme Q10 pretreatment in women undergoing IVF",condition:"diminished ovarian reserve",interventions:"CoQ10"};
 const coqPreg = {title:"Coenzyme Q10 supplementation during pregnancy",condition:"pregnancy",interventions:"CoQ10"};
+const melatoninArt = {title:"Effects of melatonin in women with PCOS undergoing ART",condition:"PCOS",topic:"IVF and assisted reproduction",outcomes:"pregnancy outcomes"};
+const melatoninPreg = {title:"Melatonin supplementation in pregnant women",condition:"pregnancy",topic:"maternal health",interventions:"melatonin"};
 const pqqPreg = {title:"PQQ supplementation in pregnancy",condition:"pregnancy",interventions:"pyrroloquinoline quinone"};
 const pqqFertility = {title:"PQQ supplementation in women with infertility",condition:"female infertility",interventions:"pyrroloquinoline quinone"};
 const fgr = {title:"Maternal-fetal medicine and intrauterine growth restriction",condition:"IUGR",topic:"fetal growth restriction"};
@@ -142,6 +144,8 @@ expect("PCOS infertility", pcos, true);
 expect("PCOS infertility", pcosOnly, false);
 expect("CoQ10 IVF", coqIvf, true);
 expect("CoQ10 IVF", coqPreg, false);
+expect("melatonin pregnancy", melatoninArt, false);
+expect("melatonin pregnancy", melatoninPreg, true);
 expect("PQQ pregnancy", pqqPreg, true);
 expect("PQQ pregnancy", pqqFertility, false);
 expect("fetal growth restriction", fgr, true);
