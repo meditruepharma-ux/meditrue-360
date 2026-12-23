@@ -77,7 +77,7 @@ def is_reproductive_research(title, abstract, keywords=""):
         return False
     if re.search(r'\bmaternal\b', text, re.I) and not PREGNANCY_FETAL_CONTEXT.search(text) and not MAMMAL_REPRODUCTIVE_CONTEXT.search(text):
         return False
-    if PARASITE_RESEARCH_CONTEXT.search(text) and not re.search(r'\\b(pregnan\\w*|gestation\\w*|women|woman|patients?|infertilit\\w*|pcos|pcod|pmos|ivf|icsi|iui|oocyte|ovarian\\s+reserve|endometriosis)\\b', text, re.I):
+    if PARASITE_RESEARCH_CONTEXT.search(text) and not re.search(r'\b(pregnan\w*|gestation\w*|women|woman|patients?|infertilit\w*|pcos|pcod|pmos|ivf|icsi|iui|oocyte|ovarian\s+reserve|endometriosis)\b', text, re.I):
         return False
     return True
 GUIDELINE_SOURCES = [
