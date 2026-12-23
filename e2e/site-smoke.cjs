@@ -89,9 +89,9 @@ const pages = [
     await page.goto(base+'/trials.html', {waitUntil:'domcontentloaded'});
     const ai = await page.evaluate(async () => {
       try {
-        const response = await fetch('https://reprolens-evidence.wani-vijay.workers.dev', {
+        const response = await fetch('https://meditrue360-trials-dev.wani-vijay.workers.dev', {
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({question:'In one short sentence, explain what a randomized controlled trial is.',evidence:[],history:[]})
+          body:JSON.stringify({action:'reprolens_ai',question:'In one short sentence, explain what a randomized controlled trial is.',evidence:[],history:[]})
         });
         const data = await response.json().catch(()=>({}));
         return {status:response.status,ok:response.ok,hasAnswer:typeof data.answer==='string'&&data.answer.trim().length>20,
