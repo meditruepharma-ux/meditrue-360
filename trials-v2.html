@@ -265,6 +265,7 @@ async function ctis(q){const all=[];for(let page=1;page<=5;page++){const j=await
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){const rows=[];for(const term of queryVariants(q).slice(0,4)){const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));isrctnClientLastRequestAt=Date.now();rows.push(...await isrctn(term))}return dedupe(rows)}
+let dynamicIngredientGroups=[];
 function queryRelevant(item,q){
  const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
  const raw=norm(q);
@@ -360,6 +361,7 @@ function queryRelevant(item,q){
   ['cohosh','black cohosh'],
   ['vitamin b complex','b complex']
  ];
+ if(dynamicIngredientGroups.length)aliases.push(...dynamicIngredientGroups);
  const contains=(hay,phrase)=>hay.includes(' '+String(phrase).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ');
  // Exact compound gate: exclusion criteria are deliberately omitted.
  const matchedGroups=groups.filter(g=>g.some(a=>contains(raw,a)));
@@ -668,6 +670,38 @@ async function regionalIndexedTrials(q){
  }
  return dedupe(out);
 }
+async function resolveV2IngredientGroups(query){
+ const contextTerms=[
+  'pregnancy outcomes','fetal growth restriction','intrauterine growth restriction','gestational diabetes',
+  'assisted reproductive technology','assisted reproduction','reproductive medicine','reproductive health',
+  'recurrent pregnancy loss','ovarian reserve','diminished ovarian reserve','abnormal uterine bleeding',
+  'clinical trial','clinical trials','preterm birth','pregnancy','pregnant','gestation','maternal','obstetric',
+  'fetal','foetal','antenatal','prenatal','perinatal','ivf','icsi','infertility','subfertility','fertility',
+  'pcos','pcod','pmos','polycystic ovary syndrome','polycystic ovarian syndrome','ovulation','anovulation',
+  'oocyte','embryo','endometriosis','adenomyosis','miscarriage','preconception','menstrual','uterine',
+  'uterus','ovarian','ovary','fallopian','tubal','placental','preeclampsia','eclampsia','lactation',
+  'breastfeeding','menopause','postpartum','endometrial','vaginal','vulvar','cervical','a u b','d u b',
+  'pain','outcomes','outcome','risk','complications','complication','health','care','treatment','management',
+  'effect','effects','trial','trials','study','studies','clinical','women','woman','men','male','female',
+  'infant','child','adolescent','adults','adult','deficiency','anemia','anaemia','screening','diagnosis'
+ ];
+ const parts=String(query||'').split(/\s*(?:\+|;|,|\band\b)\s*/i);
+ const candidates=[];
+ for(let part of parts){
+  for(const term of contextTerms.sort((a,b)=>b.length-a.length)){
+   const escaped=term.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
+   part=part.replace(new RegExp('(^|[^a-z0-9])'+escaped+'(?=$|[^a-z0-9])','gi'),' ');
+  }
+  part=part.replace(/[^a-z0-9-]+/gi,' ').replace(/\s+/g,' ').trim();
+  if(part.length>=3&&!candidates.some(x=>x.toLowerCase()===part.toLowerCase()))candidates.push(part);
+ }
+ if(!candidates.length||/^(?:NCT\d{8}|PMID:?\s*\d+|10\.\d{4,9}\/\S+)$/i.test(String(query||'').trim()))return [];
+ const groups=await Promise.all(candidates.slice(0,4).map(async term=>{
+  try{const data=await worker('ingredient_aliases',term,1,100);return [...new Set([term,...(data.aliases||[])].map(x=>String(x||'').trim()).filter(x=>x.length>=3&&x.length<=90&&!/[<>]/.test(x)))];}
+  catch(_){return [term]}
+ }));
+ return groups.filter(g=>g.length);
+}
 async function search(q){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
@@ -677,9 +711,12 @@ async function search(q){
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
   const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
+  const aliasPromise=resolveV2IngredientGroups(q);
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
+  const resolvedAliases=await aliasPromise;
   if(sequence!==activeSearchSequence)return;
+  dynamicIngredientGroups=resolvedAliases;
   let all=[];
   settled.forEach((r,i)=>{
    const latency=Date.now()-started[i],mode=tasks[i][1]==='live-api'?'Live Direct API':tasks[i][1]==='live-indexed'?'Live Indexed Feed':'Imported Bulk File';
