@@ -914,8 +914,10 @@
 <script>
   // ReproLens secure Groq AI Worker endpoint (API key stays in Cloudflare Secrets).
   window.REPROLENS_API_URL = 'https://reprolens-evidence.wani-vijay.workers.dev';
+  // Registry relays stay on the development Worker; the existing production Worker is used only for ReproLens AI until a dev Groq secret is provisioned.
+  window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev';
 
-  const SUITE_URL = 'https://meditruepharma-ux.github.io/meditrue-360/';
+  const SUITE_URL = new URL('./', location.href).href;
   const DEFAULT_PUB_QUERY = '(pregnancy OR maternal OR obstetric OR fertility OR infertility OR reproductive OR IVF OR ICSI OR IUI OR PCOS OR endometriosis OR "ovarian reserve" OR sperm OR semen OR andrology OR preconception OR postpartum)';
   const DEFAULT_CT_QUERY = 'pregnancy OR maternal OR obstetric OR fertility OR infertility OR reproductive OR IVF OR ICSI OR IUI OR PCOS OR endometriosis OR ovarian reserve OR sperm OR semen OR andrology OR preconception OR postpartum';
   const DEFAULT_PLAIN_QUERY = 'pregnancy maternal obstetric fertility infertility IVF ICSI IUI PCOS endometriosis ovarian reserve sperm semen andrology reproductive';
@@ -3082,7 +3084,7 @@
 
   // EU CTIS public trial search. Field names follow the documented public API response.
   async function fetchCtis(query, page = 1) {
-    const endpoint = window.REPROLENS_API_URL;
+    const endpoint = window.TRIALS_RELAY_API_URL;
     if (!endpoint) throw new Error('EU CTIS relay is not configured.');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -3345,7 +3347,7 @@
   }
 
   async function fetchCris(query,page=1) {
-    const endpoint=window.REPROLENS_API_URL;
+    const endpoint = window.TRIALS_RELAY_API_URL;
     if(!endpoint)throw new Error("CRiS relay is not configured.");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),17000);
     try {
@@ -3363,7 +3365,7 @@
   let isrctnRequestInFlight = false;
   let isrctnLastRequestAt = 0;
   async function fetchIsrctn(query) {
-    const endpoint=window.REPROLENS_API_URL;
+    const endpoint = window.TRIALS_RELAY_API_URL;
     if(!endpoint)throw new Error('ISRCTN relay is not configured.');
     if(isrctnRequestInFlight)return {items:[],hasMore:false,skipped:true};
     isrctnRequestInFlight=true;
@@ -3391,7 +3393,7 @@
     } finally {clearTimeout(timer);isrctnRequestInFlight=false;}
   }
   async function fetchAnzctr(query, page = 1) {
-    const endpoint = window.REPROLENS_API_URL;
+    const endpoint = window.TRIALS_RELAY_API_URL;
     if (!endpoint) throw new Error('ANZCTR relay is not configured.');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
