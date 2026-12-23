@@ -154,7 +154,7 @@ console.log("PASS: typed-query concept relevance regression cases");
 """
         node_check(node, typed_tests, "typed-query concept relevance regression cases")
         domain_start = trials.index("function reproductiveEvidenceDomain(item)")
-        domain_end = trials.index("\\n\\n  // Evidence overview", domain_start)
+        domain_end = trials.index("\n\n  // Evidence overview", domain_start)
         domain_source = trials[domain_start:domain_end]
         domain_tests = r"""
 function stripNonTargetSentences(value) { return String(value || ""); }
