@@ -116,7 +116,7 @@ for action, name in [
     ("isrctn_search", "ISRCTN live relay")
 ]:
     try:
-        data = worker_post(action)
+        data = worker_post(action, query="pregnancy") if action == "ctis_search" else worker_post(action)
         if action == "ctis_search":
             rows = data.get("data", {}).get("data", [])
             pagination = data.get("data", {}).get("pagination", {})
