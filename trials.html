@@ -737,7 +737,7 @@
 
 <div class="suite-bar premium-suite">
   <a class="back-link" href="./index.html">← Meditrue 360™ Home</a>
-  <div class="suite-actions"><a class="switch-link" href="#reprolens-workspace">ReproLens AI ↘</a><a class="switch-link" href="./clinic.html#nutrition">NutriCare 360 →</a><span class="suite-network">CONNECTED SOURCES</span></div>
+  <div class="suite-actions"><a class="switch-link" href="#reprolens-workspace">AI Research Assist ↘</a><span class="suite-network">CONNECTED SOURCES</span></div>
 </div>
 <header class="evidence-hero">
   <div class="hdr-inner">
@@ -747,7 +747,7 @@
     </div>
     <h1>Global Reproductive Health Clinical Evidence Desk</h1>
     <p class="hdr-sub">Global reproductive health • IVF, infertility, PCOS, endometriosis, male and female fertility, pregnancy and maternal studies • Original source records</p>
-    <div class="hero-meta"><span>ClinicalTrials.gov API</span><i>•</i><span>Europe PMC / PubMed</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated trial records</span><i>•</i><span>EU CTIS public API</span><i>•</i><span>ISRCTN API • permission confirmed</span><i>•</i><span>ReBEC • public display pending</span></div>
+    <div class="hero-meta"><span>ClinicalTrials.gov API</span><i>•</i><span>Europe PMC / PubMed</span><i>•</i><span>OpenAlex</span><i>•</i><span>Curated trial records</span><i>•</i><span>EU CTIS public API</span><i>•</i><span>ISRCTN API • authorised feed</span><i>•</i><span>DRKS • licensed weekly snapshot</span><i>•</i><span>ICMR / NIN research</span></div>
     <div class="source-pills" id="headerSourceBar">
       <button type="button" class="src-pill active" data-view="ALL" onclick="quickStream('ALL')">All Evidence</button>
       <button type="button" class="src-pill" data-view="epmc" onclick="quickStream('epmc')">PubMed / PMC</button>
@@ -761,7 +761,7 @@
     </div>
   </div>
 </header>
-<div style="max-width:900px;margin:10px auto 0;padding:0 13px;"><a href="./trials-v2.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:11px;padding:10px 12px;color:#075985;text-decoration:none;font-size:12px;font-weight:800;"><span>NEW • Open Clinical Trials Discovery Desk V2</span><span aria-hidden="true">→</span></a></div>
+<div style="max-width:900px;margin:10px auto 0;padding:0 13px;"><a href="./trials-v2.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:11px;padding:10px 12px;color:#075985;text-decoration:none;font-size:12px;font-weight:800;"><span>Doctor Briefing • Full Registry Details</span><span aria-hidden="true">→</span></a></div>
 
 <section aria-label="Connected clinical trial registry sources" style="max-width:1040px;margin:14px auto;padding:0 16px;">
   <details style="background:#fff;border:1px solid #dbe5ef;border-radius:14px;padding:12px 15px;box-shadow:0 4px 14px rgba(7,25,48,.04);">
@@ -794,9 +794,9 @@
         <div id="liveSearchStatus" class="search-hint" aria-live="polite" style="margin:7px 2px 0;">Search an ingredient, nutraceutical, compound or drug to find reproductive-health evidence by default. Switch to All Clinical Evidence only when broader medical context is useful. Condition searches remain reproductive-health focused.</div>
         <div class="search-hint" style="margin:7px 2px 0;">Leave the search empty and select Search to explore connected reproductive-health evidence sources. Ingredient and drug searches default to reproductive-health evidence.</div>
       </div>
-      <section class="evidence-assistant" id="reprolens-workspace" aria-label="Separate optional ReproLens AI research workspace">
-      <div class="ea-head"><div class="ea-title">✦ ReproLens • Optional AI Research Workspace</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
-      <p class="ea-sub">A separate, optional research assistant—not part of the Clinical Trial Desk search. Ask a clinical question to receive a source-linked evidence synthesis, study appraisal and comparison. Doctors can use the Trial Desk independently without using AI. ReproLens does not replace full-paper appraisal or clinical judgement.</p>
+      <section class="evidence-assistant" id="reprolens-workspace" aria-label="Integrated optional ReproLens AI research assist">
+      <div class="ea-head"><div class="ea-title">✦ ReproLens • Integrated AI Research Assist</div><span class="suite-network" style="color:#087f8c;border-color:#b7e1dc;background:#e6fffb;">SOURCE-LINKED EVIDENCE</span></div>
+      <p class="ea-sub">Within the same Trials workspace, ask a clinical research question to organise retrieved records into a source-linked evidence synthesis, study appraisal and comparison. AI supports the doctor’s review; it does not replace full-paper appraisal or clinical judgement.</p>
       <div class="ea-inputrow">
         <input id="evidenceQuestion" class="ea-input" type="search" placeholder="e.g. What do recent pregnancy trials show about iron treatment and maternal outcomes?" onkeydown="if(event.key==='Enter') askMeditrueEvidence()" />
         <button type="button" class="ea-btn" onclick="askMeditrueEvidence()">Ask ReproLens</button>
