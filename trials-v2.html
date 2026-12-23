@@ -373,7 +373,10 @@ function queryRelevant(item,q){
   const own=group.filter(term=>contains(raw,term));
   return !matchedAliasesRaw.some(other=>other!==group&&other.some(term=>contains(raw,term)&&own.some(short=>term.length>short.length&&term.includes(short))));
  });
- const isIngredient=matchedAliases.length>0||matchedGroups.length===0;
+ const stopWords=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects','outcome','outcomes','risk','complication','complications','health','care','management','pain','women','woman','men','male','female','adult','adults','infant','child','adolescent','deficiency','anemia','anaemia','screening','diagnosis']);
+ const recognizedTokens=new Set(groups.flat().filter(term=>contains(raw,term)).flatMap(term=>term.split(/[^a-z0-9]+/).filter(Boolean)));
+ const unknownTokens=raw.trim().split(/\s+/).filter(term=>term.length>2&&!stopWords.has(term)&&!recognizedTokens.has(term));
+ const isIngredient=matchedAliases.length>0||matchedGroups.length===0||unknownTokens.length>0;
  if(isIngredient){
   const queryGroups=matchedAliases.length?matchedAliases:[raw.trim().split(/\\s+/).filter(Boolean)];
   const titleField=norm([item.title,item.officialTitle].join(' '));
