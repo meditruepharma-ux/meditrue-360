@@ -1,4 +1,4 @@
-name: DRKS weekly public-data refresh
+name: DRKS weekly public-data refresh # official all-record JSON export; one full download per week
 
 on:
   workflow_dispatch:
