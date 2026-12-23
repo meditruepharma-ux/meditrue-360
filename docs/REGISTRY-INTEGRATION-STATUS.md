@@ -5,9 +5,9 @@ Last reviewed: 23 December 2026. Older dated notes below are historical and are 
 ## Module 1 scope
 
 Module 1 is the **Clinical Evidence Desk** with a deliberately split search scope:
-- Ingredient, nutraceutical, compound and drug-name searches default to **all medical specialties**.
-- The clinician can switch those ingredient searches to **Reproductive Only**, covering pregnancy, maternal/fetal/obstetric health, preconception, female and male fertility, infertility, IVF/ICSI/IUI, PCOS/PCOD, ovulation, ovarian reserve, endometriosis, uterine/endometrial conditions, sperm/semen and andrology.
-- Condition/topic searches remain within the reproductive-health remit.
+- Ingredient, nutraceutical, compound and drug-name searches default to **Reproductive Only**, matching the Meditrue 360 specialist remit.
+- The clinician may deliberately switch an ingredient search to **All Clinical Evidence** when broader medical context is useful.
+- Condition/topic searches remain within the reproductive-health remit: pregnancy, maternal/fetal/obstetric health, preconception, female and male fertility, infertility, IVF/ICSI/IUI, PCOS/PCOD, ovulation, ovarian reserve, endometriosis, uterine/endometrial conditions, sperm/semen and andrology.
 - ReproLens remains a separate evidence-question assistant and does not replace the trial search.
 - Module 2 and the later modules remain marked Coming Soon unless separately approved.
 
