@@ -336,11 +336,23 @@ function queryRelevant(item,q){
  const studyIndication=norm([item.title,item.officialTitle,item.conditions].join(' '));
  const drugField=norm([item.title,item.officialTitle,item.interventions].join(' '));
  const pqqQuery=/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(raw);
+ const reproductiveDrugQuery=/\banastrozole\b|\barimidex\b|\btamoxifen\b|\bnolvadex\b/i.test(raw);
+ if(reproductiveDrugQuery){
+  const isAnastrozole=/\banastrozole\b|\barimidex\b/i.test(raw);
+  const drugTerms=isAnastrozole?['anastrozole','arimidex']:['tamoxifen','tamoxifen citrate','nolvadex'];
+  const drugAnchor=drugTerms.some(term=>contains(drugField,term));
+  const indicationFields=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.studyDesign,item.arms,item.keywords].join(' '));
+  const reproductiveIndication=['fertility preservation','ovarian function','ovarian reserve','ovarian stimulation','ovulation','ovulatory','infertility','subfertility','pcos','polycystic ovary','iui','ivf','icsi','assisted reproduction','embryo','reproductive health','reproductive medicine','pregnancy','pregnant','gestational','maternal','fetal','foetal','placental','obstetric','antenatal','prenatal','endometriosis','adenomyosis','breast cancer fertility','oncofertility'];
+  const indicationInStudy=reproductiveIndication.some(term=>contains(indicationFields,term));
+  const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','metastatic'].some(term=>contains(studyIndication,term))&&!['fertility preservation','ovarian function','ovarian reserve','oncofertility','reproductive health','reproductive medicine','ovulation','infertility','subfertility'].some(term=>contains(indicationFields,term));
+  return drugAnchor&&indicationInStudy&&!oncologyOnly;
+ }
  if(pqqQuery){
   const compoundTerms=['pyrroloquinoline quinone','pyrroloquinoline quinone disodium salt','pqq disodium salt','methoxatin','pyrroloquinoline quinol','pqq'];
   const compoundInStudy=compoundTerms.some(term=>contains(drugField,term));
   const reproductiveIndication=['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','fetal','foetal','placenta','placental','preeclampsia','pre eclampsia','gestational diabetes','ivf','icsi','assisted reproduction','assisted reproductive technology','embryo transfer','infertility','subfertility','fertility','ovarian reserve','ovarian aging','ovarian ageing','oocyte','oocytes','follicular','ovulation','preconception','reproductive health','reproductive medicine'];
-  const indicationInStudy=reproductiveIndication.some(term=>contains(studyIndication,term));
+  const pqqIndicationFields=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.studyDesign,item.arms,item.keywords].join(' '));
+  const indicationInStudy=reproductiveIndication.some(term=>contains(pqqIndicationFields,term));
   return compoundInStudy&&indicationInStudy;
  }
  const letrozoleQuery=/\bletrozole\b|\bletrozol\b/i.test(raw);
@@ -371,7 +383,7 @@ $('results').innerHTML=list.map(x=>{const id=esc(x.uid),status=esc(x.status.repl
 function byUid(uid){return state.items.find(x=>x.uid===uid)}
 function detail(uid){const x=byUid(uid);if(!x)return;$('detailTitle').textContent=x.title;$('detailBody').innerHTML=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',x.studyType+' • '+x.phases],['Sponsor',x.sponsor],['Study summary',x.summary],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Posted trial results (outcomes / adverse events)',x.resultsSummary||'No structured results details supplied by the registry response'],['Inclusion / exclusion criteria',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.results?'Results section indicated by source':'No registry results flag supplied']].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';$('detail').classList.add('open')}
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}return [...variants].filter(Boolean)}
+function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}return [...variants].filter(Boolean)}
 async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
 async function search(q){
  q=clean(q);
