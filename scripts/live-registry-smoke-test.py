@@ -110,6 +110,23 @@ try:
 
     # Intervention-field lookups catch compounds recorded under the CT.gov
     # intervention module even when the general text query does not surface them.
+    # Verify the historical reproductive trials by exact registry ID as a
+    # separate check; this also protects against search-index changes.
+    for nct_id in ("NCT00213148", "NCT03011684", "NCT02355600"):
+        exact_params = urllib.parse.urlencode({"query.id": nct_id, "pageSize": 10, "format": "json"})
+        exact_req = urllib.request.Request(
+            "https://clinicaltrials.gov/api/v2/studies?" + exact_params,
+            headers={"Accept": "application/json"}
+        )
+        with urllib.request.urlopen(exact_req, timeout=TIMEOUT) as response:
+            exact_data = json.loads(response.read().decode())
+        exact_ids = {
+            s.get("protocolSection", {}).get("identificationModule", {}).get("nctId")
+            for s in exact_data.get("studies", [])
+        }
+        record(f"ClinicalTrials.gov exact reproductive trial {nct_id}", nct_id in exact_ids,
+               f"returned IDs={sorted(exact_ids)}")
+
     for compound, expected_ids in (
         ("anastrozole", {"NCT00213148"}),
         ("tamoxifen", {"NCT03011684", "NCT02355600"}),
