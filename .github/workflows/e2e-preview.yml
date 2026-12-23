@@ -1,0 +1,28 @@
+name: Meditrue 360 deployed end-to-end checks
+on:
+  push:
+    branches:
+      - hybrid-platform-v1
+    paths:
+      - 'e2e/site-smoke.cjs'
+      - '.github/workflows/e2e-preview.yml'
+      - 'e2e/run-e2e.trigger'
+  workflow_dispatch:
+jobs:
+  deployed-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install browser test runner
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test deployed preview pages and interactions
+        env:
+          BASE_URL: https://meditrue360-dev-preview.pages.dev
+        run: node e2e/site-smoke.cjs
