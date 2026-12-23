@@ -153,6 +153,23 @@ expect("gynecology", endometriosis, true);
 console.log("PASS: typed-query concept relevance regression cases");
 """
         node_check(node, typed_tests, "typed-query concept relevance regression cases")
+        domain_start = trials.index("function reproductiveEvidenceDomain(item)")
+        domain_end = trials.index("\\n\\n  // Evidence overview", domain_start)
+        domain_source = trials[domain_start:domain_end]
+        domain_tests = r"""
+function stripNonTargetSentences(value) { return String(value || ""); }
+""" + domain_source + r"""
+const fgrStudy = {title:"Hamburg phenotyping in preeclampsia and gestational diabetes",condition:"preeclampsia; gestational diabetes",outcomes:"fetal growth restriction"};
+const pcosArtReview = {title:"Effects of melatonin in women with PCOS undergoing ART",condition:"PCOS",interventions:"melatonin",fullAbstract:"IVF studies and pregnancy outcomes were discussed."};
+const ivfStudy = {title:"Coenzyme Q10 pretreatment in women undergoing IVF",condition:"infertility",interventions:"CoQ10"};
+const maleStudy = {title:"Male factor infertility and semen quality",condition:"male infertility",interventions:"sperm analysis"};
+if (reproductiveEvidenceDomain(fgrStudy)!=="Pregnancy & maternal health") throw new Error("Fetal/preeclampsia study mislabelled");
+if (reproductiveEvidenceDomain(pcosArtReview)!=="Female fertility & gynaecology") throw new Error("PCOS ART review mislabelled from incidental abstract IVF mention");
+if (reproductiveEvidenceDomain(ivfStudy)!=="IVF & assisted reproduction") throw new Error("IVF study domain not recognised");
+if (reproductiveEvidenceDomain(maleStudy)!=="Male fertility") throw new Error("Male fertility study domain not recognised");
+console.log("PASS: reproductive evidence-domain classification regression cases");
+"""
+        node_check(node, domain_tests, "reproductive evidence-domain classification regression cases")
 
 
     v2, v2_page = parse_page("trials-v2.html")
