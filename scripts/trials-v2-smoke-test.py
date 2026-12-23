@@ -53,6 +53,7 @@ def main():
         check(text in page, f"V2 page includes {text} workflow")
     check("localStorage" in page and "does not sync to other devices" in page, "saved searches and followed trials are local-only with limitation disclosed")
     check("Possible same-title record in another source" in page, "possible cross-source same-title records are flagged without silently merging")
+    check("const matchedGroups=groups.filter" in page and "for(const g of matchedGroups)" in page, "explicit reproductive context uses reproductive synonym groups")
     check("investigator/site makes that determination" in page, "eligibility is not presented as an automated clinical decision")
     check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page, "CTRI is linked as an official search route, not misrepresented as a connected feed")
     check('id="ccrasPanel"' in page and "loadCcrasProjects" in page, "CCRAS reproductive-health discovery panel is present")
@@ -74,6 +75,36 @@ def main():
     check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page, "ClinicalTrials.gov detail mapping includes central contacts and site location records")
     node = shutil.which("node")
     check(node is not None, "Node.js available for JavaScript syntax validation")
+    if node:
+        start = page.index("function queryRelevant(item,q){")
+        end = page.index("\\nfunction dedupe", start)
+        relevance_fn = page[start:end]
+        behavior_tests = r"""
+const cases = [
+  [{title:"Melatonin supplementation in pregnant women"}, "melatonin pregnancy", true],
+  [{title:"Melatonin use during IVF"}, "melatonin pregnancy", false],
+  [{title:"Coenzyme Q10 in assisted reproductive technology"}, "CoQ10 IVF", true],
+  [{title:"Myo-inositol in polycystic ovarian syndrome"}, "myo-inositol PCOS", true],
+  [{title:"Magnesium supplementation in PCOS"}, "magnesium pregnancy", false],
+  [{title:"Melatonin for sleep in adults"}, "melatonin", false],
+  [{title:"Dydrogesterone for recurrent miscarriage"}, "dydrogesterone recurrent pregnancy loss", true]
+];
+for (const [record, query, expected] of cases) {
+  const actual = queryRelevant(record, query);
+  if (actual !== expected) throw new Error(query + ": expected " + expected + ", got " + actual);
+}
+console.log("PASS: reproductive-context and ingredient synonym relevance regression cases");
+"""
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+            handle.write(relevance_fn + "\\n" + behavior_tests)
+            test_path = handle.name
+        try:
+            subprocess.run([node, test_path], check=True, capture_output=True, text=True)
+        except subprocess.CalledProcessError as exc:
+            raise AssertionError(f"Query relevance regression tests failed:\\n{exc.stderr}") from exc
+        finally:
+            Path(test_path).unlink(missing_ok=True)
+        print("PASS: reproductive-context and ingredient synonym relevance regression cases")
     for i, script in enumerate(parser.inline, 1):
         if not script.strip():
             continue
