@@ -20,29 +20,42 @@ OUT = Path("data/drks-reproductive.json")
 MAX_BYTES = 500 * 1024 * 1024
 MAX_MEMBER_BYTES = 750 * 1024 * 1024
 ID_RE = re.compile(r"^DRKS\d{5,}$", re.I)
-# Match explicit reproductive, obstetric, fetal, neonatal and andrology terms.
-# Word boundaries prevent unrelated words such as "implantation" (hip implant)
-# or "testicular" (hyaluronidase source tissue) from pulling in unrelated trials.
+# Search scope is the clinician-facing reproductive specialties, not neonatal
+# or general oncology research. Fetal/obstetric studies and adolescent gynecology
+# remain eligible when their studied title/conditions make that context explicit.
 REPRODUCTIVE = re.compile(
     r"\b(pregnan\w*|gestation\w*|maternal(?:[- ]fetal)?|fetal|foetal|antenatal|prenatal|"
     r"obstetric\w*|perinatal\w*|ivf|in vitro fertil\w*|icsi|assisted reproduct\w*|"
     r"infertil\w*|subfertil\w*|fertility|reproductive health|pcos|polycystic ovary|"
     r"ovulat\w*|oocyte\w*|ovarian reserve|endometri\w*|adenomy\w*|miscarriage\w*|"
     r"pregnancy loss|preconception|menstrual\w*|uterine|uterus|ovarian|ovary|fallopian|tubal|"
-    r"placent\w*|preeclamp\w*|eclamp\w*|gestational diabetes|preterm|neonat\w*|"
-    r"sperm\w*|semen|androlog\w*|gynaecolog\w*|gynecolog\w*|hysterectom\w*|"
-    r"contracept\w*|menopaus\w*|lactation|breastfeeding|vaginal|vulvar|vulvovaginal|"
-    r"cervix|cervical cancer|cervical intraepithelial|leiomyoma|uterine fibroid|uterine myoma)\b",
+    r"placent\w*|preeclamp\w*|eclamp\w*|gestational diabetes|sperm\w*|semen|androlog\w*|"
+    r"gynaecolog\w*|gynecolog\w*|hysterectom\w*|contracept\w*|menopaus\w*|lactation|"
+    r"breastfeeding|vaginal|vulvar|vulvovaginal|cervix|cervical intraepithelial|"
+    r"leiomyoma|uterine fibroid|uterine myoma)\b",
     re.I,
 )
+PEDIATRIC_ONLY = re.compile(r"\b(preterm infant\w*|neonat\w*|newborn\w*|paediatric\w*|pediatric\w*|child\w*|infant\w*)\b", re.I)
+FETAL_OBSTETRIC = re.compile(r"\b(fetal|foetal|maternal[- ]fetal|antenatal|prenatal|obstetric\w*|pregnan\w*|gestation\w*|placent\w*|preeclamp\w*|eclamp\w*|intrauterine growth restriction|fetal growth restriction)\b", re.I)
+ADOLESCENT_GYNE = re.compile(r"\b(adolescent|teenage|teen)\b", re.I)
+GYNE_CONTEXT = re.compile(r"\b(gynaecolog\w*|gynecolog\w*|menstrual\w*|endometri\w*|pcos|polycystic|uterine|ovarian|vaginal|cervical|contracept\w*)\b", re.I)
+ONCOLOGY_ONLY = re.compile(r"\b(cancer|carcinoma|neoplasm|malignan\w*|oncolog\w*|metastatic|tumou?r)\b", re.I)
+FERTILITY_PRESERVATION = re.compile(r"\b(fertility preservation|oncofertility|oocyte cryopreservation|ovarian tissue cryopreservation|embryo cryopreservation|fertility outcome)\b", re.I)
 
 def is_reproductive_record(record):
-    """Use the trial title and coded studied conditions, not exclusion criteria/outcomes."""
+    """Use title and coded studied conditions; exclude neonatal-only and oncology-only records."""
     primary = " ".join([
         str(record.get("title") or ""),
         str(record.get("conditions") or ""),
     ])
-    return bool(REPRODUCTIVE.search(primary))
+    if not REPRODUCTIVE.search(primary):
+        return False
+    if PEDIATRIC_ONLY.search(primary) and not FETAL_OBSTETRIC.search(primary):
+        if not (ADOLESCENT_GYNE.search(primary) and GYNE_CONTEXT.search(primary)):
+            return False
+    if ONCOLOGY_ONLY.search(primary) and not FERTILITY_PRESERVATION.search(primary):
+        return False
+    return True
 
 def english(items):
     return [
@@ -310,6 +323,11 @@ def self_test():
     assert REPRODUCTIVE.search("Maternal-fetal medicine and fetal growth restriction")
     assert is_reproductive_record({"title": "IVF trial", "conditions": "Infertility"})
     assert not is_reproductive_record({"title": "Dexamethasone bioequivalence in healthy volunteers", "conditions": "Not applicable"})
+    assert not is_reproductive_record({"title": "Automatic oxygen control in preterm infants", "conditions": "Other preterm infants"})
+    assert is_reproductive_record({"title": "Fetal growth restriction and preterm birth", "conditions": "Pregnancy complication"})
+    assert is_reproductive_record({"title": "Menstrual disorders in adolescent girls", "conditions": "Adolescent gynecology"})
+    assert not is_reproductive_record({"title": "Cervical cancer chemotherapy", "conditions": "Cervical carcinoma"})
+    assert is_reproductive_record({"title": "Fertility preservation in breast cancer", "conditions": "Oncofertility"})
     assert not is_reproductive_record({"title": "Hip endoprosthesis implantation", "conditions": "Hip pain"})
     assert not is_reproductive_record({"title": "Hylase testicular hyaluronidase in wound healing", "conditions": "Healthy volunteers"})
     print("PASS: DRKS schema mapping, strict reproductive/fetal scope, CC BY date gate, and personal-data exclusion")
