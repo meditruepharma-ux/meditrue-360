@@ -147,6 +147,9 @@ const pqqPreg = {title:"PQQ supplementation in pregnancy",condition:"pregnancy",
 const pqqFertility = {title:"PQQ supplementation in women with infertility",condition:"female infertility",interventions:"pyrroloquinoline quinone"};
 const fgr = {title:"Maternal-fetal medicine and intrauterine growth restriction",condition:"IUGR",topic:"fetal growth restriction"};
 const endometriosis = {title:"Endometriosis management in gynecology",condition:"endometriosis"};
+const nonPmosControl = {title:"In-vitro Maturation With Fresh Embryo Transfer Versus Frozen Embryo Transfer in Women With NON-PMOS",condition:"female infertility",interventions:"in-vitro maturation"};
+const ambiguousPmos = {title:"PMOS in OSA Pilot Study",condition:"obstructive sleep apnea"};
+const truePmos = {title:"Polyendocrine Metabolic Ovarian Syndrome (PMOS) and reproductive outcomes",condition:"female infertility"};
 expect("male infertility", femaleIvf, false);
 expect("male infertility", maleFactor, true);
 expect("PCOS infertility", pcos, true);
@@ -159,6 +162,10 @@ expect("PQQ pregnancy", pqqPreg, true);
 expect("PQQ pregnancy", pqqFertility, false);
 expect("fetal growth restriction", fgr, true);
 expect("gynecology", endometriosis, true);
+expect("PMOS", nonPmosControl, false);
+expect("PCOS", nonPmosControl, false);
+expect("PMOS", ambiguousPmos, false);
+expect("PMOS", truePmos, true);
 console.log("PASS: typed-query concept relevance regression cases");
 """
         node_check(node, typed_tests, "typed-query concept relevance regression cases")
