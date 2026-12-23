@@ -67,5 +67,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run deployed Meditrue 360 browser end-to-end checks
         env:
-          BASE_URL: https://meditrue360-dev-preview.pages.dev
+          BASE_URL: https://2507a141.meditrue360-dev-preview.pages.dev
         run: node e2e/site-smoke.cjs
