@@ -11,7 +11,7 @@ import json
 import re
 import sys
 import zipfile
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -77,7 +77,38 @@ def read_export(raw):
     except Exception as exc:
         raise RuntimeError("DRKS download was neither a readable ZIP nor JSON export.") from exc
 
+def parse_registry_date(value):
+    """Parse DRKS date values conservatively; unknown formats are not licence-eligible."""
+    if value is None:
+        return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    candidates = [raw, raw[:10]]
+    for candidate in candidates:
+        try:
+            return datetime.fromisoformat(candidate.replace("Z", "+00:00")).date()
+        except ValueError:
+            pass
+        for fmt in ("%d.%m.%Y", "%d/%m/%Y", "%Y/%m/%d", "%Y%m%d"):
+            try:
+                return datetime.strptime(candidate, fmt).date()
+            except ValueError:
+                pass
+    return None
+
+
+def licence_eligible(trial):
+    """DRKS CC BY 4.0 applies to records registered or updated on/after 2025-01-01."""
+    cutoff = date(2025, 1, 1)
+    registered = parse_registry_date(trial.get("registrationDrks"))
+    updated = parse_registry_date(trial.get("lastUpdate"))
+    return any(value is not None and value >= cutoff for value in (registered, updated))
+
+
 def record_from(trial, downloaded_at):
+    if not licence_eligible(trial):
+        return None
     descriptions = english(trial.get("trialDescriptions"))
     title = next((str(x.get("title") or "").strip() for x in descriptions
                   if str(x.get("title") or "").strip()), "")
@@ -187,7 +218,7 @@ def self_test():
     assert "Do not export" not in json.dumps(row)
     assert "private@example.org" not in json.dumps(row)
     assert row["conditions"] == "Infertility"
-    print("PASS: DRKS schema mapping, reproductive filter and personal-data exclusion")
+    print("PASS: DRKS schema mapping, reproductive filter, CC BY date gate and personal-data exclusion")
 
 def weekly_limit_reached(now=None):
     """Respect DRKS guidance: never download the complete dataset more than weekly."""
