@@ -84,7 +84,14 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
  <div class="search"><input id="uminQuery" type="search" placeholder="e.g. PCOS, IVF, infertility, pregnancy, CoQ10…" aria-label="Search UMIN Clinical Trials Registry"><button class="btn" id="uminSearchBtn" type="button">Open UMIN search ↗</button></div>
  <div class="chips" id="uminShortcuts"><button class="chip" data-umin="PCOS">PCOS</button><button class="chip" data-umin="infertility">Infertility</button><button class="chip" data-umin="IVF">IVF</button><button class="chip" data-umin="pregnancy">Pregnancy</button><button class="chip" data-umin="endometriosis">Endometriosis</button><button class="chip" data-umin="CoQ10">CoQ10</button></div>
  <div class="actions"><a href="https://www.umin.ac.jp/ctr/" target="_blank" rel="noopener">Official UMIN-CTR search & FAQ ↗</a><a href="https://umin.info/ctr/csvdata.html" target="_blank" rel="noopener">Daily snapshot & usage terms ↗</a><a href="https://upload.umin.ac.jp/ctr_csv/ctr_data_j.csv.gz" target="_blank" rel="noopener">Bilingual daily snapshot (download yourself) ↗</a><a href="https://upload.umin.ac.jp/ctr_csv/ctr_data_e.csv.gz" target="_blank" rel="noopener">English daily snapshot (download yourself) ↗</a></div>
- <p class="small" style="margin-top:8px">Snapshot downloads are provided by UMIN for users to obtain themselves. Meditrue does not download, store, parse or redistribute these records. Search terms are copied for manual use on the official registry.</p>
+ <p class="small" style="margin-top:8px">Snapshot downloads are provided by UMIN for users to obtain themselves. This browser tool processes a file selected by the user locally; the file is not uploaded to Meditrue. It displays only original UMIN record hyperlinks and does not reproduce trial contents.</p>
+ <div class="field" style="margin-top:10px">
+  <b>Find reproductive-health record links from your own UMIN snapshot</b>
+  <p class="small">Download the official English or bilingual snapshot above, extract the CSV if needed, then select the CSV here. Processing happens in this browser tab. Only UMIN IDs and links are displayed.</p>
+  <input id="uminFile" type="file" accept=".csv,text/csv">
+  <div class="actions" style="margin-top:8px"><button class="btn" id="uminProcessBtn" type="button">Process my CSV locally</button><span class="small" id="uminFileStatus" aria-live="polite">No file selected.</span></div>
+  <div id="uminLocalResults" class="small" style="margin-top:8px"></div>
+ </div>
 </section>
 <section class="panel" id="ccrasPanel">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>India Clinical Research Projects • CCRAS / Ministry of AYUSH</b><span class="badge green">Official government source</span></div>
@@ -379,6 +386,41 @@ $('anzctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('anzctrQu
  $('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/'));
  $('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://www.umin.ac.jp/ctr/')});
  $('uminQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/')});
+
+function parseUminCsv(text){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
+  else if(ch==='"'&&field==='')quoted=true;
+  else if(ch===','){row.push(field);field=''}
+  else if(ch==='\\n'){row.push(field);rows.push(row);row=[];field=''}
+  else if(ch!=='\\r')field+=ch;
+ }
+ if(field.length||row.length){row.push(field);rows.push(row)}
+ return rows;
+}
+function processUminLocal(){
+ const file=$('uminFile').files?.[0],status=$('uminFileStatus'),out=$('uminLocalResults');
+ if(!file){status.textContent='Select the CSV file you downloaded from UMIN first.';return}
+ if(file.size>250*1024*1024){status.textContent='File exceeds the 250 MB browser safety limit.';return}
+ status.textContent='Reading and filtering locally…';out.textContent='';
+ const reader=new FileReader();
+ reader.onerror=()=>{status.textContent='Could not read this file.'};
+ reader.onload=()=>{
+  try{
+   const rows=parseUminCsv(String(reader.result||''));
+   const terms=/pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|birth|delivery|ivf|in.?vitro fertil|icsi|assisted reproduct|infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|pregnancy loss|implantation|preconception|menstrual|uter|ovari|fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate|妊娠|不妊|体外受精|生殖|卵巣|子宮|月経|多嚢胞|流産|着床|精子|男性不妊/i;
+   const ids=new Set();
+   for(const row of rows){const joined=row.join(' ');if(!terms.test(joined))continue;const found=joined.match(/UMIN\\d{9}/gi);if(found)found.forEach(id=>ids.add(id.toUpperCase()))}
+   const links=[...ids].sort().map(id=>'<a href="https://center9.umin.ac.jp/cgi-open-bin/ctr_e/ctr_view.cgi?recptno='+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+esc(id)+' ↗</a>');
+   status.textContent='Local processing complete. '+ids.size+' matching UMIN record link(s) found across '+rows.length.toLocaleString()+' CSV rows. No trial text is displayed or uploaded.';
+   out.innerHTML=links.length?'<div class="actions" style="flex-wrap:wrap">'+links.join(' · ')+'</div>':'No matching UMIN IDs were detected. Try the bilingual snapshot or search the official registry directly.';
+  }catch(err){status.textContent='Could not process this CSV: '+esc(err.message)}
+ };
+ reader.readAsText(file,'UTF-8');
+}
+$('uminProcessBtn').addEventListener('click',processUminLocal);
+
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 $('specialties').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q)});
