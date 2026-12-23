@@ -79,7 +79,7 @@ def main():
     check("snapshot:" in page and "Status changed:" in page, "repeat searches detect new records and recruitment-status changes locally")
     check("automated retrieval disabled pending written permission" in page and "ANZCTR" in page, "ANZCTR remains a visible official link-out only pending permission")
     check("anzctr_search" not in page and "searchAcrossVariants(anzctr" not in page, "ANZCTR automated retrieval is not called from V2")
-    check("public metadata display awaiting written confirmation" in page and "searchAcrossVariants(rebec" not in page, "ReBEC public records are not queried or displayed pending field-level permission")
+    check("public record display pending written confirmation; no trial records queried or shown" in page and "searchAcrossVariants(rebec" not in page, "ReBEC authenticated access is separated from public trial-record display")
     check("searchIsrctnSequential" in page and "isrctnClientLastRequestAt" in page and "2000-" in page, "ISRCTN variants are requested sequentially with at least two seconds between calls")
     check("for(let page=1;page<=5;page++)" in page, "EU CTIS search follows up to five result pages")
     check("DRKS snapshot is empty" in page, "an empty DRKS import is shown as pending, not as a successful zero-result feed")
