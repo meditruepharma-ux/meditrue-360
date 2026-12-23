@@ -330,25 +330,33 @@ function queryRelevant(item,q){
   const interventionField=norm([item.interventions,item.arms].join(' '));
   const summaryField=norm([item.summary,item.detailed].join(' '));
   const outcomeField=norm(item.outcomes);
-  const highSignal=norm([item.title,item.officialTitle,item.interventions,item.arms,item.summary,item.detailed,item.outcomes].join(' '));
+  const primaryField=titleField+' '+interventionField;
+  const abstractText=summaryField+' '+outcomeField;
   const matchedTerms=[];
+  const primaryComplete=queryGroups.every(group=>group.some(term=>contains(primaryField,term)));
+  const abstractComplete=queryGroups.every(group=>group.some(term=>contains(abstractText,term)));
   for(const group of queryGroups){
-   const found=group.filter(term=>contains(highSignal,term));
+   const found=group.filter(term=>contains(primaryField+' '+abstractText,term));
    if(!found.length)return false;
    matchedTerms.push(found[0]);
   }
-  const matchedFields=[];
-  if(queryGroups.some(g=>g.some(t=>contains(titleField,t))))matchedFields.push('Title');
-  if(queryGroups.some(g=>g.some(t=>contains(interventionField,t))))matchedFields.push('Intervention / arm');
-  const abstractText=summaryField+' '+outcomeField;
   const explicitTest=/\\b(administer(?:ed|ing)?|receiv(?:e|ed|ing)|supplement(?:ed|ation)?|randomi[sz]ed to|allocated to|treated with|compared|evaluat(?:e|ed|ing)|assess(?:ed|ing)|investigat(?:e|ed|ing)|measur(?:e|ed|ing)|dose(?:d)?|given)\\b/i.test(abstractText);
-  const abstractMatch=queryGroups.every(g=>g.some(t=>contains(abstractText,t)))&&explicitTest;
-  const backgroundOnly=/\\b(routine|standard[- ]of[- ]care|background|both arms|all participants|usual care)\\b/i.test(abstractText);
-  if(!matchedFields.length&&(!abstractMatch||backgroundOnly))return false;
+  const backgroundOnly=/\\b(routine|standard[- ]of[- ]care|background|both arms|all participants|usual care)\\b/i.test(abstractText+' '+interventionField);
+  const abstractOnly=abstractComplete&&explicitTest&&!backgroundOnly;
+  if(!primaryComplete&&!abstractOnly)return false;
+  if(backgroundOnly&&!titleField.trim())return false;
   const contextFields=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.outcomes].join(' '));
   if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
+  const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','infertility','subfertility','fertility','pcos','polycystic ovary','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
+  if(!reproductiveContext.some(term=>contains(contextFields,term)))return false;
+  const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','metastatic'].some(term=>contains(contextFields,term))&&!['fertility preservation','oncofertility','ovulation','infertility','subfertility','pcos','ivf','icsi','assisted reproduction','oocyte','embryo','reproductive health'].some(term=>contains(contextFields,term));
+  if(oncologyOnly)return false;
+  const matchedFields=[];
+  if(queryGroups.every(g=>g.some(t=>contains(titleField,t))))matchedFields.push('Title');
+  if(queryGroups.every(g=>g.some(t=>contains(interventionField,t))))matchedFields.push('Intervention / arm');
+  if(!matchedFields.length)matchedFields.push('Title + Intervention / arm');
   item.matchedTerms=matchedTerms;
-  item.matchedFields=matchedFields.length?matchedFields:['Abstract / outcomes'];
+  item.matchedFields=matchedFields;
   item.matchType=queryGroups.length>1?'Exact combination':'Exact ingredient';
   return true;
  }
