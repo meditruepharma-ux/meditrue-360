@@ -151,8 +151,8 @@ def main():
     check("hybrid-platform-v1" in workflow and "origin main" not in workflow, "daily trial collector writes only to development branch")
     check("REBEC_API_TOKEN" not in workflow, "daily trial collector does not request or expose ReBEC credentials")
     drks_builder = load_text("scripts/build_drks_snapshot.py")
-    check("maternal.?fetal" in drks_builder and "fetal medicine" in drks_builder, "DRKS filter includes fetal and maternal-fetal medicine")
-    check("scientificSummary" in drks_builder and "primaryOutcome" in drks_builder and "inclusionCriteria" in drks_builder, "DRKS filter searches study summaries, outcomes and eligibility")
+    check("maternal(?:[- ]fetal)?" in drks_builder and "foetal" in drks_builder and "is_reproductive_record" in drks_builder, "DRKS filter includes fetal, maternal-fetal and reproductive scope")
+    check("coded studied conditions" in drks_builder and "exclusion criterion" in drks_builder and "title" in drks_builder and "conditions" in drks_builder, "DRKS relevance filter avoids pregnancy mentions in exclusions and unrelated outcomes")
     drks_workflow = load_text(".github/workflows/drks-weekly-refresh.yml")
     check("hybrid-platform-v1" in drks_workflow, "DRKS bulk refresh is isolated to the development branch")
 
