@@ -119,6 +119,8 @@ def main():
     check("gynecol\\w*" in trials and "gynaecol\\w*" in trials, "general gynecology/gynaecology studies are included in reproductive scope")
     check("if (!matchesTypedSearchWording(item)) return false;" in trials, "visible results must match the clinician's typed clinical concepts, not just any reproductive topic")
     check("ovulation induction" in trials and "fertility outcomes" in trials, "infertility searches include clinically relevant ovulation and conception synonyms")
+    check("function splitPicoTerms(value)" in trials and "const aTerms = splitPicoTerms(a)" in trials and "const bTerms = splitPicoTerms(b)" in trials, "PICO builder accepts multiple intervention and comparator alternatives")
+    check("const outcomeGroups = outcomeTerms.map" in trials and "const ctInterventions = [...aTerms, ...bTerms].map(quoteTerm).join(' OR ')" in trials, "PICO searches OR-combine alternatives and outcomes across connected sources")
     if node:
         typed_start = trials.index("const TYPED_QUERY_CONCEPT_GROUPS = [")
         typed_end = trials.index("\n\n  // Classify retrieved records", typed_start)
@@ -171,6 +173,16 @@ expect("PMOS", truePmos, true);
 console.log("PASS: typed-query concept relevance regression cases");
 """
         node_check(node, typed_tests, "typed-query concept relevance regression cases")
+        pico_start = trials.index("function splitPicoTerms(value)")
+        pico_end = trials.index("\\n  async function runPicoSearch", pico_start)
+        pico_source = trials[pico_start:pico_end]
+        pico_tests = pico_source + r"""
+const actual = splitPicoTerms("Oral iron; ferric maltol, liposomal iron | IV iron, oral iron");
+const expected = ["Oral iron","ferric maltol","liposomal iron","IV iron","oral iron"];
+if (JSON.stringify(actual)!==JSON.stringify(expected)) throw new Error("PICO alternatives were not split correctly: "+JSON.stringify(actual));
+console.log("PASS: multi-option PICO term parsing");
+"""
+        node_check(node, pico_tests, "multi-option PICO term parsing")
         domain_start = trials.index("function reproductiveEvidenceDomain(item)")
         domain_end = trials.index("\n\n  // Evidence overview", domain_start)
         domain_source = trials[domain_start:domain_end]
