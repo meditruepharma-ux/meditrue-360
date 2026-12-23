@@ -967,6 +967,7 @@
   // Smart OB/GYN & IVF Clinical Synonym Expansion Map
   const CLINICAL_SYNONYMS = [
     { rx: /\b(pcos|pcod|pmos)\b|polycystic\s+ovary/i, ep: '(PCOS OR PCOD OR PMOS OR "polycystic ovary syndrome")', ct: 'PCOS PCOD PMOS polycystic ovary syndrome' },
+    { rx: /\b(fertility|infertility|infertile|subfertility|subfertile|sterility)\b/i, ep: '(fertility OR infertility OR infertile OR subfertility OR subfertile OR sterility OR "ovulation induction" OR anovulatory OR conception OR "pregnancy rate" OR "live birth")', ct: 'fertility infertility infertile subfertility subfertile sterility ovulation induction anovulatory conception' },
     { rx: /\bmyo[- ]?inositol\b/i, ep: '("myo-inositol" OR myoinositol OR inositol)', ct: 'myo-inositol inositol' },
     { rx: /\b5[- ]?mthf|methylfolate|l[- ]?methylfolate\b/i, ep: '("5-MTHF" OR methylfolate OR "5-methyltetrahydrofolate" OR levomefolate)', ct: 'methylfolate 5-MTHF folic acid' },
     { rx: /\blactoferrin\b/i, ep: '(lactoferrin OR apolactoferrin)', ct: 'lactoferrin' },
