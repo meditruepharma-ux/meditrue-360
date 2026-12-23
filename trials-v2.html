@@ -411,11 +411,34 @@ function processUminLocal(){
    const rows=parseUminCsv(String(reader.result||''));
    const terms=/pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|birth|delivery|ivf|in.?vitro fertil|icsi|assisted reproduct|infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|pregnancy loss|implantation|preconception|menstrual|uter|ovari|fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate|妊娠|不妊|体外受精|生殖|卵巣|子宮|月経|多嚢胞|流産|着床|精子|男性不妊/i;
    const ids=new Set(),query=clean($('uminQuery').value||$('q').value||'').toLowerCase();
-   const queryTerms=query.split(/[^a-z0-9]+/).filter(x=>x.length>2);
+   const aliasGroups=[
+    [/coq10|coenzyme\s*q\s*10|ubiquinol|ubiquinone/i],
+    [/myo.?inositol|d.?chiro.?inositol|inositol/i],
+    [/quatrefolic|5.?mthf|methylfolate|folate|folic\s*acid/i],
+    [/n.?acetylcysteine|\bnac\b/i],
+    [/l.?carnitine|carnitine/i],
+    [/dydrogesterone|progesterone/i],
+    [/letrozole|clomiphene|clomifene/i],
+    [/magnesium|magnesium\s*(?:bisglycinate|glycinate)/i],
+    [/vitamin\s*d3?|cholecalciferol/i],
+    [/omega.?3|dha|epa/i],
+    [/iron|ferric|ferrous/i],
+    [/melatonin/i],
+    [/pregnan|gestation|maternal|antenatal|prenatal/i],
+    [/ivf|in.?vitro fertil|icsi|embryo transfer|assisted reproduct/i],
+    [/infertil|subfertil|fertilit/i],
+    [/pcos|polycystic ovary/i]
+   ];
+   const concepts=[];
+   let remaining=query;
+   for(const group of aliasGroups){const hit=group[0].exec(remaining);if(hit){concepts.push(group[0]);remaining=remaining.replace(group[0],' ')}}
+   const stop=new Set(['in','for','and','the','of','with','use','study','trial']);
+   const fallback=remaining.split(/[^a-z0-9]+/).filter(x=>x.length>2&&!stop.has(x));
+   const conceptMatches=(text)=>concepts.every(rx=>rx.test(text))&&fallback.every(term=>text.includes(term));
    let reproductiveRows=0,queryRows=0;
    for(const row of rows){
     const joined=row.join(' ');if(!terms.test(joined))continue;reproductiveRows++;
-    if(queryTerms.length&&!queryTerms.every(term=>joined.toLowerCase().includes(term)))continue;
+    if(query&&!conceptMatches(joined.toLowerCase()))continue;
     queryRows++;
     const found=joined.match(/UMIN\d{9}/gi);if(found)found.forEach(id=>ids.add(id.toUpperCase()));
    }
