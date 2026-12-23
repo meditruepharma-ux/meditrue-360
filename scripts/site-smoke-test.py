@@ -95,7 +95,6 @@ def main():
     check("ReBEC • public display pending written confirmation" in trials, "ReBEC public-display status is not overstated")
     check("window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials, "trial registry relays use the development Worker")
     check("window.REPROLENS_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials and "action:'reprolens_ai'" in trials, "ReproLens AI uses the development Worker proxy")
-    check('if(body.action==="reprolens_ai")' in worker and "https://reprolens-evidence.wani-vijay.workers.dev" in worker, "development Worker proxies ReproLens to the unchanged secured production AI Worker")
     check("const SUITE_URL = new URL('./', location.href).href;" in trials, "development snapshot and static assets resolve from the current deployment")
     check("askMeditrueEvidence()" in trials and "id=\"evidenceQuestion\"" in trials, "source-linked AI research assistant remains available inside the Trials workspace")
     check("./data/drks-reproductive.json" in trials and "DRKS Reproductive Health Trials" in trials, "licensed DRKS snapshot is merged into the single universal Trials search")
@@ -112,6 +111,7 @@ def main():
     check("investigator/site makes that determination" in v2, "eligibility is not presented as an automated clinical decision")
 
     worker = load_text("cloudflare/worker.js")
+    check('if(body.action==="reprolens_ai")' in worker and "https://reprolens-evidence.wani-vijay.workers.dev" in worker, "development Worker proxies ReproLens to the unchanged secured production AI Worker")
     check("ctis_search" in worker and "isrctn_search" in worker, "development Worker retains approved CTIS and ISRCTN relay routes")
     check("anzctr_search" not in worker and "rebec_range" not in worker and "rebec_snapshot" not in worker, "development Worker does not expose unapproved ANZCTR or ReBEC data relays")
     node_check(node, worker, "development Worker", module=True)
