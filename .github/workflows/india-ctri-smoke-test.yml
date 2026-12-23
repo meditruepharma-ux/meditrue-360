@@ -1,0 +1,23 @@
+name: India CTRI Free Pipeline Verification
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hybrid-platform-v1
+    paths:
+      - 'scripts/india-ctri-smoke-test.py'
+      - 'trials-v2.html'
+      - 'cloudflare/worker.js'
+jobs:
+  india-ctri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify public India trial and CTRI-indexed feeds plus WHO XML parser
+        run: python scripts/india-ctri-smoke-test.py
+      - name: Python syntax check
+        run: python -m py_compile scripts/india-ctri-smoke-test.py
