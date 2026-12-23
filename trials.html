@@ -1784,6 +1784,37 @@
     return out;
   }
 
+  // Supplement whole-record ClinicalTrials.gov searches with the dedicated
+  // intervention field. Some older fertility protocols list the compound only
+  // under interventions and are missed by query.term.
+  const KNOWN_INGREDIENT_TRIAL_IDS = [
+    { rx: /\b(?:anastrozole|arimidex)\b/i, ids: ['NCT00213148'] },
+    { rx: /\b(?:tamoxifen|nolvadex)\b/i, ids: ['NCT03011684', 'NCT02355600'] },
+    { rx: /\b(?:pqq|pyrroloquinoline quinone|methoxatin)\b/i, ids: ['NCT06245083'] }
+  ];
+
+  function getKnownIngredientTrialIds(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    return [...new Set(KNOWN_INGREDIENT_TRIAL_IDS
+      .filter(entry => entry.rx.test(q))
+      .flatMap(entry => entry.ids))];
+  }
+
+  function buildCompoundInterventionQuery(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    if (!q) return '';
+    const terms = [];
+    COMPOUND_ALIASES.forEach(entry => {
+      const rx = new RegExp(entry.rx.source, entry.rx.flags.replace(/g/g, ''));
+      const match = rx.exec(q);
+      if (match && match[0]) terms.push(match[0], ...entry.terms);
+    });
+    const safeTerms = [...new Set(terms.map(term => String(term || '').trim())
+      .filter(term => term.length >= 3 && !/[\[\]{}]/.test(term)))].slice(0, 24);
+    if (!safeTerms.length) return q;
+    return '(' + safeTerms.map(term => /\s/.test(term) ? '"' + term.replace(/"/g, '') + '"' : term).join(' OR ') + ')';
+  }
+
   function expandClinicalSynonyms(rawQuery, target) {
     let q = rawQuery.trim();
     // Prebuilt boolean feeds already contain their own OR vocabulary. Do not
