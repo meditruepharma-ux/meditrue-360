@@ -51,11 +51,19 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
   <select id="resultsFilter" aria-label="Results availability"><option value="">Results: any</option><option value="yes">Results posted</option><option value="no">No registry results posted</option></select>
   <select id="sort" aria-label="Sort results"><option value="updated">Recently updated</option><option value="relevance">Relevance / newest first</option></select>
  </div>
+
+ <section class="panel" id="indiaCtriPanel">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b>India / CTRI — additional discovery</b><span class="badge green" id="ctriImportCount">0 imported records</span></div>
+  <p class="note">Live India-site trials, CTRI-linked published papers, and your own WHO ICTRP export. Imported files stay in this browser; they are not uploaded.</p>
+  <div class="actions"><label class="btn secondary" for="ctriImportFile">Import CTRI / WHO XML or CSV</label><input id="ctriImportFile" type="file" accept=".xml,.csv,text/xml,text/csv,application/xml" style="display:none"><button class="btn secondary" id="ctriSearchOfficial" type="button">Search official CTRI ↗</button></div>
+  <div class="meta" id="ctriImportStatus" aria-live="polite">No WHO/CTRI export imported yet.</div>
+  <div class="meta">Import limit: 25 MB. XML and CSV are parsed as text; scripts/HTML are never rendered.</div>
+ </section>
  <div class="actions"><button class="btn secondary" id="saveSearch">Save this search</button><button class="btn secondary" id="showSaved">Saved searches & trials</button><button class="btn secondary" id="whatsNew">What's new</button><button class="btn secondary" id="pubSearch">Related publications</button><button class="btn secondary" id="export">Export results</button></div>
  <div class="source-status" id="sourceStatus" aria-live="polite">
   <div class="source"><b>ClinicalTrials.gov</b><small>Public API • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>EU CTIS</b><small>Public relay • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>ISRCTN</b><small>Public XML relay • live endpoint smoke-tested; records fetched per search</small></div><div class="source"><b>ReBEC</b><small>Authenticated access verified • public record display pending written confirmation; no trial records queried or shown</small></div><div class="source"><b>DRKS</b><small id="drksSourceCount">Verified reproductive-health records • weekly bulk snapshot • strict specialty filter • CC BY 4.0 eligible records only</small></div><div class="source"><b>jRCT • Japan</b><small>MHLW application submitted 23 Dec 2026 • automated retrieval disabled pending written approval • <a href="https://jrct.mhlw.go.jp/search?language=en" target="_blank" rel="noopener">official search</a></small></div><div class="source"><b>CTRI</b><small>Official search link-out • no in-portal feed</small></div><div class="source"><b>OMON • Netherlands</b><small>No bulk download • official link-out only; CTIS is sourced from the original EU registry</small></div><div class="source"><b>ANZCTR</b><small>Official registry link-out • automated retrieval disabled pending written permission</small></div><div class="source"><b>UMIN-CTR</b><small>Official daily snapshot • user-selected local CSV only • no server-side redistribution</small></div><div class="source"><b>WHO ICTRP</b><small>Official global search link-out • web-service access quoted at USD 7,500/year; not integrated</small></div><div class="source"><b>Europe PMC • Trial publications</b><small>Free API • clinical-trial publications labelled separately from registry records</small></div><div class="source"><b>PubMed</b><small>Live indexed literature via backend E-utilities; publications are not registry entries</small></div><div class="source"><b>OpenAlex</b><small>Live indexed scholarly works via backend API; trial-type classification is conservative</small></div><div class="source"><b>Crossref</b><small>Live DOI metadata and newly indexed journal articles</small></div><div class="source"><b>Preprints</b><small>Europe PMC preprint index • clearly marked not peer reviewed</small></div><div class="source"><b>Cochrane</b><small>Systematic reviews from the Cochrane Database of Systematic Reviews</small></div><div class="source"><b>Regional registry IDs</b><small>CTRI, ANZCTR, ChiCTR, jRCT and UMIN IDs found in PubMed/Europe PMC papers; not direct registry APIs</small></div>
  </div>
- <div class="note">A registry listing is not proof of efficacy or current site-level recruitment. Verify details with the original registry and study site. CTRI remains an official link-out pending approved machine-readable access. ReBEC API credentials permit authenticated retrieval, but public display and caching await written clarification; no ReBEC records are displayed. DRKS contributes the verified record count displayed above from its latest licensed weekly snapshot. The filter uses registered study titles and coded conditions, not incidental eligibility/exclusion or outcome mentions. Only records registered or last updated from 2025 onward are reproduced under CC BY 4.0; retrieval date, BfArM attribution and original links are retained. jRCT/MHLW has received a written application for approved monthly data delivery or low-frequency retrieval; no automated collection occurs before written approval. ANZCTR remains an official search link-out; automated retrieval is disabled pending written permission. UMIN's 23 Dec 2026 reply prohibits providing snapshot data to third parties beyond fair-use citation. The optional CSV tool processes a file selected by the clinician locally in the browser and outputs only original UMIN record links; Meditrue does not upload, cache or rehost the file. OMON has no bulk-download feed; Meditrue does not use its mirrored CTIS information. WHO ICTRP's quoted annual service fee is outside the free-first plan.</div>
+ <div class="note">A registry listing is not proof of efficacy or current site-level recruitment. Verify details with the original registry and study site. CTRI is discovered through live indexed publications and user-imported WHO ICTRP exports; official CTRI registry search remains the source of record. ReBEC API credentials permit authenticated retrieval, but public display and caching await written clarification; no ReBEC records are displayed. DRKS contributes the verified record count displayed above from its latest licensed weekly snapshot. The filter uses registered study titles and coded conditions, not incidental eligibility/exclusion or outcome mentions. Only records registered or last updated from 2025 onward are reproduced under CC BY 4.0; retrieval date, BfArM attribution and original links are retained. jRCT/MHLW has received a written application for approved monthly data delivery or low-frequency retrieval; no automated collection occurs before written approval. ANZCTR remains an official search link-out; automated retrieval is disabled pending written permission. UMIN's 23 Dec 2026 reply prohibits providing snapshot data to third parties beyond fair-use citation. The optional CSV tool processes a file selected by the clinician locally in the browser and outputs only original UMIN record links; Meditrue does not upload, cache or rehost the file. OMON has no bulk-download feed; Meditrue does not use its mirrored CTIS information. WHO ICTRP's quoted annual service fee is outside the free-first plan.</div>
 </section>
 <div class="status" id="statusLine" role="status">Enter a clinical question or choose a specialty shortcut. No patient information is needed.</div>
 <section id="results" aria-live="polite"></section>
@@ -206,10 +214,10 @@ function mapOther(x,registry){
  };
 }
 function sourceStatus(name,msg,ok){const el=$('sourceStatus');const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small class="'+(ok?'':'error')+'">'+esc(msg)+'</small>'}
-async function worker(action,query,page=1,limit=20){
+async function worker(action,query,page=1,limit=20,extra={}){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
  try{
-  const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit}),signal:controller.signal});
+  const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit,...extra}),signal:controller.signal});
   const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Registry relay failed');return j;
  }finally{clearTimeout(timer)}
 }
@@ -256,8 +264,8 @@ async function drks(q){
   url:x.sourceUrl||x.url
  },'DRKS')).slice(0,200)
 }
-async function ctgov(q){
- const j=await worker('ctgov_search',q,1,500);
+async function ctgov(q,indiaOnly=false){
+ const j=await worker('ctgov_search',q,1,500,indiaOnly?{locationQuery:'India'}:{});
  state.ctgovTruncated=Boolean(j.truncated);
  return dedupe((j.studies||[]).map(mapCt));
 }
@@ -512,7 +520,7 @@ function filterItems(items){
  });
 }
 function officialRegistrySearchUrl(registry){
- const urls={'CTRI India':'https://ctri.nic.in/Clinicaltrials/advancesearchmain.php','ANZCTR':'https://anzctr.org.au/TrialSearch.aspx','ChiCTR':'https://www.chictr.org.cn/searchproj.html','jRCT Japan':'https://jrct.mhlw.go.jp/search','UMIN Japan':'https://www.umin.ac.jp/ctr/','ClinicalTrials.gov':'https://clinicaltrials.gov/search','EU CTIS':'https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en','ISRCTN':'https://www.isrctn.com/search','DRKS':'https://drks.de/search/en','ReBEC':'https://ensaiosclinicos.gov.br/','PACTR':'https://pactr.samrc.ac.za/','IRCT':'https://irct.behdasht.gov.ir/','Dutch Trial Register':'https://www.trialregister.nl/'};
+ const urls={'CTRI India':'https://ctri.nic.in/Clinicaltrials/advsearch.php','ANZCTR':'https://anzctr.org.au/TrialSearch.aspx','ChiCTR':'https://www.chictr.org.cn/searchproj.html','jRCT Japan':'https://jrct.mhlw.go.jp/search','UMIN Japan':'https://www.umin.ac.jp/ctr/','ClinicalTrials.gov':'https://clinicaltrials.gov/search','EU CTIS':'https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en','ISRCTN':'https://www.isrctn.com/search','DRKS':'https://drks.de/search/en','ReBEC':'https://ensaiosclinicos.gov.br/','PACTR':'https://pactr.samrc.ac.za/','IRCT':'https://irct.behdasht.gov.ir/','Dutch Trial Register':'https://www.trialregister.nl/'};
  return urls[registry]||'';
 }
 function render(){const list=filterItems(state.items);const titleCounts=new Map();state.items.forEach(x=>{const k=clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k)titleCounts.set(k,(titleCounts.get(k)||0)+1)});if($('sort').value==='updated')list.sort((a,b)=>String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated)));$('statusLine').textContent=list.length+' trial records shown from '+state.items.length+' retrieved records. '+state.sourceErrors.length+' source(s) unavailable or not queried.'+(state.ctgovTruncated?' ClinicalTrials.gov retrieval is capped at 500 records for this search; narrow the query to explore further results.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No records match these filters. Try a broader query or use the official CTRI link for India registry searches.</div>';return}
@@ -557,6 +565,82 @@ function detail(uid){
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}return [...variants].filter(Boolean)}
 async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
+const CTRI_OFFICIAL='https://ctri.nic.in/Clinicaltrials/advsearch.php';
+const CTRI_ID_RE=/CTRI\/\d{4}\/\d{2,3}\/\d+/ig;
+function extractCtrIds(text){return [...new Set((String(text||'').match(CTRI_ID_RE)||[]).map(x=>x.toUpperCase()))]}
+function ctriIndexedPapers(q){
+ const terms='"CTRI/" OR "Clinical Trials Registry-India" OR "Clinical Trials Registry India" OR "ctri.nic.in"';
+ const scope='(gynecology OR gynaecology OR obstetric OR pregnancy OR infertility OR IVF OR "assisted reproduction" OR PCOS OR "fetal medicine" OR "reproductive endocrinology" OR Ayurveda)';
+ const query='('+terms+') AND '+scope+' AND ('+q+')';
+ return Promise.all([
+  worker('europepmc_search',query,1,50).then(j=>(j.data?.resultList?.result||[]).map(x=>{
+   const pmid=x.pmid||'',doi=x.doi||'',abstract=x.abstractText||'',title=x.title||'Untitled CTRI-linked publication';
+   const ids=extractCtrIds([title,abstract,x.authorString,x.grantList?.grant?.map?.(g=>g.grantId).join(' ')].join(' '));
+   if(!ids.length)return null;
+   const paper=pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':doi?'https://doi.org/'+doi:x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'';
+   return mapOther({regId:ids[0],title,statusLabel:'PUBLISHED TRIAL REPORT',studyType:'CTRI-linked published clinical trial',summary:abstract,condition:abstract,interventions:abstract,secondaryIds:ids.slice(1),journal:x.journalTitle||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url:CTRI_OFFICIAL,relatedPaperUrl:paper,pmid,doi,sourceLinks:[{registry:'CTRI India official search',url:CTRI_OFFICIAL},{registry:'Published paper',url:paper}]},'CTRI India (Live Indexed Feed)');
+  })),
+  worker('pubmed_search',query,1,50).then(j=>{
+   const doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('PubMed XML parse error');
+   return [...doc.querySelectorAll('PubmedArticle')].map(n=>{
+    const pmid=n.querySelector('PMID')?.textContent||'',title=n.querySelector('ArticleTitle')?.textContent||'Untitled CTRI-linked publication';
+    const abstract=[...n.querySelectorAll('AbstractText')].map(z=>z.textContent||'').join(' ');
+    const ids=extractCtrIds(title+' '+abstract);if(!ids.length)return null;
+    const doi=n.querySelector('ArticleId[IdType="doi"]')?.textContent||'';
+    const paper=pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':doi?'https://doi.org/'+doi:'';
+    return mapOther({regId:ids[0],title,statusLabel:'PUBLISHED TRIAL REPORT',studyType:'CTRI-linked published clinical trial',summary:abstract,condition:abstract,interventions:abstract,secondaryIds:ids.slice(1),journal:n.querySelector('ISOAbbreviation')?.textContent||'',url:CTRI_OFFICIAL,relatedPaperUrl:paper,pmid,doi},'CTRI India (Live Indexed Feed)');
+   }).filter(Boolean);
+  })
+ ]).then(groups=>dedupe(groups.flat().filter(Boolean)));
+}
+function parseCtriCsv(source){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<source.length;i++){const c=source[i];if(quoted){if(c==='"'&&source[i+1]==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}
+ else if(c==='"'&&field==='')quoted=true;else if(c===','){row.push(field);field=''}else if(c==='\n'){row.push(field);rows.push(row);row=[];field=''}else if(c!=='\r')field+=c}
+ if(field||row.length){row.push(field);rows.push(row)}return rows;
+}
+function importCtriRows(rows){
+ const idKey=/^(trialid|trial_id|registrationnumber|primaryregistryid)$/i;
+ const titleKeys=/^(public_title|publictitle|scientific_title|scientifictitle|title)$/i;
+ const records=rows.map(r=>{
+  const ids=extractCtrIds(r.TrialID||r.trialId||r.Registration_number||r.registrationNumber||'');
+  const id=ids[0]||clean(r.TrialID||r.trial_id||r.trialId||'');
+  const title=clean(r.Public_title||r.public_title||r.PublicTitle||r.Scientific_title||r.scientific_title||r.title||'');
+  if(!id||!title)return null;
+  const get=(...keys)=>{for(const k of keys)if(r[k]!=null&&String(r[k]).trim())return String(r[k]).trim();return ''};
+  const fields=[get('Intervention','intervention'),get('Condition','condition'),get('Primary_outcome','Primary_outcomes','primary_outcome'),get('Public_title','public_title'),get('Scientific_title','scientific_title')];
+  return mapOther({regId:id,title,statusLabel:get('Recruitment_Status','Recruitment status','recruitment_status')||'UNKNOWN',studyType:get('Study_type','Study type'),summary:fields.filter(Boolean).join(' • '),condition:get('Condition','condition'),interventions:get('Intervention','intervention'),outcomes:get('Primary_outcome','Primary_outcome(s)','primary_outcome'),enrollment:get('Target_size','Target size','target_size'),authors:get('Primary_sponsor','Primary sponsor','primary_sponsor'),phase:get('Phase','phase'),lastUpdateDt:get('Date_registration','Date registration','date_registration'),url:get('web_address','Web_address','URL')||CTRI_OFFICIAL,countries:['India']},'CTRI India (Imported WHO XML)');
+ }).filter(Boolean);
+ return dedupe(records);
+}
+function loadImportedCtri(){try{return JSON.parse(localStorage.getItem(STORE+'ctri-imported')||'[]')}catch{return []}}
+function saveImportedCtri(records){try{localStorage.setItem(STORE+'ctri-imported',JSON.stringify(records));return true}catch{return false}}
+function refreshCtriImportStatus(){const rows=loadImportedCtri(),date=localStorage.getItem(STORE+'ctri-import-date');$('ctriImportCount').textContent=rows.length+' imported records';$('ctriImportStatus').textContent=rows.length?'Imported '+rows.length+' CTRI records • last imported '+(date||'date not recorded')+' • stored locally in this browser':'No WHO/CTRI export imported yet.'}
+async function handleCtriImport(file){
+ const status=$('ctriImportStatus');if(!file)return;
+ if(file.size>25*1024*1024){status.textContent='File exceeds the 25 MB limit.';return}
+ if(!/\.(xml|csv)$/i.test(file.name)){status.textContent='Choose an XML or CSV export.';return}
+ status.textContent='Reading and validating file…';
+ try{
+  const source=await file.text();let imported=[];
+  if(/\.csv$/i.test(file.name)){
+   const matrix=parseCtriCsv(source);if(matrix.length<2)throw Error('CSV has no data rows');
+   const headers=matrix[0].map(x=>x.trim());imported=importCtriRows(matrix.slice(1).map(row=>Object.fromEntries(headers.map((k,i)=>[k,row[i]||'']))));
+  }else{
+   const doc=new DOMParser().parseFromString(source,'application/xml');if(doc.querySelector('parsererror'))throw Error('Invalid XML document');
+   const elements=[...doc.getElementsByTagName('*')].filter(n=>[...n.children].length===0);
+   const parents=new Set(elements.map(n=>n.parentElement).filter(Boolean));
+   const nodes=[...parents].filter(p=>[...p.children].some(c=>/TrialID|Public_title|Scientific_title/i.test(c.localName||c.nodeName)));
+   const rows=nodes.map(p=>Object.fromEntries([...p.children].map(c=>[c.localName||c.nodeName,c.textContent||''])));
+   imported=importCtriRows(rows);
+  }
+  if(!imported.length)throw Error('No rows with a CTRI ID and trial title were found. Check the WHO export columns.');
+  const combined=dedupe([...loadImportedCtri(),...imported]);if(!saveImportedCtri(combined))throw Error('Browser storage is full. Try a smaller export.');
+  localStorage.setItem(STORE+'ctri-import-date',new Date().toISOString());refreshCtriImportStatus();
+  state.items=dedupe([...state.items,...combined]);render();
+  status.textContent='Imported '+imported.length+' valid CTRI records; '+combined.length+' unique records stored locally. Last import '+new Date().toLocaleString()+'.';
+ }catch(error){status.textContent='Import not completed: '+(error?.message||'file parse error')}
+}
 async function europePmcTrials(q){
  const j=await worker('europepmc_trials',q,1,50);
  const rows=j.data?.resultList?.result||[];
@@ -727,7 +811,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
+  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['CTRI India (Live Indexed Feed)','live-indexed',()=>ctriIndexedPapers(q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
   const aliasPromise=resolveV2IngredientGroups(q);
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
@@ -740,7 +824,8 @@ async function search(q){
    if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records • '+mode+' • '+latency+' ms',true)}
    else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
-  const retrieved=dedupe(all),fresh=retrieved.filter(x=>queryRelevant(x,q)),excluded=retrieved.length-fresh.length;
+  const imported=loadImportedCtri().filter(x=>queryRelevant(x,q));
+  const retrieved=dedupe([...all,...imported]),fresh=retrieved.filter(x=>queryRelevant(x,q)),excluded=retrieved.length-fresh.length;
   const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
@@ -765,6 +850,9 @@ function openRegistrySearch(term,url){
  if(q&&navigator.clipboard?.writeText)navigator.clipboard.writeText(q).catch(()=>{});
  window.open(url,'_blank','noopener');
 }
+refreshCtriImportStatus();
+$('ctriImportFile').addEventListener('change',e=>handleCtriImport(e.target.files?.[0]));
+$('ctriSearchOfficial').addEventListener('click',()=>openRegistrySearch($('q').value,CTRI_OFFICIAL));
 $('anzctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('anzctrQuery').value,'https://anzctr.org.au/TrialSearch.aspx'));
  $('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/'));
  $('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://www.umin.ac.jp/ctr/')});
