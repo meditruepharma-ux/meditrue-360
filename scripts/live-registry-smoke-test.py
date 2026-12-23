@@ -136,9 +136,6 @@ try:
     else:
         record("CTRI public search form", None,
                f"HTTP {status}; forms={len(forms)}; no search submission attempted")
-except Exception as exc:
-    check_error("CTRI public search form", exc)
-
     # The public general-search form has no visible CAPTCHA field. Submit one low-volume
     # PCOS title query using its own current hidden form values; no CAPTCHA is bypassed.
     form = forms[0]
@@ -171,6 +168,9 @@ except Exception as exc:
         else:
             record("CTRI low-volume public search", None,
                    f"HTTP {result_status}; no CTRI identifiers recognised; response not republished.")
+
+except Exception as exc:
+    check_error("CTRI public search form", exc)
 
 # ReBEC's authorised date-range endpoint was verified separately on 2026-01-01..2026-01-31:
 # valid XML returned with 133 <trial> nodes. Do not consume its one-per-minute token quota
