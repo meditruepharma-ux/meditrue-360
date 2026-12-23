@@ -126,7 +126,7 @@ const cases = [
   [{title:"Quinone antioxidant supplementation in cardiovascular disease"}, "PQQ infertility", false],
   [{title:"Pyrroloquinoline quinol in pregnancy research"}, "PQQ pregnancy", true],
   [{title:"PQQ supplementation for iron deficiency anemia"}, "PQQ", false],
-  [{title:"PQQ and anemia in pregnant women"}, "PQQ pregnancy", false],
+  [{title:"PQQ and anemia in pregnant women"}, "PQQ pregnancy", true],
   [{title:"Iron supplementation for anemia during pregnancy"}, "PQQ pregnancy", false],
   [{title:"Pyrroloquinoline quinone in breast cancer treatment"}, "PQQ", false],
   [{title:"Pyrroloquinoline quinone in women with diminished ovarian reserve"}, "PQQ", true]
