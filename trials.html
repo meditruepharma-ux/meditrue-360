@@ -2171,6 +2171,7 @@
       ? isReproductiveScopeMatch(item)
       : true;
     if (ingredientSearch && !matchesIngredientSearch(item, lastQueryState.pub)) return false;
+    if (!matchesTypedSearchWording(item)) return false;
     if (!reproductiveMatch) return false;
     if (filters.guidelines) {
       if (!item.isGuideline && !GUIDELINE_REGEX.test(hay)) return false;
@@ -3979,11 +3980,71 @@
     return rule.core.test(abstract) && (!rule.supporting || rule.supporting.test(abstract));
   }
 
+  const TYPED_QUERY_CONCEPT_GROUPS = [
+    {rx:/\\bmale\\b|male factor|androlog|\\bsperm\\b|\\bsemen\\b/,terms:['male','men','male factor','andrology','sperm','semen','testicular','azoospermia','oligospermia','varicocele'],consume:['male','factor','andrology','sperm','semen']},
+    {rx:/\\bfemale\\b|\\bwomen\\b|\\bwoman\\b/,terms:['female','women','woman','female factor','female infertility','ovarian','oocyte','ovum'],consume:['female','women','woman']},
+    {rx:/infertil|subfertil|sterilit|\\bfertility\\b/,terms:['infertility','infertile','subfertility','subfertile','sterility','fertility treatment'],consume:['infertility','infertile','subfertility','subfertile','sterility','fertility']},
+    {rx:/\\bivf\\b|\\bicsi\\b|\\biui\\b|assisted reproduction|embryo transfer/,terms:['ivf','in vitro fertilization','in vitro fertilisation','icsi','iui','assisted reproduction','assisted reproductive technology','embryo transfer','embryology'],consume:['ivf','icsi','iui','assisted','reproduction','embryo','transfer']},
+    {rx:/\\bpcos\\b|\\bpcod\\b|\\bpmos\\b|polycystic/,terms:['pcos','pcod','pmos','polycystic ovary','polycystic ovarian syndrome','stein leventhal'],consume:['pcos','pcod','pmos','polycystic','ovary','ovarian','syndrome']},
+    {rx:/pregnan|gestat|maternal|obstetric|antenatal|prenatal|perinatal/,terms:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal','puerperium','postpartum','miscarriage','birth outcome'],consume:['pregnancy','pregnant','gestation','gestational','maternal','antenatal','prenatal','obstetric','perinatal']},
+    {rx:/\\bfetal\\b|\\bfoetal\\b|\\biugr\\b|\\bfgr\\b|growth restriction/,terms:['fetal','foetal','fetal growth restriction','foetal growth restriction','intrauterine growth restriction','iugr','fgr','fetal growth'],consume:['fetal','foetal','growth','restriction','iugr','fgr']},
+    {rx:/gynecol|gynaecol|gynae/,terms:['gynecology','gynaecology','gynecologic','gynaecologic','gynecologist','gynaecologist','endometriosis','adenomyosis','uterine','endometrial','cervical','vaginal','fibroid','leiomyoma','menstrual','ovarian','pcos'],consume:['gynecology','gynaecology','gynecologic','gynaecologic','gynecologist','gynaecologist','gynae']},
+    {rx:/endometriosis/,terms:['endometriosis','endometrioma'],consume:['endometriosis']},
+    {rx:/adenomyosis/,terms:['adenomyosis'],consume:['adenomyosis']},
+    {rx:/ovarian reserve|\\bamh\\b|anti.?mullerian|anti.?müllerian/,terms:['ovarian reserve','diminished ovarian reserve','amh','anti mullerian hormone','anti müllerian hormone','poor ovarian response'],consume:['ovarian','reserve','amh','anti','mullerian','müllerian']},
+    {rx:/ovulat|anovulat|folliculogenesis/,terms:['ovulation','ovulatory','anovulation','ovulatory dysfunction','folliculogenesis','follicular development'],consume:['ovulation','ovulatory','anovulation','folliculogenesis']},
+    {rx:/miscarriage|pregnancy loss|\\brpl\\b|recurrent loss/,terms:['miscarriage','pregnancy loss','recurrent pregnancy loss','recurrent miscarriage','habitual abortion','rpl'],consume:['miscarriage','pregnancy','loss','recurrent','rpl']},
+    {rx:/\\bmenopaus|perimenopaus|climacteric/,terms:['menopause','perimenopause','climacteric','hot flashes','hot flushes'],consume:['menopause','perimenopause','climacteric']},
+    {rx:/menstrual|menstruat|amenorrh|dysmenorrh|menorrhagia|metrorrhagia|\\bdub\\b/,terms:['menstrual','menstruation','amenorrhea','amenorrhoea','dysmenorrhea','dysmenorrhoea','abnormal uterine bleeding','dysfunctional uterine bleeding','dub','menorrhagia','metrorrhagia'],consume:['menstrual','menstruation','amenorrhea','amenorrhoea','dysmenorrhea','dysmenorrhoea','menorrhagia','metrorrhagia','dub']},
+    {rx:/fibroid|leiomyoma/,terms:['fibroid','fibroids','leiomyoma','leiomyomata','uterine myoma'],consume:['fibroid','fibroids','leiomyoma']},
+    {rx:/\\bcontracept|birth control/,terms:['contraception','contraceptive','birth control','family planning'],consume:['contraception','contraceptive','birth','control']},
+    {rx:/lactat|breastfeed|breast milk/,terms:['lactation','lactating','breastfeeding','breast milk','human milk'],consume:['lactation','lactating','breastfeeding','breast','milk']},
+    {rx:/\\bgynecol|\\bgynaecol|reproductive medicine|reproductive health|reproductive endocrinology/,terms:['gynecology','gynaecology','reproductive medicine','reproductive health','reproductive endocrinology','fertility','infertility','ivf','pcos','endometriosis','uterine','ovarian'],consume:['reproductive','medicine','health','endocrinology','gynecology','gynaecology']},
+    {rx:/\\buterine\\b|\\buterus\\b|endometrial/,terms:['uterine','uterus','endometrial','endometrium','uterine cavity','uterine fibroid'],consume:['uterine','uterus','endometrial','endometrium']},
+    {rx:/\\bcervical\\b|\\bcervix\\b/,terms:['cervical','cervix','cervicitis','cervical dysplasia','cervical intraepithelial neoplasia'],consume:['cervical','cervix']},
+    {rx:/\\bplacenta|placental|placentation/,terms:['placenta','placental','placentation','placental insufficiency'],consume:['placenta','placental','placentation']}
+  ];
+
   function matchesTypedSearchWording(item) {
-    // Do not apply a second literal all-words filter after the registries have searched.
-    // Registry/literature APIs expand terminology differently; this filter previously
-    // hid valid synonym matches (e.g. PCOD vs PCOS, male-factor terminology).
-    return true;
+    // PICO and curated specialty shortcuts already carry structured query logic.
+    if (activeTopicObj || String(lastQueryState.label||'').startsWith('PICO •') ||
+        String(lastQueryState.label||'').includes('Global Reproductive Health Evidence Feed')) return true;
+    const raw = String(lastQueryState.plain || lastQueryState.pub || '').toLowerCase().trim();
+    if (!raw) return true;
+    const normalize = value => ' ' + String(value||'').toLowerCase()
+      .normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'')
+      .replace(/[‐‑‒–—]/g,'-').replace(/[^a-z0-9]+/g,' ')
+      .replace(/\\s+/g,' ').trim() + ' ';
+    const record = normalize([
+      item.title,item.topic,item.condition,item.interventions,item.outcomes,
+      item.shortAbstract,stripNonTargetSentences(item.fullAbstract)
+    ].filter(Boolean).join(' '));
+    const contains = phrase => record.includes(normalize(phrase));
+    const consumed = new Set();
+    const consumePhrase = phrase => normalize(phrase).trim().split(/\\s+/).filter(Boolean).forEach(token=>consumed.add(token));
+    // Ingredient aliases are already checked by matchesIngredientSearch().
+    COMPOUND_ALIASES.forEach(entry => {
+      if (entry.rx.test(raw)) {
+        const match = raw.match(entry.rx);
+        if (match) consumePhrase(match[0]);
+        (entry.terms||[]).forEach(term=>{ if (normalize(raw).includes(normalize(term).trim())) consumePhrase(term); });
+      }
+    });
+    dynamicInterventionAliases.forEach((terms,key) => {
+      if (normalize(raw).includes(normalize(key).trim())) {
+        consumePhrase(key);
+        (terms||[]).forEach(term=>{ if (normalize(raw).includes(normalize(term).trim())) consumePhrase(term); });
+      }
+    });
+    for (const group of TYPED_QUERY_CONCEPT_GROUPS) {
+      if (group.rx.test(raw)) {
+        if (!group.terms.some(contains)) return false;
+        group.consume.forEach(consumePhrase);
+      }
+    }
+    const stop = new Set(['in','for','of','and','or','the','a','an','by','from','during','use','using','used','trial','trials','study','studies','research','clinical','medicine','health','evidence','effect','effects','outcome','outcomes','safety','efficacy','effectiveness','supplement','supplements','supplementation','therapy','treatment','management','role','impact','benefit','benefits','compare','comparison','latest','recent','what','which','how','does','do','is','are','with','on','to','about','me','tell','please']);
+    const tokens = normalize(raw).trim().split(/\\s+/).filter(token=>token.length>2&&!stop.has(token)&&!/^[0-9]+$/.test(token));
+    return tokens.every(token=>consumed.has(token)||contains(token));
   }
 
   // Classify retrieved records by reproductive-health population/domain.
