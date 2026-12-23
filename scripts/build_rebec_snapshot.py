@@ -13,6 +13,7 @@ import re
 import sys
 import time
 import urllib.request
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 from pathlib import Path
