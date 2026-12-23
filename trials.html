@@ -913,8 +913,8 @@
 </div>
 
 <script>
-  // All browser requests go through the development Worker. ReproLens is proxied server-side
-  // to the existing secured AI Worker; no Groq key is exposed and production code is unchanged.
+  // All browser requests go through the development Worker. ReproLens uses its Cloudflare Workers AI binding;
+  // no Groq/OpenAI key is exposed, and the production Worker remains untouched.
   window.REPROLENS_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev';
   window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev';
 
@@ -2496,7 +2496,7 @@
       if (requestId !== reproLensRequestId) return;
       if (!response.ok) throw new Error(data.error || 'The AI service could not complete the request.');
       const aiAnswer = typeof data.answer === 'string' ? data.answer.trim() : '';
-      if (!aiAnswer) throw new Error(data.error || 'The AI service responded without an answer. Check the Cloudflare Worker deployment, GROQ_API_KEY secret, and Groq model access.');
+      if (!aiAnswer) throw new Error(data.error || 'The AI service responded without an answer. Check the development Cloudflare Workers AI binding and free daily allocation.');
       reproLensConversation.push({ role:'user', content:q }, { role:'assistant', content:aiAnswer });
       reproLensConversation = reproLensConversation.slice(-6);
       let answerHtml = `<div style="font-weight:900;color:#123b56;margin:12px 0 7px;">ReproLens AI Evidence Synthesis</div><div style="white-space:pre-wrap;line-height:1.65;">${esc(aiAnswer)}</div>`;
@@ -2517,15 +2517,16 @@
 
   async function searchReproLensEvidence(question) {
     const base = question.replace(/[()\"]/g,' ').replace(/\s+/g,' ').trim();
-    const reproductiveContext = '(pregnancy OR pregnant OR gestation OR maternal OR prenatal OR antenatal OR obstetric OR fetal OR foetal OR preeclampsia OR eclampsia OR "gestational diabetes" OR preterm OR placenta)';
+    // Search the whole intended specialist scope, not pregnancy alone.
+    const reproductiveContext = '(pregnancy OR pregnant OR gestation OR maternal OR prenatal OR antenatal OR obstetric OR fetal OR foetal OR preeclampsia OR eclampsia OR "gestational diabetes" OR preterm OR placenta OR gynecology OR gynaecology OR gynecologic OR gynaecologic OR PCOS OR PCOD OR "polycystic ovary" OR infertility OR subfertility OR fertility OR reproductive OR IVF OR ICSI OR IUI OR "assisted reproduction" OR embryo OR oocyte OR ovulation OR "ovarian reserve" OR endometriosis OR adenomyosis OR fibroid OR leiomyoma OR uterine OR endometrial OR cervical OR vaginal OR menstrual OR menstruation OR miscarriage OR "pregnancy loss" OR lactation OR postpartum OR breastfeeding OR sperm OR semen OR spermatogenesis OR azoospermia OR oligospermia OR varicocele OR andrology OR "male factor" OR contraception OR menopause OR pelvic)';
     const pubQuery = '(' + base + ') AND ' + reproductiveContext;
-    const ctQuery = base + ' AND (pregnancy OR pregnant OR gestation OR maternal OR obstetric OR fetal OR preeclampsia OR "gestational diabetes")';
+    const ctQuery = '(' + base + ') AND ' + reproductiveContext;
     const sourceJobs = [
       ['Europe PMC', () => fetchEuropePMC(applyModifiers(pubQuery,'epmc'), '*', false)],
       ['OpenAlex', () => fetchOpenAlex(applyModifiers(pubQuery,'oa'), 1, null)],
       ['ClinicalTrials.gov · ongoing', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION', 'ongoing', '', null)],
       ['ClinicalTrials.gov · completed', () => fetchClinicalTrialsByStatus(applyModifiers(ctQuery,'ct'), 'COMPLETED', 'results', '', null)],
-      ['Curated trial pack', () => fetchDailySyncedPack(base + ' pregnancy maternal fetal obstetric', null)],
+      ['Curated trial pack', () => fetchDailySyncedPack(base + ' reproductive fertility infertility IVF gynecology pregnancy maternal fetal', null)],
       ['EU CTIS', () => fetchCtis(base, 1)],
       ['ISRCTN', () => fetchIsrctn(base)]
     ];
@@ -2564,7 +2565,13 @@
         fetchClinicalTrialsByStatus(applyModifiers(base,'ct'), 'COMPLETED', 'results', '', null)
       ]);
       for (const job of fallbackJobs) if (job.status === 'fulfilled') addItems(job.value);
-      const relevant = records.filter(item => REPRODUCTIVE_SCOPE_REGEX.test((item.title||'') + ' ' + (item.topic||'') + ' ' + (item.interventions||'') + ' ' + (item.fullAbstract||item.shortAbstract||'')));
+      const relevant = records.filter(item => isReproductiveScopeMatch(item));
+      records.length = 0;
+      records.push(...relevant);
+    } else {
+      // Every source is screened, not just fallback results. Exclusion criteria
+      // and incidental pregnancy mentions must not make an unrelated study relevant.
+      const relevant = records.filter(item => isReproductiveScopeMatch(item));
       records.length = 0;
       records.push(...relevant);
     }
