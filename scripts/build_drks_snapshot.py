@@ -17,7 +17,8 @@ from urllib.request import Request, urlopen
 
 SOURCE = "https://drks.de/search/en/download/all-json"
 OUT = Path("data/drks-reproductive.json")
-MAX_BYTES = 250 * 1024 * 1024
+MAX_BYTES = 500 * 1024 * 1024
+MAX_MEMBER_BYTES = 750 * 1024 * 1024
 ID_RE = re.compile(r"^DRKS\d{5,}$", re.I)
 REPRODUCTIVE = re.compile(
     r"pregnan|gestation|maternal|maternal.?fetal|fetal|foetal|antenatal|prenatal|obstetric|perinatal|perinatolog|"
@@ -66,12 +67,15 @@ def read_export(raw):
                 raise RuntimeError("DRKS ZIP contained no JSON member; refusing to publish.")
             for name in members:
                 info = archive.getinfo(name)
-                if info.file_size > MAX_BYTES:
-                    raise RuntimeError("A DRKS JSON member exceeded the safety limit.")
+                if info.file_size > MAX_MEMBER_BYTES:
+                    raise RuntimeError("A DRKS JSON member exceeded the 750 MB safety limit.")
             parsed = []
             for name in members:
-                payload = json.loads(archive.read(name).decode("utf-8-sig"))
-                parsed.append(payload)
+                # Parse directly from the ZIP stream to avoid a second full-size
+                # copy of a very large official registry export in memory.
+                with archive.open(name) as member:
+                    with io.TextIOWrapper(member, encoding="utf-8-sig") as text_stream:
+                        parsed.append(json.load(text_stream))
             return parsed
     # A bare JSON response is accepted only if the official endpoint changes format.
     try:
@@ -292,7 +296,7 @@ def main():
         raw = response.read(MAX_BYTES + 1)
         content_type = response.headers.get("content-type", "unknown")
     if len(raw) > MAX_BYTES:
-        raise RuntimeError("DRKS export exceeded the 250 MB safety limit.")
+        raise RuntimeError("DRKS export exceeded the 500 MB compressed-download safety limit.")
     parsed_exports = read_export(raw)
     downloaded_at = datetime.now(timezone.utc).isoformat()
     payload = build_payload(parsed_exports, downloaded_at)
