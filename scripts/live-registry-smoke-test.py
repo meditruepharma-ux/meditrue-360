@@ -107,6 +107,34 @@ try:
     ]
     record("ClinicalTrials.gov all-status PQQ query", "NCT06245083" in status_ids,
            f"{len(status_ids)} matched studies; withdrawn NCT06245083 present={'NCT06245083' in status_ids}")
+
+    # Intervention-field lookups catch compounds recorded under the CT.gov
+    # intervention module even when the general text query does not surface them.
+    for compound, expected_ids in (
+        ("anastrozole", {"NCT00213148"}),
+        ("tamoxifen", {"NCT03011684", "NCT02355600"}),
+    ):
+        intervention_params = urllib.parse.urlencode({
+            "query.intr": compound,
+            "pageSize": 100,
+            "format": "json",
+        })
+        intervention_req = urllib.request.Request(
+            "https://clinicaltrials.gov/api/v2/studies?" + intervention_params,
+            headers={"Accept": "application/json"}
+        )
+        with urllib.request.urlopen(intervention_req, timeout=TIMEOUT) as response:
+            intervention_data = json.loads(response.read().decode())
+        intervention_ids = {
+            s.get("protocolSection", {}).get("identificationModule", {}).get("nctId")
+            for s in intervention_data.get("studies", [])
+        }
+        found_ids = expected_ids.intersection(intervention_ids)
+        record(
+            f"ClinicalTrials.gov {compound} intervention-field lookup",
+            bool(found_ids),
+            f"{len(intervention_ids)} studies; expected fertility/ovulation IDs found={sorted(found_ids)}"
+        )
 except Exception as exc:
     check_error("ClinicalTrials.gov live search", exc)
 
