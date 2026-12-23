@@ -5,11 +5,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 import re
-import io
-import zipfile
 import time
 import os
-import urllib.error
 
 OBGYN_REGEX = re.compile(
     r'\b(pregnan\w*|obstetric\w*|gynecolog\w*|gynaecolog\w*|maternal|fetal|foetal|antenatal|prenatal|postpartum|perinatal|trimester|gestation\w*|preeclampsia|eclampsia|placenta\w*|pcos|polycystic\s*ovar\w*|ovari\w*|ovulat\w*|endometriosis|adenomyosis|fibroid\w*|myoma\w*|uter\w*|cervix|cervicitis|tenaculum|cervical\s+stabili[sz]er|cervical\s+(?:cancer|carcinoma|neoplas\w*|intraepithelial|dysplasia|screening|cytology|smear|lesions?|length|insufficiency|incompetence|cerclage|ripening|dilat\w*|mucus|pregnancy|pessary|coni[sz]ation)|vagin\w*|vulv\w*|menstrua\w*|amenorrhea|dysmenorrhea|menopaus\w*|infertil\w*|subfertil\w*|fertil\w*|sperm\w*|semen|spermat\w*|azoospermia|oligospermia|asthenozoospermia|teratozoospermia|male\s+factor|androlog\w*|testicular|varicocele|ivf|icsi|iui|embryo\w*|oocyte\w*|follicles?|folliculogenesis|follicular(?!\s+(?:lymphoma|unit|occlusion|thyroid))|endometri\w*|luteal|progesterone|estrogen|estradiol|miscarriage|abortion|stillbirth|preterm|neonat\w*|lactat\w*|breastfeed\w*|neural\s*tube|hyperemesis)\b',
@@ -41,7 +38,7 @@ def clean_text(raw):
     s = re.sub(r'<[^>]*>', ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
 
-REGISTRY_SOURCES = ("ctgov", "isrctn", "drks", "rebec")
+REGISTRY_SOURCES = ("ctgov", "isrctn", "drks")
 NOT_RANDOMISED = re.compile(r'\b(?:non[-\s]?|not\s+|un)randomi[sz]ed(?:\s+controlled\s+(?:trial|study))?', re.I)
 
 def classify_evidence(title, abs_txt, source_key, phase_str=""):
@@ -96,11 +93,13 @@ def normalise_registry_record(item):
         phase = item.get("phase") or ""
         label, css, level1 = classify_evidence(item.get("title", ""), item.get("fullAbstract", ""), item["sourceKey"], phase)
         item.update({"evLabel": label, "evClass": css, "isLevel1": level1})
-        if item["sourceKey"] in ("isrctn", "rebec"):
+        if item["sourceKey"] == "isrctn":
             item["phase"] = label
     return item
 
 def in_scope(item):
+    if item.get("sourceKey") == "rebec" or "rebec" in str(item.get("source", "")).lower():
+        return False
     if item.get("sourceKey") not in REGISTRY_SOURCES:
         return True
     keys = ("title", "fullAbstract", "shortAbstract", "interventions", "outcomes", "eligibility")
@@ -319,277 +318,8 @@ def fetch_ctgov_india_and_future():
     return results
 
 
-def _drks_walk_records(node):
-    """Yield DRKS trial objects from a JSON object, list, or nested export."""
-    if isinstance(node, dict):
-        if node.get("drksId") and isinstance(node.get("trialDescriptions"), list):
-            yield node
-            return
-        for value in node.values():
-            yield from _drks_walk_records(value)
-    elif isinstance(node, list):
-        for value in node:
-            yield from _drks_walk_records(value)
-
-def _drks_json_documents(raw_bytes):
-    """Read the official DRKS JSON download, which may be delivered as a ZIP."""
-    documents = []
-    try:
-        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as archive:
-            for info in archive.infolist():
-                if info.is_dir() or info.file_size > 100_000_000:
-                    continue
-                if info.filename.lower().endswith(".json"):
-                    try:
-                        documents.append(json.loads(archive.read(info).decode("utf-8-sig")))
-                    except Exception as exc:
-                        print("DRKS JSON member skipped:", info.filename, exc)
-    except zipfile.BadZipFile:
-        try:
-            documents.append(json.loads(raw_bytes.decode("utf-8-sig")))
-        except Exception:
-            # Some exports may contain one JSON object per line.
-            for line in raw_bytes.decode("utf-8-sig", errors="replace").splitlines():
-                line = line.strip()
-                if line.startswith("{"):
-                    try:
-                        documents.append(json.loads(line))
-                    except Exception:
-                        pass
-    return documents
-
-def _drks_locale_text(rows, field):
-    rows = rows if isinstance(rows, list) else []
-    preferred = next((x for x in rows if (x.get("idLocale") or {}).get("locale") == "en"), None)
-    selected = preferred or (rows[0] if rows else {})
-    return clean_text(selected.get(field) or "")
-
-def fetch_drks_cc_by_trials():
-    """Fetch DRKS bulk export; redistribute only records covered by CC BY 4.0."""
-    url = "https://drks.de/search/de/download/all-json"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; Meditrue360/1.0)", "Accept": "application/json, application/zip, */*"})
-        raw = None
-        last_error = None
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(req, timeout=180) as response:
-                    raw = response.read(250_000_001)
-                break
-            except Exception as retry_error:
-                last_error = retry_error
-                print(f"DRKS download attempt {attempt + 1}/3 failed: {retry_error}")
-                if attempt < 2:
-                    time.sleep(5 * (attempt + 1))
-        if raw is None:
-            raise last_error or RuntimeError("DRKS download failed.")
-        if len(raw) > 250_000_000:
-            raise ValueError("DRKS bulk export exceeded the 250 MB safety limit; no partial data was published.")
-        docs = _drks_json_documents(raw)
-        if not docs:
-            raise ValueError("DRKS bulk export was not a readable JSON/ZIP file.")
-        retrieved = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        out, seen = [], set()
-        for doc in docs:
-            for row in _drks_walk_records(doc):
-                drks_id = str(row.get("drksId") or "").strip()
-                if not drks_id or drks_id in seen:
-                    continue
-                # BfArM permits CC BY 4.0 reuse only for records registered on/after
-                # 2025-01-01 OR last updated on/after that date.
-                registration = str(row.get("registrationDrks") or "")[:10]
-                updated = str(row.get("lastUpdate") or "")[:10]
-                if max(registration or "0000-00-00", updated or "0000-00-00") < "2025-01-01":
-                    continue
-
-                descriptions = row.get("trialDescriptions") or []
-                en_desc = next((x for x in descriptions if (x.get("idLocale") or {}).get("locale") == "en"), None)
-                desc = en_desc or (descriptions[0] if descriptions else {})
-                title = clean_text((desc or {}).get("title") or "")
-                summary = clean_text((desc or {}).get("scientificSummary") or (desc or {}).get("summary") or "")
-                if not title:
-                    continue
-
-                conditions = []
-                for condition in row.get("studiedHealthConditions") or []:
-                    for item in condition.get("studiedHealthConditionDescriptions") or []:
-                        value = clean_text(item.get("comment") or "")
-                        if value:
-                            conditions.append(value)
-                condition_text = "; ".join(dict.fromkeys(conditions))
-                hay = " ".join([title, summary, condition_text])
-                if not OBGYN_REGEX.search(hay):
-                    continue
-
-                characteristic = row.get("studyCharacteristic") or {}
-                allocation = str(characteristic.get("allocation") or "")
-                randomized = allocation == "RANDOMIZED_CONTROLLED_TRIAL"
-                if randomized:
-                    ev_label, ev_cls, is_l1 = ("Level 1B • Randomized Trial", "b-lvl1b", True)
-                else:
-                    ev_label, ev_cls, is_l1 = classify_evidence(title, summary + " " + condition_text, "drks")
-
-                recruitment = row.get("recruitment") or {}
-                status = str(recruitment.get("status") or "Status not supplied")
-                start = recruitment.get("actualStartDate") or recruitment.get("scheduledStartDate") or ""
-                phase = str(characteristic.get("phase") or "Not applicable").replace("_", " ")
-                outcomes = next((x for x in (characteristic.get("characteristicDescriptions") or []) if (x.get("idLocale") or {}).get("locale") == "en"), None)
-                outcomes = outcomes or ((characteristic.get("characteristicDescriptions") or [{}])[0])
-                primary = clean_text((outcomes or {}).get("primaryOutcome") or "")
-                secondary = clean_text((outcomes or {}).get("secondaryOutcome") or "")
-                participants = recruitment.get("plannedParticipants")
-                countries = []
-                for country in recruitment.get("countries") or []:
-                    code = ((country.get("idCountry") or {}).get("code") or "").strip()
-                    if code:
-                        countries.append(code)
-                sponsors = []
-                for contact in row.get("materialSupports") or []:
-                    name = clean_text(((contact.get("contact") or {}).get("affiliation") or ""))
-                    if name:
-                        sponsors.append(name)
-                sponsor = "; ".join(dict.fromkeys(sponsors)) or "Sponsor not supplied"
-                url_record = row.get("url") or f"https://drks.de/search/en/trial/{drks_id}"
-                full_abstract = "\n\n".join(x for x in [
-                    f"Summary: {summary}" if summary else "",
-                    f"Health conditions: {condition_text}" if condition_text else "",
-                    f"Primary outcome: {primary}" if primary else "",
-                    f"Secondary outcome: {secondary}" if secondary else ""
-                ] if x)
-                out.append({
-                    "uid": f"drks-{drks_id}", "topic": "DRKS Reproductive Health Trials",
-                    "source": "DRKS • German Clinical Trials Register", "sourceKey": "drks",
-                    "statusGroup": status_group(status, start), "statusLabel": f"DRKS: {status.replace('_',' ').title()}",
-                    "badgeClass": "b-isrctn", "hasFullText": False, "pmcid": "", "doi": "",
-                    "tldr": "", "evLabel": ev_label, "evClass": ev_cls, "isLevel1": is_l1,
-                    "isGuideline": False, "regId": drks_id, "title": title, "authors": sponsor,
-                    "journal": f"DRKS • Registered: {registration or 'not listed'} • Updated: {updated or 'not listed'} • Source: BfArM • Retrieved: {retrieved} • CC BY 4.0",
-                    "startDt": start, "year": start[:4] if start else (registration[:4] if registration else ""),
-                    "phase": phase, "enrollment": f"{participants} participants (planned)" if participants is not None else "Not specified",
-                    "interventions": "See original DRKS record; no intervention field inferred.",
-                    "outcomes": "\n\n".join(x for x in [f"PRIMARY: {primary}" if primary else "", f"SECONDARY: {secondary}" if secondary else ""] if x),
-                    "eligibility": "See original DRKS record", "locations": ", ".join(countries) or "Germany / not specified",
-                    "shortAbstract": (summary or condition_text or title)[:220],
-                    "fullAbstract": full_abstract, "url": url_record, "isIndia": "IN" in countries,
-                    "dataLicense": "CC BY 4.0", "dataRetrievedAt": retrieved,
-                    "dataAttribution": f"Source: DRKS – German Clinical Trials Register, BfArM; data retrieved {retrieved}; CC BY 4.0."
-                })
-                seen.add(drks_id)
-        print(f"DRKS: retained {len(out)} reproductive-health records with CC BY 4.0 eligibility.")
-        return out
-    except Exception as exc:
-        print("DRKS feed unavailable; keeping other sources:", exc)
-        return []
-
-def fetch_rebec_trials():
-    """Fetch ReBEC's authorised XML feed once per daily run; never log the bearer token."""
-    token = os.environ.get("REBEC_API_TOKEN", "").strip()
-    if not token:
-        print("ReBEC skipped: repository secret REBEC_API_TOKEN is not configured.")
-        return []
-    base = "https://ensaiosclinicos.gov.br/api2/api/ictrp"
-    headers = {
-        "Authorization": "Bearer " + token,
-        "User-Agent": "ReBEC-ICTRP-Client/1.0",
-        "Accept": "application/xml"
-    }
-    try:
-        status_req = urllib.request.Request(base + "/status", headers=headers)
-        with urllib.request.urlopen(status_req, timeout=20) as response:
-            status_data = json.loads(response.read().decode("utf-8", errors="replace"))
-        if status_data.get("status") != "ok":
-            raise RuntimeError("ReBEC status endpoint did not confirm service availability.")
-        req = urllib.request.Request(base + "/xml/all", headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=300) as response:
-                raw = response.read(250_000_001)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 429:
-                wait = int(exc.headers.get("Retry-After", "60"))
-                time.sleep(min(max(wait, 1), 180))
-                with urllib.request.urlopen(req, timeout=300) as response:
-                    raw = response.read(250_000_001)
-            else:
-                raise
-        if len(raw) > 250_000_000:
-            raise ValueError("ReBEC XML feed exceeded the 250 MB safety limit.")
-        root = ET.fromstring(raw)
-        candidates = []
-        trial_tags = {"trial", "record", "clinicaltrial", "clinical_trial", "study"}
-        for node in root.iter():
-            local = node.tag.split("}")[-1].lower().replace("-", "_")
-            if local in trial_tags:
-                candidates.append(node)
-        if not candidates:
-            candidates = [root]
-        out = []
-        seen_ids = set()
-        for node in candidates:
-            fields = {}
-            for child in node.iter():
-                key = child.tag.split("}")[-1].lower().replace("-", "_")
-                value = clean_text(child.text or "")
-                if value and key not in fields:
-                    fields[key] = value
-            def pick(*names):
-                return next((fields[n] for n in names if fields.get(n)), "")
-            trial_id = pick("primary_registry_trial_id", "trial_id", "trialid", "registration_number",
-                            "registrationnumber", "registry_id", "id", "main_id", "rbr")
-            title = pick("public_title", "publictitle", "scientific_title", "scientifictitle", "title")
-            if not trial_id or not title or trial_id in seen_ids:
-                continue
-            description = pick("brief_description", "briefdescription", "scientific_title", "scientifictitle",
-                               "condition", "health_condition", "healthcondition")
-            intervention = pick("intervention", "interventions", "intervention_name")
-            condition = pick("condition", "health_condition", "healthcondition")
-            hay = " ".join([title, description, condition, intervention])
-            if not OBGYN_REGEX.search(hay):
-                continue
-            seen_ids.add(trial_id)
-            status = pick("recruitment_status", "recruitmentstatus", "overall_status", "status") or "Registered"
-            start_dt = pick("date_of_first_enrolment", "date_first_enrolment", "start_date", "startdate",
-                            "registration_date", "registrationdate") or "Not listed"
-            ev_lbl, ev_cls, is_l1 = classify_evidence(title, hay, "rebec")
-            brief = description or " ".join(x for x in [condition, intervention] if x)
-            out.append({
-                "uid": "rebec-" + re.sub(r"[^A-Za-z0-9_-]", "", trial_id),
-                "topic": "ReBEC Reproductive Health Trials",
-                "source": "ReBEC • Brazilian Clinical Trials Registry",
-                "sourceKey": "rebec",
-                "statusGroup": status_group(status, start_dt),
-                "statusLabel": "ReBEC: " + status,
-                "badgeClass": "b-rebec",
-                "hasFullText": False,
-                "pmcid": "",
-                "doi": "",
-                "tldr": "",
-                "evLabel": ev_lbl,
-                "evClass": ev_cls,
-                "isLevel1": is_l1,
-                "regId": trial_id,
-                "title": title,
-                "authors": "ReBEC Registry",
-                "journal": f"ReBEC • Date: {start_dt}",
-                "startDt": start_dt,
-                "year": (re.search(r"\b(20\d{2})\b", start_dt).group(1) if re.search(r"\b(20\d{2})\b", start_dt) else ""),
-                "phase": ev_lbl,
-                "enrollment": "",
-                "interventions": "",
-                "outcomes": "",
-                "eligibility": "",
-                "locations": "Brazil / International",
-                "shortAbstract": brief[:350],
-                "fullAbstract": brief,
-                "url": "https://ensaiosclinicos.gov.br/rg/" + urllib.parse.quote(trial_id),
-                "dataAttribution": "Source: ReBEC – Brazilian Clinical Trials Registry (Fiocruz). Retrieved from the authorised ReBEC ICTRP XML API; consult the original registry record for authoritative details.",
-                "isIndia": False
-            })
-        print(f"ReBEC: retrieved {len(out)} reproductive-health records from the authorised XML feed.")
-        return out
-    except Exception as exc:
-        print("ReBEC feed unavailable; keeping other sources:", type(exc).__name__)
-        return []
-
+# DRKS uses the separate weekly, licence-filtered snapshot workflow.
+# ReBEC public display is disabled until written field-level reuse permission is received.
 
 def main():
     # Keep the hand-curated/local snapshot: collectors must never erase records
@@ -599,7 +329,7 @@ def main():
         with open("trials-db.json", "r", encoding="utf-8") as existing_file:
             existing = json.load(existing_file)
         for item in existing.get("items", []):
-            if isinstance(item, dict) and item.get("uid"):
+            if isinstance(item, dict) and item.get("uid") and item.get("sourceKey") != "rebec" and "rebec" not in str(item.get("source", "")).lower():
                 existing_by_uid[item["uid"]] = item
     except FileNotFoundError:
         pass
@@ -615,8 +345,6 @@ def main():
                 fresh_by_uid[uid] = item
 
     add_batch(fetch_ctgov_india_and_future())
-    add_batch(fetch_drks_cc_by_trials())
-    add_batch(fetch_rebec_trials())
     for label, pub_q, ct_q in TOPICS:
         add_batch(fetch_isrctn_topic(label, ct_q))
         time.sleep(2)  # ISRCTN permission: low-volume sequential requests only.
