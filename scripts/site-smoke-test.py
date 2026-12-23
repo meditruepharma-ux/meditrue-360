@@ -96,6 +96,8 @@ def main():
     check("window.TRIALS_RELAY_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials, "trial registry relays use the development Worker")
     check("window.REPROLENS_API_URL = 'https://meditrue360-trials-dev.wani-vijay.workers.dev'" in trials and "action:'reprolens_ai'" in trials, "ReproLens AI uses the development Worker proxy")
     check("includeResults" not in trials, "main ClinicalTrials.gov API v2 requests use supported parameters only")
+    check("sanitizeClinicalTrialsQuery(q)" in trials, "ClinicalTrials.gov query aliases are sanitized before API requests")
+    check("q.replace(entry.rx, entry.ep)" in trials, "ClinicalTrials.gov clinical synonyms are grouped with OR rather than AND")
     check("const SUITE_URL = new URL('./', location.href).href;" in trials, "development snapshot and static assets resolve from the current deployment")
     check("askMeditrueEvidence()" in trials and "id=\"evidenceQuestion\"" in trials, "source-linked AI research assistant remains available inside the Trials workspace")
     check("./data/drks-reproductive.json" in trials and "DRKS Reproductive Health Trials" in trials, "licensed DRKS snapshot is merged into the single universal Trials search")
@@ -217,6 +219,27 @@ expect("PQQ pregnancy", pqqBackground, false);
 console.log("PASS: direct/intervention-context ingredient relevance regression cases");
 """
         node_check(node, ingredient_tests, "direct/intervention-context ingredient relevance regression cases")
+        synonyms_start = trials.index("const CLINICAL_SYNONYMS = [")
+        synonyms_end = trials.index("\n  ];", synonyms_start) + 5
+        synonyms_source = trials[synonyms_start:synonyms_end]
+        expand_start = trials.index("function expandClinicalSynonyms(rawQuery, target)")
+        expand_end = trials.index("\n\n  function sanitizeClinicalTrialsQuery", expand_start)
+        expand_source = trials[expand_start:expand_end]
+        sanitize_start = trials.index("function sanitizeClinicalTrialsQuery(rawQuery)")
+        sanitize_end = trials.index("\n\n  const TOPICS", sanitize_start)
+        sanitize_source = trials[sanitize_start:sanitize_end]
+        query_tests = synonyms_source + "\n" + expand_source + "\n" + sanitize_source + r"""
+const pcos = expandClinicalSynonyms("PCOS infertility", "ct");
+if (!pcos.includes('(PCOS OR "polycystic ovary syndrome")') || !pcos.includes("infertility")) throw new Error("PCOS synonyms were not OR-grouped");
+const ivf = expandClinicalSynonyms("IVF infertility", "ct");
+if (!ivf.includes('(IVF OR "in vitro fertilization" OR ICSI OR ART)')) throw new Error("IVF synonyms were not OR-grouped");
+const raw = '(PQQ OR "P.Q.Q." OR "pyrroloquinoline quinone" OR "4,5-dihydro-4,5-dioxo-1H-pyrrolo[2,3-f]quinoline-2,7,9-tricarboxylic acid") pregnancy';
+const safe = sanitizeClinicalTrialsQuery(raw);
+if (safe.includes("[") || safe.includes("]") || /OR\s+OR/i.test(safe)) throw new Error("CT.gov bracketed chemical alias was not sanitized");
+if (!safe.includes("PQQ") || !safe.includes('"pyrroloquinoline quinone"') || !safe.includes("pregnancy")) throw new Error("CT.gov sanitizer removed usable query terms");
+console.log("PASS: ClinicalTrials.gov synonym grouping and query sanitization");
+"""
+        node_check(node, query_tests, "ClinicalTrials.gov synonym grouping and query sanitization")
 
 
     v2, v2_page = parse_page("trials-v2.html")
