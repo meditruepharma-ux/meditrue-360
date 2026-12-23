@@ -99,7 +99,12 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
   <button class="chip" data-india-topic="maternal health">Maternal health</button><button class="chip" data-india-topic="anaemia">Anaemia</button><button class="chip" data-india-topic="nutrition">Nutrition</button><button class="chip" data-india-topic="fertility">Fertility</button><button class="chip" data-india-topic="birth outcomes">Birth outcomes</button><button class="chip" data-india-topic="diabetes">Diabetes</button>
  </div>
  <div class="small" id="indiaDataStatus" style="margin-top:8px" role="status">Choose a topic to open the official catalogues with a prepared search phrase.</div>
- <p class="note">API status: data.gov.in provides APIs, but requires a free account-generated API key. NHRDR catalogue descriptions are public, while underlying datasets are access-controlled. We have not configured either as an automated Meditrue feed yet. <a href="https://data.gov.in/user" target="_blank" rel="noopener">Generate/check your data.gov.in API key ↗</a></p>
+ <div class="actions">
+  <a href="https://data.gov.in/catalog/indicator-wise-reproductive-child-health-rch-report-maternal-health" target="_blank" rel="noopener">Maternal health indicators (RCH) ↗</a>
+  <a href="https://data.gov.in/catalog/key-indicators-national-family-health-survey-nfhs" target="_blank" rel="noopener">NFHS health & nutrition indicators ↗</a>
+  <a href="https://data.gov.in/catalog/annual-health-survey-clinical-anthropometric-bio-chemical-cab-survey" target="_blank" rel="noopener">Annual Health Survey / anaemia ↗</a>
+ </div>
+ <p class="note">API connector code is now prepared in the development branch. Activation still requires a free data.gov.in account-generated API key and a dataset-specific resource ID; neither can be created or guessed from our GitHub/Cloudflare access. The key must be stored as the private Cloudflare Worker secret DATA_GOV_IN_API_KEY, never in this public page. NHRDR dataset files remain subject to their access conditions. <a href="https://data.gov.in/user" target="_blank" rel="noopener">Open data.gov.in account / API key ↗</a></p>
 </section>
 </main>
 <div id="detail" role="dialog" aria-modal="true" aria-label="Trial details"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial details</b><button class="btn secondary" id="closeDetail">Close</button></div><div class="detailbody" id="detailBody"></div></div></div>
