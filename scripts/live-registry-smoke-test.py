@@ -69,6 +69,26 @@ try:
     valid = all(s.get("protocolSection", {}).get("identificationModule", {}).get("nctId") for s in studies)
     record("ClinicalTrials.gov live search", bool(studies) and valid,
            f"{len(studies)} studies; NCT identifiers present={valid}")
+
+    # Regression: the withdrawn PQQ maternal-obesity pregnancy trial must remain
+    # discoverable as historical evidence, not disappear because it is not recruiting.
+    pqq_params = urllib.parse.urlencode({
+        "query.cond": "Maternal Obesity",
+        "query.intr": "Pyrroloquinoline quinone",
+        "pageSize": 100, "format": "json"
+    })
+    pqq_req = urllib.request.Request(
+        "https://clinicaltrials.gov/api/v2/studies?" + pqq_params,
+        headers={"Accept": "application/json"}
+    )
+    with urllib.request.urlopen(pqq_req, timeout=TIMEOUT) as response:
+        pqq_data = json.loads(response.read().decode())
+    pqq_ids = [
+        s.get("protocolSection", {}).get("identificationModule", {}).get("nctId")
+        for s in pqq_data.get("studies", [])
+    ]
+    record("ClinicalTrials.gov withdrawn PQQ pregnancy study", "NCT06245083" in pqq_ids,
+           f"{len(pqq_ids)} matched studies; NCT06245083 present={'NCT06245083' in pqq_ids}")
 except Exception as exc:
     check_error("ClinicalTrials.gov live search", exc)
 
