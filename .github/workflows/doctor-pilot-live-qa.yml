@@ -26,7 +26,7 @@ jobs:
   live-qa:
     name: Live Pages and clinical search checks
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: Verify published Trials Desk
         run: |
@@ -81,6 +81,14 @@ jobs:
               "$API/" -o /tmp/epmc.json
             node -e "const x=require('/tmp/epmc.json'); const n=x.data?.hitCount ?? x.data?.resultList?.result?.length ?? 0; if(x.error || n===0) { console.error(x.error||'No Europe PMC results returned'); process.exit(1) }; console.log('Europe PMC returned',n,'hits')"
           done
+
+      - name: Verify live doctor-facing browser experience
+        run: |
+          set -euo pipefail
+          npm init -y >/dev/null
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node scripts/doctor-pilot-live-ui.mjs
 
       - name: Report partial registry coverage
         run: |
