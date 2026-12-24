@@ -45,3 +45,51 @@ Scope: read-only inspection of `trials.html`, `trials-db.json`, and the site smo
 - No paid services, paid APIs or Supabase dependency.
 - No real patient data or patient eligibility records.
 - This document records a static code/data inspection; it does not certify current live feed health, completeness, legal permission or clinical accuracy.
+
+
+## Superseding end-to-end review — 23 December 2026
+
+This section supersedes the initial static audit above where record counts, scope defaults, source status or AI architecture differ.
+
+### Current product shape
+
+- The homepage has exactly one active workspace: **Clinical Trials & AI Research**. NutriCare 360, OB/GYN Calculators and Guideline & Evidence Watch are secondary Coming Soon cards.
+- The main `trials.html` page is the primary universal search and integrated ReproLens AI workspace. Ingredient/drug searches default to reproductive-health-only scope; condition/topic searches remain within reproductive health. A deliberate scope control allows broader all-clinical context.
+- `trials-v2.html` retains the **Doctor Briefing** and **Full Registry Details** views. The Doctor Briefing is structured around trial identity, clinical question, design/protocol, participants, outcomes/results, conclusion/interpretation, limitations and source links.
+- The homepage and main Trials page retain doctor-first language: evidence and research assistance support the specialist; the clinician retains clinical judgement.
+
+### Current evidence counts — do not conflate record types
+
+- `trials-db.json`: 119 mixed evidence records — 58 ClinicalTrials.gov records, 50 Semantic Scholar works and 11 Europe PMC publications. These are not 119 registered trials.
+- `data/drks-reproductive.json`: 485 reproductive-health registry records from 23,278 DRKS records scanned. Only CC BY 4.0-eligible records (registered or last updated on/after 1 January 2025) are included, with source attribution, processing date, disclosed field mapping and original DRKS links.
+- DRKS is a weekly snapshot, not a live API search. The public Pages deployment serves the 485-record JSON and its compressed-asset metadata.
+- ReBEC records are excluded from the public snapshot pending written confirmation of public-display and redistribution rights.
+
+### Relevance and search safeguards
+
+- Ingredient, nutraceutical, compound and drug searches use curated and dynamic synonyms, including PQQ/pyrroloquinoline quinone/methoxatin and CoQ10/ubiquinol.
+- Reproductive scope includes gynecology, IVF/ICSI/IUI, infertility, female/male fertility, reproductive endocrinology, pregnancy, maternal/fetal/obstetric medicine, endometriosis, uterine/endometrial conditions and andrology.
+- A compound match alone is insufficient: ingredient results must also pass the reproductive-health context gate.
+- Pregnancy appearing only in eligibility exclusions or incidental outcome text must not make an unrelated trial appear reproductive.
+- Registry records without posted results must be labelled as registrations/protocols, not efficacy evidence. Publications must be distinguished from registry records.
+
+### Verified source and platform checks
+
+- ClinicalTrials.gov API v2: live smoke test returned 10 records for a melatonin/pregnancy query and confirmed pagination.
+- EU CTIS: live relay returned a valid paginated response; one test query returned zero records, so representative search-result coverage remains under monitoring.
+- ISRCTN: authorised XML relay returned valid XML; requests remain sequential with minimum spacing.
+- DRKS: import and published snapshot verified at 485 reproductive records.
+- GitHub smoke tests check source code, data counts, alias logic, registry permissions, DRKS metadata/checksum and JavaScript syntax.
+- Browser checks verify the deployed Pages routes, DRKS JSON delivery, Doctor Briefing/Full Registry tabs and ReproLens endpoint response. A passing static build alone is not proof of live source completeness.
+
+### AI backend
+
+- The development Worker uses Cloudflare Workers AI through the `AI` binding and `@cf/zai-org/glm-4.7-flash`.
+- The development path no longer depends on the old Groq credential. Production Worker `reprolens-evidence` remains untouched.
+- Workers AI Free includes 10,000 Neurons per day; usage is limited and not unlimited. If the daily allocation is exhausted, the AI request can fail until reset.
+- ReproLens must use supplied records for study-specific claims, disclose missing fields, distinguish protocols from results and avoid patient-specific diagnosis/prescribing/dosing.
+- The AI response is a rapid research synthesis, not a systematic review, formal GRADE assessment or replacement for full-paper appraisal.
+
+### Access and coverage limitations
+
+The portal cannot truthfully promise every global trial. CTRI, ANZCTR, UMIN, WHO ICTRP and other restricted/pending sources remain link-out-only or excluded until their specific permission and reuse conditions are satisfied. The source register is authoritative for current access status.

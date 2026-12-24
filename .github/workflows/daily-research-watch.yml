@@ -2,6 +2,8 @@ name: Daily Research & Guideline Watch
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'scripts/build-daily-research.py'
       - '.github/workflows/daily-research-watch.yml'

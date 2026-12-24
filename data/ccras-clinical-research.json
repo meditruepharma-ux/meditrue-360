@@ -1,0 +1,219 @@
+{
+  "sourceName": "Central Council for Research in Ayurvedic Sciences (CCRAS) – Clinical Research",
+  "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+  "sourceType": "Government clinical-research project listing; not a national clinical-trial registry",
+  "sourceLastUpdated": "2026-02-25",
+  "snapshotCheckedAt": "2026-12-23",
+  "note": "Project codes are CCRAS internal project identifiers, not CTRI registration numbers. Status and titles are reproduced from the official public listing. Records may also be registered in CTRI; cross-check and deduplicate before counting.",
+  "records": [
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0056",
+      "title": "Clinical evaluation of the efficacy of Rajahpravartini vati, Kanchanar guggulu and varunadi kashaya in the management of Polycystic Ovary Syndrome (PCOS): A pilot study",
+      "institutions": "CARI, Patiala; RARI, Thiruvananthapuram",
+      "status": "Completed",
+      "studyType": "Pilot clinical study",
+      "projectPeriod": "2014–15",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0153",
+      "title": "Systematic review and Metaanalysis of Ayurvedic interventions for Dysmenorrhea",
+      "institutions": "CCRAS Headquarters, New Delhi",
+      "status": "Completed",
+      "studyType": "Systematic review",
+      "projectPeriod": "2019–20",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0154",
+      "title": "Systematic Review of Efficacy and Safety of Ayurveda interventions for Female Infertility",
+      "institutions": "CCRAS Headquarters, New Delhi",
+      "status": "Completed",
+      "studyType": "Systematic review",
+      "projectPeriod": "2019–20",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0166",
+      "title": "Efficacy and safety of Ayurveda interventions for Polycystic Ovary Syndrome: A Systematic Review",
+      "institutions": "CARIDD, Kolkata",
+      "status": "Completed",
+      "studyType": "Systematic review",
+      "projectPeriod": "2019–20",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0172",
+      "title": "Clinical evaluation of the efficacy of Soubhaya Shunthi Paka and Dashmularishta in Sutika Paricharya (Post Natal Care)",
+      "institutions": "ALRARI, Chennai",
+      "status": "Completed",
+      "studyType": "Clinical evaluation",
+      "projectPeriod": "2020–21",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0174",
+      "title": "Clinical evaluation of Ayurvedic Formulations Puga Khanda and Ayush PVK Gel in the management of Swetapradara (Pathological Leucorrhoea)",
+      "institutions": "RARI, Nagpur; RARI, Thiruvananthapuram",
+      "status": "Completed",
+      "studyType": "Clinical evaluation",
+      "projectPeriod": "2020–21",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0226",
+      "title": "Clinical assessment of the efficacy of Ayurvedic management in PCOS – A randomized open label control trial",
+      "institutions": "CARI, New Delhi",
+      "status": "Ongoing",
+      "studyType": "Randomized open-label controlled trial",
+      "projectPeriod": "2023–24",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0231",
+      "title": "Clinical Evaluation of Ayurvedic Regimen (Virechana followed by Kankayana vati, Kanchanara guggulu and Kumaryasava) in polycystic ovarian syndrome – A Randomized controlled open label Clinical Trial",
+      "institutions": "NARIP, Cheruthuruthy; RARI, Thiruvananthapuram; CARI, Bhubaneswar",
+      "status": "Ongoing",
+      "studyType": "Randomized controlled open-label trial",
+      "projectPeriod": "2023–24",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0235",
+      "title": "Efficacy of Ayurveda intervention in the management of Menorrhagia (Raktapradara)",
+      "institutions": "CARI, New Delhi",
+      "status": "Ongoing",
+      "studyType": "Clinical study",
+      "projectPeriod": "2023–24",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0040",
+      "title": "A Comparative Clinical Study of Ayush-LND a Coded Ayurvedic Formulation in the Management of Asrigdara (Abnormal Uterine Bleeding)",
+      "institutions": "RARI, Nagpur; Government Medical College, Nagpur",
+      "status": "Completed",
+      "studyType": "Comparative clinical study",
+      "projectPeriod": "2021–22",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0041",
+      "title": "Clinical evaluation of the efficacy of Ayush-SS Granules in exclusively breast feeding mothers with Insufficient Lactation (Stanyalpata) – A Randomized double blind placebo control Trial",
+      "institutions": "CCRAS New Delhi; VMMC & Safdarjung Hospital, New Delhi",
+      "status": "Completed",
+      "studyType": "Randomized double-blind placebo-controlled trial",
+      "projectPeriod": "2021–22",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0062",
+      "title": "Efficacy of Ayurveda regimen in comparison with Allopathic regimen (Letrozole) along with Yoga in unexplained and anovulatory female infertility: A RCT",
+      "institutions": "RARI, Mandi; Shri Lal Bahadur Shastri Government Medical College & Hospital, Nerchowk; IIT Mandi",
+      "status": "Ongoing",
+      "studyType": "Randomized controlled trial",
+      "projectPeriod": "2023–24",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0072",
+      "title": "Impact of Mukta Shukti Bhasma and Saubhagya Shunti in reversal of bone mineral density among Lactating women consuming traditional diet foods in Maharashtra: a randomized controlled preliminary clinical study",
+      "institutions": "CARI, Mumbai; ICMR-NIRRCH, Mumbai",
+      "status": "Ongoing",
+      "studyType": "Randomized preliminary clinical study",
+      "projectPeriod": "2023–24",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0080",
+      "title": "Efficacy and safety of Punarnavadi Mandura alone and with Drakshavaleha compared to iron folic acid in moderate iron deficiency anaemia among non-pregnant women of reproductive age: a community-based three-arm multicentre randomized controlled trial",
+      "institutions": "CCRAS; ICMR-NITM Belagavi; MGIMS Wardha; AIIMS Jodhpur, New Delhi, Bhopal and Bibinagar; KEM HRC Pune; RIMS Ranchi",
+      "status": "Ongoing",
+      "studyType": "Multicentre randomized controlled trial",
+      "projectPeriod": "2024–25",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0085",
+      "title": "Effectiveness and Safety of Ayush SS Granules in the management of lactation inefficiency – a prospective single-arm multicentric trial",
+      "institutions": "CARI, Bhubaneswar and collaborating Ayurveda colleges",
+      "status": "Ongoing",
+      "studyType": "Prospective single-arm multicentre trial",
+      "projectPeriod": "2024–25",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "CCL0091",
+      "title": "Effectiveness and safety of AYUSH LND in the management of abnormal uterine bleeding (Asrkdara): an open-label single-arm prospective clinical study",
+      "institutions": "RARI Nagpur; Dr D.Y. Patil College of Ayurveda, Pimpri; IPGTRA Jamnagar; SDM Udupi; NIA Jaipur",
+      "status": "Ongoing",
+      "studyType": "Prospective open-label single-arm clinical study",
+      "projectPeriod": "2024–25",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0279",
+      "title": "Clinical efficacy of Ashokarishtam, Ayush-SR and Praval Pishti in menopausal syndrome (Rajonivritti lakshan): a prospective randomized open-label standard control trial",
+      "institutions": "MSRARI, Jaipur",
+      "status": "Ongoing",
+      "studyType": "Prospective randomized open-label controlled trial",
+      "projectPeriod": "2025–26",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0284",
+      "title": "Effect of behaviour-change communication intervention on menstrual knowledge, practices and health of school-going adolescent girls: a prospective study",
+      "institutions": "RARI, Mandi",
+      "status": "Ongoing",
+      "studyType": "Prospective study",
+      "projectPeriod": "2025–26",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    },
+    {
+      "registry": "CCRAS",
+      "projectCode": "ICL0290",
+      "title": "Efficacy and safety of Ayurveda intervention for dysfunctional uterine bleeding (DUB): a systematic review",
+      "institutions": "CARI, Jhansi",
+      "status": "Ongoing",
+      "studyType": "Systematic review",
+      "projectPeriod": "2025–26",
+      "sourceUrl": "https://ccras.nic.in/services/clinical-research/",
+      "sourceLastUpdated": "2026-02-25"
+    }
+  ]
+}

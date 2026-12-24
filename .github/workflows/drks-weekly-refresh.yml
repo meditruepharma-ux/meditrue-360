@@ -1,0 +1,50 @@
+name: DRKS weekly public-data refresh
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/drks-weekly-refresh.trigger'
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Refresh attribution and field mapping without a second download
+        run: python scripts/build_drks_snapshot.py --patch-existing
+      - name: Download and filter official DRKS weekly ZIP export
+        run: python scripts/build_drks_snapshot.py
+      - name: Compress the snapshot for efficient Pages delivery
+        run: python scripts/compress_drks_snapshot.py
+      - name: Commit filtered factual metadata only
+        run: |
+          if [ -z "$(git status --porcelain -- data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json registry-access-register.json)" ]; then
+            echo "No DRKS metadata changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/drks-reproductive.json data/drks-reproductive.json.gz.b64 data/drks-reproductive.json.gz.meta.json registry-access-register.json
+          git commit -m "Refresh weekly DRKS reproductive trial metadata"
+          git pull --rebase origin main
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+            sleep $((attempt * 3))
+          done
+          echo "Unable to push DRKS snapshot after 3 attempts" >&2
+          exit 1
