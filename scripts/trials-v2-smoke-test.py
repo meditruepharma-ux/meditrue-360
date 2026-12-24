@@ -67,6 +67,8 @@ def main():
  check("#supplementarySources{padding:11px 13px}" in page and "display:none!important" not in page.split("#supplementarySources{",1)[1].split("}",1)[0],"additional official sources are not hidden by CSS")
  check("melatonin pregnancy" in page and "melatonin during pregnancy" in page,"melatonin pregnancy searches expand into pregnancy-specific registry queries")
  check("polycystic ovarian syndrome" in page and "PMOS" in page,"PCOS/PCOD/PMOS spelling variants are queried")
+ check("pcos|pcod|pmos" in page and "'pcos','pco','pcod','pmos'" in page,"PCOD and PMOS aliases survive reproductive relevance filtering")
+
  check("dynamicIngredientGroups" in page and "add(...group)" in page,"server terminology aliases are included in registry query variants")
  check("Promise.allSettled(terms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
  check("dynamicIngredientGroups.length" in page and "add(...group)" in page,"server-resolved ingredient aliases are prioritised before broad specialty expansions")
