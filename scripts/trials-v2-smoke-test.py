@@ -68,6 +68,9 @@ def main():
  check("melatonin pregnancy" in page and "melatonin during pregnancy" in page,"melatonin pregnancy searches expand into pregnancy-specific registry queries")
  check("polycystic ovarian syndrome" in page and "PMOS" in page,"PCOS/PCOD/PMOS spelling variants are queried")
  check("pcos|pcod|pmos" in page and "'pcos','pco','pcod','pmos'" in page,"PCOD and PMOS aliases survive reproductive relevance filtering")
+ check("const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q))" in page and "fresh=retrieved.filter(x=>queryRelevant(x,q))" in page,"all registry sources require query-specific relevance, including combined ingredient and pregnancy searches")
+ check("return queryRelevant(mapped,q)" in page,"DRKS snapshot records use the same query-specific relevance filter")
+
 
  check("dynamicIngredientGroups" in page and "add(...group)" in page,"server terminology aliases are included in registry query variants")
  check("Promise.allSettled(terms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
