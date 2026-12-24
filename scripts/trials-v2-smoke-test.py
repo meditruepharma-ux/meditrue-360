@@ -54,6 +54,8 @@ def main():
  check("investigator/site makes that determination" in page,"eligibility is not presented as an automated clinical decision")
  check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
+ check("https://meditrue360-trials-api.wani-vijay.workers.dev" in page and "meditrue360-trials-dev.wani-vijay.workers.dev" not in page,"production Trials Desk uses the dedicated production API Worker, not the development Worker")
+
  check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
  for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
   check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
