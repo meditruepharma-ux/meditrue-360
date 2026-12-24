@@ -8,7 +8,7 @@ until the registry grants written permission or provides an approved feed.
 import json, os, urllib.request, urllib.error
 from urllib.parse import urlencode
 
-WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://reprolens-evidence.wani-vijay.workers.dev")
+WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
 ORIGIN = os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://meditruepharma-ux.github.io")
 
 checks = [
@@ -18,6 +18,10 @@ checks = [
      lambda d: isinstance(d.get("data"), dict)
      and isinstance(d["data"].get("data"), list)
      and isinstance(d["data"].get("pagination"), dict)),
+    ("ReBEC authorised XML feed", {"action": "rebec_search", "query": "pregnancy"},
+     lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"] and "RBR" in d["raw"]),
+    ("Semantic Scholar", {"action": "semantic_scholar_search", "query": "PCOS infertility", "limit": 3},
+     lambda d: isinstance(d.get("data", {}).get("data"), list)),
 ]
 passed = 0
 public_checks = [
@@ -70,6 +74,6 @@ for name, payload, validate in checks:
     passed += int(ok)
 
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed")
-print(f"RESULT: {passed}/6 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
-if passed != 6:
+print(f"RESULT: {passed}/8 public and approved API checks passed; ANZCTR is explicitly pending authorisation.")
+if passed != 8:
     raise SystemExit(1)
