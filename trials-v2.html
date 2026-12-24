@@ -1048,6 +1048,38 @@ async function rebecTrials(q){
  return dedupe(rows);
 }
 
+let activeSearchPreviousSnapshot=[];
+async function loadRebecSupplemental(q,sequence){
+ const started=Date.now();
+ try{
+  const rows=await rebecTrials(q);
+  if(sequence!==activeSearchSequence||state.query!==q)return;
+  const previousById=new Map(activeSearchPreviousSnapshot.map(x=>[x.uid,x]));
+  const existingIds=new Set(state.items.map(x=>x.uid));
+  const combined=dedupe([...state.items,...rows]).filter(x=>queryRelevant(x,q));
+  const additions=combined.filter(x=>!existingIds.has(x.uid));
+  state.items=combined;
+  additions.forEach(x=>{
+   const old=previousById.get(x.uid);
+   if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});
+   else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status});
+  });
+  write('snapshot:'+q,state.items.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));
+  if(state.changes.length){
+   $('changeLog').style.display='block';
+   $('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('');
+  }
+  sourceStatus('ReBEC • Brazil',rows.length+' records • authorised supplementary feed • '+(Date.now()-started)+' ms',true);
+  render();
+  if(additions.length)$('statusLine').textContent+=' ReBEC added '+additions.length+' additional relevant record(s).';
+ }catch(error){
+  if(sequence!==activeSearchSequence||state.query!==q)return;
+  state.sourceErrors.push('ReBEC • Brazil');
+  sourceStatus('ReBEC • Brazil','Supplementary feed unavailable: '+(error?.message||'Request failed'),false);
+  render();
+ }
+}
+
 async function preprintTrials(q){
  const j=await worker('europepmc_preprints',q,1,30);const rows=j.data?.resultList?.result||[];
  return rows.map(x=>mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled preprint',statusLabel:'PREPRINT',
@@ -1181,6 +1213,7 @@ async function search(q){
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
  const sequence=++activeSearchSequence;
  state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;
+ activeSearchPreviousSnapshot=read('snapshot:'+q,[]);
  
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
@@ -1189,7 +1222,7 @@ async function search(q){
   // the aliases returned for this query, not aliases left over from the previous search.
   dynamicIngredientGroups=await resolveV2IngredientGroups(q);
   if(sequence!==activeSearchSequence)return;
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['ReBEC • Brazil','live-api',()=>rebecTrials(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)]];
+  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)]];
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
   if(sequence!==activeSearchSequence)return;
@@ -1205,7 +1238,7 @@ async function search(q){
   });
   const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q));
   const retrieved=dedupe([...all,...imported,...euctrImportedRecords]),fresh=retrieved.filter(x=>queryRelevant(x,q)),excluded=retrieved.length-fresh.length;
-  const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
+  const previous=activeSearchPreviousSnapshot,prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
   write('snapshot:'+q,fresh.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));
@@ -1213,6 +1246,8 @@ async function search(q){
   if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('');if(localStorage.getItem(STORE+'notifications')==='enabled'&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('Meditrue 360: trial updates',{body:state.changes.length+' new or changed record(s) found for '+q+'. Open the portal to review the source records.'})}catch(_){}}}
   else{$('changeLog').style.display='none'}
   render();
+  sourceStatus('ReBEC • Brazil','Loading authorised feed in the background; other registry results are ready.',true);
+  void loadRebecSupplemental(q,sequence);
   if(excluded)$('statusLine').textContent+=' '+excluded+' additional records were screened out as less relevant to this topic.';
   if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
   if(!fresh.length&&state.sourceErrors.length===tasks.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
