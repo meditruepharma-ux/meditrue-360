@@ -75,14 +75,19 @@ jobs:
           ORIGIN: https://meditruepharma-ux.github.io
         run: |
           set -euo pipefail
-          for q in "obstetrics" "polycystic ovary syndrome" "IVF"; do
-            echo "Checking ClinicalTrials.gov: $q"
+          while IFS=';' read -r q pattern allow_empty; do
+            echo "Checking ClinicalTrials.gov relevance: $q"
             curl --fail --silent --show-error --max-time 35 \
               -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
               --data "$(jq -nc --arg q "$q" '{action:"ctgov_search",query:$q,searchParam:"query.term",pageSize:10}')" \
               "$API/" -o /tmp/ctg.json
-            node -e "const x=require('/tmp/ctg.json'); if(x.error || !Array.isArray(x.studies) || x.studies.length===0) { console.error(x.error||'No studies returned'); process.exit(1) }; console.log('Returned',x.studies.length,'studies; totalCount=',x.totalCount)"
-          done
+            node -e 'const x=require("/tmp/ctg.json"); const rows=x.studies||[]; const re=new RegExp(process.argv[1],"i"); const matched=rows.filter(s=>re.test(JSON.stringify(s.protocolSection||{}))).length; const allowEmpty=process.argv[2]==="true"; if(x.error || (!rows.length&&!allowEmpty) || (rows.length&&matched===0)){console.error(x.error||"No query-relevant trial record in first page");process.exit(1)}; console.log("Returned",rows.length,"studies; query-relevant",matched,"totalCount=",x.totalCount)' "$pattern" "$allow_empty"
+          done <<'EOF'
+          obstetrics;pregnan|obstetric|preterm|maternal|fetal;false
+          polycystic ovary syndrome;polycystic|pcos;false
+          IVF;ivf|in vitro fertil|embryo transfer|icsi;false
+          melatonin pregnancy;melatonin;pregnan|gestation;true
+          EOF
 
       - name: Verify live Europe PMC search
         env:
@@ -90,14 +95,18 @@ jobs:
           ORIGIN: https://meditruepharma-ux.github.io
         run: |
           set -euo pipefail
-          for q in '"melatonin" AND "pregnancy"' '"quercetin" AND "pregnancy"' '"Coenzyme Q10" AND "infertility"'; do
-            echo "Checking Europe PMC: $q"
+          while IFS=';' read -r q pattern context; do
+            echo "Checking Europe PMC relevance: $q"
             curl --fail --silent --show-error --max-time 35 \
               -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
               --data "$(jq -nc --arg q "$q" '{action:"europepmc_search",query:$q,pageSize:10}')" \
               "$API/" -o /tmp/epmc.json
-            node -e "const x=require('/tmp/epmc.json'); const n=x.data?.hitCount ?? x.data?.resultList?.result?.length ?? 0; if(x.error || n===0) { console.error(x.error||'No Europe PMC results returned'); process.exit(1) }; console.log('Europe PMC returned',n,'hits')"
-          done
+            node -e 'const x=require("/tmp/epmc.json"); const rows=x.data?.resultList?.result||[]; const text=r=>[r.title,r.abstractText,JSON.stringify(r.keywordList||{})].join(" "); const term=new RegExp(process.argv[1],"i"), ctx=new RegExp(process.argv[2],"i"); const hits=rows.filter(r=>term.test(text(r))&&ctx.test(text(r))); if(x.error || !hits.length){console.error(x.error||"No first-page article matched both requested concepts");process.exit(1)}; console.log("Europe PMC returned",x.data?.hitCount,"hits; relevant first-page articles:",hits.slice(0,3).map(r=>r.title))' "$pattern" "$context"
+          done <<'EOF'
+          "melatonin" AND "pregnancy";melatonin;pregnan|gestation
+          "quercetin" AND "pregnancy";quercetin;pregnan|gestation
+          "Coenzyme Q10" AND "infertility";coenzyme q10|coq10|ubiquinol|ubiquinone;infertil
+          EOF
 
       - name: Verify live doctor-facing browser experience
         run: |
