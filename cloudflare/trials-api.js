@@ -21,6 +21,29 @@ function json(data, status=200, origin="") {
 }
 const clean=(v,n=2500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").slice(0,n);
 
+// Retry Europe PMC transient failures (429/5xx/network timeouts) without
+// delaying healthy first responses. Each attempt gets a fresh timeout signal.
+async function fetchEuropePmcWithRetry(url, options={}) {
+  const maxAttempts=3;
+  let lastError;
+  for(let attempt=0;attempt<maxAttempts;attempt++) {
+    try {
+      const response=await fetch(url,{...options,signal:AbortSignal.timeout(9000)});
+      if(response.ok || ![429,500,502,503,504].includes(response.status) || attempt===maxAttempts-1) return response;
+      const retryAfter=Number(response.headers.get("retry-after"));
+      const delay=Number.isFinite(retryAfter)&&retryAfter>0
+        ? Math.min(1500,retryAfter*1000)
+        : [250,700][attempt]||700;
+      await new Promise(resolve=>setTimeout(resolve,delay));
+    } catch(error) {
+      lastError=error;
+      if(attempt===maxAttempts-1) throw error;
+      await new Promise(resolve=>setTimeout(resolve,[250,700][attempt]||700));
+    }
+  }
+  throw lastError||new Error("Europe PMC request failed after retries.");
+}
+
 export default {
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
@@ -166,8 +189,8 @@ export default {
        const u=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");
        const q=body.action==="nin_publications"?'AFFILIATION:"National Institute of Nutrition" AND ('+query+')':body.action==="europepmc_trials"?'('+query+') AND (PUB_TYPE:"Clinical Trial" OR PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Controlled Clinical Trial")':body.action==="europepmc_preprints"?'SRC:PPR AND ('+query+')':body.action==="cochrane_search"?'JOURNAL:"Cochrane Database of Systematic Reviews" AND ('+query+')':query;
        u.searchParams.set("query",q);u.searchParams.set("format","json");u.searchParams.set("pageSize",String(Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||20))));u.searchParams.set("resultType",clean(body.resultType,20)||"core");if(body.cursorMark)u.searchParams.set("cursorMark",clean(body.cursorMark,300));if(body.synonym===false)u.searchParams.set("synonym","false");
-       const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
-       if(!r.ok)throw new Error("Europe PMC HTTP "+r.status);
+       const r=await fetchEuropePmcWithRetry(u,{headers:{accept:"application/json"}});
+       if(!r.ok)throw new Error("Europe PMC HTTP "+r.status+" after transient retries");
        const data=await r.json();
        return json({registry:"Europe PMC",sourceMode:"live-indexed",data,retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"Europe PMC is temporarily unavailable. "+clean(e?.message,160),registry:"Europe PMC",sourceMode:"live-indexed"},502,origin)}
