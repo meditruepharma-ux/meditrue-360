@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Smoke tests for approved public indexes and development registry relays.
 
-ANZCTR automation remains disabled pending written permission. ReBEC and
+ANZCTR automation remains disabled pending written permission. ReBEC access and public metadata reuse are explicitly authorised in writing until 2027-03-01. ReBEC and
 Semantic Scholar are probed as optional sources because both apply strict
 shared rate limits; 429/timeouts are reported as HOLD, never as PASS.
 """
