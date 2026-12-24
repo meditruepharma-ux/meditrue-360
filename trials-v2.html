@@ -439,7 +439,12 @@ function queryRelevant(item,q){
   ['aspirin','acetylsalicylic acid','low dose aspirin'],
   ['heparin','low molecular weight heparin','enoxaparin'],
   ['nifedipine'],
-  ['thyroid stimulating hormone','tsh'],
+  ['thyroid','hypothyroid','hypothyroidism','hyperthyroid','hyperthyroidism','thyroid dysfunction','thyroid stimulating hormone','tsh','thyroxine','levothyroxine'],
+  ['gestational diabetes','gdm','diabetes in pregnancy'],
+  ['fibroid','uterine fibroid','leiomyoma','myoma'],
+  ['abnormal uterine bleeding','aub','dysfunctional uterine bleeding','dub','menorrhagia','metrorrhagia'],
+  ['premature ovarian insufficiency','poi','ovarian insufficiency'],
+  ['cervical insufficiency','short cervix','cervical cerclage'],
   ['hydroxyprogesterone','17 ohp','17 hydroxyprogesterone','17 oh progesterone'],
   ['estriol','oestriol'],
   ['clomiphene citrate'],
@@ -727,6 +732,29 @@ function detail(uid){
 }
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','arms','primaryOutcomes','secondaryOutcomes','outcomes','resultsSummary','eligibility','countries','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function queryVariants(q,fastShortcut=false){
+  // High-yield synonym expansions apply to all typed searches, not only visible chips.
+  if(fastShortcut){
+   const t=String(q||'').toLowerCase();
+   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia|eclampsia|placent/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth','gestational diabetes','GDM'];
+   if(/\\bivf\\b|\\bicsi\\b|embryo transfer|assisted reproduction|oocyte retrieval/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
+   if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
+   if(/female infertility|ovarian reserve|amh|diminished ovarian reserve/.test(t))return [q,'female infertility','ovarian reserve','AMH','ovulation','infertility'];
+   if(/\\binfertility\\b|subfertility|subfertile|\\bfertility\\b/.test(t))return [q,'infertility','subfertility','female infertility','male infertility'];
+   if(/fibroid|leiomyoma|myoma/.test(t))return [q,'uterine fibroid','uterine leiomyoma','myomectomy','fibroid pregnancy'];
+   if(/abnormal uterine bleeding|\\baub\\b|\\bdub\\b|menorrhagia|metrorrhagia/.test(t))return [q,'abnormal uterine bleeding','dysfunctional uterine bleeding','menorrhagia','endometrial'];
+   if(/premature ovarian insufficiency|ovarian insufficiency|\\bpoi\\b|diminished ovarian reserve|\\bdor\\b/.test(t))return [q,'premature ovarian insufficiency','ovarian insufficiency','diminished ovarian reserve','ovarian reserve'];
+   if(/cervical insufficiency|short cervix|cervical cerclage/.test(t))return [q,'cervical insufficiency','short cervix','cervical cerclage','preterm birth'];
+   if(/lactation|breastfeeding|postpartum/.test(t))return [q,'lactation','breastfeeding','postpartum','maternal health'];
+   if(/pcos|pcod|pmos|polycystic/.test(t))return [q,'PCOS','PCOD','polycystic ovary syndrome','ovulation'];
+   if(/endometriosis|adenomyosis/.test(t))return [q,'endometriosis','adenomyosis','endometrioma'];
+   if(/thyroid|hypothyroid|hyperthyroid|tsh|thyroxine/.test(t))return [q,'thyroid infertility','thyroid pregnancy','hypothyroidism pregnancy','thyroid dysfunction'];
+   if(/implantation failure|recurrent implantation|endometrial receptivity/.test(t))return [q,'recurrent implantation failure','implantation failure','endometrial receptivity','IVF'];
+   if(/recurrent pregnancy loss|recurrent miscarriage|miscarriage/.test(t))return [q,'recurrent pregnancy loss','recurrent miscarriage','pregnancy loss'];
+   if(/gestational diabetes|\\bgdm\\b/.test(t))return [q,'gestational diabetes','GDM','diabetes in pregnancy','maternal glucose'];
+   if(/prolactin|hyperprolactin|prolactinoma/.test(t))return [q,'hyperprolactinemia infertility','hyperprolactinaemia infertility','prolactinoma','ovulatory dysfunction'];
+   if(/menopause|perimenopause|hot flush|hot flash/.test(t))return [q,'menopause','perimenopause','vasomotor symptoms'];
+   if(/endocrin|hormone|ovulatory dysfunction|anovulation/.test(t))return [q,'reproductive endocrinology','ovulatory dysfunction','ovarian reserve','hormonal infertility'];
+  }
   // Specialty chips are broad discovery actions, not ingredient searches. Use a short high-yield set for fast first results.
   if(fastShortcut){
    const t=String(q||'').toLowerCase();
@@ -775,7 +803,10 @@ function queryVariants(q,fastShortcut=false){
   add('reproductive urology','male reproductive urology','erectile dysfunction male infertility','ejaculatory dysfunction infertility','prostatitis male reproductive health','benign prostatic hyperplasia male health','lower urinary tract symptoms male');
  }
  if(specialty==='Reproductive Endocrinology'||/pcos|pcod|pmos|hyperprolactin|prolactinoma|thyroid|hypothyroid|hyperthyroid|insulin resistance|reproductive hormone/i.test(q)){
-  add('reproductive endocrinology','PCOS endocrine','ovulatory dysfunction','hyperprolactinemia infertility','hyperprolactinaemia infertility','thyroid dysfunction pregnancy','thyroid dysfunction infertility','hypothyroidism pregnancy','thyroid autoimmunity infertility','insulin resistance PCOS','ovarian reserve AMH','premature ovarian insufficiency');
+  if(/thyroid|hypothyroid|hyperthyroid|tsh|thyroxine/i.test(q))add('thyroid dysfunction pregnancy','thyroid dysfunction infertility','hypothyroidism pregnancy','thyroid autoimmunity infertility','thyroid reproductive outcomes','TSH infertility');
+  if(/prolactin|prolactinoma/i.test(q))add('hyperprolactinemia infertility','hyperprolactinaemia infertility','prolactinoma','ovulatory dysfunction');
+  if(/pcos|pcod|pmos|polycystic/i.test(q))add('PCOS endocrine','insulin resistance PCOS','ovulatory dysfunction');
+  add('reproductive endocrinology','ovarian reserve AMH','premature ovarian insufficiency');
  }
  // Close clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
@@ -807,7 +838,7 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const terms=queryVariants(q,fastShortcut).slice(0,10),rows=[],failures=[];
+  const terms=queryVariants(q,fastShortcut).slice(0,5),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
@@ -1059,6 +1090,23 @@ async function rebecTrials(q){
 }
 
 let activeSearchPreviousSnapshot=[];
+async function loadAliasSupplemental(q,sequence,aliasPromise){
+  try{
+   const groups=await aliasPromise;
+   if(sequence!==activeSearchSequence||state.query!==q||!groups?.length)return;
+   dynamicIngredientGroups=groups;
+   const settled=await Promise.allSettled([searchAcrossVariants(ctgov,q,false),searchAcrossVariants(term=>ctgov(term,true),q,false),searchAcrossVariants(ctis,q,false),searchAcrossVariants(isrctn,q,false),searchAcrossVariants(drks,q,false)]);
+   if(sequence!==activeSearchSequence||state.query!==q)return;
+   const additions=dedupe(settled.flatMap(x=>x.status==='fulfilled'?x.value:[])).filter(x=>queryRelevant(x,q));
+   const merged=dedupe([...state.items,...additions]).filter(x=>queryRelevant(x,q));
+   const added=merged.length-state.items.length;
+   if(added>0){state.items=merged;render();}
+   sourceStatus('Terminology expansion',added+' additional matching record(s) from ingredient and synonym aliases',true);
+  }catch(error){
+   if(sequence!==activeSearchSequence||state.query!==q)return;
+   sourceStatus('Terminology expansion','Supplementary synonym lookup unavailable; direct search results retained.',false);
+  }
+ }
 async function loadRebecSupplemental(q,sequence){
  const started=Date.now();
  try{
@@ -1228,11 +1276,11 @@ async function search(q,fastShortcut=false){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  // Resolve terminology before starting registry requests so the current search uses
-  // the aliases returned for this query, not aliases left over from the previous search.
-  dynamicIngredientGroups=fastShortcut?[]:await resolveV2IngredientGroups(q);
-  if(sequence!==activeSearchSequence)return;
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q,fastShortcut)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q,fastShortcut)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q,fastShortcut)],['ISRCTN','live-api',()=>fastShortcut?searchAcrossVariants(isrctn,q,true):searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q,fastShortcut)]];
+  // Start direct registry searches immediately; ingredient aliases enrich results in background.
+   dynamicIngredientGroups=[];
+   const aliasPromise=fastShortcut?Promise.resolve([]):resolveV2IngredientGroups(q).catch(()=>[]);
+   if(sequence!==activeSearchSequence)return;
+   const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q,true)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q,true)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q,true)],['ISRCTN','live-api',()=>searchAcrossVariants(isrctn,q,true)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q,true)]];
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
   if(sequence!==activeSearchSequence)return;
@@ -1258,6 +1306,7 @@ async function search(q,fastShortcut=false){
   render();
   sourceStatus('ReBEC • Brazil','Loading authorised feed in the background; other registry results are ready.',true);
   void loadRebecSupplemental(q,sequence);
+   if(!fastShortcut)void loadAliasSupplemental(q,sequence,aliasPromise);
   if(excluded)$('statusLine').textContent+=' '+excluded+' additional records were screened out as less relevant to this topic.';
   if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
   if(!fresh.length&&state.sourceErrors.length===tasks.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
