@@ -1,4 +1,5 @@
 name: Doctor Pilot Live QA
+# The release gate includes real browser-driven doctor workflow checks.
 
 on:
   pull_request:
