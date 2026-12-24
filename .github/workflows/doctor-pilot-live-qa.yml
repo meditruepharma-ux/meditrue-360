@@ -37,11 +37,22 @@ jobs:
       - name: Verify published Trials Desk
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 5 --retry-delay 5 \
-            https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html \
-            -o /tmp/trials-v2.html
+          for attempt in $(seq 1 30); do
+            curl --fail --silent --show-error --max-time 20 \
+              https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html \
+              -o /tmp/trials-v2.html || true
+            if grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" /tmp/trials-v2.html 2>/dev/null \
+              && grep -q 'id="publications"' /tmp/trials-v2.html 2>/dev/null \
+              && grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/trials-v2.html 2>/dev/null; then
+              break
+            fi
+            echo "Waiting for GitHub Pages to publish the exact release candidate (attempt $attempt/30)..."
+            sleep 10
+          done
+          grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" /tmp/trials-v2.html
+          grep -q 'id="publications"' /tmp/trials-v2.html
           grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/trials-v2.html
-          echo "Published Trials Desk is reachable and points to the production API Worker."
+          echo "Exact release candidate is published, includes the on-demand literature panel, and points to the production API Worker."
 
       - name: Verify production Worker health and CORS
         run: |
