@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Free India/CTRI discovery smoke test. Uses public APIs only; no CTRI-site scraping."""
-import json, re, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import json, re, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 
 CTRI_RE = re.compile(r"CTRI/\d{4}/\d{2,3}/\d+", re.I)
 WHO_SAMPLE = """<?xml version="1.0"?>
@@ -58,18 +58,31 @@ def main():
         epmc_ctr_ids.update(ep_ids)
         print(f"Europe PMC CTRI indexed | {term} | papers={len(ep_rows)} | unique CTRI IDs={len(ep_ids)}")
         pmq = f'(("CTRI/"[All Fields] OR "Clinical Trials Registry-India"[All Fields] OR "Clinical Trials Registry India"[All Fields] OR "ctri.nic.in"[All Fields]) AND (gynecology OR obstetric OR pregnancy OR infertility OR IVF OR PCOS OR reproductive) AND ({term}))'
-        es = get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode({"db":"pubmed","term":pmq,"retmode":"json","retmax":100}))
-        pmids = json.loads(es).get("esearchresult", {}).get("idlist", [])
+        pmids = []
         matched = set()
+        try:
+            es = get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode({"db":"pubmed","term":pmq,"retmode":"json","retmax":100}))
+            pmids = json.loads(es).get("esearchresult", {}).get("idlist", [])
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                print(f"PubMed E-utilities | {term} | HOLD: NIH rate limit (HTTP 429); Europe PMC results remain available.")
+            else:
+                raise
         if pmids:
-            xml = get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + urllib.parse.urlencode({"db":"pubmed","id":",".join(pmids),"retmode":"xml"}))
-            root = ET.fromstring(xml)
-            for article in root.findall(".//PubmedArticle"):
-                paper_text = " ".join(
-                    [article.findtext(".//ArticleTitle", default="")] +
-                    [x.text or "" for x in article.findall(".//Abstract/AbstractText")]
-                )
-                matched.update(m.group(0).upper() for m in CTRI_RE.finditer(paper_text))
+            try:
+                xml = get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + urllib.parse.urlencode({"db":"pubmed","id":",".join(pmids),"retmode":"xml"}))
+                root = ET.fromstring(xml)
+                for article in root.findall(".//PubmedArticle"):
+                    paper_text = " ".join(
+                        [article.findtext(".//ArticleTitle", default="")] +
+                        [x.text or "" for x in article.findall(".//Abstract/AbstractText")]
+                    )
+                    matched.update(m.group(0).upper() for m in CTRI_RE.finditer(paper_text))
+            except urllib.error.HTTPError as error:
+                if error.code == 429:
+                    print(f"PubMed E-utilities | {term} | HOLD: NIH rate limit (HTTP 429); Europe PMC results remain available.")
+                else:
+                    raise
         pubmed_ctr_ids.update(matched)
         print(f"PubMed CTRI indexed | {term} | PMID hits={len(pmids)} | unique CTRI IDs={len(matched)}")
     sample = parse_who_xml(WHO_SAMPLE)
