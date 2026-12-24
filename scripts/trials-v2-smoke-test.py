@@ -47,6 +47,9 @@ def main():
  for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
   check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
  check("worker('europepmc_search'" in page and "searchPublications" in page,"related publications are retrieved live through Europe PMC relay")
+ check("searchLancetPublications" in page and "ISSN:3050-5038" in page,"Lancet literature is searched automatically through the public Europe PMC index")
+ check("JOURNAL:" in page and "Lancet publication" in page,"Lancet journal results are clearly classified as publications, not registered trials")
+ check("searchLancetPublications(q);" in page,"Lancet literature lookup runs from the single main search")
  check("snapshot:" in page and "Status changed:" in page,"repeat searches detect new records and recruitment-status changes locally")
  check("lastUpdatePostDateStruct" in page and "lastUpdateDt" in page,"registry update dates are captured for repeat-search comparison")
  check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page,"ClinicalTrials.gov detail mapping includes central contacts and site location records")
