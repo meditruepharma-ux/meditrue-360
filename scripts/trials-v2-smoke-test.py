@@ -59,7 +59,7 @@ def main():
  check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
  for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
   check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
- check('id="pubSearch"' not in page and 'id="publications"' not in page,"publication controls and results panel are absent from the Trials Desk")
+ check('id="pubSearch"' not in page and 'id="publications"' in page and 'id="publicationItems"' in page and 'id="publications" class="panel" style="display:none"' in page,"related literature panel is available only on demand and remains separate from trial results")
  check("searchLancetPublications" not in page and "ISSN:3050-5038" not in page,"automatic Lancet lookup is removed")
  task_line=next((line for line in page.splitlines() if "const tasks=" in line),"")
  check("publication" not in task_line.lower() and "rebecTrials(q)" not in task_line,"main search waits only for trial-registry sources; oversized ReBEC feed is not allowed to block results")
