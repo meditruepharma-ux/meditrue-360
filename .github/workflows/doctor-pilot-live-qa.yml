@@ -29,7 +29,7 @@ jobs:
   live-qa:
     name: Live Pages and clinical search checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,16 +37,16 @@ jobs:
       - name: Verify published Trials Desk
         run: |
           set -euo pipefail
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 60); do
             curl --fail --silent --show-error --max-time 20 \
-              https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html \
+              https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html?release=${GITHUB_SHA} \
               -o /tmp/trials-v2.html || true
             if grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" /tmp/trials-v2.html 2>/dev/null \
               && grep -q 'id="publications"' /tmp/trials-v2.html 2>/dev/null \
               && grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/trials-v2.html 2>/dev/null; then
               break
             fi
-            echo "Waiting for GitHub Pages to publish the exact release candidate (attempt $attempt/30)..."
+            echo "Waiting for GitHub Pages to publish the exact release candidate (attempt $attempt/60)..."
             sleep 10
           done
           grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" /tmp/trials-v2.html
