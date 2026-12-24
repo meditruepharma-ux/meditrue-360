@@ -50,15 +50,15 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
   <select id="design" aria-label="Study design"><option value="">Any design</option><option value="RANDOMIZED">Randomized</option><option value="NON_RANDOMIZED">Non-randomized</option><option value="PROSPECTIVE">Prospective</option><option value="RETROSPECTIVE">Retrospective</option></select>
   <select id="phase" aria-label="Trial phase"><option value="">Any phase</option><option>PHASE1</option><option>PHASE2</option><option>PHASE3</option><option>PHASE4</option><option>NA</option></select>
   <select id="resultsFilter" aria-label="Results availability"><option value="">Results: any</option><option value="yes">Results posted</option><option value="no">No registry results posted</option></select>
-  <select id="sort" aria-label="Sort results"><option value="updated">Recently updated</option><option value="relevance">Relevance / newest first</option></select>
+  <select id="sort" aria-label="Sort results"><option value="updated">PICO completeness → recently updated</option><option value="relevance">PICO completeness → relevance</option></select>
  </div>
 
-<div class="actions" id="searchTools"><button class="btn secondary" id="saveSearch">Save this search</button><button class="btn secondary" id="showSaved">Saved searches &amp; trials</button><button class="btn secondary" id="whatsNew">What’s new</button><button class="btn secondary" id="pubSearch">Related publications</button><button class="btn secondary" id="export">Export results</button></div>
+<div class="actions" id="searchTools"><button class="btn secondary" id="saveSearch">Save this search</button><button class="btn secondary" id="showSaved">Saved searches &amp; trials</button><button class="btn secondary" id="whatsNew">What’s new</button><button class="btn secondary" id="export">Export results</button></div>
 
 <div class="status" id="statusLine" role="status">Enter a clinical question or choose a specialty shortcut. No patient information is needed.</div>
 <section id="results" aria-live="polite"></section>
 <section id="changeLog" class="panel" style="display:none" aria-live="polite"><h2 style="font-size:15px">Changes since your previous search</h2><div id="changeItems"></div><p class="small">Change tracking is stored only in this browser and updates when you run the same search again. It is not a background alert service.</p></section>
-<section id="publications" class="panel" style="display:none" aria-live="polite"><h2 style="font-size:15px">Related publications</h2><div id="publicationItems"></div></section>
+
 <section id="compare" class="panel"><h2 style="font-size:16px">Trial comparison</h2><div id="compareBody"></div><button class="btn secondary" id="clearCompare">Clear comparison</button></section>
 <details class="panel" id="supplementarySources">
  <summary style="cursor:pointer;font-weight:800;color:#17466d;list-style:none">Additional official sources &amp; local tools <span class="small">(open only when needed)</span></summary>
@@ -202,6 +202,17 @@ function mapOther(x,registry){
   url:x.url||x.recordUrl||'',lastUpdate:x.lastUpdateDt||x.publicationDate||'',
   updated:x.lastUpdateDt||x.publicationDate||'',retrievedAt:x.retrievedAt||''
  };
+}
+function picoAssessment(x){
+ const value=v=>Array.isArray(v)?v.filter(Boolean).join('; ').trim():String(v||'').trim();
+ const arms=String(x.arms||'').split(String.fromCharCode(10)).map(v=>v.trim()).filter(Boolean);
+ const population=value(x.conditions)||value(x.eligibility)||[value(x.age),value(x.sex)].filter(Boolean).join(' • ');
+ const intervention=arms[0]||value(x.interventions);
+ const comparator=arms[1]||value(x.comparator)||value(x.controlGroup);
+ const outcomes=value(x.primaryOutcomes)||value(x.outcomes);
+ const fields={P:population,I:intervention,C:comparator,O:outcomes};
+ const present=Object.values(fields).filter(Boolean).length;
+ return {fields,present,complete:present===4};
 }
 function sourceStatus(name,msg,ok){const el=$('sourceStatus');if(!el)return;const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small>'+esc(msg)+'</small>';}
 async function worker(action,query,page=1,limit=20,extra={}){
@@ -381,10 +392,12 @@ function queryRelevant(item,q){
   const own=group.filter(term=>contains(raw,term));
   return !matchedAliasesRaw.some(other=>other!==group&&other.some(term=>contains(raw,term)&&own.some(short=>term.length>short.length&&term.includes(short))));
  });
- const stopWords=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects','outcome','outcomes','risk','complication','complications','health','care','management','pain','women','woman','men','male','female','adult','adults','infant','child','adolescent','deficiency','anemia','anaemia','screening','diagnosis']);
+ const stopWords=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects','outcome','outcomes','risk','complication','complications','health','care','management','pain','women','woman','men','male','female','adult','adults','infant','child','adolescent','deficiency','anemia','anaemia','screening','diagnosis','preterm','premature','birth','fetal','foetal','growth','obstetric','obstetrics','maternal','pregnancy','pregnant','gestation','antenatal','prenatal','placenta','placental','intrauterine','iugr','fgr','preeclampsia','eclampsia','miscarriage','stillbirth','labour','labor','delivery','neonatal','perinatal']);
  const recognizedTokens=new Set(groups.flat().filter(term=>contains(raw,term)).flatMap(term=>term.split(/[^a-z0-9]+/).filter(Boolean)));
  const unknownTokens=raw.trim().split(/\s+/).filter(term=>term.length>2&&!stopWords.has(term)&&!recognizedTokens.has(term));
- const isIngredient=matchedAliases.length>0||matchedGroups.length===0||unknownTokens.length>0;
+ const topicTerms=['preterm','premature birth','preterm birth','birth','fetal','foetal','growth','fetal growth','foetal growth','obstetric','obstetrics','maternal','pregnancy','pregnant','gestation','antenatal','prenatal','placenta','placental','intrauterine','iugr','fgr','preeclampsia','eclampsia','miscarriage','stillbirth','labour','labor','delivery','neonatal','perinatal'];
+ const topicQuery=topicTerms.some(term=>contains(raw,term));
+ const isIngredient=matchedAliases.length>0||(matchedGroups.length===0&&!topicQuery);
  if(isIngredient){
   const queryGroups=matchedAliases.length?matchedAliases:(unknownTokens.length?[unknownTokens]:[raw.trim().split(/\s+/).filter(Boolean)]);
   const titleField=norm([item.title,item.officialTitle].join(' '));
@@ -432,6 +445,15 @@ function queryRelevant(item,q){
  }
  const studyIndication=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.keywords].join(' '));
  const focus=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes].join(' '));
+ if(topicQuery){
+  const topicConcepts=[
+   ['preterm birth','preterm','premature birth','prematurity','preterm labour','preterm labor','early delivery'],
+   ['fetal growth','foetal growth','fetal growth restriction','foetal growth restriction','iugr','fgr','intrauterine growth restriction','small for gestational age','growth restriction'],
+   ['placental','placenta','placental insufficiency','placental dysfunction'],
+   ['obstetric','obstetrics','maternal','pregnancy','pregnant','gestation','antenatal','prenatal','perinatal','birth','delivery']
+  ];
+  return topicConcepts.some(group=>group.some(term=>contains(focus,term)));
+ }
  const reproductive=groups.some(g=>g.some(a=>contains(studyIndication,a)));
  if(!reproductive)return false;
  const requiredContext=matchedGroups.every(g=>g.some(a=>contains(studyIndication,a)));
@@ -439,6 +461,15 @@ function queryRelevant(item,q){
  const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects']);
  const consumed=new Set([...groups].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
  const tokens=raw.trim().split(/\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\d+$/.test(t));
+ if(topicQuery){
+  const topicConcepts=[
+   ['preterm birth','preterm','premature birth','prematurity','preterm labour','preterm labor','early delivery'],
+   ['fetal growth','foetal growth','fetal growth restriction','foetal growth restriction','iugr','fgr','intrauterine growth restriction','small for gestational age','growth restriction'],
+   ['placental','placenta','placental insufficiency','placental dysfunction'],
+   ['obstetric','obstetrics','maternal','pregnancy','pregnant','gestation','antenatal','prenatal','perinatal','birth','delivery']
+  ];
+  return topicConcepts.some(group=>group.some(term=>contains(focus,term)));
+ }
  return tokens.every(t=>contains(focus,t));
 }
 function strictIndiaIngredientMatch(item,q){
@@ -543,8 +574,14 @@ function officialRegistrySearchUrl(registry){
  const urls={'CTRI India':'https://ctri.nic.in/Clinicaltrials/advsearch.php','ANZCTR':'https://anzctr.org.au/TrialSearch.aspx','ChiCTR':'https://www.chictr.org.cn/searchproj.html','jRCT Japan':'https://jrct.mhlw.go.jp/search','UMIN Japan':'https://www.umin.ac.jp/ctr/','ClinicalTrials.gov':'https://clinicaltrials.gov/search','EU CTIS':'https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en','ISRCTN':'https://www.isrctn.com/search','DRKS':'https://drks.de/search/en','ReBEC':'https://ensaiosclinicos.gov.br/','PACTR':'https://pactr.samrc.ac.za/','IRCT':'https://irct.behdasht.gov.ir/','Dutch Trial Register':'https://www.trialregister.nl/'};
  return urls[registry]||'';
 }
-function render(){const list=filterItems(state.items);const titleCounts=new Map();state.items.forEach(x=>{const k=clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k)titleCounts.set(k,(titleCounts.get(k)||0)+1)});if($('sort').value==='updated')list.sort((a,b)=>String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated)));$('statusLine').textContent=list.length+' trial records shown from '+state.items.length+' retrieved records. '+state.sourceErrors.length+' source(s) unavailable or not queried.'+(state.ctgovTruncated?' ClinicalTrials.gov retrieval is capped at 500 records for this search; narrow the query to explore further results.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No studies match the current combination of search terms and filters. Broaden the search or adjust the filters to explore more records.</div>';return}
-$('results').innerHTML=list.map(x=>{const id=esc(x.uid),status=esc(x.status.replace(/_/g,' '));return '<article class="card"><div class="badges"><span class="badge">'+esc(x.registry)+'</span><span class="badge">'+esc(x.sourceMode==='live-api'?'Live Direct API':x.sourceMode==='live-indexed'?'Live Indexed Feed':'Imported Bulk File')+'</span><span class="badge '+(x.status==='RECRUITING'?'green':'amber')+'">'+status+'</span>'+(titleCounts.get(clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())>1?'<span class="badge amber">Possible same-title record in another source</span>':'')+(x.results?'<span class="badge green">Registry results posted</span>':'')+'<span class="badge">'+esc(ingredientMatchLabel(x,state.query))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.registryId)+(x.secondaryIds?.length?' • '+esc(x.secondaryIds.join(' • ')):'')+(x.pmid?' • PMID: '+esc(x.pmid):'')+(x.doi?' • DOI: '+esc(x.doi):'')+' • '+esc(x.studyType||'Study type not reported')+' • '+esc(x.phases||'Phase not reported')+'</div><div class="meta">Condition: '+esc((Array.isArray(x.conditions)?x.conditions.join(', '):x.conditions||'Not reported').slice(0,180))+' • Intervention: '+esc((Array.isArray(x.interventions)?x.interventions.join(', '):x.interventions||'Not reported').slice(0,180))+'</div><p class="summary">'+esc((x.summary||'No summary supplied by source').slice(0,430))+'</p><div class="brief-heading" style="margin:10px 0 6px">PICO snapshot</div><div class="pico-grid"><section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc([x.conditions,x.age,x.sex].filter(Boolean).join(' • ')||'Not reported')+'</p></div></section><section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention · Arm A</b><p>'+esc((String(x.arms||'').split(String.fromCharCode(10)).filter(Boolean)[0]||x.interventions||'Not separately reported'))+'</p></div></section><section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator · Arm B</b><p>'+esc(String(x.arms||'').split(String.fromCharCode(10)).filter(Boolean)[1]||'Not separately identified')+'</p></div></section><section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p>'+esc(Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):x.primaryOutcomes||x.outcomes||'Not reported')+'</p></div></section></div><div class="grid"><div class="field"><b>Enrolment</b><span>'+esc(x.enrollment||'Not reported')+'</span></div><div class="field"><b>Last update</b><span>'+esc(x.lastUpdate||'Not supplied')+'</span></div><div class="field"><b>India location</b><span>'+((isIndia(x))?'India site listed':'See study locations')+'</span></div></div><div class="actions"><button data-detail="'+id+'">Doctor Briefing</button><button data-compare="'+id+'">'+(state.selected.has(x.uid)?'✓ Comparing':'+ Compare')+'</button><button data-follow="'+id+'">'+(state.followed.some(y=>y.uid===x.uid)?'★ Following':'☆ Follow')+'</button><button data-related="'+id+'">Related &amp; Cited Research</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Original source ↗</a>':'')+(officialRegistrySearchUrl(x.registry)?'<a href="'+esc(officialRegistrySearchUrl(x.registry))+'" target="_blank" rel="noopener">Official registry search ↗</a>':'')+(x.relatedPaperUrl&&x.relatedPaperUrl!==x.url?'<a href="'+esc(x.relatedPaperUrl)+'" target="_blank" rel="noopener">Linked paper ↗</a>':'')+'</div></article>'}).join('');}
+function render(){const list=filterItems(state.items);const titleCounts=new Map();state.items.forEach(x=>{const k=clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k)titleCounts.set(k,(titleCounts.get(k)||0)+1)});list.sort((a,b)=>{
+ const pa=picoAssessment(a),pb=picoAssessment(b);
+ if(pa.complete!==pb.complete)return pa.complete?-1:1;
+ if(pa.present!==pb.present)return pb.present-pa.present;
+ if($('sort').value==='updated')return String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated));
+ return String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated));
+ });$('statusLine').textContent=list.length+' trial records shown from '+state.items.length+' relevant registered-trial records. '+state.sourceErrors.length+' registry source(s) unavailable or not queried.'+(state.ctgovTruncated?' One registry returned a maximum of 500 records; results may be incomplete.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No registered trial records matched this search in the sources currently available. Try a related clinical term or remove filters. This does not mean that no research exists.</div>';return}
+$('results').innerHTML=list.map(x=>{const id=esc(x.uid),status=esc(x.status.replace(/_/g,' ')),pico=picoAssessment(x);return '<article class="card"><div class="badges">'+(pico.complete?'<span class="badge green">Complete PICO</span>':'<span class="badge">PICO '+pico.present+'/4</span>')+'<span class="badge">'+esc(x.registry)+'</span><span class="badge">'+esc(x.sourceMode==='live-api'?'Live Direct API':x.sourceMode==='live-indexed'?'Live Indexed Feed':'Imported Bulk File')+'</span><span class="badge '+(x.status==='RECRUITING'?'green':'amber')+'">'+status+'</span>'+(titleCounts.get(clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())>1?'<span class="badge amber">Possible same-title record in another source</span>':'')+(x.results?'<span class="badge green">Registry results posted</span>':'')+'<span class="badge">'+esc(ingredientMatchLabel(x,state.query))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.registryId)+(x.secondaryIds?.length?' • '+esc(x.secondaryIds.join(' • ')):'')+(x.pmid?' • PMID: '+esc(x.pmid):'')+(x.doi?' • DOI: '+esc(x.doi):'')+' • '+esc(x.studyType||'Study type not reported')+' • '+esc(x.phases||'Phase not reported')+'</div><div class="meta">Condition: '+esc((Array.isArray(x.conditions)?x.conditions.join(', '):x.conditions||'Not reported').slice(0,180))+' • Intervention: '+esc((Array.isArray(x.interventions)?x.interventions.join(', '):x.interventions||'Not reported').slice(0,180))+'</div><p class="summary">'+esc((x.summary||'No summary supplied by source').slice(0,430))+'</p><div class="brief-heading" style="margin:10px 0 6px">PICO snapshot</div><div class="pico-grid"><section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc(pico.fields.P||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention · Arm A</b><p>'+esc(pico.fields.I||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator · Arm B</b><p>'+esc(pico.fields.C||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p>'+esc(pico.fields.O||'Not reported in source record')+'</p></div></section></div><div class="grid"><div class="field"><b>Enrolment</b><span>'+esc(x.enrollment||'Not reported')+'</span></div><div class="field"><b>Last update</b><span>'+esc(x.lastUpdate||'Not supplied')+'</span></div><div class="field"><b>India location</b><span>'+((isIndia(x))?'India site listed':'See study locations')+'</span></div></div><div class="actions"><button data-detail="'+id+'">Doctor Briefing</button><button data-compare="'+id+'">'+(state.selected.has(x.uid)?'✓ Comparing':'+ Compare')+'</button><button data-follow="'+id+'">'+(state.followed.some(y=>y.uid===x.uid)?'★ Following':'☆ Follow')+'</button><button data-related="'+id+'">Related &amp; Cited Research</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Original source ↗</a>':'')+(officialRegistrySearchUrl(x.registry)?'<a href="'+esc(officialRegistrySearchUrl(x.registry))+'" target="_blank" rel="noopener">Official registry search ↗</a>':'')+(x.relatedPaperUrl&&x.relatedPaperUrl!==x.url?'<a href="'+esc(x.relatedPaperUrl)+'" target="_blank" rel="noopener">Linked paper ↗</a>':'')+'</div></article>'}).join('');}
 async function showRelatedResearch(uid){
  const x=byUid(uid);if(!x)return;
  const box=$('publications');box.style.display='block';$('publicationItems').textContent='Searching Semantic Scholar for related and citing research…';
@@ -588,7 +625,18 @@ function detail(uid){
  $('detail').classList.add('open');
 }
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function queryVariants(q){const variants=new Set([q]);if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}if(/\bquercetin\b/i.test(q)){for(const context of ['PCOS','ovarian function','female infertility','IVF','endometriosis','pregnancy','reproductive health'])variants.add(q+' '+context)}if(/\b(testosterone|coq10|ubiquinol|carnitine|nac|lycopene|astaxanthin|zinc|selenium)\b/i.test(q)){for(const context of ['male infertility','sperm quality','sperm motility','semen parameters','spermatogenesis'])variants.add(q+' '+context)}return [...variants].filter(Boolean)}
+function queryVariants(q){
+ const variants=new Set([q]);
+ if(/\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal)\b/i.test(q)){
+  ['preterm birth','fetal growth restriction','placental insufficiency','pregnancy complications'].forEach(term=>variants.add(term));
+ }
+ if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}
+ if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}
+ if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}
+ if(/\bquercetin\b/i.test(q)){for(const context of ['PCOS','ovarian function','female infertility','IVF','endometriosis','pregnancy','reproductive health'])variants.add(q+' '+context)}
+ if(/\b(testosterone|coq10|ubiquinol|carnitine|nac|lycopene|astaxanthin|zinc|selenium)\b/i.test(q)){for(const context of ['male infertility','sperm quality','sperm motility','semen parameters','spermatogenesis'])variants.add(q+' '+context)}
+ return [...variants].filter(Boolean)
+}
 async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
 function indiaScopeQuery(q){
  const specialty=$('specialty')?.value||'';
@@ -724,6 +772,108 @@ async function crossrefTrials(q){
   url:x.DOI?'https://doi.org/'+x.DOI:'https://api.crossref.org/works/'+encodeURIComponent(x.DOI||'')
  },'Crossref • Trial publication'));
 }
+
+async function springerNatureTrials(q){
+ const j=await worker('springer_search',q,1,15);
+ const rows=j.data?.records||[];
+ return rows.map(r=>{
+  const doi=String(r.doi||'').replace(/^https?:\/\/doi.org\//i,'');
+  const url=r.url||(doi?'https://doi.org/'+doi:'https://link.springer.com/search?query='+encodeURIComponent(q));
+  const rec=mapOther({
+   regId:doi||url,
+   title:r.title||'Untitled Springer Nature publication',
+   statusLabel:'PUBLICATION',
+   studyType:'Publisher-indexed research publication — not a trial registration',
+   summary:'',
+   condition:'',
+   interventions:'',
+   authors:(r.creators||[]).join(', '),
+   journal:r.publicationName||'Springer Nature',
+   lastUpdateDt:r.publicationDate||'',
+   url,doi
+  },'Springer Nature • Literature');
+  rec.sourceMode='live-indexed';
+  rec.openAccess=Boolean(r.openAccess);
+  rec.abstract='';
+  return rec;
+ }).filter(x=>x.title&&queryRelevant(x,q));
+}
+async function semanticScholarTrials(q){
+ const j=await worker('semantic_scholar_search',q,1,25);
+ const rows=j.data?.data||[];
+ return rows.map(r=>{
+  const ids=r.externalIds||{},doi=ids.DOI||'',pmid=ids.PubMed||'';
+  const url=r.url||(doi?'https://doi.org/'+doi:pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://www.semanticscholar.org/paper/'+(r.paperId||''));
+  const rec=mapOther({
+   regId:r.paperId||doi||(pmid?'PMID:'+pmid:''),
+   title:r.title||'Untitled Semantic Scholar publication',
+   statusLabel:'PUBLICATION',
+   studyType:'Indexed research publication — not a trial registration',
+   summary:r.abstract||'',
+   condition:r.abstract||'',
+   interventions:'',
+   authors:(r.authors||[]).map(a=>a.name).filter(Boolean).join(', '),
+   journal:r.venue||r.journal?.name||'',
+   lastUpdateDt:r.year||'',
+   url,doi,pmid
+  },'Semantic Scholar • Literature');
+  rec.citationCount=Number(r.citationCount||0);
+  rec.sourceMode='live-indexed';
+  return rec;
+ }).filter(x=>x.title&&queryRelevant(x,q));
+}
+async function rebecTrials(q){
+ const j=await worker('rebec_search',q,1,20);
+ const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');
+ if(doc.querySelector('parsererror'))throw Error('ReBEC returned unreadable XML');
+ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const fields=(node,names)=>{
+  const wanted=new Set(names.map(norm));
+  const all=[node,...node.getElementsByTagName('*')];
+  const vals=all.filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
+  return [...new Set(vals)].join('; ');
+ };
+ const recordNames=new Set(['trial','clinicalstudy','clinicaltrial','studyrecord','record']);
+ let nodes=[...doc.getElementsByTagName('*')].filter(e=>recordNames.has(norm(e.localName||e.nodeName)));
+ const get=(node,names)=>fields(node,names);
+ const hasIdentity=node=>get(node,['primary_registry_id','org_study_id','trial_id','registration_number','rbr_id','id']).length>0&&get(node,['public_title','scientific_title','study_title','brief_title','title']).length>0;
+ nodes=nodes.filter(hasIdentity);
+ if(!nodes.length&&hasIdentity(doc.documentElement))nodes=[doc.documentElement];
+ const rows=nodes.map(node=>{
+  const id=get(node,['primary_registry_id','org_study_id','trial_id','registration_number','rbr_id','id']);
+  const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
+  const conditions=get(node,['health_condition','health_conditions','condition','conditions']);
+  const intervention=get(node,['intervention','intervention_name','intervention_description','interventions','arm']);
+  const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
+  const secondary=get(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
+  const inclusion=get(node,['inclusion_criteria','eligibility_criteria','inclusion']);
+  const comparator=get(node,['control_intervention','comparator','control_group']);
+  const summary=get(node,['brief_summary','summary','scientific_title']);
+  const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name']);
+  const countries=get(node,['countries','country','recruitment_country']);
+  const url=/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id):'https://ensaiosclinicos.gov.br/';
+  const rec=mapOther({
+   regId:id,title,statusLabel:get(node,['recruitment_status','overall_status','status']),
+   studyType:get(node,['study_type','study_design','design']),
+   phase:get(node,['phase','study_phase']),
+   summary,condition:conditions,interventions:intervention,
+   primaryOutcomes:primary,secondaryOutcomes:secondary,
+   outcomes:[primary,secondary].filter(Boolean).join(' | '),
+   eligibility:inclusion,authors:sponsor,locations:countries,
+   startDate:get(node,['date_enrolment','start_date','study_start_date']),
+   lastUpdateDt:get(node,['date_registration','last_update_submitted','last_update']),
+   url
+  },'ReBEC • Brazil');
+  rec.sourceMode='live-api';
+  rec.conditions=conditions;rec.interventions=intervention;rec.summary=summary;
+  rec.eligibility=inclusion;rec.studyDesign=get(node,['study_design','design']);
+  rec.population=inclusion||conditions;rec.intervention=intervention;
+  rec.comparator=comparator;rec.outcomes=[primary,secondary].filter(Boolean).join(' | ');
+  return rec;
+ }).filter(x=>x.externalId&&x.title&&queryRelevant(x,q));
+ return dedupe(rows);
+}
+
 async function preprintTrials(q){
  const j=await worker('europepmc_preprints',q,1,30);const rows=j.data?.resultList?.result||[];
  return rows.map(x=>mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled preprint',statusLabel:'PREPRINT',
@@ -857,11 +1007,11 @@ async function search(q){
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
  const sequence=++activeSearchSequence;
  state.query=q;state.sourceErrors=[];state.ctgovTruncated=false;
- searchLancetPublications(q);
+ 
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['CTRI India (Live Indexed Feed)','live-indexed',()=>ctriIndexedPapers(q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
+  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)]];
   const aliasPromise=resolveV2IngredientGroups(q);
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
@@ -884,7 +1034,7 @@ async function search(q){
   if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('')}
   else{$('changeLog').style.display='none'}
   render();
-  if(excluded)$('statusLine').textContent+=' '+excluded+' registry matches excluded: required ingredient/medicine terms or reproductive-health context were absent.';
+  if(excluded)$('statusLine').textContent+=' '+excluded+' additional records were screened out as less relevant to this topic.';
   if(!fresh.length&&state.sourceErrors.length===tasks.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
  }catch(error){
   if(sequence===activeSearchSequence){
@@ -985,29 +1135,6 @@ $('saveSearch').onclick=()=>{if(!state.query){alert('Run a search first.');retur
 $('showSaved').onclick=()=>{const searches=state.saved.map((x,i)=>'<button class="chip" data-search-index="'+i+'">'+esc(x.query)+' • '+new Date(x.savedAt).toLocaleDateString()+'</button>').join('');const followed=state.followed.map(x=>'<button class="chip" data-openfollow="'+esc(x.uid)+'">'+esc(x.title)+'</button>').join('');$('results').innerHTML='<section class="panel"><h3>Saved searches (this device)</h3><div class="chips">'+(searches||'None yet')+'</div><h3 style="margin-top:14px">Followed trials (this device)</h3><div class="chips">'+(followed||'None yet')+'</div><p class="small">Local browser storage only. Clearing site data or changing device may remove these records.</p></section>'};
 $('results').addEventListener('click',e=>{const r=e.target.closest('[data-search-index]');if(r){const item=state.saved[Number(r.dataset.searchIndex)];if(item){$('q').value=item.query;Object.entries(item.filters||{}).forEach(([k,v])=>{if($(k))$(k).value=v});search(item.query)}}const f=e.target.closest('[data-openfollow]');if(f){const x=state.followed.find(y=>y.uid===f.dataset.openfollow);if(x){state.items=[...state.items.filter(y=>y.uid!==x.uid),x];detail(x.uid)}}});
 $('whatsNew').onclick=()=>{if(!state.query){alert('Choose a specialty shortcut or search topic first.');return}$('sort').value='updated';search(state.query)};
-async function searchLancetPublications(q){
- if(!q)return;
- const box=$('publications');box.style.display='block';
- $('publicationItems').innerHTML='<p class="small">Checking Lancet journals for published research related to this search…</p>';
- const journals=[
-  'The Lancet','Lancet Obstet Gynaecol Womens Health','Lancet Diabetes Endocrinol',
-  'Lancet Glob Health','Lancet Reg Health Southeast Asia','Lancet Child Adolesc Health',
-  'Lancet Oncol','Lancet Psychiatry','Lancet Public Health','Lancet Infect Dis','Lancet Neurol'
- ];
- const journalQuery=journals.map(name=>'JOURNAL:"'+name+'"').join(' OR ');
- const query='('+q+') AND ('+journalQuery+' OR ISSN:3050-5038)';
- try{
-  const j=await worker('europepmc_publications',query,1,30);
-  const rows=j.data?.resultList?.result||[];
-  const matches=rows.filter(x=>/lancet/i.test(String(x.journalTitle||''))||String(x.journalIssn||'').split(/[;, ]+/).includes('3050-5038'));
-  const cards=matches.map(x=>{
-   const id=x.doi?'https://doi.org/'+x.doi:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'https://europepmc.org/';
-   const identifier=x.doi?'DOI: '+x.doi:x.pmid?'PMID: '+x.pmid:x.pmcid?'PMCID: '+x.pmcid:'Identifier not supplied';
-   return '<article class="field" style="margin:7px 0"><div class="badges"><span class="badge">Lancet publication</span><span class="badge">'+esc(x.pubType||'Published research')+'</span></div><b>'+esc(x.journalTitle||'Lancet journal')+' • '+esc(x.firstPublicationDate||x.pubYear||'Date not supplied')+'</b><span>'+esc(x.title||'Untitled publication')+'</span><p class="small">'+esc(x.authorString||'Authors not supplied')+'</p><div class="actions"><a href="'+esc(id)+'" target="_blank" rel="noopener">Open original publication ↗</a><span class="small">'+esc(identifier)+'</span></div></article>';
-  }).join('');
-  $('publicationItems').innerHTML='<h3 style="font-size:13px;margin:8px 0">Lancet journals</h3>'+(cards||'<p class="small">No Lancet journal article matched this exact topic in the current Europe PMC index. Broaden the search phrase to check again.</p>')+'<p class="small">Publication records are literature, not registered clinical trials. Metadata and abstracts are shown only where supplied by the public index; full text remains with the publisher or its lawful open-access host. PICO is not inferred from citation metadata.</p>';
- }catch(e){$('publicationItems').innerHTML='<p class="error">Lancet publication lookup is temporarily unavailable: '+esc(e.message)+'</p>'}
-}
 async function searchPublications(q){
  if(!q){alert('Search a trial topic first.');return}
  const box=$('publications');box.style.display='block';$('publicationItems').textContent='Searching Europe PMC publications…';
@@ -1019,7 +1146,7 @@ async function searchPublications(q){
   }).join(''):'No matching publications returned. Try a broader topic.';
  }catch(e){$('publicationItems').innerHTML='<p class="error">Europe PMC could not be reached: '+esc(e.message)+'</p>'}
 }
-$('pubSearch').onclick=()=>searchPublications(state.query);
+
 function openCtrSearch(){const term=$('ctriQuery').value.trim();if(term.length<2){$('ctriQuery').focus();return}window.open('https://www.ctri.nic.in/Clinicaltrials/gsearch.php','_blank','noopener,noreferrer');if(navigator.clipboard?.writeText){navigator.clipboard.writeText(term).then(()=>alert('Search term copied. Paste it into the relevant field on CTRI general search.')).catch(()=>alert('CTRI general search opened. Copy your search term and enter it in the relevant field.'))}else{alert('CTRI general search opened. Copy your search term and enter it in the relevant field.')}}
 $('ctriSearchBtn').addEventListener('click',openCtrSearch);
 $('ctriQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openCtrSearch()});

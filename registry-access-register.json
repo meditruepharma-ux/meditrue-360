@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "title": "Meditrue 360 registry access and integration register",
-  "lastReviewed": "2026-12-19",
+  "lastReviewed": "2026-12-24",
   "policy": "A registry is counted as connected only after an authorised access method is confirmed, data reuse terms are documented, an end-to-end fetch succeeds, and records retain registry identifiers, source links and attribution. Public visibility alone is not permission for automated extraction or redistribution.",
   "statuses": {
     "connected": "Authorised feed implemented and tested end-to-end",
     "configured_not_verified": "Code/configuration exists but credentials or a successful live run are not yet confirmed",
     "permission_review": "Public registry access exists; automated extraction or redistribution permission is not established",
     "link_only": "Official website is linked; no automated feed is implemented",
-    "restricted": "Terms prohibit the proposed automated collection without prior authorisation"
+    "restricted": "Terms prohibit the proposed automated collection without prior authorisation",
+    "configured_in_unified_search": "Search is wired into the unified Trials search; end-to-end result verification is pending."
   },
   "registries": [
     {
@@ -105,7 +106,7 @@
       "accessMethod": "Authorised ICTRP XML API",
       "apiVerified": true,
       "reusePermission": "Written, named institutional API access issued by ReBEC on 19 Dec 2026; confidential credential and integration manual supplied; access expires 1 Mar 2027.",
-      "nextStep": "Add the issued credential to GitHub Actions as the protected REBEC_API_TOKEN secret, then verify a successful authenticated status check and XML import. Never expose the token in source, logs or chat."
+      "nextStep": "The protected REBEC_API_TOKEN binding and development XML relay are in place. Initial live smoke calls returned HTTP 429 (provider rate limit); run one controlled request after the cooldown, then verify XML field mapping before marking this source connected."
     },
     {
       "id": "isrctn",
@@ -204,8 +205,8 @@
       "name": "Semantic Scholar",
       "url": "https://api.semanticscholar.org/",
       "type": "literature-index",
-      "status": "connected_in_collector",
-      "note": "Literature records, not trial registry records."
+      "status": "configured_in_unified_search",
+      "note": "Included in the unified global search with a single query, a five-second request queue and 30-minute cache. The unauthenticated API returned HTTP 429 during smoke testing; confirm availability or add a free provider API key before marking it connected."
     }
   ],
   "references": [

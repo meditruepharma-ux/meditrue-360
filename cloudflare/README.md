@@ -39,6 +39,16 @@ Replace the example with the exact Worker URL. Do not include the Groq API key h
 - This is a rapid evidence synthesis, not a systematic review, GRADE assessment, diagnosis or patient-specific treatment recommendation.
 - There is no per-doctor question counter. Groq's organization-level request/token limits and the configured account spend limit govern shared usage.
 
+
+## Meditrue 360 development Trials Worker
+
+- The separate development relay source is `cloudflare/dev-worker.js`.
+- It is deployed to `meditrue360-trials-dev` and is used by the development Trials Desk preview.
+- It contains the public registry and literature relays, including ClinicalTrials.gov, Europe PMC, PubMed, OpenAlex, Semantic Scholar, Crossref, ISRCTN and EU CTIS.
+- The authorised ReBEC XML relay uses the protected `REBEC_API_TOKEN` secret. The provider applies a strict request limit; HTTP 429 or a timeout is reported as a source hold, not as a successful import.
+- The production ReproLens Worker and `cloudflare/worker.js` are separate. Do not replace the production Worker with the development Trials Worker.
+- ANZCTR automated collection remains disabled pending written permission. CRiS is not enabled in the commercial-branded portal under its current non-commercial licence. WHO ICTRP bulk data is not imported under its commercial-use restriction.
+
 ## Deployment status
 
 The Groq proxy code is committed in GitHub, but it is not live until the Worker owner adds the Groq secret, deploys the Worker, and connects its URL in the frontend. The actual account limits and AI responses must then be tested.

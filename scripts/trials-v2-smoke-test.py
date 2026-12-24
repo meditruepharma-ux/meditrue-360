@@ -21,6 +21,7 @@ def check(ok,msg):
  print("PASS:",msg)
 def main():
  page=(ROOT/"trials-v2.html").read_text(encoding="utf-8")
+ worker=(ROOT/"cloudflare/dev-worker.js").read_text(encoding="utf-8")
  p=Scripts(); p.feed(page)
  for element in ("q","searchBtn","status","geo","kind","phase","results","sort","detail","compare"):
   check(element in p.ids,f"V2 page includes {element} control")
@@ -32,11 +33,13 @@ def main():
   check(text in page,f"V2 detail view includes {text}")
  for element in ("briefTab","fullTab"):
   check(element in p.ids,f"V2 detail view includes {element} tab")
- for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Authors' conclusion","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
+ for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
- check("quercetin ovarian function" in page and "quercetin female infertility" in page,"quercetin search expands across reproductive-health contexts")
- for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","pubSearch","export"):
+ check("function picoAssessment(x)" in page and "PICO completeness → recently updated" in page,"complete PICO trials are prioritised ahead of partial PICO records")
+ check("pa.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
+ check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
+ for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","export"):
   check(text in page,f"V2 page includes {text} workflow")
  check("localStorage" in page and "does not sync to other devices" in page,"saved searches and followed trials are local-only with limitation disclosed")
  check("Possible same-title record in another source" in page,"possible cross-source same-title records are flagged")
@@ -46,17 +49,22 @@ def main():
  check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
  for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
   check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
- check("worker('europepmc_search'" in page and "searchPublications" in page,"related publications are retrieved live through Europe PMC relay")
- check("searchLancetPublications" in page and "ISSN:3050-5038" in page,"Lancet literature is searched automatically through the public Europe PMC index")
- check("JOURNAL:" in page and "Lancet publication" in page,"Lancet journal results are clearly classified as publications, not registered trials")
- check("searchLancetPublications(q);" in page,"Lancet literature lookup runs from the single main search")
+ check('id="pubSearch"' not in page and 'id="publications"' not in page,"publication controls and results panel are absent from the Trials Desk")
+ check("searchLancetPublications" not in page and "ISSN:3050-5038" not in page,"automatic Lancet lookup is removed")
+ task_line=next((line for line in page.splitlines() if "const tasks=" in line),"")
+ check("publication" not in task_line.lower() and "rebecTrials(q)" not in task_line,"main search waits only for trial-registry sources; oversized ReBEC feed is not allowed to block results")
+ check("function queryVariants(q)" in page and r"if(/\b(preterm" in page,"obstetric topic search expands using valid clinical word-boundary matching")
  check("snapshot:" in page and "Status changed:" in page,"repeat searches detect new records and recruitment-status changes locally")
  check("lastUpdatePostDateStruct" in page and "lastUpdateDt" in page,"registry update dates are captured for repeat-search comparison")
  check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page,"ClinicalTrials.gov detail mapping includes central contacts and site location records")
  check("ctriImportFile" in page and "ctriIndexedPapers" in page,"CTRI supports indexed paper discovery and user-owned local exports")
  check("uminFile" in page and "umin.info/ctr/csvdata.html" in page,"UMIN official snapshots can be processed locally")
  check("data/trials-unified.json" in page and "data/drks-reproductive.json" in page,"DRKS snapshot loading is configured")
- check("no ReBEC records are displayed" in page.lower(),"ReBEC is withheld pending public reuse clarification")
+ check("worker('rebec_search'" in page and "ReBEC • Brazil" in page,"authorised ReBEC XML feed is included in the unified search")
+ check("worker('semantic_scholar_search'" in page and "Semantic Scholar • Literature" in page,"Semantic Scholar literature is included in the unified search")
+ check("worker('springer_search'" in page and "Springer Nature • Literature" in page,"Springer Nature metadata literature is included in the unified search")
+ check("SPRINGER_API_KEY" in worker and "api.springernature.com/metadata/json" in worker,"Springer Nature metadata relay uses a protected Worker secret and official API")
+ check("rec.abstract=''" in page and "Metadata only" in worker,"Springer restricted abstracts are not reproduced")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
  for i,script in enumerate(p.inline,1):
   if not script.strip(): continue
