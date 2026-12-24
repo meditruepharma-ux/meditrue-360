@@ -1,5 +1,6 @@
 name: Doctor Pilot Live QA
 # The release gate includes real browser-driven doctor workflow checks.
+# UI regression assertion refined after the first full browser run.
 
 on:
   pull_request:
