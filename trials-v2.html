@@ -248,14 +248,14 @@ async function drks(q){
  const payload=await loadDrksSnapshot();
  const rows=Array.isArray(payload.records)?payload.records:[];
  if(!rows.length)throw Error('DRKS snapshot is empty; the first weekly import is still pending.');
- return rows.filter(x=>queryRelevant({
+ return rows.filter(x=>{const mapped={
   title:x.title,officialTitle:x.title,
   conditions:Array.isArray(x.conditions)?x.conditions.join('; '):x.conditions,
   interventions:Array.isArray(x.interventions)?x.interventions.join('; '):x.interventions,
   summary:x.briefSummary||x.summary,detailed:x.detailedText||x.summary,
   outcomes:Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||x.outcomes),
   eligibility:x.exclusionText||x.eligibility,studyDesign:x.studyType||x.designDetails,keywords:''
- },q)).map(x=>mapOther({
+ };return isObstetricSearchQuery(q)?obstetricRelevant(mapped):queryRelevant(mapped,q)}).map(x=>mapOther({
   regId:x.externalId||x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
   studyDesign:x.studyType||x.designDetails,phase:x.phase||x.phases,enrollment:x.enrollment,
   sponsor:x.sponsor,condition:x.conditions,summary:x.briefSummary||x.summary,
@@ -283,6 +283,13 @@ async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){const rows=[];for(const term of queryVariants(q).slice(0,4)){const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));isrctnClientLastRequestAt=Date.now();rows.push(...await isrctn(term))}return dedupe(rows)}
 let dynamicIngredientGroups=[];
+function isObstetricSearchQuery(q){
+ return /\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal)\b/i.test(String(q||''));
+}
+function obstetricRelevant(item){
+ const text=' '+String([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.primaryOutcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].flat().join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim())+' ';
+ return /\b(preterm|prematur\w*|fetal|foetal|growth restrict\w*|iugr|fgr|small for gestational age|placent\w*|obstetric\w*|maternal|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|preeclamp\w*|eclamp\w*|stillbirth|intrauterine growth|labou?r|delivery|neonat\w*)\b/.test(text);
+}
 function queryRelevant(item,q){
  const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
  const raw=norm(q);
@@ -1031,7 +1038,7 @@ async function search(q){
    else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
   const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q));
-  const retrieved=dedupe([...all,...imported]),fresh=retrieved.filter(x=>queryRelevant(x,q)&&(!/India · ClinicalTrials\.gov|CTRI India/i.test(x.registry||'')||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
+  const retrieved=dedupe([...all,...imported]),obstetricSearch=isObstetricSearchQuery(q),fresh=retrieved.filter(x=>(obstetricSearch?obstetricRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||obstetricSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
   const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
