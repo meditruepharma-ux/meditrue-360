@@ -39,6 +39,12 @@ try {
     }
     const cards = await page.locator("#results article.card").count();
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
+    if (cards > 50) throw new Error(check.query + " rendered more than 50 trial cards at once; large result sets must be paginated");
+    if (check.query === "obstetrics" && await page.locator("#loadMoreResults").count()) {
+      await page.locator("#loadMoreResults").click();
+      const expanded = await page.locator("#results article.card").count();
+      if (expanded !== 100) throw new Error("Load more did not append the next 50 records; visible count was " + expanded);
+    }
     if (cards > 0) {
       const cardTexts = await page.locator("#results article.card").allInnerTexts();
       const ingredientPatterns = {
