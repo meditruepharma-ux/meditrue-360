@@ -1,4 +1,5 @@
 name: Doctor Pilot Live QA
+# Release gate: verify the public site and live registry relays before doctor pilots.
 
 on:
   pull_request:
