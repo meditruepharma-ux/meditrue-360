@@ -1135,29 +1135,6 @@ $('saveSearch').onclick=()=>{if(!state.query){alert('Run a search first.');retur
 $('showSaved').onclick=()=>{const searches=state.saved.map((x,i)=>'<button class="chip" data-search-index="'+i+'">'+esc(x.query)+' • '+new Date(x.savedAt).toLocaleDateString()+'</button>').join('');const followed=state.followed.map(x=>'<button class="chip" data-openfollow="'+esc(x.uid)+'">'+esc(x.title)+'</button>').join('');$('results').innerHTML='<section class="panel"><h3>Saved searches (this device)</h3><div class="chips">'+(searches||'None yet')+'</div><h3 style="margin-top:14px">Followed trials (this device)</h3><div class="chips">'+(followed||'None yet')+'</div><p class="small">Local browser storage only. Clearing site data or changing device may remove these records.</p></section>'};
 $('results').addEventListener('click',e=>{const r=e.target.closest('[data-search-index]');if(r){const item=state.saved[Number(r.dataset.searchIndex)];if(item){$('q').value=item.query;Object.entries(item.filters||{}).forEach(([k,v])=>{if($(k))$(k).value=v});search(item.query)}}const f=e.target.closest('[data-openfollow]');if(f){const x=state.followed.find(y=>y.uid===f.dataset.openfollow);if(x){state.items=[...state.items.filter(y=>y.uid!==x.uid),x];detail(x.uid)}}});
 $('whatsNew').onclick=()=>{if(!state.query){alert('Choose a specialty shortcut or search topic first.');return}$('sort').value='updated';search(state.query)};
-async function searchLancetPublications(q){
- if(!q)return;
- const box=$('publications');box.style.display='block';
- $('publicationItems').innerHTML='<p class="small">Checking Lancet journals for published research related to this search…</p>';
- const journals=[
-  'The Lancet','Lancet Obstet Gynaecol Womens Health','Lancet Diabetes Endocrinol',
-  'Lancet Glob Health','Lancet Reg Health Southeast Asia','Lancet Child Adolesc Health',
-  'Lancet Oncol','Lancet Psychiatry','Lancet Public Health','Lancet Infect Dis','Lancet Neurol'
- ];
- const journalQuery=journals.map(name=>'JOURNAL:"'+name+'"').join(' OR ');
- const query='('+q+') AND ('+journalQuery+' OR ISSN:3050-5038)';
- try{
-  const j=await worker('europepmc_publications',query,1,30);
-  const rows=j.data?.resultList?.result||[];
-  const matches=rows.filter(x=>/lancet/i.test(String(x.journalTitle||''))||String(x.journalIssn||'').split(/[;, ]+/).includes('3050-5038'));
-  const cards=matches.map(x=>{
-   const id=x.doi?'https://doi.org/'+x.doi:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'https://europepmc.org/';
-   const identifier=x.doi?'DOI: '+x.doi:x.pmid?'PMID: '+x.pmid:x.pmcid?'PMCID: '+x.pmcid:'Identifier not supplied';
-   return '<article class="field" style="margin:7px 0"><div class="badges"><span class="badge">Lancet publication</span><span class="badge">'+esc(x.pubType||'Published research')+'</span></div><b>'+esc(x.journalTitle||'Lancet journal')+' • '+esc(x.firstPublicationDate||x.pubYear||'Date not supplied')+'</b><span>'+esc(x.title||'Untitled publication')+'</span><p class="small">'+esc(x.authorString||'Authors not supplied')+'</p><div class="actions"><a href="'+esc(id)+'" target="_blank" rel="noopener">Open original publication ↗</a><span class="small">'+esc(identifier)+'</span></div></article>';
-  }).join('');
-  $('publicationItems').innerHTML='<h3 style="font-size:13px;margin:8px 0">Lancet journals</h3>'+(cards||'<p class="small">No Lancet journal article matched this exact topic in the current Europe PMC index. Broaden the search phrase to check again.</p>')+'<p class="small">Publication records are literature, not registered clinical trials. Metadata and abstracts are shown only where supplied by the public index; full text remains with the publisher or its lawful open-access host. PICO is not inferred from citation metadata.</p>';
- }catch(e){$('publicationItems').innerHTML='<p class="error">Lancet publication lookup is temporarily unavailable: '+esc(e.message)+'</p>'}
-}
 async function searchPublications(q){
  if(!q){alert('Search a trial topic first.');return}
  const box=$('publications');box.style.display='block';$('publicationItems').textContent='Searching Europe PMC publications…';
