@@ -22,8 +22,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: doctor-pilot-live-qa
-  cancel-in-progress: true
+  group: doctor-pilot-live-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   live-qa:
