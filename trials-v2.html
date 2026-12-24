@@ -614,9 +614,9 @@ function classifySpecialty(x){
  if(/fetal|foetal|placenta|placental|iugr|growth restriction|maternal.?fetal|preeclampsia|eclampsia|fetal medicine/.test(t))return 'Fetal Medicine';
  if(/ivf|icsi|iui|assisted reproduction|assisted reproductive technology|embryo transfer|oocyte retrieval|art cycle/.test(t))return 'IVF & ART';
  if(/erectile dysfunction|ejaculatory dysfunction|premature ejaculation|benign prostatic hyperplasia|\bbph\b|prostatitis|lower urinary tract symptom|\bluts\b|urogenital|urolog/.test(t)&&/infertil|reproduct|male|sperm|semen|testosteron|sexual|varicocele|erectile|ejaculatory|prostat|urinar|androlog/.test(t))return 'Urology';
- if(/androlog|sperm|semen|spermatogen|azoospermia|oligozoospermia|oligospermia|asthenozoospermia|teratozoospermia|varicocele|testicular sperm|sperm retrieval|tese|tesa|pesa|male factor infertility|male infertility/.test(t))return 'Andrology';
- if(/infertil|subfertil|ovarian reserve|diminished ovarian reserve/.test(t))return 'Infertility';
  if(/pcos|pcod|polycystic|ovulation|anovulation|amh|reproductive hormone|endocrine|follicular|menopause|hyperprolactin|prolactinoma|thyroid|hypothyroid|hyperthyroid|insulin resistance|metabolic syndrome/.test(t)&&/pregnan|gestation|maternal|obstetric|infertil|reproduct|ovarian|ovulat|pcos|fertility|androlog|testosteron|menopaus|endometr|ivf|icsi/.test(t))return 'Reproductive Endocrinology';
+ if(/androlog|sperm|semen|spermatogen|azoospermia|oligozoospermia|oligospermia|asthenozoospermia|teratozoospermia|varicocele|testicular sperm|sperm retrieval|tese|tesa|pesa|male factor infertility|male infertility|hypogonadism|testosterone deficiency|klinefelter/.test(t))return 'Andrology';
+ if(/infertil|subfertil|ovarian reserve|diminished ovarian reserve/.test(t))return 'Infertility';
  if(/endometriosis|adenomyosis|uterine|endometrial|menstrual|dysmenorrhea|abnormal uterine bleeding|cervical|vaginal|gynecolog|gynaecolog/.test(t))return 'Gynecology';
  return 'Other';
 }
