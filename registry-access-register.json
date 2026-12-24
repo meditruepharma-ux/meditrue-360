@@ -8,7 +8,8 @@
     "configured_not_verified": "Code/configuration exists but credentials or a successful live run are not yet confirmed",
     "permission_review": "Public registry access exists; automated extraction or redistribution permission is not established",
     "link_only": "Official website is linked; no automated feed is implemented",
-    "restricted": "Terms prohibit the proposed automated collection without prior authorisation"
+    "restricted": "Terms prohibit the proposed automated collection without prior authorisation",
+    "local_user_import": "Official records can be downloaded by the clinician and processed locally in the browser; Meditrue does not fetch, cache or redistribute the source file."
   },
   "registries": [
     {
@@ -188,6 +189,18 @@
       "publicDisplayStatus": "source_linked_metadata",
       "reusePermission": "Official public API; retain NCT identifier, source URL and retrieval/update dates. Registry results remain distinct from publication abstracts.",
       "nextStep": "Monitor API v2 pagination, status fields and live endpoint smoke tests."
+    },
+    {
+      "id": "eu-ctr",
+      "name": "EU Clinical Trials Register / EudraCT",
+      "country": "European Union / EEA",
+      "url": "https://www.clinicaltrialsregister.eu/ctr-search/search",
+      "whoDataProvider": true,
+      "status": "local_user_import",
+      "accessMethod": "Clinician-selected official plain-text download; browser-local parsing of selected records only",
+      "apiVerified": false,
+      "reusePermission": "No external API or web service is offered. Portal import is user-initiated from the official plain-text download and processed locally in the user's browser; no upload, server cache or redistribution.",
+      "nextStep": "Use CTIS live search for newer EU/EEA records. EudraCT local import covers selected historical records; verify each record at its original EudraCT URL."
     },
     {
       "id": "eu-ctis",

@@ -99,6 +99,17 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
   <div id="uminLocalResults" class="small" style="margin-top:8px"></div>
  </div>
 </section>
+<section class="panel" id="euctrPanel">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>EU Clinical Trials Register • Historical EudraCT records</b><span class="badge">Local file import</span></div>
+ <p class="small" style="margin:5px 0 9px">Bring older EU/EEA medicine trials into this search. Search the official register, download selected trials as plain text, then import the .txt file here. The file is processed in this browser only; it is not uploaded, stored by Meditrue or sent to the Worker. Newer EU/EEA trials are searched through the CTIS feed above.</p>
+ <div class="search"><input id="euctrQuery" type="search" placeholder="e.g. PCOS, infertility, pregnancy, IVF, dydrogesterone…" aria-label="Search EU Clinical Trials Register"><button class="btn" id="euctrSearchBtn" type="button">Open EU CTR search ↗</button></div>
+ <div class="chips" id="euctrShortcuts"><button class="chip" data-euctr="PCOS">PCOS</button><button class="chip" data-euctr="infertility">Infertility</button><button class="chip" data-euctr="IVF">IVF</button><button class="chip" data-euctr="pregnancy">Pregnancy</button><button class="chip" data-euctr="endometriosis">Endometriosis</button><button class="chip" data-euctr="progesterone">Progesterone</button></div>
+ <div class="actions"><a href="https://www.clinicaltrialsregister.eu/ctr-search/search" target="_blank" rel="noopener">Open official EU CTR search ↗</a><a href="https://www.clinicaltrialsregister.eu/about.html" target="_blank" rel="noopener">About EudraCT coverage ↗</a></div>
+ <div class="field" style="margin-top:10px"><b>Import selected EudraCT trial download (.txt)</b><p class="small">On the official search results page, choose selected trials or the current page, select “Full Trial Details” where available, and download as plain text. Select that .txt file below. The importer displays the original EudraCT number and source link. Unreported PICO fields stay marked as not reported.</p>
+ <input id="euctrFile" type="file" accept=".txt,text/plain" aria-label="Select EudraCT plain text download">
+ <div class="actions" style="margin-top:8px"><button class="btn" id="euctrImportBtn" type="button">Import EudraCT trials locally</button><span class="small" id="euctrStatus" aria-live="polite">No file selected.</span></div><div id="euctrLocalResults" class="small" style="margin-top:8px"></div></div>
+</section>
+
 <section class="panel" id="ccrasPanel">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>India Clinical Research Projects • CCRAS / Ministry of AYUSH</b><span class="badge green">Official government source</span></div>
  <p class="small" style="margin:5px 0 9px">Search reproductive-health projects listed by the Central Council for Research in Ayurvedic Sciences. Includes PCOS, female infertility, menstrual disorders, lactation and reproductive-age anaemia. These are CCRAS project-list records, not necessarily registered clinical trials; project codes are not CTRI IDs. Source page last marked updated 25 February 2026.</p>
@@ -1051,7 +1062,7 @@ async function search(q){
    else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
   const imported=(await loadImportedCtri()).filter(x=>isReproductiveSearchQuery(q)?reproductiveRelevant(x):queryRelevant(x,q));
-  const retrieved=dedupe([...all,...imported]),reproductiveSearch=isReproductiveSearchQuery(q),fresh=retrieved.filter(x=>(reproductiveSearch?reproductiveRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||reproductiveSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
+  const retrieved=dedupe([...all,...imported,...euctrImportedRecords]),reproductiveSearch=isReproductiveSearchQuery(q),fresh=retrieved.filter(x=>(reproductiveSearch?reproductiveRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||reproductiveSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
   const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
@@ -1148,6 +1159,68 @@ function processUminLocal(){
  reader.readAsText(file,'UTF-8');
 }
 $('uminProcessBtn').addEventListener('click',processUminLocal);
+
+let euctrImportedRecords=[];
+function parseEuctrText(raw){
+ const text=String(raw||'').replace(/\r/g,'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,' ');
+ const matches=[...text.matchAll(/EudraCT\s+Number\s*:\s*(\d{4}-\d{6}-\d{2})/gi)];
+ const blocks=matches.map((m,i)=>({id:m[1],start:m.index,end:i+1<matches.length?matches[i+1].index:text.length}));
+ const read=(block,pattern)=>{
+  const lines=text.slice(block.start,block.end).split('\n'),at=lines.findIndex(line=>pattern.test(line));
+  if(at<0)return '';
+  const first=lines[at].replace(pattern,'').trim(),parts=first?[first]:[];
+  for(let i=at+1;i<lines.length;i++){
+   const line=lines[i];
+   if(/^\s*(?:[A-Z]\.\d+(?:\.\d+)*\s|[A-Z]\.\s|[A-Z]\.IMP\s*:)/.test(line))break;
+   if(line.trim())parts.push(line.trim());
+  }
+  return parts.join(' ').replace(/\s+/g,' ').trim();
+ };
+ const all=(block,pattern)=>{
+  const out=[];
+  for(const line of text.slice(block.start,block.end).split('\n'))if(pattern.test(line)){const v=line.replace(pattern,'').trim();if(v)out.push(v)}
+  return [...new Set(out)].join('; ');
+ };
+ return blocks.map(b=>{
+  const title=read(b,/^\s*A\.3\s+Full title of the trial\s*/i)||read(b,/^\s*Full title of the trial\s*/i);
+  if(!title)return null;
+  const condition=read(b,/^\s*E\.1\.1\s+Medical condition\(s\) being investigated\s*/i);
+  const sponsor=read(b,/^\s*B\.1\.1\s+Name of Sponsor\s*/i);
+  const inclusion=read(b,/^\s*E\.3\s+Principal inclusion criteria\s*/i);
+  const exclusion=read(b,/^\s*E\.4\s+Principal exclusion criteria\s*/i);
+  const primary=read(b,/^\s*E\.5\.1\s+Primary end point\(s\)\s*/i);
+  const secondary=read(b,/^\s*E\.5\.2\s+Secondary end point\(s\)\s*/i);
+  const intervention=all(b,/^\s*D\.3\.8\s+INN\s*-\s*Proposed INN\s*/i)||all(b,/^\s*D\.3\.3\s+Product name\s*/i);
+  const statusLine=text.slice(b.start,b.end).split('\n').find(line=>/^\s*Trial Status\s*:/i.test(line));
+  const status=statusLine?statusLine.replace(/^\s*Trial Status\s*:\s*/i,'').trim():'Not reported in imported file';
+  const url='https://www.clinicaltrialsregister.eu/ctr-search/trial/'+b.id;
+  const rec=mapOther({regId:b.id,title,statusLabel:status,studyType:'Registered interventional medicinal-product trial (EudraCT)',summary:condition||'Not reported in imported file',condition:condition||'Not reported in imported file',interventions:intervention||'Not reported in imported file',outcomes:[primary,secondary].filter(Boolean).join(' | ')||'Not reported in imported file',eligibility:[inclusion,exclusion].filter(Boolean).join('\nExclusion: '),authors:sponsor,locations:'EU/EEA or eligible paediatric-investigation-plan record',url} ,'EU Clinical Trials Register • EudraCT');
+  rec.sourceMode='bulk-sync';return rec;
+ }).filter(Boolean);
+}
+function importEuctrLocal(){
+ const file=$('euctrFile').files?.[0],status=$('euctrStatus'),out=$('euctrLocalResults');
+ if(!file){status.textContent='Select the official EudraCT .txt download first.';return}
+ if(file.size>15*1024*1024){status.textContent='File exceeds the 15 MB browser safety limit.';return}
+ status.textContent='Reading and parsing locally…';out.textContent='';
+ const reader=new FileReader();
+ reader.onerror=()=>{status.textContent='Could not read this file.'};
+ reader.onload=()=>{
+  try{
+   const imported=parseEuctrText(String(reader.result||''));
+   if(!imported.length)throw Error('No EudraCT numbers with trial titles were found. Download the official plain-text trial details, not a PDF.');
+   euctrImportedRecords=dedupe([...euctrImportedRecords,...imported]);
+   state.items=dedupe([...state.items,...imported]);render();
+   status.textContent=imported.length+' EudraCT record(s) parsed; '+euctrImportedRecords.length+' unique records available in this tab. Nothing was uploaded or saved.';
+   out.textContent='Imported records are now included in the current results. Run a normal search to combine them with connected live registries.';
+  }catch(error){status.textContent='Import not completed: '+(error?.message||'file parse error')}
+ };
+ reader.readAsText(file,'UTF-8');
+}
+
+$('euctrImportBtn').addEventListener('click',importEuctrLocal);
+$('euctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('euctrQuery').value,'https://www.clinicaltrialsregister.eu/ctr-search/search'));
+$('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-euctr]');if(!b)return;$('euctrQuery').value=b.dataset.euctr;openRegistrySearch(b.dataset.euctr,'https://www.clinicaltrialsregister.eu/ctr-search/search')});
 
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));
