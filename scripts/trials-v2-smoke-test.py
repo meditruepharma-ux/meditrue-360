@@ -56,7 +56,8 @@ def main():
  check("ctriImportFile" in page and "ctriIndexedPapers" in page,"CTRI supports indexed paper discovery and user-owned local exports")
  check("uminFile" in page and "umin.info/ctr/csvdata.html" in page,"UMIN official snapshots can be processed locally")
  check("data/trials-unified.json" in page and "data/drks-reproductive.json" in page,"DRKS snapshot loading is configured")
- check("no ReBEC records are displayed" in page.lower(),"ReBEC is withheld pending public reuse clarification")
+ check("worker('rebec_search'" in page and "ReBEC • Brazil" in page,"authorised ReBEC XML feed is included in the unified search")
+ check("worker('semantic_scholar_search'" in page and "Semantic Scholar • Literature" in page,"Semantic Scholar literature is included in the unified search")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
  for i,script in enumerate(p.inline,1):
   if not script.strip(): continue
