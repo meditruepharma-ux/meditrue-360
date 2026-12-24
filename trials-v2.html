@@ -226,7 +226,8 @@ function picoAssessment(x){
  const armLines=value(x.arms).split(/\n+/).map(v=>v.trim()).filter(Boolean);
  const experimental=armLines.filter(v=>/\b(experimental|intervention)\b/i.test(v));
  const comparatorArms=armLines.filter(v=>/\b(active[_ ]comparator|placebo[_ ]comparator|sham[_ ]comparator|no[_ ]intervention|control|usual[_ ]care|standard[_ ]care|comparator)\b/i.test(v));
- const populationParts=[value(x.conditions),[value(x.age),value(x.sex)].filter(Boolean).join(' • ')].filter(Boolean);
+ const eligibility=value(x.eligibility);
+ const populationParts=[value(x.conditions),[value(x.age),value(x.sex)].filter(Boolean).join(' • '),eligibility?'Eligibility: '+eligibility.slice(0,280):''].filter(Boolean);
  const population=populationParts.join(' • ')||value(x.eligibility);
  const intervention=experimental.join('; ')||(armLines.length?'':value(x.interventions));
  const comparator=comparatorArms.join('; ')||value(x.comparator)||value(x.controlGroup);
