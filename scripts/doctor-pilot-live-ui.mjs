@@ -17,6 +17,8 @@ try {
   const checks = [
     { query: "obstetrics", requireRecords: true },
     { query: "PCOS", requireRecords: true },
+    { query: "PCOD", requireRecords: true },
+    { query: "PMOS", requireRecords: true },
     { query: "IVF", requireRecords: true },
     { query: "CoQ10", requireRecords: false },
     { query: "melatonin pregnancy", requireRecords: false },
