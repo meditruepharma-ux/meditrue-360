@@ -26,7 +26,7 @@ def main():
  p=Scripts(); p.feed(page)
  for element in ("q","searchBtn","status","geo","kind","phase","results","sort","detail","compare"):
   check(element in p.ids,f"V2 page includes {element} control")
- for text in ("ClinicalTrials.gov","EU CTIS","ISRCTN","CTRI","WHO ICTRP","Europe PMC","PubMed","OpenAlex","DRKS","UMIN","ICMR"):
+ for text in ("ClinicalTrials.gov","EU CTIS","EU Clinical Trials Register","ISRCTN","CTRI","WHO ICTRP","Europe PMC","PubMed","OpenAlex","DRKS","UMIN","ICMR"):
   check(text.lower() in page.lower(),f"V2 page labels {text} source/route")
  for text in ("RECRUITING","NOT_YET_RECRUITING","ACTIVE_NOT_RECRUITING","COMPLETED","SUSPENDED","TERMINATED","WITHDRAWN"):
   check(text in page,f"V2 page supports recruitment status {text}")
