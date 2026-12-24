@@ -628,7 +628,7 @@ function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('co
 function queryVariants(q){
  const variants=new Set([q]);
  if(/\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal)\b/i.test(q)){
-  ['preterm birth','preterm labour','premature birth','fetal growth restriction','foetal growth restriction','small for gestational age','placental insufficiency','obstetric complications','pregnancy complications','maternal health','pregnancy','preterm','fetal growth','placental','obstetrics'].forEach(term=>variants.add(term));
+  ['preterm birth','fetal growth restriction','placental insufficiency','pregnancy complications'].forEach(term=>variants.add(term));
  }
  if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}
  if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}
