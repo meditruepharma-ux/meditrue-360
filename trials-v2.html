@@ -735,6 +735,12 @@ function queryVariants(q,fastShortcut=false){
    if(/\\bivf\\b|\\bicsi\\b|embryo transfer|assisted reproduction|oocyte retrieval/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
    if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
    if(/female infertility|ovarian reserve|amh|diminished ovarian reserve/.test(t))return [q,'female infertility','ovarian reserve','AMH','ovulation','infertility'];
+   if(/\\binfertility\\b|subfertility|subfertile|\\bfertility\\b/.test(t))return [q,'infertility','subfertility','female infertility','male infertility'];
+   if(/fibroid|leiomyoma|myoma/.test(t))return [q,'uterine fibroid','uterine leiomyoma','myomectomy','fibroid pregnancy'];
+   if(/abnormal uterine bleeding|\\baub\\b|\\bdub\\b|menorrhagia|metrorrhagia/.test(t))return [q,'abnormal uterine bleeding','dysfunctional uterine bleeding','menorrhagia','endometrial'];
+   if(/premature ovarian insufficiency|ovarian insufficiency|\\bpoi\\b|diminished ovarian reserve|\\bdor\\b/.test(t))return [q,'premature ovarian insufficiency','ovarian insufficiency','diminished ovarian reserve','ovarian reserve'];
+   if(/cervical insufficiency|short cervix|cervical cerclage/.test(t))return [q,'cervical insufficiency','short cervix','cervical cerclage','preterm birth'];
+   if(/lactation|breastfeeding|postpartum/.test(t))return [q,'lactation','breastfeeding','postpartum','maternal health'];
    if(/pcos|pcod|pmos|polycystic/.test(t))return [q,'PCOS','PCOD','polycystic ovary syndrome','ovulation'];
    if(/endometriosis|adenomyosis/.test(t))return [q,'endometriosis','adenomyosis','endometrioma'];
    if(/thyroid|hypothyroid|hyperthyroid|tsh|thyroxine/.test(t))return [q,'thyroid infertility','thyroid pregnancy','hypothyroidism pregnancy','thyroid dysfunction'];
