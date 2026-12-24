@@ -77,7 +77,7 @@ jobs:
           set -euo pipefail
           while IFS=';' read -r q pattern allow_empty; do
             echo "Checking ClinicalTrials.gov relevance: $q"
-            curl --fail --silent --show-error --max-time 35 \
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --retry-max-time 30 --max-time 35 \
               -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
               --data "$(jq -nc --arg q "$q" '{action:"ctgov_search",query:$q,searchParam:"query.term",pageSize:10}')" \
               "$API/" -o /tmp/ctg.json
@@ -97,7 +97,7 @@ jobs:
           set -euo pipefail
           while IFS=';' read -r q pattern context; do
             echo "Checking Europe PMC relevance: $q"
-            curl --fail --silent --show-error --max-time 35 \
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --retry-max-time 30 --max-time 35 \
               -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
               --data "$(jq -nc --arg q "$q" '{action:"europepmc_search",query:$q,pageSize:10}')" \
               "$API/" -o /tmp/epmc.json
