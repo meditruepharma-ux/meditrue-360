@@ -328,8 +328,8 @@ async function ctgov(q,indiaOnly=false){
  let j;
  if(indiaOnly){
   const [byTerm,byIndia]=await Promise.all([
-   worker('ctgov_search',q,1,500,{searchParam:'query.term'}),
-   worker('ctgov_search','India',1,500,{searchParam:'query.locn'})
+   worker('ctgov_search',q,1,100,{searchParam:'query.term'}),
+   worker('ctgov_search','India',1,100,{searchParam:'query.locn'})
   ]);
   const indiaIds=new Set((byIndia.studies||[]).map(s=>s.protocolSection?.identificationModule?.nctId).filter(Boolean));
   j={...byTerm,studies:(byTerm.studies||[]).filter(s=>indiaIds.has(s.protocolSection?.identificationModule?.nctId)),truncated:Boolean(byTerm.truncated||byIndia.truncated)};
@@ -337,7 +337,7 @@ async function ctgov(q,indiaOnly=false){
  state.ctgovTruncated=Boolean(j.truncated);
  return dedupe((j.studies||[]).map(s=>{const x=mapCt(s);return indiaOnly?{...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'}:x;}));
 }
-async function ctis(q){const all=[];for(let page=1;page<=5;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
+async function ctis(q){const all=[];for(let page=1;page<=1;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){
@@ -838,7 +838,7 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const terms=queryVariants(q,fastShortcut).slice(0,5),rows=[],failures=[];
+  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:5),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
