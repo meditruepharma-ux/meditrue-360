@@ -58,6 +58,9 @@ def main():
  check("data/trials-unified.json" in page and "data/drks-reproductive.json" in page,"DRKS snapshot loading is configured")
  check("worker('rebec_search'" in page and "ReBEC • Brazil" in page,"authorised ReBEC XML feed is included in the unified search")
  check("worker('semantic_scholar_search'" in page and "Semantic Scholar • Literature" in page,"Semantic Scholar literature is included in the unified search")
+ check("worker('springer_search'" in page and "Springer Nature • Literature" in page,"Springer Nature metadata literature is included in the unified search")
+ check("SPRINGER_API_KEY" in worker and "api.springernature.com/metadata/json" in worker,"Springer Nature metadata relay uses a protected Worker secret and official API")
+ check("rec.abstract=''" in page and "Metadata only" in worker,"Springer restricted abstracts are not reproduced")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
  for i,script in enumerate(p.inline,1):
   if not script.strip(): continue
