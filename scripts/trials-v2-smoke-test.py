@@ -82,7 +82,7 @@ def main():
  check("dynamicIngredientGroups" in page and "add(...group)" in page,"server terminology aliases are included in registry query variants")
  check("Promise.allSettled(terms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
  check("dynamicIngredientGroups.length" in page and "add(...group)" in page,"server-resolved ingredient aliases are prioritised before broad specialty expansions")
- check("queryVariants(q).slice(0,10)" in page,"registry synonym expansion is bounded to ten prioritised terms")
+ check("queryVariants(q,fastShortcut).slice(0,10)" in page,"registry synonym expansion is bounded to ten prioritised terms")
  check("queryVariants(q).slice(0,5)" in page,"ISRCTN synonym search remains sequential and bounded")
  check("visibleCount:50" in page and "list.slice(0,state.visibleCount||50)" in page and "state.visibleCount+=50" in page and "loadMoreResults" in page,"large trial result sets render 50 cards at a time with progressive loading")
  check("trial records displayed from" in page,"result status distinguishes visible cards from total matching records")
