@@ -1084,7 +1084,7 @@ async function loadAliasSupplemental(q,sequence,aliasPromise){
    const groups=await aliasPromise;
    if(sequence!==activeSearchSequence||state.query!==q||!groups?.length)return;
    dynamicIngredientGroups=groups;
-   const settled=await Promise.allSettled([searchAcrossVariants(ctgov,q,true),searchAcrossVariants(term=>ctgov(term,true),q,true),searchAcrossVariants(ctis,q,true),searchAcrossVariants(isrctn,q,true),searchAcrossVariants(drks,q,true)]);
+   const settled=await Promise.allSettled([searchAcrossVariants(ctgov,q,false),searchAcrossVariants(term=>ctgov(term,true),q,false),searchAcrossVariants(ctis,q,false),searchAcrossVariants(isrctn,q,false),searchAcrossVariants(drks,q,false)]);
    if(sequence!==activeSearchSequence||state.query!==q)return;
    const additions=dedupe(settled.flatMap(x=>x.status==='fulfilled'?x.value:[])).filter(x=>queryRelevant(x,q));
    const merged=dedupe([...state.items,...additions]).filter(x=>queryRelevant(x,q));
