@@ -1,0 +1,81 @@
+name: Doctor Pilot Live QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'trials-v2.html'
+      - 'cloudflare/trials-api.js'
+      - '.github/workflows/doctor-pilot-live-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doctor-pilot-live-qa
+  cancel-in-progress: true
+
+jobs:
+  live-qa:
+    name: Live Pages and clinical search checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify published Trials Desk
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 \
+            https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html \
+            -o /tmp/trials-v2.html
+          grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/trials-v2.html
+          echo "Published Trials Desk is reachable and points to the production API Worker."
+
+      - name: Verify production Worker health and CORS
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            https://meditrue360-trials-api.wani-vijay.workers.dev/health \
+            -o /tmp/health.json
+          node -e "const x=require('/tmp/health.json'); if(!x.ok || x.worker!=='meditrue360-trials-api' || x.status!=='alive') process.exit(1); console.log(x)"
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' -X OPTIONS \
+            -H 'Origin: https://meditruepharma-ux.github.io' \
+            -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type' \
+            https://meditrue360-trials-api.wani-vijay.workers.dev/)
+          test "$code" = "204"
+          echo "Production Worker health and GitHub Pages CORS are healthy."
+
+      - name: Verify live ClinicalTrials.gov search
+        env:
+          API: https://meditrue360-trials-api.wani-vijay.workers.dev
+          ORIGIN: https://meditruepharma-ux.github.io
+        run: |
+          set -euo pipefail
+          for q in "obstetrics" "polycystic ovary syndrome" "IVF"; do
+            echo "Checking ClinicalTrials.gov: $q"
+            curl --fail --silent --show-error --max-time 35 \
+              -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+              --data "$(jq -nc --arg q "$q" '{action:"ctgov_search",query:$q,searchParam:"query.term",pageSize:10}')" \
+              "$API/" -o /tmp/ctg.json
+            node -e "const x=require('/tmp/ctg.json'); if(x.error || !Array.isArray(x.studies) || x.studies.length===0) { console.error(x.error||'No studies returned'); process.exit(1) }; console.log('Returned',x.studies.length,'studies; totalCount=',x.totalCount)"
+          done
+
+      - name: Verify live Europe PMC search
+        env:
+          API: https://meditrue360-trials-api.wani-vijay.workers.dev
+          ORIGIN: https://meditruepharma-ux.github.io
+        run: |
+          set -euo pipefail
+          for q in '"melatonin" AND "pregnancy"' '"quercetin" AND "pregnancy"' '"Coenzyme Q10" AND "infertility"'; do
+            echo "Checking Europe PMC: $q"
+            curl --fail --silent --show-error --max-time 35 \
+              -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
+              --data "$(jq -nc --arg q "$q" '{action:"europepmc_search",query:$q,pageSize:10}')" \
+              "$API/" -o /tmp/epmc.json
+            node -e "const x=require('/tmp/epmc.json'); const n=x.data?.hitCount ?? x.data?.resultList?.result?.length ?? 0; if(x.error || n===0) { console.error(x.error||'No Europe PMC results returned'); process.exit(1) }; console.log('Europe PMC returned',n,'hits')"
+          done
+
+      - name: Report partial registry coverage
+        run: |
+          echo "ReBEC requires its protected registry token. This workflow does not claim ReBEC coverage until that token is installed on the production Worker."
