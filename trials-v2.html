@@ -658,19 +658,19 @@ function queryVariants(q){
  // Expand high-value compound synonyms and clinical context before querying registries.
  const normalized=String(q||'').toLowerCase();
  const add=(...terms)=>terms.forEach(term=>variants.add(term));
- if(/\\bmelatonin\\b/i.test(q)&&/\\b(pregnan|gestation|maternal|antenatal|prenatal|obstetric)\\w*\\b/i.test(q)){
+ if(/\bmelatonin\b/i.test(q)&&/\b(pregnan|gestation|maternal|antenatal|prenatal|obstetric)\w*\b/i.test(q)){
   add('melatonin pregnancy','melatonin pregnant women','melatonin during pregnancy','melatonin gestation','melatonin maternal','melatonin obstetrics');
  }
- if(/\\b(quercetin)\\b/i.test(q)){
+ if(/\b(quercetin)\b/i.test(q)){
   add('quercetin PCOS','quercetin ovarian function','quercetin female infertility','quercetin IVF','quercetin pregnancy','quercetin reproductive health');
  }
- if(/\\b(pcos|pcod|pmos|polycystic)\\b/i.test(q)){
+ if(/\b(pcos|pcod|pmos|polycystic)\b/i.test(q)){
   add('PCOS','PCOD','PMOS','polycystic ovary syndrome','polycystic ovarian syndrome','Stein Leventhal syndrome');
  }
- if(/\\b(coq10|coenzyme\\s*q\\s*10|ubiquinol|ubiquinone)\\b/i.test(q)){
+ if(/\b(coq10|coenzyme\s*q\s*10|ubiquinol|ubiquinone)\b/i.test(q)){
   add('CoQ10','coenzyme Q10','ubiquinol','ubiquinone');
  }
- if(/\\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate)\\b/i.test(q)){
+ if(/\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate)\b/i.test(q)){
   add('Quatrefolic','folic acid','folate','5-MTHF','L-methylfolate');
  }
  if(dynamicIngredientGroups.length){
