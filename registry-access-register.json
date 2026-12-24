@@ -106,7 +106,7 @@
       "accessMethod": "Authorised ICTRP XML API",
       "apiVerified": true,
       "reusePermission": "Written, named institutional API access issued by ReBEC on 19 Dec 2026; confidential credential and integration manual supplied; access expires 1 Mar 2027.",
-      "nextStep": "REBEC_API_TOKEN is confirmed as a protected secret binding on the development Worker and the XML relay is deployed there. Run the live feed smoke test and verify the XML field mapping before marking the source connected."
+      "nextStep": "The protected REBEC_API_TOKEN binding and development XML relay are in place. Initial live smoke calls returned HTTP 429 (provider rate limit); run one controlled request after the cooldown, then verify XML field mapping before marking this source connected."
     },
     {
       "id": "isrctn",
@@ -206,7 +206,7 @@
       "url": "https://api.semanticscholar.org/",
       "type": "literature-index",
       "status": "configured_in_unified_search",
-      "note": "Semantic Scholar is now included in the single global Trials search as literature, not registry data; verify live result mapping in the smoke test."
+      "note": "Included in the unified global search with a single query, a five-second request queue and 30-minute cache. The unauthenticated API returned HTTP 429 during smoke testing; confirm availability or add a free provider API key before marking it connected."
     }
   ],
   "references": [
