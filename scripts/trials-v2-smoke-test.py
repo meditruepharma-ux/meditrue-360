@@ -38,6 +38,8 @@ def main():
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
  check("function picoAssessment(x)" in page and "PICO completeness → recently updated" in page,"complete PICO trials are prioritised ahead of partial PICO records")
+ check("const eligibility=value(x.eligibility)" in page and "Eligibility: '+eligibility.slice(0,280)" in page,"PICO population shows reported eligibility context when available")
+
  check("function isIndia(x){const locations=" in page and "x.title,x.summary" not in page.split("function isIndia(x){",1)[1].split("function mapCt",1)[0],"India site labels use location fields only, not title or summary text")
  check("if(geo&&!locationText.includes(geo.toLowerCase()))" in page and "x.locations,x.countries,x.summary" not in page.split("function filterItems",1)[1].split("function officialRegistrySearchUrl",1)[0],"geography filters use site/location fields only")
  check("arms:x.arms||''" in page and "comparator:x.comparator||x.controlGroup||''" in page,"non-ClinicalTrials.gov records preserve arm and comparator fields for PICO")
