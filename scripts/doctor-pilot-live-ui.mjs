@@ -40,6 +40,26 @@ try {
     const cards = await page.locator("#results article.card").count();
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
     if (cards > 0) {
+      const cardTexts = await page.locator("#results article.card").allInnerTexts();
+      const ingredientPatterns = {
+        "CoQ10": /coq10|coenzyme q10|ubiquinol|ubiquinone/i,
+        "melatonin pregnancy": /melatonin/i,
+        "Quercetin": /quercetin/i,
+        "PQQ": /pqq|pyrroloquinoline quin/i
+      };
+      const requiredIngredient = ingredientPatterns[check.query];
+      if (requiredIngredient && !cardTexts.slice(0, 20).some(t => requiredIngredient.test(t))) {
+        throw new Error(check.query + " results do not visibly match the searched ingredient");
+      }
+      if (check.query === "melatonin pregnancy") {
+        const context = /pregnan|gestation|maternal|antenatal|prenatal/i;
+        const unrelated = cardTexts.slice(0, 20).filter(t => !/melatonin/i.test(t) || !context.test(t));
+        if (unrelated.length) throw new Error("Melatonin + pregnancy returned records without both the ingredient and pregnancy context");
+      }
+      if (["PCOS", "PCOD", "PMOS"].includes(check.query)) {
+        const relevant = /pcos|pcod|pmos|polycystic ovary|polycystic ovarian|stein.?leventhal/i;
+        if (!cardTexts.slice(0, 20).some(t => relevant.test(t))) throw new Error(check.query + " results do not visibly match the PCOS condition family");
+      }
       const first = page.locator("#results article.card").first();
       const picoCount = await first.locator(".pico-grid .pico-card").count();
       if (picoCount !== 4) throw new Error(check.query + " result does not render all four PICO fields");
