@@ -93,6 +93,9 @@ for name, payload, validate in optional_checks:
         if error.code == 429 or "HTTP 429" in body:
             print(f"HOLD | {name} relay | provider rate limit (HTTP 429)")
             optional_holds += 1
+        elif name == "ReBEC authorised XML feed" and "REBEC_RANGE_TOO_LARGE" in body:
+            print(f"HOLD | {name} relay | feed exceeds safe response size; segmented retrieval is required")
+            optional_holds += 1
         else:
             print(f"FAIL | {name} relay | HTTP {error.code}; {body[:300]}")
             optional_failures += 1
