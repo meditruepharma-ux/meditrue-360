@@ -12,6 +12,7 @@ try {
   if (!response?.ok()) throw new Error("Trials Desk returned HTTP " + response?.status());
   await page.locator("#q").waitFor({ state: "visible", timeout: 15000 });
   if (!(await page.locator("h1").innerText()).includes("Clinical Trials")) throw new Error("Doctor-facing Trials Desk heading missing");
+  if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
 
   const checks = [
     { query: "obstetrics", requireRecords: true },
@@ -50,6 +51,11 @@ try {
         throw new Error("India location label is missing or ambiguous");
       }
       if (check.query === "obstetrics") {
+        await first.locator("button[data-related]").click();
+        await page.locator("#publications").waitFor({ state: "visible", timeout: 10000 });
+        if (await page.locator("#results #publicationItems").count() > 0) {
+          throw new Error("Supplementary literature panel is incorrectly embedded in primary results");
+        }
         await first.locator("button[data-detail]").click();
         await page.locator("#detail").waitFor({ state: "visible", timeout: 10000 });
         const briefing = await page.locator("#detail").innerText();
