@@ -6,6 +6,9 @@ on:
       - 'scripts/registry-smoke-test.py'
       - '.github/workflows/registry-smoke-test.yml'
       - 'cloudflare/worker.js'
+      - 'cloudflare/dev-worker.js'
+      - 'trials-v2.html'
+      - 'scripts/trials-v2-smoke-test.py'
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
@@ -15,5 +18,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.x'
-      - name: Verify live registry relays and ANZCTR public index
+      - name: Verify live registry relays and public indexes
         run: python scripts/registry-smoke-test.py
+      - name: Verify unified Trials Desk and JavaScript syntax
+        run: python scripts/trials-v2-smoke-test.py
