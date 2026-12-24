@@ -8,6 +8,7 @@ on:
       - 'scripts/check-clinic-migration.py'
       - 'docs/FREE-FIRST-INFRASTRUCTURE.md'
       - 'cloudflare/worker.js'
+      - 'cloudflare/dev-worker.js'
       - 'trials.html'
       - 'trials-v2.html'
       - 'scripts/trials-v2-smoke-test.py'
@@ -38,5 +39,7 @@ jobs:
         run: python scripts/trials-v2-smoke-test.py
       - name: Check ReproLens Worker JavaScript syntax
         run: node --input-type=module --check < cloudflare/worker.js
+      - name: Check development Trials Worker JavaScript syntax
+        run: node --input-type=module --check < cloudflare/dev-worker.js
       - name: Check clinic database schema guardrails
         run: python scripts/check-clinic-migration.py
