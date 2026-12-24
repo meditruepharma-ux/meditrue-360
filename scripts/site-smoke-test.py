@@ -46,7 +46,7 @@ def main():
  check("PICO — structured clinical question" in v2 and "Population" in v2 and "<b>Intervention</b>" in v2 and "<b>Comparator</b>" in v2 and "Primary:" in v2 and "Secondary:" in v2,"Doctor Briefing includes structured PICO with source-classified intervention/comparator fields and outcomes")
  check(".pico-grid" in v2 and "@media(max-width:700px)" in v2,"PICO cards and workspace are responsive on mobile")
  check("No registered trial records matched this search" in v2 and "No records match these filters" not in v2,"empty results explain registry coverage without discouraging search wording")
- check('id="pubSearch"' not in v2 and 'id="publications"' not in v2 and "Lancet journals" not in v2,"publication and Lancet panels are absent from the clinical-trials search")
+ check('id="pubSearch"' not in v2 and 'id="publications"' in v2 and 'id="publicationItems"' in v2 and 'id="publications" class="panel" style="display:none"' in v2 and "Lancet journals" not in v2,"supplementary literature panel is hidden until requested and kept separate from primary trial results")
  check("topicConcepts" in v2 and "small for gestational age" in v2 and "placental insufficiency" in v2,"obstetric search supports clinical synonyms for preterm birth and fetal growth")
  check("meditrue360-trials-dev.wani-vijay.workers.dev" in v2,"Trials Desk points to the deployed Cloudflare Worker")
  check("function dedupe(items)" in v2 and "trialIdPattern" in v2,"cross-registry deduplication uses registry identifiers")
