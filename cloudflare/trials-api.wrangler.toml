@@ -1,0 +1,17 @@
+name = "meditrue360-trials-api"
+main = "trials-api.js"
+compatibility_date = "2026-12-17"
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
