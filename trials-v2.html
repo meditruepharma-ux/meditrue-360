@@ -278,7 +278,7 @@ async function drks(q){
   summary:x.briefSummary||x.summary,detailed:x.detailedText||x.summary,
   outcomes:Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||x.outcomes),
   eligibility:x.exclusionText||x.eligibility,studyDesign:x.studyType||x.designDetails,keywords:''
- };return isReproductiveSearchQuery(q)?reproductiveRelevant(mapped):queryRelevant(mapped,q)}).map(x=>mapOther({
+ };return queryRelevant(mapped,q)}).map(x=>mapOther({
   regId:x.externalId||x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
   studyDesign:x.studyType||x.designDetails,phase:x.phase||x.phases,enrollment:x.enrollment,
   sponsor:x.sponsor,condition:x.conditions,summary:x.briefSummary||x.summary,
