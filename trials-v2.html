@@ -239,8 +239,8 @@ function picoAssessment(x){
 }
 
 function sourceStatus(name,msg,ok){const el=$('sourceStatus');if(!el)return;const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small>'+esc(msg)+'</small>';}
-async function worker(action,query,page=1,limit=20,extra={}){
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
+async function worker(action,query,page=1,limit=20,extra={},timeoutMs=55000){
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
  try{
   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit,...extra}),signal:controller.signal});
   const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Registry relay failed');return j;
@@ -928,7 +928,8 @@ async function semanticScholarTrials(q){
  }).filter(x=>x.title&&queryRelevant(x,q));
 }
 async function rebecTrials(q){
- const j=await worker('rebec_search',q,1,20);
+ // ReBEC's authorised XML export can take longer than the normal search relays.
+ const j=await worker('rebec_search',q,1,20,{},150000);
  const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');
  if(doc.querySelector('parsererror'))throw Error('ReBEC returned unreadable XML');
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -956,7 +957,7 @@ async function rebecTrials(q){
   const summary=get(node,['brief_summary','summary','scientific_title']);
   const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name']);
   const countries=get(node,['countries','country','recruitment_country']);
-  const url=/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id):'https://ensaiosclinicos.gov.br/';
+  const url=/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id)+'/':'https://ensaiosclinicos.gov.br/';
   const rec=mapOther({
    regId:id,title,statusLabel:get(node,['recruitment_status','overall_status','status']),
    studyType:get(node,['study_type','study_design','design']),
@@ -1120,7 +1121,7 @@ async function search(q){
   // the aliases returned for this query, not aliases left over from the previous search.
   dynamicIngredientGroups=await resolveV2IngredientGroups(q);
   if(sequence!==activeSearchSequence)return;
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)]];
+  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['ReBEC • Brazil','live-api',()=>rebecTrials(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)]];
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
   if(sequence!==activeSearchSequence)return;
