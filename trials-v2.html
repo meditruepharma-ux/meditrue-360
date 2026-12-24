@@ -255,7 +255,7 @@ async function drks(q){
   summary:x.briefSummary||x.summary,detailed:x.detailedText||x.summary,
   outcomes:Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||x.outcomes),
   eligibility:x.exclusionText||x.eligibility,studyDesign:x.studyType||x.designDetails,keywords:''
- };return isObstetricSearchQuery(q)?obstetricRelevant(mapped):queryRelevant(mapped,q)}).map(x=>mapOther({
+ };return isReproductiveSearchQuery(q)?reproductiveRelevant(mapped):queryRelevant(mapped,q)}).map(x=>mapOther({
   regId:x.externalId||x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,
   studyDesign:x.studyType||x.designDetails,phase:x.phase||x.phases,enrollment:x.enrollment,
   sponsor:x.sponsor,condition:x.conditions,summary:x.briefSummary||x.summary,
@@ -283,12 +283,12 @@ async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){const rows=[];for(const term of queryVariants(q).slice(0,4)){const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));isrctnClientLastRequestAt=Date.now();rows.push(...await isrctn(term))}return dedupe(rows)}
 let dynamicIngredientGroups=[];
-function isObstetricSearchQuery(q){
- return /\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal)\b/i.test(String(q||''));
+function isReproductiveSearchQuery(q){
+ return /\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal|ivf|icsi|infertil\w*|fertilit\w*|reproduct\w*|embryo|oocyte|ovarian|ovulation|pcos|endometriosis|sperm|semen|androlog\w*|spermatogenesis|implantation|amh|azoospermia|oligospermia|varicocele)\b/i.test(String(q||''));
 }
-function obstetricRelevant(item){
- const text=' '+String([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.primaryOutcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].flat().join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim())+' ';
- return /\b(preterm|prematur\w*|fetal|foetal|growth restrict\w*|iugr|fgr|small for gestational age|placent\w*|obstetric\w*|maternal|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|preeclamp\w*|eclamp\w*|stillbirth|intrauterine growth|labou?r|delivery|neonat\w*)\b/.test(text);
+function reproductiveRelevant(item){
+ const text=' '+String([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.briefSummary,item.detailed,item.detailedText,item.outcomes,item.primaryOutcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].flat().join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim())+' ';
+ return /\b(preterm|prematur\w*|fetal|foetal|growth restrict\w*|iugr|fgr|small for gestational age|placent\w*|obstetric\w*|maternal|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|preeclamp\w*|eclamp\w*|stillbirth|intrauterine growth|labou?r|delivery|neonat\w*|ivf|icsi|in vitro fertil\w*|assisted reproduct\w*|embryo\w*|infertil\w*|subfertil\w*|fertilit\w*|reproduct\w*|oocyte\w*|ovarian|ovulation|polycystic ovary|pcos|endometriosis|adenomyosis|implantation|sperm\w*|semen|spermatogen\w*|androlog\w*|azoospermia|oligozoospermia|oligospermia|varicocele|amh|ovarian reserve|egg retrieval|follicular|luteal phase)\b/.test(text);
 }
 function queryRelevant(item,q){
  const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
@@ -648,6 +648,9 @@ function queryVariants(q){
  if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}
  if(/\bquercetin\b/i.test(q)){for(const context of ['PCOS','ovarian function','female infertility','IVF','endometriosis','pregnancy','reproductive health'])variants.add(q+' '+context)}
  if(/\b(testosterone|coq10|ubiquinol|carnitine|nac|lycopene|astaxanthin|zinc|selenium)\b/i.test(q)){for(const context of ['male infertility','sperm quality','sperm motility','semen parameters','spermatogenesis'])variants.add(q+' '+context)}
+ if(/\b(ivf|icsi|infertil\w*|fertilit\w*|reproduct\w*|embryo|oocyte|ovarian|ovulation|pcos|endometriosis|sperm|semen|androlog\w*|implantation|amh|azoospermia|oligospermia|varicocele)\b/i.test(q)){
+  ['IVF','ICSI','assisted reproduction','assisted reproductive technology','in vitro fertilization','in vitro fertilisation','embryo transfer','frozen embryo transfer','infertility','female infertility','male infertility','reproductive medicine','ovarian stimulation','oocyte','sperm quality','semen analysis'].forEach(term=>variants.add(term));
+ }
  return [...variants].filter(Boolean)
 }
 async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
@@ -1037,8 +1040,8 @@ async function search(q){
    if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records • '+mode+' • '+latency+' ms',true)}
    else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
-  const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q));
-  const retrieved=dedupe([...all,...imported]),obstetricSearch=isObstetricSearchQuery(q),fresh=retrieved.filter(x=>(obstetricSearch?obstetricRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||obstetricSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
+  const imported=(await loadImportedCtri()).filter(x=>isReproductiveSearchQuery(q)?reproductiveRelevant(x):queryRelevant(x,q));
+  const retrieved=dedupe([...all,...imported]),reproductiveSearch=isReproductiveSearchQuery(q),fresh=retrieved.filter(x=>(reproductiveSearch?reproductiveRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||reproductiveSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
   const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
