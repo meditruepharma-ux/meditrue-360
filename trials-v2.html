@@ -695,7 +695,7 @@ function queryVariants(q){
    if(group.some(term=>normalized.includes(String(term).toLowerCase())))add(...group);
   }
  }
- // Close clinical synonyms follow the exact term and ingredient aliases.
+ // Close clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
   add('pregnancy','pregnant women','gestation','maternal','antenatal');
  }
