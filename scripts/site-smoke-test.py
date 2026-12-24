@@ -43,7 +43,7 @@ def main():
  check("Coming soon" in index and "Expanded Indian registry coverage" in index and "Deeper evidence comparison" in index,"homepage distinguishes planned enhancements from available features")
  check("Available now" in index and "Doctor Briefings" in index and "Source-linked records" in index,"homepage clearly states current capabilities")
  check('id="dataSourcesTools"' not in v2 and "Data sources &amp; specialist tools" not in v2,"technical source dashboard is removed from the doctor-facing workspace")
- check("PICO — structured clinical question" in v2 and "Population" in v2 and "Intervention — Arm A" in v2 and "Comparator — Arm B" in v2 and "Primary:" in v2 and "Secondary:" in v2,"Doctor Briefing includes structured PICO with intervention/comparator arms and outcomes")
+ check("PICO — structured clinical question" in v2 and "Population" in v2 and "<b>Intervention</b>" in v2 and "<b>Comparator</b>" in v2 and "Primary:" in v2 and "Secondary:" in v2,"Doctor Briefing includes structured PICO with source-classified intervention/comparator fields and outcomes")
  check(".pico-grid" in v2 and "@media(max-width:700px)" in v2,"PICO cards and workspace are responsive on mobile")
  check("No registered trial records matched this search" in v2 and "No records match these filters" not in v2,"empty results explain registry coverage without discouraging search wording")
  check('id="pubSearch"' not in v2 and 'id="publications"' not in v2 and "Lancet journals" not in v2,"publication and Lancet panels are absent from the clinical-trials search")

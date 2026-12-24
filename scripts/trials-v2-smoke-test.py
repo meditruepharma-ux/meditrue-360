@@ -38,6 +38,13 @@ def main():
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
  check("function picoAssessment(x)" in page and "PICO completeness → recently updated" in page,"complete PICO trials are prioritised ahead of partial PICO records")
+ check("function isIndia(x){const locations=" in page and "x.title,x.summary" not in page.split("function isIndia(x){",1)[1].split("function mapCt",1)[0],"India site labels use location fields only, not title or summary text")
+ check("if(geo&&!locationText.includes(geo.toLowerCase()))" in page and "x.locations,x.countries,x.summary" not in page.split("function filterItems",1)[1].split("function officialRegistrySearchUrl",1)[0],"geography filters use site/location fields only")
+ check("arms:x.arms||''" in page and "comparator:x.comparator||x.controlGroup||''" in page,"non-ClinicalTrials.gov records preserve arm and comparator fields for PICO")
+ check("active[_ ]comparator|placebo[_ ]comparator|sham[_ ]comparator" in page,"PICO recognizes registry comparator arm enum labels")
+ check("armLines.length?'':value(x.interventions)" in page,"PICO does not mislabel unclassified multi-arm interventions as the experimental arm")
+ check("PICO 4/4 reported" in page and "PICO '+pico.present+'/4 reported" in page,"PICO completeness badges report source-field presence without claiming clinical completeness")
+
  check("pa.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
  check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
  for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","export"):
@@ -47,6 +54,8 @@ def main():
  check("investigator/site makes that determination" in page,"eligibility is not presented as an automated clinical decision")
  check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
+ check("https://meditrue360-trials-api.wani-vijay.workers.dev" in page and "meditrue360-trials-dev.wani-vijay.workers.dev" not in page,"production Trials Desk uses the dedicated production API Worker, not the development Worker")
+
  check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
  for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
   check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
