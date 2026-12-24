@@ -1,6 +1,12 @@
 name: Doctor Pilot Live QA
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'trials-v2.html'
+      - 'cloudflare/trials-api.js'
+      - '.github/workflows/doctor-pilot-live-qa.yml'
   push:
     branches: [main]
     paths:
