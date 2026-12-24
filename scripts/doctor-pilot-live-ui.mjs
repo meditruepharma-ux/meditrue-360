@@ -32,7 +32,7 @@ try {
     await page.waitForFunction(() => {
       const b = document.querySelector("#searchBtn");
       return b && !b.disabled && b.textContent.trim() === "Search trials";
-    }, { timeout: 150000 });
+    }, null, { timeout: 150000 });
     const status = await page.locator("#statusLine").innerText();
     if (/The search could not be completed|Search interrupted|All connected registry sources are temporarily unavailable/i.test(status) || /5 registry source\(s\) unavailable/.test(status)) {
       throw new Error(check.query + " failed: " + status);
