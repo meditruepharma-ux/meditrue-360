@@ -32,7 +32,7 @@ def main():
   check(text in page,f"V2 detail view includes {text}")
  for element in ("briefTab","fullTab"):
   check(element in p.ids,f"V2 detail view includes {element} tab")
- for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Authors' conclusion","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
+ for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
  check("quercetin ovarian function" in page and "quercetin female infertility" in page,"quercetin search expands across reproductive-health contexts")
