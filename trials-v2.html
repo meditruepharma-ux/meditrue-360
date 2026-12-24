@@ -21,7 +21,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
 .note{background:#fffbeb;border-left:3px solid #d97706;padding:9px 11px;border-radius:7px;font-size:11px;color:#78350f;margin-top:10px}
 #detail{display:none;position:fixed;inset:0;background:#071426c9;z-index:5;padding:12px;overflow:auto}#detail.open{display:block}.detailbox{max-width:850px;margin:0 auto;background:white;border-radius:14px;overflow:hidden}.detailhead{background:var(--navy);color:white;padding:12px;display:flex;justify-content:space-between;gap:10px}.detailbody{padding:14px}.detailbody h4{font-size:11px;text-transform:uppercase;color:#0f766e;margin:13px 0 4px}.detailbody p{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 #compare{display:none}.compare-table{width:100%;border-collapse:collapse;font-size:11px}.compare-table th,.compare-table td{border:1px solid #dbe3ec;padding:7px;text-align:left;vertical-align:top}
-.small{font-size:10px;color:#64748b}.pico-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.pico-card{display:flex;gap:10px;align-items:flex-start;border:1px solid #dbe5ee;background:linear-gradient(145deg,#fbfdff,#f2f7fb);border-radius:12px;padding:12px;min-width:0}.pico-letter{flex:0 0 34px;height:34px;border-radius:10px;background:#e0f2f1;color:#0f766e;display:grid;place-items:center;font-size:17px;font-weight:900}.pico-card b{display:block;color:#12365a;font-size:12px}.pico-card p{margin:4px 0;font-size:12px;color:#172033;white-space:pre-wrap;overflow-wrap:anywhere}.pico-card small{display:block;margin-top:5px;color:#64748b;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.brief-heading{font-size:13px;color:#0f4c81;border-bottom:1px solid #e5edf4;padding-bottom:6px;margin:18px 0 9px}.brief-field{border:1px solid #e4ebf2;border-radius:9px;padding:9px 11px;margin:6px 0;background:#fff}.brief-field b{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.brief-field p{margin:4px 0 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}#searchTools{padding:2px 0 8px}#supplementarySources{display:none!important;padding:11px 13px}#supplementarySources[open]>summary{margin-bottom:8px}#supplementarySources>div>section.panel{box-shadow:none;margin:8px 0;border-radius:10px}#supplementarySources .search{margin-top:7px}.error{color:#9a3412}.empty{text-align:center;padding:24px;color:#64748b}
+.small{font-size:10px;color:#64748b}.pico-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.pico-card{display:flex;gap:10px;align-items:flex-start;border:1px solid #dbe5ee;background:linear-gradient(145deg,#fbfdff,#f2f7fb);border-radius:12px;padding:12px;min-width:0}.pico-letter{flex:0 0 34px;height:34px;border-radius:10px;background:#e0f2f1;color:#0f766e;display:grid;place-items:center;font-size:17px;font-weight:900}.pico-card b{display:block;color:#12365a;font-size:12px}.pico-card p{margin:4px 0;font-size:12px;color:#172033;white-space:pre-wrap;overflow-wrap:anywhere}.pico-card small{display:block;margin-top:5px;color:#64748b;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.brief-heading{font-size:13px;color:#0f4c81;border-bottom:1px solid #e5edf4;padding-bottom:6px;margin:18px 0 9px}.brief-field{border:1px solid #e4ebf2;border-radius:9px;padding:9px 11px;margin:6px 0;background:#fff}.brief-field b{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.brief-field p{margin:4px 0 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}#searchTools{padding:2px 0 8px}#supplementarySources{padding:11px 13px}#supplementarySources[open]>summary{margin-bottom:8px}#supplementarySources>div>section.panel{box-shadow:none;margin:8px 0;border-radius:10px}#supplementarySources .search{margin-top:7px}.error{color:#9a3412}.empty{text-align:center;padding:24px;color:#64748b}
 @media(max-width:700px){main{margin:10px auto;padding:0 10px 34px}.wrap{padding:0 12px}.panel,.card{padding:11px;border-radius:12px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters select{width:100%;min-width:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pico-grid{grid-template-columns:1fr}.detailbody{padding:11px}.detailhead{align-items:flex-start}.detail-tabs{position:sticky;top:0;background:#fff;z-index:2}.hero h1{font-size:21px}}@media(max-width:420px){.filters{grid-template-columns:1fr 1fr}.chips .chip{font-size:10px;padding:6px 8px}.actions a,.actions button{flex:1 1 auto;text-align:center}.grid{grid-template-columns:1fr 1fr}.detail-tabs .btn{flex:1;padding:8px 6px;font-size:11px}}
 </style></head>
 <body>
@@ -655,6 +655,31 @@ function detail(uid){
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function queryVariants(q){
  const variants=new Set([q]);
+ // Expand high-value compound synonyms and clinical context before querying registries.
+ const normalized=String(q||'').toLowerCase();
+ const add=(...terms)=>terms.forEach(term=>variants.add(term));
+ if(/\\bmelatonin\\b/i.test(q)&&/\\b(pregnan|gestation|maternal|antenatal|prenatal|obstetric)\\w*\\b/i.test(q)){
+  add('melatonin pregnancy','melatonin pregnant women','melatonin during pregnancy','melatonin gestation','melatonin maternal','melatonin obstetrics');
+ }
+ if(/\\b(quercetin)\\b/i.test(q)){
+  add('quercetin PCOS','quercetin ovarian function','quercetin female infertility','quercetin IVF','quercetin pregnancy','quercetin reproductive health');
+ }
+ if(/\\b(pcos|pcod|pmos|polycystic)\\b/i.test(q)){
+  add('PCOS','PCOD','PMOS','polycystic ovary syndrome','polycystic ovarian syndrome','Stein Leventhal syndrome');
+ }
+ if(/\\b(coq10|coenzyme\\s*q\\s*10|ubiquinol|ubiquinone)\\b/i.test(q)){
+  add('CoQ10','coenzyme Q10','ubiquinol','ubiquinone');
+ }
+ if(/\\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate)\\b/i.test(q)){
+  add('Quatrefolic','folic acid','folate','5-MTHF','L-methylfolate');
+ }
+ if(dynamicIngredientGroups.length){
+  for(const group of dynamicIngredientGroups){
+   if(group.some(term=>normalized.includes(String(term).toLowerCase()))){
+    group.forEach(term=>variants.add(term));
+   }
+  }
+ }
  if(/\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal)\b/i.test(q)){
   [
    'preterm birth','preterm labour','preterm labor','premature birth','premature labour','premature labor',
