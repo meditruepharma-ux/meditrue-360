@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
-page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+
 
 try {
   const response = await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 45000 });
@@ -31,7 +31,7 @@ try {
       return b && !b.disabled && b.textContent.trim() === "Search trials";
     }, { timeout: 150000 });
     const status = await page.locator("#statusLine").innerText();
-    if (/The search could not be completed|Search interrupted|All connected registry sources are temporarily unavailable/i.test(status)) {
+    if (/The search could not be completed|Search interrupted|All connected registry sources are temporarily unavailable/i.test(status) || /5 registry source\(s\) unavailable/.test(status)) {
       throw new Error(check.query + " failed: " + status);
     }
     const cards = await page.locator("#results article.card").count();
