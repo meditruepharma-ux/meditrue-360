@@ -48,7 +48,7 @@ def main():
  check("No registered trial records matched this search" in v2 and "No records match these filters" not in v2,"empty results explain registry coverage without discouraging search wording")
  check('id="pubSearch"' not in v2 and 'id="publications"' in v2 and 'id="publicationItems"' in v2 and 'id="publications" class="panel" style="display:none"' in v2 and "Lancet journals" not in v2,"supplementary literature panel is hidden until requested and kept separate from primary trial results")
  check("topicConcepts" in v2 and "small for gestational age" in v2 and "placental insufficiency" in v2,"obstetric search supports clinical synonyms for preterm birth and fetal growth")
- check("meditrue360-trials-dev.wani-vijay.workers.dev" in v2,"Trials Desk points to the deployed Cloudflare Worker")
+ check("meditrue360-trials-api.wani-vijay.workers.dev" in v2 and "meditrue360-trials-dev.wani-vijay.workers.dev" not in v2,"Trials Desk points to the dedicated production Cloudflare Worker, not development")
  check("function dedupe(items)" in v2 and "trialIdPattern" in v2,"cross-registry deduplication uses registry identifiers")
  check("function mapCt" in v2 and "function mapOther" in v2,"registry payloads map to a common trial-record shape")
  check("function filterItems(items)" in v2 and "classifySpecialty" in v2,"results support specialty and evidence filters")
