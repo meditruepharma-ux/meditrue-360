@@ -256,6 +256,39 @@ export default {
        return json({registry:"Semantic Scholar",sourceMode:"live-indexed",data:payload,cached:false,retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"Semantic Scholar is temporarily unavailable or rate-limited. "+clean(e?.message,160),registry:"Semantic Scholar",sourceMode:"live-indexed"},502,origin)}
    }
+   if(body.action==="springer_search") {
+     const query=clean(body.query,300).trim();
+     const limit=Math.max(1,Math.min(20,Number.parseInt(body.limit,10)||15));
+     if(query.length<2)return json({error:"Enter at least 2 characters for Springer Nature publication search."},400,origin);
+     if(!env.SPRINGER_API_KEY)return json({error:"Springer Nature search is not configured yet. Add SPRINGER_API_KEY to the development Worker secrets."},503,origin);
+     const cacheKey=new Request("https://meditrue360-cache.invalid/springer-meta-v1-"+encodeURIComponent(query.toLowerCase())+"-"+limit);
+     try {
+       const cached=await caches.default.match(cacheKey);
+       if(cached)return json({registry:"Springer Nature",sourceMode:"live-indexed",data:await cached.json(),cached:true,retrievedAt:new Date().toISOString()},200,origin);
+       const u=new URL("https://api.springernature.com/metadata/json");
+       u.searchParams.set("q","keyword:"+query);
+       u.searchParams.set("api_key",env.SPRINGER_API_KEY);
+       u.searchParams.set("p",String(limit));
+       u.searchParams.set("s","1");
+       const upstream=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});
+       if(!upstream.ok)throw new Error("Springer Nature API HTTP "+upstream.status);
+       const payload=await upstream.json();
+       const records=Array.isArray(payload.records)?payload.records:[];
+       // Metadata-only integration: do not return/copy Springer abstracts or subscription full text.
+       const safe={total:Number(payload.result?.[0]?.total||0),records:records.map(r=>({
+         title:Array.isArray(r.title)?r.title.join(" "):String(r.title||""),
+         doi:String(r.doi||""),
+         publicationName:String(r.publicationName||""),
+         publicationDate:String(r.publicationDate||""),
+         creators:Array.isArray(r.creators)?r.creators.map(c=>c.creator||c.name||"").filter(Boolean):[],
+         url:Array.isArray(r.url)?(r.url.find(x=>x.format==="html")?.value||r.url[0]?.value||""):String(r.url||""),
+         openAccess:String(r.openaccess||"").toLowerCase()==="true",
+         genre:String(r.genre||"")
+       }))};
+       await caches.default.put(cacheKey,new Response(JSON.stringify(safe),{headers:{"content-type":"application/json","cache-control":"public, max-age=21600"}}));
+       return json({registry:"Springer Nature",sourceMode:"live-indexed",data:safe,cached:false,retrievedAt:new Date().toISOString(),contentPolicy:"Metadata only; abstracts and subscription full text are not reproduced."},200,origin);
+     }catch(e){return json({error:"Springer Nature search is temporarily unavailable. "+clean(e?.message,160),registry:"Springer Nature",sourceMode:"live-indexed"},502,origin)}
+   }
    if(body.action==="crossref_search") {
      const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for Crossref search."},400,origin);
      try {
