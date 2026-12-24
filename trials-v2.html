@@ -613,7 +613,7 @@ function classifySpecialty(x){
  const t=[x.title,x.conditions,x.summary,x.detailed,x.interventions,x.outcomes].join(' ').toLowerCase();
  if(/fetal|foetal|placenta|placental|iugr|growth restriction|maternal.?fetal|preeclampsia|eclampsia|fetal medicine/.test(t))return 'Fetal Medicine';
  if(/ivf|icsi|iui|assisted reproduction|assisted reproductive technology|embryo transfer|oocyte retrieval|art cycle/.test(t))return 'IVF & ART';
- if(/erectile dysfunction|ejaculatory dysfunction|premature ejaculation|benign prostatic hyperplasia|\\bbph\\b|prostatitis|lower urinary tract symptom|\\bluts\\b|urogenital|urolog/.test(t)&&/infertil|reproduct|male|sperm|semen|testosteron|sexual|varicocele|erectile|ejaculatory|prostat|urinar|androlog/.test(t))return 'Urology';
+ if(/erectile dysfunction|ejaculatory dysfunction|premature ejaculation|benign prostatic hyperplasia|\bbph\b|prostatitis|lower urinary tract symptom|\bluts\b|urogenital|urolog/.test(t)&&/infertil|reproduct|male|sperm|semen|testosteron|sexual|varicocele|erectile|ejaculatory|prostat|urinar|androlog/.test(t))return 'Urology';
  if(/androlog|sperm|semen|spermatogen|azoospermia|oligozoospermia|oligospermia|asthenozoospermia|teratozoospermia|varicocele|testicular sperm|sperm retrieval|tese|tesa|pesa|male factor infertility|male infertility/.test(t))return 'Andrology';
  if(/infertil|subfertil|ovarian reserve|diminished ovarian reserve/.test(t))return 'Infertility';
  if(/pcos|pcod|polycystic|ovulation|anovulation|amh|reproductive hormone|endocrine|follicular|menopause|hyperprolactin|prolactinoma|thyroid|hypothyroid|hyperthyroid|insulin resistance|metabolic syndrome/.test(t)&&/pregnan|gestation|maternal|obstetric|infertil|reproduct|ovarian|ovulat|pcos|fertility|androlog|testosteron|menopaus|endometr|ivf|icsi/.test(t))return 'Reproductive Endocrinology';
@@ -652,7 +652,8 @@ function officialRegistrySearchUrl(registry){
  const urls={'CTRI India':'https://ctri.nic.in/Clinicaltrials/advsearch.php','ANZCTR':'https://anzctr.org.au/TrialSearch.aspx','ChiCTR':'https://www.chictr.org.cn/searchproj.html','jRCT Japan':'https://jrct.mhlw.go.jp/search','UMIN Japan':'https://www.umin.ac.jp/ctr/','ClinicalTrials.gov':'https://clinicaltrials.gov/search','EU CTIS':'https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en','ISRCTN':'https://www.isrctn.com/search','DRKS':'https://drks.de/search/en','ReBEC':'https://ensaiosclinicos.gov.br/','PACTR':'https://pactr.samrc.ac.za/','IRCT':'https://irct.behdasht.gov.ir/','Dutch Trial Register':'https://www.trialregister.nl/'};
  return urls[registry]||'';
 }
-function render(){\n renderAnalytics();const list=filterItems(state.items);const titleCounts=new Map();state.items.forEach(x=>{const k=clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k)titleCounts.set(k,(titleCounts.get(k)||0)+1)});list.sort((a,b)=>{
+function render(){
+ renderAnalytics();const list=filterItems(state.items);const titleCounts=new Map();state.items.forEach(x=>{const k=clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(k)titleCounts.set(k,(titleCounts.get(k)||0)+1)});list.sort((a,b)=>{
  const pa=picoAssessment(a),pb=picoAssessment(b);
  if(pa.complete!==pb.complete)return pa.complete?-1:1;
  if(pa.present!==pb.present)return pb.present-pa.present;
@@ -676,7 +677,7 @@ function byUid(uid){return state.items.find(x=>x.uid===uid)}
 function renderEligibilityChecklist(x){
  const raw=String(x.eligibility||'').trim();
  if(!raw)return '<div class="checklist"><b>Clinician review checklist unavailable</b><p class="small">The source record did not provide eligibility criteria.</p></div>';
- const lines=raw.split(/\\n+|(?<=[.;])\\s+(?=[A-Z(])/).map(v=>v.replace(/^\\s*(?:[-•*]|\\d+[.)])\\s*/,'').trim()).filter(v=>v.length>12).slice(0,24);
+ const lines=raw.split(/\n+|(?<=[.;])\s+(?=[A-Z(])/).map(v=>v.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,'').trim()).filter(v=>v.length>12).slice(0,24);
  const items=lines.length?lines:[raw];
  return '<div class="checklist"><b>Eligibility review aid</b><p class="small">Review each source-reported criterion manually. These checkboxes do not determine eligibility and do not store patient information.</p>'+items.map((v,i)=>'<label><input type="checkbox" data-eligibility-check="'+i+'"><span>'+esc(v)+'</span></label>').join('')+'<div class="checklist-note">Not an eligibility decision. Confirm the complete protocol and contact the trial site/investigator for an official determination.</div></div>';
 }
@@ -758,7 +759,7 @@ function queryVariants(q){
  if(specialty==='Andrology'||/azoospermia|oligospermia|sperm|semen|spermatogen|varicocele|male infertility|hypogonadism/i.test(q)){
   add('male infertility','male factor infertility','andrology','sperm quality','semen analysis','spermatogenesis','azoospermia','oligozoospermia','oligospermia','asthenozoospermia','teratozoospermia','varicocele','testicular sperm extraction','TESE','TESA','PESA','hypogonadism','testosterone deficiency');
  }
- if(specialty==='Urology'||/urolog|erectile dysfunction|ejaculatory dysfunction|prostatitis|\\bBPH\\b|\\bLUTS\\b/i.test(q)){
+ if(specialty==='Urology'||/urolog|erectile dysfunction|ejaculatory dysfunction|prostatitis|\bBPH\b|\bLUTS\b/i.test(q)){
   add('reproductive urology','male reproductive urology','erectile dysfunction male infertility','ejaculatory dysfunction infertility','prostatitis male reproductive health','benign prostatic hyperplasia male health','lower urinary tract symptoms male');
  }
  if(specialty==='Reproductive Endocrinology'||/pcos|pcod|pmos|hyperprolactin|prolactinoma|thyroid|hypothyroid|hyperthyroid|insulin resistance|reproductive hormone/i.test(q)){
@@ -818,7 +819,7 @@ const CTRI_ID_RE=/CTRI\/\d{4}\/\d{2,3}\/\d+/ig;
 function extractCtrIds(text){return [...new Set((String(text||'').match(CTRI_ID_RE)||[]).map(x=>x.toUpperCase()))]}
 function ctriIndexedPapers(q){
  const terms='"CTRI/" OR "Clinical Trials Registry-India" OR "Clinical Trials Registry India" OR "ctri.nic.in"';
- const scope='(gynecology OR gynaecology OR obstetric OR pregnancy OR infertility OR IVF OR "assisted reproduction" OR PCOS OR "fetal medicine" OR "reproductive endocrinology" OR Ayurveda)';
+ const scope='(gynecology OR gynaecology OR obstetric OR pregnancy OR infertility OR IVF OR "assisted reproduction" OR PCOS OR "fetal medicine" OR "reproductive endocrinology" OR andrology OR "male infertility" OR sperm OR semen OR varicocele OR hypogonadism OR "reproductive urology" OR "erectile dysfunction" OR thyroid OR hyperprolactinemia OR Ayurveda)';
  const query='('+terms+') AND '+scope+' AND ('+q+')';
  return Promise.all([
   worker('europepmc_search',query,1,50).then(j=>(j.data?.resultList?.result||[]).map(x=>{
