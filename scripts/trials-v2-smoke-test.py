@@ -53,7 +53,7 @@ def main():
  check("searchLancetPublications" not in page and "ISSN:3050-5038" not in page,"automatic Lancet lookup is removed")
  task_line=next((line for line in page.splitlines() if "const tasks=" in line),"")
  check("publication" not in task_line.lower() and "rebecTrials(q)" not in task_line,"main search waits only for trial-registry sources; oversized ReBEC feed is not allowed to block results")
- check("function queryVariants(q)" in page and String.raw`if(/\b(preterm` in page,"obstetric topic search expands using valid clinical word-boundary matching")
+ check("function queryVariants(q)" in page and r"if(/\b(preterm" in page,"obstetric topic search expands using valid clinical word-boundary matching")
  check("snapshot:" in page and "Status changed:" in page,"repeat searches detect new records and recruitment-status changes locally")
  check("lastUpdatePostDateStruct" in page and "lastUpdateDt" in page,"registry update dates are captured for repeat-search comparison")
  check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page,"ClinicalTrials.gov detail mapping includes central contacts and site location records")
