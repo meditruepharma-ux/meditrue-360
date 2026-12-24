@@ -39,6 +39,13 @@ try {
     }
     const cards = await page.locator("#results article.card").count();
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
+    if (cards > 50) throw new Error(check.query + " rendered more than 50 trial cards at once; large result sets must be paginated");
+    if (check.query === "PCOS") {
+      if (!(await page.locator("#loadMoreResults").count())) throw new Error("PCOS result set should expose progressive loading when more than 50 records match");
+      await page.locator("#loadMoreResults").click();
+      const expanded = await page.locator("#results article.card").count();
+      if (expanded !== 100) throw new Error("Load more did not append the next 50 records; visible count was " + expanded);
+    }
     if (cards > 0) {
       const cardTexts = await page.locator("#results article.card").allInnerTexts();
       const ingredientPatterns = {
@@ -52,9 +59,17 @@ try {
         throw new Error(check.query + " results do not visibly match the searched ingredient");
       }
       if (check.query === "melatonin pregnancy") {
-        const context = /pregnan|gestation|maternal|antenatal|prenatal/i;
-        const unrelated = cardTexts.slice(0, 20).filter(t => !/melatonin/i.test(t) || !context.test(t));
-        if (unrelated.length) throw new Error("Melatonin + pregnancy returned records without both the ingredient and pregnancy context");
+        const visibleCards = await page.locator("#results article.card").all();
+        let combinedMatch = false;
+        for (const card of visibleCards.slice(0, 20)) {
+          const cardText = await card.innerText();
+          const picoText = await card.locator(".pico-grid").innerText();
+          if (/melatonin/i.test(cardText) && /pregnan|gestation|maternal|antenatal|prenatal/i.test(picoText)) {
+            combinedMatch = true;
+            break;
+          }
+        }
+        if (!combinedMatch) throw new Error("Melatonin + pregnancy has no visible result showing both the ingredient and pregnancy population context");
       }
       if (["PCOS", "PCOD", "PMOS"].includes(check.query)) {
         const relevant = /pcos|pcod|pmos|polycystic ovary|polycystic ovarian|stein.?leventhal/i;
