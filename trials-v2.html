@@ -1216,7 +1216,10 @@ function importEuctrLocal(){
  };
  reader.readAsText(file,'UTF-8');
 }
-\n$('euctrImportBtn').addEventListener('click',importEuctrLocal);\n$('euctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('euctrQuery').value,'https://www.clinicaltrialsregister.eu/ctr-search/search'));\n$('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-euctr]');if(!b)return;$('euctrQuery').value=b.dataset.euctr;openRegistrySearch(b.dataset.euctr,'https://www.clinicaltrialsregister.eu/ctr-search/search')});
+
+$('euctrImportBtn').addEventListener('click',importEuctrLocal);
+$('euctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('euctrQuery').value,'https://www.clinicaltrialsregister.eu/ctr-search/search'));
+$('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-euctr]');if(!b)return;$('euctrQuery').value=b.dataset.euctr;openRegistrySearch(b.dataset.euctr,'https://www.clinicaltrialsregister.eu/ctr-search/search')});
 
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));
