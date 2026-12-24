@@ -1073,13 +1073,14 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
+  // Resolve terminology before starting registry requests so the current search uses
+  // the aliases returned for this query, not aliases left over from the previous search.
+  dynamicIngredientGroups=await resolveV2IngredientGroups(q);
+  if(sequence!==activeSearchSequence)return;
   const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)]];
-  const aliasPromise=resolveV2IngredientGroups(q);
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
-  const resolvedAliases=await aliasPromise;
   if(sequence!==activeSearchSequence)return;
-  dynamicIngredientGroups=resolvedAliases;
   let all=[];
   settled.forEach((r,i)=>{
    const latency=Date.now()-started[i],mode=tasks[i][1]==='live-api'?'Live Direct API':tasks[i][1]==='live-indexed'?'Live Indexed Feed':'Imported Bulk File';
