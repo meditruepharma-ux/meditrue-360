@@ -37,7 +37,7 @@ def main():
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
  check("function picoAssessment(x)" in page and "PICO completeness → recently updated" in page,"complete PICO trials are prioritised ahead of partial PICO records")
- check("pico.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
+ check("pa.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
  check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
  for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","pubSearch","export"):
   check(text in page,f"V2 page includes {text} workflow")
