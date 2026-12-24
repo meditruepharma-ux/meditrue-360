@@ -1133,8 +1133,8 @@ async function search(q){
     sourceStatus(tasks[i][0],r.value.length+' records • '+(partial.length?'partial results':'complete response')+' • '+mode+' • '+latency+' ms',true);
    }else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
-  const imported=(await loadImportedCtri()).filter(x=>isReproductiveSearchQuery(q)?reproductiveRelevant(x):queryRelevant(x,q));
-  const retrieved=dedupe([...all,...imported,...euctrImportedRecords]),reproductiveSearch=isReproductiveSearchQuery(q),fresh=retrieved.filter(x=>(reproductiveSearch?reproductiveRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||reproductiveSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
+  const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q));
+  const retrieved=dedupe([...all,...imported,...euctrImportedRecords]),fresh=retrieved.filter(x=>queryRelevant(x,q)),excluded=retrieved.length-fresh.length;
   const previous=read('snapshot:'+q,[]),prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
