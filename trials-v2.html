@@ -724,6 +724,83 @@ async function crossrefTrials(q){
   url:x.DOI?'https://doi.org/'+x.DOI:'https://api.crossref.org/works/'+encodeURIComponent(x.DOI||'')
  },'Crossref • Trial publication'));
 }
+
+async function semanticScholarTrials(q){
+ const j=await worker('semantic_scholar_search',q,1,25);
+ const rows=j.data?.data||[];
+ return rows.map(r=>{
+  const ids=r.externalIds||{},doi=ids.DOI||'',pmid=ids.PubMed||'';
+  const url=r.url||(doi?'https://doi.org/'+doi:pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://www.semanticscholar.org/paper/'+(r.paperId||''));
+  const rec=mapOther({
+   regId:r.paperId||doi||(pmid?'PMID:'+pmid:''),
+   title:r.title||'Untitled Semantic Scholar publication',
+   statusLabel:'PUBLICATION',
+   studyType:'Indexed research publication — not a trial registration',
+   summary:r.abstract||'',
+   condition:r.abstract||'',
+   interventions:'',
+   authors:(r.authors||[]).map(a=>a.name).filter(Boolean).join(', '),
+   journal:r.venue||r.journal?.name||'',
+   lastUpdateDt:r.year||'',
+   url,doi,pmid
+  },'Semantic Scholar • Literature');
+  rec.citationCount=Number(r.citationCount||0);
+  rec.sourceMode='live-indexed';
+  return rec;
+ }).filter(x=>x.title&&queryRelevant(x,q));
+}
+async function rebecTrials(q){
+ const j=await worker('rebec_search',q,1,20);
+ const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');
+ if(doc.querySelector('parsererror'))throw Error('ReBEC returned unreadable XML');
+ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const fields=(node,names)=>{
+  const wanted=new Set(names.map(norm));
+  const all=[node,...node.getElementsByTagName('*')];
+  const vals=all.filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
+  return [...new Set(vals)].join('; ');
+ };
+ const recordNames=new Set(['trial','clinicalstudy','clinicaltrial','studyrecord','record']);
+ let nodes=[...doc.getElementsByTagName('*')].filter(e=>recordNames.has(norm(e.localName||e.nodeName)));
+ const get=(node,names)=>fields(node,names);
+ const hasIdentity=node=>get(node,['primary_registry_id','org_study_id','trial_id','registration_number','rbr_id','id']).length>0&&get(node,['public_title','scientific_title','study_title','brief_title','title']).length>0;
+ nodes=nodes.filter(hasIdentity);
+ if(!nodes.length&&hasIdentity(doc.documentElement))nodes=[doc.documentElement];
+ const rows=nodes.map(node=>{
+  const id=get(node,['primary_registry_id','org_study_id','trial_id','registration_number','rbr_id','id']);
+  const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
+  const conditions=get(node,['health_condition','health_conditions','condition','conditions']);
+  const intervention=get(node,['intervention','intervention_name','intervention_description','interventions','arm']);
+  const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
+  const secondary=get(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
+  const inclusion=get(node,['inclusion_criteria','eligibility_criteria','inclusion']);
+  const comparator=get(node,['control_intervention','comparator','control_group']);
+  const summary=get(node,['brief_summary','summary','scientific_title']);
+  const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name']);
+  const countries=get(node,['countries','country','recruitment_country']);
+  const url=/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id):'https://ensaiosclinicos.gov.br/';
+  const rec=mapOther({
+   regId:id,title,statusLabel:get(node,['recruitment_status','overall_status','status']),
+   studyType:get(node,['study_type','study_design','design']),
+   phase:get(node,['phase','study_phase']),
+   summary,condition:conditions,interventions:intervention,
+   primaryOutcomes:primary,secondaryOutcomes:secondary,
+   outcomes:[primary,secondary].filter(Boolean).join(' | '),
+   eligibility:inclusion,authors:sponsor,locations:countries,
+   startDate:get(node,['date_enrolment','start_date','study_start_date']),
+   lastUpdateDt:get(node,['date_registration','last_update_submitted','last_update']),
+   url
+  },'ReBEC • Brazil');
+  rec.sourceMode='live-api';
+  rec.conditions=conditions;rec.interventions=intervention;rec.summary=summary;
+  rec.eligibility=inclusion;rec.studyDesign=get(node,['study_design','design']);
+  rec.population=inclusion||conditions;rec.intervention=intervention;
+  rec.comparator=comparator;rec.outcomes=[primary,secondary].filter(Boolean).join(' | ');
+  return rec;
+ }).filter(x=>x.externalId&&x.title&&queryRelevant(x,q));
+ return dedupe(rows);
+}
+
 async function preprintTrials(q){
  const j=await worker('europepmc_preprints',q,1,30);const rows=j.data?.resultList?.result||[];
  return rows.map(x=>mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled preprint',statusLabel:'PREPRINT',
@@ -861,7 +938,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['CTRI India (Live Indexed Feed)','live-indexed',()=>ctriIndexedPapers(q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
+  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['CTRI India (Live Indexed Feed)','live-indexed',()=>ctriIndexedPapers(q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Semantic Scholar • Literature','live-indexed',()=>searchAcrossVariants(semanticScholarTrials,q)],['ReBEC • Brazil','live-api',()=>rebecTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
   const aliasPromise=resolveV2IngredientGroups(q);
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
