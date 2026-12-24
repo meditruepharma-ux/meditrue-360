@@ -38,7 +38,7 @@ def main():
  drks=json.loads((ROOT/"data/drks-reproductive.json").read_text(encoding="utf-8"))
  p=parse("index.html"); t=parse("trials-v2.html")
  check('href="./trials-v2.html"' in index,"homepage opens the unified Trials Desk")
- check("Clinical Trials &amp; Evidence Desk" in index,"homepage has a clear trials-focused proposition")
+ check("Research that supports decisions." in index and "Clinical Research &amp; Trials Desk" in index,"homepage has the updated doctor-facing research proposition")
  check(index.count('class="workspace"')==1 and 'class="upcoming"' in index,"homepage has one active module and a separate roadmap section")
  check("Coming soon" in index and "Expanded Indian registry coverage" in index and "Deeper evidence comparison" in index,"homepage distinguishes planned enhancements from available features")
  check("Available now" in index and "Doctor Briefings" in index and "Source-linked records" in index,"homepage clearly states current capabilities")
