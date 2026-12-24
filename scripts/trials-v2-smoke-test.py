@@ -39,7 +39,7 @@ def main():
  check("function picoAssessment(x)" in page and "PICO completeness → recently updated" in page,"complete PICO trials are prioritised ahead of partial PICO records")
  check("pa.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
  check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
- for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","pubSearch","export"):
+  for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","export"):
   check(text in page,f"V2 page includes {text} workflow")
  check("localStorage" in page and "does not sync to other devices" in page,"saved searches and followed trials are local-only with limitation disclosed")
  check("Possible same-title record in another source" in page,"possible cross-source same-title records are flagged")
@@ -49,10 +49,11 @@ def main():
  check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
  for alias in ("coq10","quatrefolic","pqq","methoxatin","melatonin","letrozole","anastrozole","tamoxifen"):
   check(alias in page.lower(),f"ingredient/medicine alias coverage includes {alias}")
- check("worker('europepmc_search'" in page and "searchPublications" in page,"related publications are retrieved live through Europe PMC relay")
- check("searchLancetPublications" in page and "ISSN:3050-5038" in page,"Lancet literature is searched automatically through the public Europe PMC index")
- check("JOURNAL:" in page and "Lancet publication" in page,"Lancet journal results are clearly classified as publications, not registered trials")
- check("searchLancetPublications(q);" in page,"Lancet literature lookup runs from the single main search")
+  check('id="pubSearch"' not in page and 'id="publications"' not in page,"publication controls and results panel are absent from the Trials Desk")
+  check("searchLancetPublications" not in page and "ISSN:3050-5038" not in page,"automatic Lancet lookup is removed")
+  task_line=next((line for line in page.splitlines() if "const tasks=" in line),"")
+  check("publication" not in task_line.lower() and "rebecTrials(q)" not in task_line,"main search waits only for trial-registry sources; oversized ReBEC feed is not allowed to block results")
+  check("function queryVariants(q)" in page and String.raw`if(/\b(preterm` in page,"obstetric topic search expands using valid clinical word-boundary matching")
  check("snapshot:" in page and "Status changed:" in page,"repeat searches detect new records and recruitment-status changes locally")
  check("lastUpdatePostDateStruct" in page and "lastUpdateDt" in page,"registry update dates are captured for repeat-search comparison")
  check("loc.centralContacts" in page and "siteRows:loc.locations||[]" in page,"ClinicalTrials.gov detail mapping includes central contacts and site location records")
