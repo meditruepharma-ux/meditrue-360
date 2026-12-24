@@ -730,12 +730,12 @@ function queryVariants(q,fastShortcut=false){
   // Specialty chips are broad discovery actions, not ingredient searches. Use a short high-yield set for fast first results.
   if(fastShortcut){
    const t=String(q||'').toLowerCase();
-   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia/.test(t))return ['pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth'];
-   if(/\bivf\b|\bicsi\b|embryo transfer|assisted reproduction/.test(t))return ['IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
-   if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return ['male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
-   if(/female infertility|ovarian reserve|amh/.test(t))return ['female infertility','ovarian reserve','AMH','ovulation','infertility'];
-   if(/pcos|pcod|pmos|polycystic/.test(t))return ['PCOS','PCOD','polycystic ovary syndrome','ovulation'];
-   if(/endometriosis|adenomyosis/.test(t))return ['endometriosis','adenomyosis'];
+   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth'];
+   if(/\bivf\b|\bicsi\b|embryo transfer|assisted reproduction/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
+   if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
+   if(/female infertility|ovarian reserve|amh/.test(t))return [q,'female infertility','ovarian reserve','AMH','ovulation','infertility'];
+   if(/pcos|pcod|pmos|polycystic/.test(t))return [q,'PCOS','PCOD','polycystic ovary syndrome','ovulation'];
+   if(/endometriosis|adenomyosis/.test(t))return [q,'endometriosis','adenomyosis'];
   }
  // Preserve the exact clinician query first, then put compound synonyms and
  // server-resolved ingredient aliases ahead of broad specialty expansions.
