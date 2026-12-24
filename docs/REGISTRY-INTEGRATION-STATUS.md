@@ -15,6 +15,7 @@ Module 1 is the **Clinical Evidence Desk** with a deliberately split search scop
 
 - **ClinicalTrials.gov:** live API v2; a live smoke test returned 10 records for the combined melatonin/pregnancy query and confirmed pagination. Results still require relevance review in the browser.
 - **EU CTIS:** relay responds with a valid paginated payload; one live test query returned zero records. Keep status as configured/not fully verified until representative reproductive queries return source records.
+- **EU Clinical Trials Register / EudraCT:** added a browser-local import for clinician-selected official plain-text downloads of historical records. The portal parses selected records into the existing trial cards without uploading or caching the file. This is not an automated feed; newer EU/EEA trials remain covered by the CTIS search route. The register states that it does not offer an external API/web service.
 - **ISRCTN:** authorised XML API route responds with valid XML; keep sequential request spacing and continue monitoring real result counts.
 - **DRKS:** first official import succeeded. 23,278 records were scanned; 274 passed the strict reproductive-health filter and are served from the development Pages snapshot. Generic pregnancy mentions in exclusions/outcomes are not sufficient for inclusion.
 - **PubMed/Europe PMC, OpenAlex, Semantic Scholar, ICMR/NIN:** publication discovery/enrichment, not trial registries. Clearly label publications separately from registry records.
