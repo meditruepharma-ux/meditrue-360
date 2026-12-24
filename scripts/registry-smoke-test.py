@@ -59,8 +59,10 @@ for name, payload, validate in checks:
                  "Accept": "application/json", "User-Agent": "Meditrue360-RegistrySmokeTest/1.0"},
         method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=25) as response:
-            data = json.loads(response.read(2_000_001).decode())
+        timeout = 150 if name == "ReBEC authorised XML feed" else 25
+        max_bytes = 8_000_001 if name == "ReBEC authorised XML feed" else 2_000_001
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            data = json.loads(response.read(max_bytes).decode())
             ok = response.status == 200 and validate(data)
             detail = "valid response" if ok else json.dumps(data)[:500]
     except urllib.error.HTTPError as error:
