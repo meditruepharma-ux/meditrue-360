@@ -304,7 +304,7 @@ async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){
  const rows=[],failures=[];
- for(const term of queryVariants(q).slice(0,4)){
+ for(const term of queryVariants(q).slice(0,5)){
   const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));
   if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
   isrctnClientLastRequestAt=Date.now();
@@ -665,14 +665,15 @@ function detail(uid){
 }
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','outcomes','eligibility','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function queryVariants(q){
+ // Preserve the exact clinician query first, then put compound synonyms and
+ // server-resolved ingredient aliases ahead of broad specialty expansions.
  const variants=new Set([q]);
- // Expand high-value compound synonyms and clinical context before querying registries.
+ const add=(...terms)=>terms.forEach(term=>{if(term&&term!==q)variants.add(term)});
  const normalized=String(q||'').toLowerCase();
- const add=(...terms)=>terms.forEach(term=>variants.add(term));
  if(/\bmelatonin\b/i.test(q)&&/\b(pregnan|gestation|maternal|antenatal|prenatal|obstetric)\w*\b/i.test(q)){
   add('melatonin pregnancy','melatonin pregnant women','melatonin during pregnancy','melatonin gestation','melatonin maternal','melatonin obstetrics');
  }
- if(/\b(quercetin)\b/i.test(q)){
+ if(/\bquercetin\b/i.test(q)){
   add('quercetin PCOS','quercetin ovarian function','quercetin female infertility','quercetin IVF','quercetin pregnancy','quercetin reproductive health');
  }
  if(/\b(pcos|pcod|pmos|polycystic)\b/i.test(q)){
@@ -684,15 +685,17 @@ function queryVariants(q){
  if(/\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate)\b/i.test(q)){
   add('Quatrefolic','folic acid','folate','5-MTHF','L-methylfolate');
  }
+ if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){
+  add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));
+  add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));
+  add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'));
+ }
  if(dynamicIngredientGroups.length){
   for(const group of dynamicIngredientGroups){
-   if(group.some(term=>normalized.includes(String(term).toLowerCase()))){
-    group.forEach(term=>variants.add(term));
-   }
+   if(group.some(term=>normalized.includes(String(term).toLowerCase())))add(...group);
   }
  }
- // Add close clinical synonyms only. Do not flood a broad search with unrelated
- // obstetric conditions, which can dilute relevance and trigger registry throttling.
+ // Close clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
   add('pregnancy','pregnant women','gestation','maternal','antenatal');
  }
@@ -711,18 +714,18 @@ function queryVariants(q){
  if(/\b(miscarriage|pregnancy loss)\b/i.test(q)){
   add('recurrent pregnancy loss','recurrent miscarriage','early pregnancy loss');
  }
- if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}
- if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}
- if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){variants.add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));variants.add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));variants.add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}
- if(/\bquercetin\b/i.test(q)){for(const context of ['PCOS','ovarian function','female infertility','IVF','endometriosis','pregnancy','reproductive health'])variants.add(q+' '+context)}
- if(/\b(testosterone|coq10|ubiquinol|carnitine|nac|lycopene|astaxanthin|zinc|selenium)\b/i.test(q)){for(const context of ['male infertility','sperm quality','sperm motility','semen parameters','spermatogenesis'])variants.add(q+' '+context)}
- if(/\b(ivf|icsi|infertil\w*|fertilit\w*|reproduct\w*|embryo|oocyte|ovarian|ovulation|pcos|endometriosis|sperm|semen|androlog\w*|implantation|amh|azoospermia|oligospermia|varicocele)\b/i.test(q)){
-  ['IVF','ICSI','assisted reproduction','assisted reproductive technology','in vitro fertilization','in vitro fertilisation','embryo transfer','frozen embryo transfer','infertility','female infertility','male infertility','reproductive medicine','ovarian stimulation','oocyte','sperm quality','semen analysis'].forEach(term=>variants.add(term));
+ if(/\banastrozole\b|\barimidex\b/i.test(q)){add(q.replace(/\banastrozole\b/ig,'Arimidex'));add(q.replace(/\barimidex\b/ig,'anastrozole'))}
+ if(/\btamoxifen\b|\bnolvadex\b|tamoxifen\s+citrate/i.test(q)){add(q.replace(/\btamoxifen\b/ig,'tamoxifen citrate'));add(q.replace(/\btamoxifen\s+citrate\b/ig,'tamoxifen'));add(q.replace(/\btamoxifen\b/ig,'Nolvadex'))}
+ if(/\b(testosterone|coq10|ubiquinol|carnitine|nac|lycopene|astaxanthin|zinc|selenium)\b/i.test(q)){
+  for(const context of ['male infertility','sperm quality','sperm motility','semen parameters','spermatogenesis'])add(q+' '+context);
  }
- return [...variants].filter(Boolean)
+ if(/\b(ivf|icsi|infertil\w*|fertilit\w*|reproduct\w*|embryo|oocyte|ovarian|ovulation|pcos|endometriosis|sperm|semen|androlog\w*|implantation|amh|azoospermia|oligospermia|varicocele)\b/i.test(q)){
+  for(const term of ['IVF','ICSI','assisted reproduction','assisted reproductive technology','in vitro fertilization','in vitro fertilisation','embryo transfer','frozen embryo transfer','infertility','female infertility','male infertility','reproductive medicine','ovarian stimulation','oocyte','sperm quality'])add(term);
+ }
+ return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q){
- const terms=queryVariants(q).slice(0,8),rows=[],failures=[];
+ const terms=queryVariants(q).slice(0,10),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
