@@ -8,6 +8,7 @@ on:
     paths:
       - 'trials-v2.html'
       - 'cloudflare/trials-api.js'
+      - 'scripts/doctor-pilot-live-ui.mjs'
       - '.github/workflows/doctor-pilot-live-qa.yml'
   push:
     branches: [main]
