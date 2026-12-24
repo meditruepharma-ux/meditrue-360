@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 
+// Browser smoke test: wait up to 150 seconds for multi-registry searches to settle.
 const URL = "https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
