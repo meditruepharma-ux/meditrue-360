@@ -1188,9 +1188,11 @@ function parseEuctrText(raw){
   const primary=read(b,/^\s*E\.5\.1\s+Primary end point\(s\)\s*/i);
   const secondary=read(b,/^\s*E\.5\.2\s+Secondary end point\(s\)\s*/i);
   const intervention=all(b,/^\s*D\.3\.8\s+INN\s*-\s*Proposed INN\s*/i)||all(b,/^\s*D\.3\.3\s+Product name\s*/i);
-  const status=read(b,/^\s*Trial Status\s*:\s*/i)||'Not reported in imported file';
+  const statusLine=text.slice(b.start,b.end).split('\n').find(line=>/^\s*Trial Status\s*:/i.test(line));
+  const status=statusLine?statusLine.replace(/^\s*Trial Status\s*:\s*/i,'').trim():'Not reported in imported file';
   const url='https://www.clinicaltrialsregister.eu/ctr-search/trial/'+b.id;
-  return mapOther({regId:b.id,title,statusLabel:status,studyType:'Registered interventional medicinal-product trial (EudraCT)',summary:condition||'Not reported in imported file',condition:condition||'Not reported in imported file',interventions:intervention||'Not reported in imported file',outcomes:[primary,secondary].filter(Boolean).join(' | ')||'Not reported in imported file',eligibility:[inclusion,exclusion].filter(Boolean).join('\nExclusion: '),authors:sponsor,locations:'EU/EEA or eligible paediatric-investigation-plan record',url},'EU Clinical Trials Register • EudraCT');
+  const rec=mapOther({regId:b.id,title,statusLabel:status,studyType:'Registered interventional medicinal-product trial (EudraCT)',summary:condition||'Not reported in imported file',condition:condition||'Not reported in imported file',interventions:intervention||'Not reported in imported file',outcomes:[primary,secondary].filter(Boolean).join(' | ')||'Not reported in imported file',eligibility:[inclusion,exclusion].filter(Boolean).join('\nExclusion: '),authors:sponsor,locations:'EU/EEA or eligible paediatric-investigation-plan record',url} ,'EU Clinical Trials Register • EudraCT');
+  rec.sourceMode='bulk-sync';return rec;
  }).filter(Boolean);
 }
 function importEuctrLocal(){
