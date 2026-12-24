@@ -1,0 +1,19 @@
+{
+  "id": "./trials-v2.html",
+  "name": "Meditrue 360 Clinical Evidence Desk",
+  "short_name": "Meditrue 360",
+  "description": "Free clinical trial discovery and evidence desk for reproductive medicine.",
+  "start_url": "./trials-v2.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef4fa",
+  "theme_color": "#041d3b",
+  "icons": [
+    {
+      "src": "./assets/meditrue-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
