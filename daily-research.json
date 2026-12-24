@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T14:05:53+00:00",
+  "generatedAt": "2026-12-24T14:10:22+00:00",
   "windowStart": "2026-12-17",
   "windowEnd": "2026-12-24",
   "windowLabel": "First publication date within the last 7 days",
   "source": "Europe PMC REST API",
   "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
-  "count": 27,
+  "count": 40,
   "items": [
     {
       "key": "PMC:PMC13899215",
@@ -28,81 +28,100 @@
       "url": "https://europepmc.org/article/PMC/PMC13899215"
     },
     {
-      "key": "43235960",
-      "topic": "Pregnancy & maternal health",
-      "title": "Sex Differences in the Association of Neonatal Thyroid Stimulating Hormone and Autism Spectrum Disorder.",
-      "authors": "Sharma V, Croen LA, Anderson M, Alexeeff SE, Lyall K, Ashwood P, Weiss LA, Van de Water J, Ames JL.",
-      "journal": "Autism research : official journal of the International Society for Autism Research",
+      "key": "PMC:PMC13895985",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Transparency, treatment-information quality, and readability of Turkish-language endometriosis webpages: a cross-sectional Google search study",
+      "authors": "Yanar O, Aktaş S, Onaran Y, Toprak V, Arıoğlu Karcı M, Yalınkaya Ö.",
+      "journal": "Frontiers in medicine",
       "publicationDate": "2026-12-24",
-      "year": "2026",
-      "doi": "10.1002/aur.70404",
-      "pmid": "43235960",
-      "pmcid": "",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13895985",
       "publicationTypes": [
-        "IM",
+        "research-article",
         "Journal Article"
       ],
-      "abstractExcerpt": "Thyroid hormones during the prenatal and neonatal periods are essential for neurodevelopment. Exposure to maternal hypothyroidism in utero has been linked to autism spectrum disorder (ASD), with some evidence suggesting stronger associations in girls; however, studies of sex differences in neonatal thyroid hormone levels and ASD are limited. We investigated sex-specific associations between neonatal thyroid-stimulati",
+      "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235960/"
+      "url": "https://europepmc.org/article/PMC/PMC13895985"
     },
     {
-      "key": "43235831",
-      "topic": "Pregnancy & maternal health",
-      "title": "Pseudothrombocytosis in an alpha thalassemia trait patient.",
-      "authors": "Suyani E, Demirtaş D, Açik DY.",
-      "journal": "Blood coagulation & fibrinolysis : an international journal in haemostasis and thrombosis",
+      "key": "PMC:PMC13897169",
+      "topic": "Maternal nutrition; Preterm birth & fetal growth",
+      "title": "The “crossword effect”: a conceptual framework for interpreting developing-brain proteomics",
+      "authors": "Canepa M, Mangini S, Calandrino A, Vinci F, Petretto A, Striano P, Ramenghi L.",
+      "journal": "Frontiers in neuroscience",
       "publicationDate": "2026-12-24",
-      "year": "2027",
-      "doi": "10.1097/mbc.0000000000001442",
-      "pmid": "43235831",
-      "pmcid": "",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13897169",
       "publicationTypes": [
-        "IM",
-        "Journal Article",
-        "Case Reports"
-      ],
-      "abstractExcerpt": "Pseudothrombocytosis is not widely known and has been reported rarely. We present a case of pseudothrombocytosis who had also alpha thalassemia trait. A 25-year-old pregnant woman who has been followed with the diagnosis of essential thrombocythemia and thalassemia trait for 3 years, was referred to our clinics because of extremely high thrombocyte number. She was at 12th week of her pregnancy and on acetyl-salicylic",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235831/"
-    },
-    {
-      "key": "43234665",
-      "topic": "Maternal nutrition",
-      "title": "Preoperative optimization and risk stratification in orthognathic surgery: a scoping review of nutritional factors and laboratory parameters relevant to enhanced recovery.",
-      "authors": "Parize H, Duran-Vallès F, Capell MR, Koehne T, Bär AK, Al-Nawas B, Haers P, Kessler P, Swennen GRJ, Kleinheinz J, FORCE Group.",
-      "journal": "International journal of oral and maxillofacial surgery",
-      "publicationDate": "2026-12-24",
-      "year": "2026",
-      "doi": "10.1016/j.ijom.2026.12.006",
-      "pmid": "43234665",
-      "pmcid": "",
-      "publicationTypes": [
-        "IM",
+        "research-article",
         "Journal Article"
       ],
-      "abstractExcerpt": "Optimizing nutritional status and correcting laboratory abnormalities before orthognathic surgery may reduce complications and promote faster recovery, but the evidence has not been systematically evaluated. This scoping review was part of the Framework for Orthognathic Recovery and Consensus-based Enhanced Recovery (FORCE), an international initiative aiming to develop the first evidence- and consensus-based guideli",
+      "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43234665/"
+      "url": "https://europepmc.org/article/PMC/PMC13897169"
     },
     {
-      "key": "43235523",
-      "topic": "Pregnancy & maternal health",
-      "title": "Pelvic Floor Muscle-Centered Stabilization Exercises for Women With Pelvic Girdle Pain: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
-      "authors": "Zhao M, Gao Y, Li G, Gong X, Wang D.",
-      "journal": "American journal of physical medicine & rehabilitation",
+      "key": "PMC:PMC13897584",
+      "topic": "Gynaecology & menstrual health; IVF & assisted reproduction",
+      "title": "The autophagy-immunity axis in endometrial receptivity and endometriosis",
+      "authors": "Fu Y, Li D, Li J, Liu H, Liu K, Fang X, Fan W, Wu Q, Wang L, Chen Y, Wang J.",
+      "journal": "Frontiers in immunology",
       "publicationDate": "2026-12-24",
-      "year": "2026",
-      "doi": "10.1097/phm.0000000000003238",
-      "pmid": "43235523",
-      "pmcid": "",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13897584",
       "publicationTypes": [
-        "IM",
+        "review-article",
+        "Review",
         "Journal Article"
       ],
-      "abstractExcerpt": "To evaluate the clinical efficacy of pelvic floor muscle (PFM)-centered stabilization exercises on pain, functional disability, and quality of life (QoL) in women with pregnancy-related pelvic girdle pain (PGP). A systematic review and meta-analysis of randomized controlled trials (RCTs) was conducted across PubMed, Embase, Web of Science, CENTRAL, and CNKI databases. Outcomes included pain intensity, functional disa",
+      "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235523/"
+      "url": "https://europepmc.org/article/PMC/PMC13897584"
+    },
+    {
+      "key": "PMC:PMC13895959",
+      "topic": "Infertility & ovarian reserve",
+      "title": "Oral exposure to PET microplastics disrupts global transcriptomic profile of immature porcine ovary",
+      "authors": "Sahin S, Mierzejewski K, Kurzyńska A, Golubska M, Gałęcka I, Całka J, Bogacka I.",
+      "journal": "Frontiers in molecular biosciences",
+      "publicationDate": "2026-12-24",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13895959",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13895959"
+    },
+    {
+      "key": "PMC:PMC13895974",
+      "topic": "Infertility & ovarian reserve; PCOS & ovulation",
+      "title": "Metabolic reprogramming in senescent podocytes contributes to renal aging and is associated with the mitochondrial dysfunction-lactate-mTOR/autophagy axis",
+      "authors": "Yang Q, Zhuang L, Zhang H, Zhang L, Zhang X, Yang Z, Chen J, Wu Q.",
+      "journal": "Frontiers in pharmacology",
+      "publicationDate": "2026-12-24",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13895974",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13895974"
     },
     {
       "key": "PMC:PMC13895973",
@@ -125,84 +144,122 @@
       "url": "https://europepmc.org/article/PMC/PMC13895973"
     },
     {
-      "key": "PMC:PMC13896469",
-      "topic": "Pregnancy & maternal health",
-      "title": "Health-system adaptation strategies for maternal and child health under climate stress in Africa: a systematic review",
-      "authors": "Matutu D.",
-      "journal": "Frontiers in global women's health",
+      "key": "PMC:PMC13896952",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Malignant Bowel Obstruction Due to Delayed Recurrence of Endometrial Adenocarcinoma Mimicking Primary Colon Cancer: A Case Report",
+      "authors": "Bárbara P, Martins S, Amado C, Pardal V, Coelho dos Santos M.",
+      "journal": "Cureus",
       "publicationDate": "2026-12-24",
       "year": null,
       "doi": "",
       "pmid": "",
-      "pmcid": "PMC13896469",
+      "pmcid": "PMC13896952",
       "publicationTypes": [
-        "systematic-review",
-        "Review"
+        "Case Reports",
+        "case-report"
       ],
       "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13896469"
+      "url": "https://europepmc.org/article/PMC/PMC13896952"
     },
     {
-      "key": "43235027",
-      "topic": "Pregnancy & maternal health",
-      "title": "Group B Streptococcus screening in pregnant women: a Belgian multicentre study evaluating the predictive value of antenatal screening with real-time PCR.",
-      "authors": "Willems C, De Winter FHR, Doroudchi P, Meex C, Melin P, El Malahi S, Van der Beek D, Cochet L, Geyskens M, Van Calenbergh S, Nailis H.",
-      "journal": "European journal of clinical microbiology & infectious diseases : official publication of the European Society of Clinical Microbiology",
+      "key": "PMC:PMC13896982",
+      "topic": "Fetal medicine & prenatal diagnosis; Preterm birth & fetal growth",
+      "title": "Genetic polymorphisms along the bilirubin metabolic pathway: G6PD, UGT1A1, and SLCO1B1 in neonatal hyperbilirubinemia",
+      "authors": "Wang W, Qiu X.",
+      "journal": "Frontiers in pediatrics",
       "publicationDate": "2026-12-24",
-      "year": "2026",
-      "doi": "10.1007/s10096-026-05742-8",
-      "pmid": "43235027",
-      "pmcid": "",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13896982",
       "publicationTypes": [
-        "IM",
+        "review-article",
+        "Review",
         "Journal Article"
-      ],
-      "abstractExcerpt": "Vertical transmission of Group B Streptococcus (GBS) during childbirth can cause severe neonatal infections. Vaginal-rectal screening identifies GBS-colonised women eligible for intrapartum antibiotic prophylaxis. Although real-time PCR is highly sensitive, culture remains the recommended method for antenatal screening; optimal timing is challenging because colonisation can be dynamic. This Belgian multicentre study ",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235027/"
-    },
-    {
-      "key": "43235961",
-      "topic": "Pregnancy & maternal health",
-      "title": "Fathers Versus Mothers, or Men Versus Women? The Comparator in Paternal Pregnancy-Associated Mortality.",
-      "authors": "Ozmen S.",
-      "journal": "BJOG : an international journal of obstetrics and gynaecology",
-      "publicationDate": "2026-12-24",
-      "year": "2026",
-      "doi": "10.1111/1471-0528.70412",
-      "pmid": "43235961",
-      "pmcid": "",
-      "publicationTypes": [
-        "Letter",
-        "IM"
       ],
       "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235961/"
+      "url": "https://europepmc.org/article/PMC/PMC13896982"
     },
     {
-      "key": "43234923",
-      "topic": "Pregnancy & maternal health",
-      "title": "Early Childhood Development and Mental Health in the Context of Poverty in Marginalised Roma Communities: The Role of Maternal Hair Cortisol and Economic Hardship.",
-      "authors": "Chovan S, Fiľakovská Bobáková D, Hubková B, Madarasová Gecková A, Reijneveld SA, de Kroon MLA.",
-      "journal": "Research on child and adolescent psychopathology",
+      "key": "43230705",
+      "topic": "Male factor infertility",
+      "title": "From statistical consensus to clinical acceptability: a phased implementation framework for biological variation-based quality specifications in external quality assessment of semen analysis in resource-limited settings.",
+      "authors": "Wu X, Zheng Y, He F, Li F, Lu J, Li W.",
+      "journal": "Clinical chemistry and laboratory medicine",
       "publicationDate": "2026-12-24",
       "year": "2026",
-      "doi": "10.1007/s10802-026-01531-1",
-      "pmid": "43234923",
+      "doi": "10.1515/cclm-2026-1858",
+      "pmid": "43230705",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "Early childhood is a critical period shaping developmental trajectories through both risk exposure and protective processes. Families living in marginalised Roma communities (MRCs) in Slovakia often experience discrimination, intergenerational poverty, limited access to education, employment, housing, and health care. Children living in MRCs, underrepresented in research, are thus at increased risk of poor developmen",
+      "abstractExcerpt": "External quality assessment (EQA) for semen analysis in resource-limited regions often lacks local within-subject biological variation (CVI) data and well-established reference laboratory systems, making it difficult to directly adopt analytical performance specifications (APS) based on biological variation. This paper proposes a phased implementation framework: first, Model 3 allowable total error (TEa) serves as a ",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43234923/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230705/"
+    },
+    {
+      "key": "PMC:PMC13896436",
+      "topic": "Gynaecology & menstrual health; IVF & assisted reproduction; PCOS & ovulation; Pregnancy & maternal health",
+      "title": "Exploratory single-cell multi-omics analysis of female physiological and emotional states nominates an N-α-acetyl-L-arginine–BUD31 pathway in GZMK-expressing CD4+ T cells relevant to endometrial cancer immunity",
+      "authors": "Wang X, Hu S, Wang H, Li Y, Zhang W, Chen H, Shen Y, Liu C, Hong L.",
+      "journal": "Frontiers in immunology",
+      "publicationDate": "2026-12-24",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13896436",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13896436"
+    },
+    {
+      "key": "PMC:PMC13896483",
+      "topic": "IVF & assisted reproduction; Male factor infertility; PCOS & ovulation",
+      "title": "Effects of arsenic on seminal quality and reproductive performance in Prochilodus magdalenae",
+      "authors": "Rodriguez-Perez K, Cogollo-Bohorquez D, Espinosa-Araujo J, Atencio-Garcia V.",
+      "journal": "Frontiers in toxicology",
+      "publicationDate": "2026-12-24",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13896483",
+      "publicationTypes": [
+        "research-article",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13896483"
+    },
+    {
+      "key": "PMC:PMC13899283",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Catamenial Pneumothorax With Histologically Confirmed Pulmonary and Diaphragmatic Endometriosis",
+      "authors": "Diaz Alvarez D, Rostro Rivera R, Guggiari B.",
+      "journal": "Cureus",
+      "publicationDate": "2026-12-24",
+      "year": null,
+      "doi": "",
+      "pmid": "",
+      "pmcid": "PMC13899283",
+      "publicationTypes": [
+        "Case Reports",
+        "case-report"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://europepmc.org/article/PMC/PMC13899283"
     },
     {
       "key": "PMC:PMC13896496",
-      "topic": "Pregnancy & maternal health; Pregnancy loss",
+      "topic": "IVF & assisted reproduction; Pregnancy & maternal health; Pregnancy loss",
       "title": "Association between high-normal preconception TSH and live birth after euploid embryo transfer in women with unexplained recurrent pregnancy loss: an age-stratified retrospective cohort study",
       "authors": "Song T, Liu Y, Yu W, Li Y, Fan C, Yan J.",
       "journal": "Frontiers in endocrinology",
@@ -220,101 +277,42 @@
       "url": "https://europepmc.org/article/PMC/PMC13896496"
     },
     {
-      "key": "PMC:PMC13897870",
-      "topic": "Preterm birth & fetal growth",
-      "title": "Admission hypothermia and clinical outcomes in transported neonates: implications for thermal management",
-      "authors": "Qian Y, Shen T, Jiang Y.",
-      "journal": "Frontiers in public health",
-      "publicationDate": "2026-12-24",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13897870",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13897870"
-    },
-    {
-      "key": "PMC:PMC13898939",
-      "topic": "Maternal nutrition",
-      "title": "A structure- and thermodynamics-guided workflow for converting riboswitches into ratiometric fluorescent sensors for imaging the intracellular folate pool",
-      "authors": "Zhang L, Huang C, Fan J, Wang Z, Huang Y, Nie Z, Kuang S.",
-      "journal": "Chemical science",
-      "publicationDate": "2026-12-24",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13898939",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13898939"
-    },
-    {
-      "key": "43234632",
-      "topic": "Pregnancy & maternal health",
-      "title": "[Which framework for the practice of rTMS to treat depression in France? Review and expert consensus by the STEP section of the AFPBN].",
-      "authors": "Dormegny-Jeanjean L, Bachellier L, Bouaziz N, Batail JM, de Crespin de Billy C, Mainberger O, Chalah MA, Yrondi A, Pouchon A, Plaze M, Rotharmel M, Amagat M, Januel D, Sayous R, Demina A, Bubrovszsky M, Moulier V, Mondino M, Domenech P, Gal",
-      "journal": "L'Encephale",
+      "key": "43231234",
+      "topic": "Infertility & ovarian reserve; Male factor infertility",
+      "title": "[Carnitine and male infertility - Pathophysiological and clinical overview].",
+      "authors": "Lugart C, Bouteloup R, Frapsauce C, Lefèvre CR, Ravel C.",
+      "journal": "Annales de biologie clinique",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1016/j.encep.2026.08.012",
-      "pmid": "43234632",
+      "doi": "10.1684/abc.2026.2084",
+      "pmid": "43231234",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article",
         "English Abstract"
       ],
-      "abstractExcerpt": "Repetitive transcranial magnetic stimulation (rTMS) is a recognized neuromodulation technique for the treatment of treatment-resistant depression. In France, its use has not been recognized by the Haute Autorité de santé (HAS) for reimbursement purposes, despite favorable international literature. This article aims to establish a set of operational recommendations adapted to the French context, based on expert consen",
+      "abstractExcerpt": "Oxidative stress is a major factor in impaired sperm function, but its consideration in clinical practice remains limited by an incomplete understanding of the complexity of redox regulatory mechanisms in the male reproductive system. In this context, polyamines (spermine, spermidine, putrescine) and carnitine emerge as key metabolites, which can be grouped under the concept of \"antioxidant amines.\" These molecules, ",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43234632/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43231234/"
     },
     {
-      "key": "PMC:PMC13894347",
-      "topic": "Pregnancy & maternal health",
-      "title": "Women's empowerment and quality antenatal care in Kenya: an analysis of the SWPER global index in the 2022 Kenya demographic health survey",
-      "authors": "Koray M, Mugisha J, Abdalla T, Kwasi Afriyie E, Makweza C, Ali H, Baatiema L.",
-      "journal": "Frontiers in reproductive health",
-      "publicationDate": "2026-12-23",
-      "year": null,
-      "doi": "",
-      "pmid": "",
-      "pmcid": "PMC13894347",
-      "publicationTypes": [
-        "research-article",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "",
-      "source": "Europe PMC",
-      "url": "https://europepmc.org/article/PMC/PMC13894347"
-    },
-    {
-      "key": "43235815",
-      "topic": "Pregnancy & maternal health",
-      "title": "Vaccine profile of mRNA-1283 for the prevention of COVID-19.",
-      "authors": "Martin JM, Hannaford A, Sherman AC, Walsh SR.",
-      "journal": "Expert review of vaccines",
+      "key": "43234063",
+      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
+      "title": "Translational repression of HDAC2 by CPEB1 drives trophoblast apoptosis and senescence in preeclampsia.",
+      "authors": "Zhang K, Zhang H, Xu J, Jia C, Wang B, Fan Y.",
+      "journal": "Biochemical pharmacology",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1080/14760584.2026.2781725",
-      "pmid": "43235815",
+      "doi": "10.1016/j.bcp.2026.118768",
+      "pmid": "43234063",
       "pmcid": "",
       "publicationTypes": [
         "IM",
-        "Review",
         "Journal Article"
       ],
-      "abstractExcerpt": "First-generation COVID-19 mRNA vaccines substantially reduced mortality, but effectiveness has declined with waning immunity and variant evasion, and frozen storage created logistical hurdles. Domain-based next-generation vaccines aim to address these limitations. We review mRNA-1283 and appraise its evidence relative to mRNA-1273. We searched PubMed/MEDLINE and Embase, with trial registry and regulatory documents, f",
+      "abstractExcerpt": "Preeclampsia (PE) is a pregnancy-specific disorder with incompletely elucidated pathogenesis. Excessive trophoblast apoptosis and senescence drive PE progression, but the upstream regulatory networks underlying these phenotypes remain poorly defined. Here, we identify cytoplasmic polyadenylation element binding protein 1 (CPEB1) as a critical pathogenic mediator in PE through bioinformatic screening of public transcr",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235815/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234063/"
     },
     {
       "key": "43235736",
@@ -336,46 +334,196 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43235736/"
     },
     {
-      "key": "43235841",
-      "topic": "Pregnancy & maternal health",
-      "title": "The Effect on Postpartum Breastfeeding Self-Efficacy and Infant Feeding Attitude of Breastfeeding Counseling Given to Primiparous Pregnant Women: A Single-Blind Randomized Controlled Trial.",
-      "authors": "Günbatı NF, Erbil N.",
-      "journal": "Journal of human lactation : official journal of International Lactation Consultant Association",
+      "key": "43230865",
+      "topic": "Infertility & ovarian reserve; Gynaecology & menstrual health",
+      "title": "The Estrobolome in Estrogen-Dependent Disease.",
+      "authors": "Rodrigues R, Fontenele PA, Rocha J, Setti A.",
+      "journal": "JBRA assisted reproduction",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1177/08903344261505420",
-      "pmid": "43235841",
+      "doi": "10.5935/1518-0557.20260092",
+      "pmid": "43230865",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
+        "Review",
         "Journal Article"
       ],
-      "abstractExcerpt": "This study was conducted to assess the effectiveness of prenatal breastfeeding counseling on breastfeeding self-efficacy and infant feeding attitudes. The sample of this randomized controlled single-blind trial initially consisted of 138 primiparous pregnant women, and the study was completed with 103 participants. The intervention group received 60-90 minutes prenatal breastfeeding counseling, while the control grou",
+      "abstractExcerpt": "Endometriosis and adenomyosis are estrogen-dependent inflammatory disorders with complex, multifactorial pathophysiology. Beyond ovarian steroidogenesis, increasing evidence suggests that the intestinal microbiota may influence systemic estrogen exposure through the estrobolome, a set of microbial genes involved in estrogen deconjugation and metabolism. The objective of this review was to synthesize current evidence ",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235841/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230865/"
     },
     {
-      "key": "43235501",
-      "topic": "Maternal nutrition",
-      "title": "Prevalence of and Clinical Factors Associated With Vitamin B12 and Folate Deficiency in Patients Presenting With Taste Disorders: A Retrospective Observational Study.",
-      "authors": "Yamamura Y, Nonaka M.",
-      "journal": "Clinical otolaryngology : official journal of ENT-UK ; official journal of Netherlands Society for Oto-Rhino-Laryngology & Cervico-Facial Surgery",
+      "key": "43234651",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Symptom attribution in the IBD-endometriosis association: separating disease-specific from disease-related drivers.",
+      "authors": "Lu M, Liu L.",
+      "journal": "Digestive and liver disease : official journal of the Italian Society of Gastroenterology and the Italian Association for the Study of the Liver",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1111/coa.70209",
-      "pmid": "43235501",
+      "doi": "10.1016/j.dld.2026.12.007",
+      "pmid": "43234651",
+      "pmcid": "",
+      "publicationTypes": [
+        "Letter",
+        "IM"
+      ],
+      "abstractExcerpt": "",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234651/"
+    },
+    {
+      "key": "43235849",
+      "topic": "Male factor infertility",
+      "title": "Spermatogenesis and sperm morphology of the Amazonian fish Hemiodus unimaculatus.",
+      "authors": "Rosa-Silva MC, Jesus PS, Rodrigues JR, Franěk R, Pšenička M, Maximino C, Siqueira-Silva DH.",
+      "journal": "Journal of fish biology",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1111/jfb.70767",
+      "pmid": "43235849",
       "pmcid": "",
       "publicationTypes": [
         "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "To determine the prevalence of low serum vitamin B12 and folate levels among patients attending a tertiary taste clinic for taste disorders and to identify clinical features that may guide targeted micronutrient testing. Retrospective observational study. Tertiary referral taste clinic. Two hundred and ninety-three consecutive patients attended a tertiary taste clinic for taste disorders between January 2017 and Dece",
+      "abstractExcerpt": "Spermatogenesis in Hemiodus unimaculatus was fully characterized from spermatogonia to spermatozoa to provide the first detailed description of germ cell morphology and spermatozoal ultrastructure for the species. The testes exhibited an anastomosing tubular organization, a pattern considered typical and synapomorphic among early-diverging teleosts. Spermatogenesis was of the cystic type, with unrestricted distributi",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235501/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43235849/"
+    },
+    {
+      "key": "43231233",
+      "topic": "Pregnancy & maternal health; IVF & assisted reproduction; Male factor infertility",
+      "title": "Sequential bottlenecks in bovine embryo production with sex-sorted sperm: a systematic review and meta-analysis.",
+      "authors": "Kanno C, Nagano M.",
+      "journal": "Biology of reproduction",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1093/biolre/ioag292",
+      "pmid": "43231233",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Flow-cytometric sperm sex sorting is widely used in cattle, but the stage at which embryo-production efficiency is lost remains unclear. We quantified stage-specific effects of sex-sorted versus conventional sperm on bovine embryo production in vivo and in vitro and integrated them with mechanistic evidence whenever possible. Database searches and updates through 1 October 2026 yielded 76 included reports; six additi",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43231233/"
+    },
+    {
+      "key": "10.21203/rs.3.rs-11316070/v1",
+      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia",
+      "title": "Predictors of Preeclampsia and Pregnancy Associated Outcomes Among Pregnant Women: A Prospective Cohort Study in Selected Hospitals in Kiambu County, Kenya",
+      "authors": "Mukala J, Mogere D, Muniu W, Mwangi B, Wanjira E, Nyakundi R, Wairimu J.",
+      "journal": "",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.21203/rs.3.rs-11316070/v1",
+      "pmid": "",
+      "pmcid": "",
+      "publicationTypes": [
+        "Preprint"
+      ],
+      "abstractExcerpt": "Abstract Preeclampsia is a multisystem hypertensive disorder of pregnancy that emerges after 20 weeks of gestation, and remains a leading cause of maternal and perinatal morbidity and mortality globally, yet evidence on its predictors and outcomes in Kenya remains limited. This prospective cohort study compared pregnant women with and without preeclampsia who attended selected hospitals in Kiambu County, to determine",
+      "source": "Europe PMC",
+      "url": "https://doi.org/10.21203/rs.3.rs-11316070/v1"
+    },
+    {
+      "key": "43230597",
+      "topic": "Pregnancy & maternal health; Gestational diabetes; Preterm birth & fetal growth",
+      "title": "Perinatal exposures and biological ageing markers to predict metabolic syndrome in young adults at age 22; development, validation, and clinical utility of a prediction model.",
+      "authors": "Mekonnen EG, Liu K, Melton PE, Cohen-Woods S, Bianco-Miotto T, Grieger JA.",
+      "journal": "Journal of developmental origins of health and disease",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1017/s2040174426101093",
+      "pmid": "43230597",
+      "pmcid": "",
+      "publicationTypes": [
+        "Validation Study",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Metabolic syndrome (MetSy) in young adults increases the risk of cardiovascular disease. Perinatal exposures and biological ageing markers may help identify individuals at increased risk of MetSy. Early identification of high-risk individuals may facilitate targeted prevention and reduce long-term disease burden. Using data from 752 Gen2 participants (age 22 years) in the Raine Study, we developed and internally vali",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230597/"
+    },
+    {
+      "key": "43234095",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Pelvic Ultrasound and Chronic Pelvic and Perineal Pain: A Modified Delphi Consensus Statement.",
+      "authors": "Sénéchal Q, Levaillant JM, Siraga AL, Levêque C, Bardet L, Laup L, Jegaden M.",
+      "journal": "Journal of gynecology obstetrics and human reproduction",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1016/j.jogoh.2026.103359",
+      "pmid": "43234095",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Practice Guideline",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Chronic pelvic and perineal pain (CPPP) is common and disabling, with delayed diagnosis, fragmented care and inappropriate opioid use. Pelvic ultrasound offers an opportunity for early management, but operational guidance during the examination remains limited. We aimed to develop practical recommendations for professionals performing pelvic ultrasound (radiologists, gynaecologists and midwife sonographers), as part ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234095/"
+    },
+    {
+      "key": "43233899",
+      "topic": "Male factor infertility",
+      "title": "Paternal electromagnetic radiation exposure induces glucose intolerance and lipid metabolic disturbance in female offspring without detectable sperm or hepatic DNA methylation changes.",
+      "authors": "Li C, Jin N, Wang L, Yan S, Chang H, Liang Y, Dong J, Wang J, Li Y, Liu Z, Zhou Q, Lei H, Lu J, Wang X.",
+      "journal": "Ecotoxicology and environmental safety",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1016/j.ecoenv.2026.121220",
+      "pmid": "43233899",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Electromagnetic radiation (EMR) has been associated with compromised male reproductive health. However, it remains unclear whether paternal EMR exposure can elicit long-term influence on offspring health. Here, we observed that EMR alters hypothalamic-pituitary-gonadal axis hormone homeostasis without impairing fertility. Paternal EMR exposure affected glucose intolerance and lipid metabolic disturbance at time-depen",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43233899/"
+    },
+    {
+      "key": "43230867",
+      "topic": "Infertility & ovarian reserve; Male factor infertility",
+      "title": "Optimising Human Sperm Cryopreservation Using Antibacterial Essential Oils.",
+      "authors": "Goujet H, Metouekel A, Moukhtari AE, Malki A, Benkhalifa M, Louanjli N, Rhouda T.",
+      "journal": "JBRA assisted reproduction",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.5935/1518-0557.20260000",
+      "pmid": "43230867",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Objective Preserving male fertility through cryopreservation offers many couples the opportunity to conceive using assisted reproduction technologies. However, certain bacterial strains may contaminate sperm samples, negatively affecting sperm parameters and compromising conception success rates. Therefore, there is ongoing interest in identifying natural or synthetic antibacterial agents that do not promote bacteria",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230867/"
+    },
+    {
+      "key": "43234580",
+      "topic": "Preterm birth & fetal growth",
+      "title": "Neonatal complications and quality of life in adults born very preterm or with very low birth weight: an individual participant data meta-analysis.",
+      "authors": "Bolbocean C, Anderson PJ, Bartmann P, Cheong JLY, Darlow BA, Doyle LW, Evensen KAI, Horwood J, Johnson S, Marlow N, van Dommelen P, Wolke D, Woodward LJ, Petrou S, O'Neill S.",
+      "journal": "Archives of disease in childhood. Fetal and neonatal edition",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1136/archdischild-2026-331396",
+      "pmid": "43234580",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "To estimate the association of bronchopulmonary dysplasia (BPD), severe intraventricular haemorrhage (IVH) and necrotising enterocolitis (NEC) with quality of life in adults born very preterm or with very low birth weight. Individual participant data meta-analysis of birth cohorts; each complication analysed separately by adjusted linear regression within cohorts. Six cohorts from Europe, Australia and New Zealand po",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234580/"
     },
     {
       "key": "PMC:PMC13893624",
-      "topic": "Pregnancy & maternal health; Hypertension & preeclampsia; Preterm birth & fetal growth; Pregnancy loss",
+      "topic": "Hypertension & preeclampsia; Pregnancy & maternal health; Pregnancy loss; Preterm birth & fetal growth",
       "title": "Maternal and Fetal Outcomes in Women With Preeclampsia: A Narrative Review",
       "authors": "Rath K, Parween S, Dash R, Behera A.",
       "journal": "Cureus",
@@ -394,23 +542,98 @@
       "url": "https://europepmc.org/article/PMC/PMC13893624"
     },
     {
-      "key": "43234841",
-      "topic": "Pregnancy & maternal health",
-      "title": "Life-course trauma and persistent suicidal behaviour: longitudinal associations and moderating effects independent of psychiatric symptoms.",
-      "authors": "Rukh G, Mohamed MS, Titova OE, Olofsdotter S, Åslund C, Vadlin S, Jokinen J, Schiöth HB, Nilsson KW.",
-      "journal": "Translational psychiatry",
+      "key": "43231564",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Large Genomic Study Identifies Key Endometriosis Pathways.",
+      "authors": "Richmond S.",
+      "journal": "JAMA",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1038/s41398-026-04703-1",
-      "pmid": "43234841",
+      "doi": "10.1001/jama.2026.26140",
+      "pmid": "43231564",
       "pmcid": "",
       "publicationTypes": [
         "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "Trauma exposure is associated with suicidal behaviour, but it remains unclear whether this relationship persists beyond psychiatric symptoms and whether modifiable factors can reduce this risk. This study examined longitudinal associations of trauma across developmental periods with passive and active suicidal ideation (SI) and lifetime suicide attempt (SA) history and tested potential moderating effects of adult psy",
+      "abstractExcerpt": "",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43234841/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43231564/"
+    },
+    {
+      "key": "43234349",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Investigating sex/gender differences in Cannabis withdrawal: A systematic review of human and animal studies.",
+      "authors": "Malamud G, Argote M, Hanna S, Baaj L, Desai N, Quaiattini A, Khokhar JY, Rabin RA.",
+      "journal": "Progress in neuro-psychopharmacology & biological psychiatry",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1016/j.pnpbp.2026.112070",
+      "pmid": "43234349",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Review",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Cannabis use is common and increasing, contributing to the growing prevalence of cannabis use disorder (CUD), yet no pharmacotherapies to treat CUD are currently available and existing psychosocial interventions have only modest efficacy for treating CUD. Cannabis withdrawal is a major barrier to sustained cessation and represents a potential therapeutic target for CUD. Emerging studies suggest that males/men and fem",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234349/"
+    },
+    {
+      "key": "43109174",
+      "topic": "Pregnancy & maternal health; Gestational diabetes",
+      "title": "Integrated histological and proteomic mapping of pancreatic adaptations during porcine pregnancy.",
+      "authors": "Karampelias C, Badeke S, von Toerne C, van den Bosch MM, Sánchez RM, Veselinovic D, Yang K, Wolf E, Kemter E, Lickert H.",
+      "journal": "Disease models & mechanisms",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1242/dmm.053214",
+      "pmid": "43109174",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Maternal β-cells dynamically adapt to the metabolic demands of pregnancy to maintain glucose homeostasis and prevent gestational diabetes. To bridge the gap between the predominant rodent model and human gestation, this study aims to characterize the adaptations of the porcine pancreas throughout pregnancy. Pigs, with their longer gestation period (114 days) and human-adjacent physiology, provide a complementary mode",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43109174/"
+    },
+    {
+      "key": "43230873",
+      "topic": "Pregnancy & maternal health; Pregnancy loss; Infertility & ovarian reserve; IVF & assisted reproduction",
+      "title": "Immunological Investigation and Treatment in Recurrent Implantation Failure and Recurrent Pregnancy Loss: Position Statement.",
+      "authors": "Borges E, Silva AA, Izzo CR, Andrade D, Cordts EB, Signorelli F, Yamaguti-Hayakawa GG, Bedoschi G, Jesus GR, Balbi GGM, Cavallo IKD, Franco Junior JG, Annichino-Bizzacchi JM, Melo M, Souza MDCB, Chehin MB, Tierno NZ, Monteleone PAA, Petracc",
+      "journal": "JBRA assisted reproduction",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.5935/1518-0557.20260144",
+      "pmid": "43230873",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "The immune system plays a pivotal role in embryo implantation, placentation, and the establishment and maintenance of pregnancy. However, identifying an immunological abnormality in a patient with infertility does not necessarily imply causality, confer prognostic value, or justify therapeutic intervention. This position statement provides practical, evidence-based recommendations on the investigation and management ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230873/"
+    },
+    {
+      "key": "43234356",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; PCOS & ovulation",
+      "title": "Hypoxia-induced ferritinophagy promotes placental ferroptosis in fetal growth restriction.",
+      "authors": "Liu R, Alahari S, Park C, Post M, Caniggia I.",
+      "journal": "Free radical biology & medicine",
+      "publicationDate": "2026-12-23",
+      "year": "2026",
+      "doi": "10.1016/j.freeradbiomed.2026.12.006",
+      "pmid": "43234356",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Ferroptosis is an iron-dependent form of regulated cell death characterized by excessive lipid peroxidation due to an imbalance between reactive oxygen species (ROS) generation and antioxidant defenses. Specifically, deficiency in glutathione peroxidase 4 (GPx4), a pivotal antioxidant enzyme that detoxifies lipid hydroperoxides, triggers ferroptosis. Another contributor to ferroptosis is ferritinophagy, a selective t",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234356/"
     },
     {
       "key": "43235039",
@@ -432,23 +655,23 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43235039/"
     },
     {
-      "key": "43234610",
-      "topic": "Pregnancy & maternal health",
-      "title": "Ganglionic Eminence Anomalies And Novel Genotypes Underpinning Fetal MRI Phenotypes: A Case Series.",
-      "authors": "Nguyen TH, La HC, Righini A, La HC.",
-      "journal": "AJNR. American journal of neuroradiology",
+      "key": "43230839",
+      "topic": "IVF & assisted reproduction; Male factor infertility",
+      "title": "Healthy live births from tripronuclear (3PN) zygotes after confirmation of euploidy and diploidy by NGS/SNP-based PGT-A: a case series and narrative review.",
+      "authors": "Aguiar R, Eiras M, Bastos D, Morita E, Koike R, Mendes S, Sathler A.",
+      "journal": "JBRA assisted reproduction",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.3174/ajnr.a9774",
-      "pmid": "43234610",
+      "doi": "10.5935/1518-0557.20260111",
+      "pmid": "43230839",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
-        "Journal Article"
+        "Journal Article",
+        "Case Reports"
       ],
-      "abstractExcerpt": "Primary structural abnormalities of the fetal ganglionic eminence (GE) remain rare and poorly characterized neuroimaging findings that often signal severe disruptions in brain development. This study characterizes the prenatal MR imaging phenotypes and underlying molecular genetic substrates in two centers cohort of 6 fetuses with significant GE anomalies, including cavitation and enlargement. The cohort demonstrated",
+      "abstractExcerpt": "This case series reports two live births after the transfer of blastocysts derived from tripronuclear (3PN) zygotes and confirmed to be euploid and diploid. In two intracytoplasmic sperm injection (ICSI) cycles, three 3PN zygotes were identified among 18 fertilized oocytes. In the first case, 12 mature oocytes yielded 12 fertilized zygotes, including one 3PN zygote. Four blastocysts were obtained, one of which develo",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43234610/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230839/"
     },
     {
       "key": "43235848",
@@ -470,62 +693,78 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/43235848/"
     },
     {
-      "key": "43234975",
-      "topic": "Pregnancy & maternal health",
-      "title": "Characterization of Breast Milk Antibodies Following Maternal Infection and Vaccination.",
-      "authors": "Bedeley E, Espinosa-Vinals C, Obeid H, Lavoie PM, Abu-Raya B.",
-      "journal": "Clinical reviews in allergy & immunology",
+      "key": "43230841",
+      "topic": "IVF & assisted reproduction; Male factor infertility",
+      "title": "Fine-Tuning Injection Timing: Trigger-to-ICSI/IMSI Intervals and Embryological Outcomes in Assisted Reproduction.",
+      "authors": "Permana A, Loedin AK, Sini I, Kan A, Rachmawati P, Zora K, Aprilliana T, Handayani N.",
+      "journal": "JBRA assisted reproduction",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1007/s12016-026-09225-8",
-      "pmid": "43234975",
+      "doi": "10.5935/1518-0557.20260145",
+      "pmid": "43230841",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
-        "Review",
         "Journal Article"
       ],
-      "abstractExcerpt": "Breastfeeding protects infants against a broad range of infectious and non-infectious diseases, yet the immunological mechanisms underlying this protection are only beginning to be understood. Maternal infection and vaccination during pregnancy or lactation dynamically reshape the breast milk immunoglobulin repertoire (immunoglobulinome) influencing antibody isotype, subclass, specificity, and function of antibodies ",
+      "abstractExcerpt": "Objective To evaluate the association between the interval from the trigger for final oocyte maturation to intracytoplasmic sperm injection (ICSI) or intracytoplasmic morphologically selected sperm injection (IMSI) and embryological outcomes, including analyses according to trigger type. Methods This retrospective cohort study included 10,459 ICSI/IMSI cycles performed at Morula IVF Jakarta Clinic, Indonesia. Cycles ",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43234975/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43230841/"
     },
     {
-      "key": "43235826",
-      "topic": "Pregnancy & maternal health",
-      "title": "Breastfeeding After Maternal Acute Poisoning: Evidence-Based Clinical Guidance.",
-      "authors": "Mostafazadeh B, Rezaei K, Shadnia S, Abouei Mehrizi SS, Rahimi M, Erfan Talab Evini P, Hosseini SM, Sahin A.",
-      "journal": "Journal of human lactation : official journal of International Lactation Consultant Association",
+      "key": "43234043",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Exploring Menstrual Dysfunction in Adolescents with Amplified Musculoskeletal Pain Syndrome: A Retrospective Review.",
+      "authors": "Sellars S, Leonard J, Butler N, McGill M, Miller V, Sanders RA, Gmuca S.",
+      "journal": "Journal of pediatric and adolescent gynecology",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1177/08903344261504837",
-      "pmid": "43235826",
+      "doi": "10.1016/j.jpag.2026.12.008",
+      "pmid": "43234043",
       "pmcid": "",
       "publicationTypes": [
         "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "Acute maternal poisoning poses a serious challenge in emergency and critical care, requiring practitioners to balance the benefits of breastfeeding against toxicologic risk to the infant from xenobiotic transfer via milk. Existing guidance is sporadic and primarily addresses chronic drug exposure or single-agent poisonings. This guideline aims to provide an evidence-based, structured approach for clinicians managing ",
+      "abstractExcerpt": "Amplified Musculoskeletal Pain Syndrome (AMPS) is a chronic, noninflammatory pain disorder that often emerges during adolescence and disproportionately affects individuals assigned female at birth. Menstrual dysfunction may contribute to symptom burden, but its prevalence and clinical associations in adolescents with AMPS are not well characterized. We retrospectively reviewed the medical records of 175 adolescents (",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235826/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234043/"
     },
     {
-      "key": "43235854",
-      "topic": "Pregnancy & maternal health",
-      "title": "A Longitudinal Study of Perceived Differential Parenting and Psychopathology Among Youth With Chronic Physical Illness.",
-      "authors": "Barclay CJ, Eckert L, Chan CKY, Browne DT, Patte KA, Ferro MA.",
-      "journal": "Clinical child psychology and psychiatry",
+      "key": "43231098",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth; Gynaecology & menstrual health",
+      "title": "Evaluating the efficacy of high-intensity focused ultrasound on menstrual flow recovery in patients with placenta accreta spectrum: a retrospective cohort study.",
+      "authors": "Tang Y, Chen XM, Sun L, Wang Q, Huang GH, Hu HQ, Su B.",
+      "journal": "International journal of hyperthermia : the official journal of European Society for Hyperthermic Oncology, North American Hyperthermia Group",
+      "publicationDate": "2026-12-23",
+      "year": "2027",
+      "doi": "10.1080/02656736.2026.2719929",
+      "pmid": "43231098",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Objective To evaluate high-intensity focused ultrasound (HIFU) as initial treatment, followed by curettage, for menstrual recovery in placenta accreta spectrum (PAS). Methods This retrospective cohort study included 104 patients with PAS (including both term and second-trimester pregnancies) between March 2014 and July 2024. The HIFU group ( n = 57) received HIFU followed by ultrasound-guided curettage within 7 days;",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43231098/"
+    },
+    {
+      "key": "43234598",
+      "topic": "Pregnancy & maternal health; Preterm birth & fetal growth",
+      "title": "Ethnicity and risk of bronchopulmonary dysplasia or death in very preterm infants: population-based retrospective cohort study.",
+      "authors": "Victor S, Rawn Z, Fox G, Greenough A.",
+      "journal": "Thorax",
       "publicationDate": "2026-12-23",
       "year": "2026",
-      "doi": "10.1177/13591045261520303",
-      "pmid": "43235854",
+      "doi": "10.1136/thorax-2026-225340",
+      "pmid": "43234598",
       "pmcid": "",
       "publicationTypes": [
         "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "BackgroundDifferential parenting represents a nonshared environment amongst siblings and research examining the mental and psychosocial health effects of differential parenting in families of youth with physical illnesses are scarce. This study estimated associations between perceived differential parenting and 24-month psychopathology in youth with physical illness, and investigated whether youth self-concept mediat",
+      "abstractExcerpt": "Ethnic minority groups in the UK experience higher rates of prematurity and infant mortality. Bronchopulmonary dysplasia (BPD) is a major determinant of morbidity and mortality in very preterm infants but the contribution of ethnicity to BPD risk in the UK remains unclear. We aimed to determine the incidence of BPD or death before 36 weeks' corrected gestational age (CGA) in infants born before 32 weeks' gestational ",
       "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43235854/"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43234598/"
     }
   ],
   "topicSearchFailures": [],
