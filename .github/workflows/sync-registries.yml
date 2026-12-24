@@ -1,0 +1,33 @@
+name: Manual licensed trial index validation
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: TypeScript type check
+        run: npx --yes -p typescript@5.9.3 tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions scripts/node-shims.d.ts scripts/trial-record.ts scripts/sync-registries.ts
+      - name: Normalize permitted registry snapshot in the runner only
+        run: node scripts/sync-registries.ts
+      - name: Report preview index size without publishing it
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          payload=json.loads(Path("data/trials-unified.json").read_text())
+          records=payload.get("records", [])
+          assert isinstance(records, list)
+          print("Manual DRKS-only preview contains", len(records), "records.")
+          print("This workflow does not publish or overwrite the production index.")
+          PY

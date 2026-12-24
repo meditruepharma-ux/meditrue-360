@@ -2,6 +2,8 @@ name: Daily OB/GYN Trials Auto-Sync
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'update_trials.py'
       - '.github/workflows/update-trials.yml'

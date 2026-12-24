@@ -1,3 +1,4 @@
+# Final regression run after restricting write workflows to main.
 #!/usr/bin/env python3
 """Static and JavaScript syntax checks for the unified Trials Desk V2."""
 from html.parser import HTMLParser
