@@ -177,7 +177,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
 'use strict';
 const WORKER='https://meditrue360-trials-dev.wani-vijay.workers.dev';
 const STORE='m360_trials_v2_';
-const state={items:[],selected:new Set(),query:'',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],lastRun:'',changes:[],ctgovTruncated:false};
+const state={items:[],selected:new Set(),query:'',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],sourceWarnings:[],lastRun:'',changes:[],ctgovTruncated:false};
 let activeSearchSequence=0;
 function read(k,f){try{const v=JSON.parse(localStorage.getItem(STORE+k)||'null');return Array.isArray(v)?v:f}catch{return f}}
 function write(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v))}catch{}}
@@ -302,7 +302,18 @@ async function ctgov(q,indiaOnly=false){
 async function ctis(q){const all=[];for(let page=1;page<=5;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
-async function searchIsrctnSequential(q){const rows=[];for(const term of queryVariants(q).slice(0,4)){const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));isrctnClientLastRequestAt=Date.now();rows.push(...await isrctn(term))}return dedupe(rows)}
+async function searchIsrctnSequential(q){
+ const rows=[],failures=[];
+ for(const term of queryVariants(q).slice(0,4)){
+  const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));
+  if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+  isrctnClientLastRequestAt=Date.now();
+  try{rows.push(...await isrctn(term))}catch(error){failures.push({term,message:error?.message||'Request failed'})}
+ }
+ const result=dedupe(rows);result.partialFailures=failures;
+ if(!result.length&&failures.length)throw Error('All ISRCTN query variants failed.');
+ return result;
+}
 let dynamicIngredientGroups=[];
 function isReproductiveSearchQuery(q){
  return /\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal|ivf|icsi|infertil\w*|fertilit\w*|reproduct\w*|embryo|oocyte|ovarian|ovulation|pcos|endometriosis|sperm|semen|androlog\w*|spermatogenesis|implantation|amh|azoospermia|oligospermia|varicocele)\b/i.test(String(q||''));
@@ -608,7 +619,7 @@ function render(){const list=filterItems(state.items);const titleCounts=new Map(
  if(pa.present!==pb.present)return pb.present-pa.present;
  if($('sort').value==='updated')return String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated));
  return String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated));
- });$('statusLine').textContent=list.length+' trial records shown from '+state.items.length+' relevant registered-trial records. '+state.sourceErrors.length+' registry source(s) unavailable or not queried.'+(state.ctgovTruncated?' One registry returned a maximum of 500 records; results may be incomplete.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No registered trial records matched this search in the sources currently available. Try a related clinical term or remove filters. This does not mean that no research exists.</div>';return}
+ });$('statusLine').textContent=list.length+' trial records shown from '+state.items.length+' relevant registered-trial records. '+state.sourceErrors.length+' registry source(s) unavailable; '+state.sourceWarnings.length+' source(s) returned partial results.'+(state.ctgovTruncated?' One registry returned a maximum of 500 records; results may be incomplete.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No registered trial records matched this search in the sources currently available. Try a related clinical term or remove filters. This does not mean that no research exists.</div>';return}
 $('results').innerHTML=list.map(x=>{const id=esc(x.uid),status=esc(x.status.replace(/_/g,' ')),pico=picoAssessment(x);return '<article class="card"><div class="badges">'+(pico.complete?'<span class="badge green">Complete PICO</span>':'<span class="badge">PICO '+pico.present+'/4</span>')+'<span class="badge">'+esc(x.registry)+'</span><span class="badge">'+esc(x.sourceMode==='live-api'?'Live Direct API':x.sourceMode==='live-indexed'?'Live Indexed Feed':'Imported Bulk File')+'</span><span class="badge '+(x.status==='RECRUITING'?'green':'amber')+'">'+status+'</span>'+(titleCounts.get(clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())>1?'<span class="badge amber">Possible same-title record in another source</span>':'')+(x.results?'<span class="badge green">Registry results posted</span>':'')+'<span class="badge">'+esc(ingredientMatchLabel(x,state.query))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.registryId)+(x.secondaryIds?.length?' • '+esc(x.secondaryIds.join(' • ')):'')+(x.pmid?' • PMID: '+esc(x.pmid):'')+(x.doi?' • DOI: '+esc(x.doi):'')+' • '+esc(x.studyType||'Study type not reported')+' • '+esc(x.phases||'Phase not reported')+'</div><div class="meta">Condition: '+esc((Array.isArray(x.conditions)?x.conditions.join(', '):x.conditions||'Not reported').slice(0,180))+' • Intervention: '+esc((Array.isArray(x.interventions)?x.interventions.join(', '):x.interventions||'Not reported').slice(0,180))+'</div><p class="summary">'+esc((x.summary||'No summary supplied by source').slice(0,430))+'</p><div class="brief-heading" style="margin:10px 0 6px">PICO snapshot</div><div class="pico-grid"><section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc(pico.fields.P||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(pico.fields.I||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(pico.fields.C||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p>'+esc(pico.fields.O||'Not reported in source record')+'</p></div></section></div><div class="grid"><div class="field"><b>Enrolment</b><span>'+esc(x.enrollment||'Not reported')+'</span></div><div class="field"><b>Last update</b><span>'+esc(x.lastUpdate||'Not supplied')+'</span></div><div class="field"><b>India location</b><span>'+((isIndia(x))?'India site listed':'See study locations')+'</span></div></div><div class="actions"><button data-detail="'+id+'">Doctor Briefing</button><button data-compare="'+id+'">'+(state.selected.has(x.uid)?'✓ Comparing':'+ Compare')+'</button><button data-follow="'+id+'">'+(state.followed.some(y=>y.uid===x.uid)?'★ Following':'☆ Follow')+'</button><button data-related="'+id+'">Related &amp; Cited Research</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Original source ↗</a>':'')+(officialRegistrySearchUrl(x.registry)?'<a href="'+esc(officialRegistrySearchUrl(x.registry))+'" target="_blank" rel="noopener">Official registry search ↗</a>':'')+(x.relatedPaperUrl&&x.relatedPaperUrl!==x.url?'<a href="'+esc(x.relatedPaperUrl)+'" target="_blank" rel="noopener">Linked paper ↗</a>':'')+'</div></article>'}).join('');}
 async function showRelatedResearch(uid){
  const x=byUid(uid);if(!x)return;
@@ -680,14 +691,25 @@ function queryVariants(q){
    }
   }
  }
- if(/\b(preterm|premature|fetal|foetal|growth|obstetric|obstetrics|maternal|pregnancy|pregnant|gestation|antenatal|prenatal|placenta|placental|intrauterine|iugr|fgr|preeclampsia|eclampsia|miscarriage|stillbirth|labour|labor|delivery|neonatal|perinatal)\b/i.test(q)){
-  [
-   'preterm birth','preterm labour','preterm labor','premature birth','premature labour','premature labor',
-   'fetal growth restriction','foetal growth restriction','intrauterine growth restriction','IUGR','FGR',
-   'small for gestational age','placental insufficiency','placental disorders','obstetric complications',
-   'pregnancy complications','maternal health','pregnancy','obstetric','obstetrics','antenatal care',
-   'preeclampsia','gestational diabetes','fetal medicine'
-  ].forEach(term=>variants.add(term));
+ // Add close clinical synonyms only. Do not flood a broad search with unrelated
+ // obstetric conditions, which can dilute relevance and trigger registry throttling.
+ if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
+  add('pregnancy','pregnant women','gestation','maternal','antenatal');
+ }
+ if(/\b(obstetric\w*)\b/i.test(q)){
+  add('obstetrics','obstetric','pregnancy','maternal','maternal fetal medicine');
+ }
+ if(/\b(fetal|foetal|placent\w*|iugr|fgr)\b/i.test(q)){
+  add('fetal medicine','foetal medicine','fetal growth restriction','foetal growth restriction','intrauterine growth restriction');
+ }
+ if(/\b(preterm|prematur\w*)\b/i.test(q)){
+  add('preterm birth','preterm labour','preterm labor','premature birth','premature labour');
+ }
+ if(/\b(preeclampsia|pre eclampsia|eclampsia)\b/i.test(q)){
+  add('pre-eclampsia','preeclampsia','hypertensive disorders of pregnancy');
+ }
+ if(/\b(miscarriage|pregnancy loss)\b/i.test(q)){
+  add('recurrent pregnancy loss','recurrent miscarriage','early pregnancy loss');
  }
  if(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/i.test(q)){variants.add(q.replace(/\bpqq\b/ig,'pyrroloquinoline quinone'));variants.add(q.replace(/pyrroloquinoline\s+quin(?:one|ol(?:e)?)|methoxatin/ig,'PQQ'));variants.add(q.replace(/\bpqq\b|pyrroloquinoline\s+quin(?:one|ol(?:e)?)/ig,'methoxatin'))}
  if(/\banastrozole\b|\barimidex\b/i.test(q)){variants.add(q.replace(/\banastrozole\b/ig,'Arimidex'));variants.add(q.replace(/\barimidex\b/ig,'anastrozole'))}
@@ -699,7 +721,21 @@ function queryVariants(q){
  }
  return [...variants].filter(Boolean)
 }
-async function searchAcrossVariants(fn,q){const results=await Promise.all(queryVariants(q).map(term=>fn(term)));return dedupe(results.flat())}
+async function searchAcrossVariants(fn,q){
+ const terms=queryVariants(q).slice(0,8),rows=[],failures=[];
+ // Keep a small concurrency ceiling and isolate each term's failure. One throttled
+ // synonym must never erase successful records returned for the main query.
+ for(let i=0;i<terms.length;i+=3){
+  const batch=await Promise.allSettled(terms.slice(i,i+3).map(term=>fn(term)));
+  batch.forEach((result,index)=>{
+   if(result.status==='fulfilled')rows.push(...(Array.isArray(result.value)?result.value:[]));
+   else failures.push({term:terms[i+index],message:result.reason?.message||'Request failed'});
+  });
+ }
+ const result=dedupe(rows);result.partialFailures=failures;
+ if(!result.length&&failures.length)throw Error('All query variants failed ('+failures.length+').');
+ return result;
+}
 function indiaScopeQuery(q){
  const specialty=$('specialty')?.value||'';
  const scopes={'Gynecology':'gynecology OR gynaecology OR PCOS OR endometriosis OR ovulation','IVF & ART':'IVF OR ICSI OR "assisted reproduction" OR embryo','Infertility':'infertility OR subfertility OR fertility OR male infertility OR female infertility','Fetal Medicine':'pregnancy OR fetal OR foetal OR placental OR obstetric','Reproductive Endocrinology':'reproductive OR ovarian OR ovulation OR endocrine','Andrology':'andrology OR male infertility OR sperm OR semen OR spermatogenesis OR testicular OR varicocele OR azoospermia OR oligospermia OR asthenozoospermia OR hypogonadism','Urology':'urology OR andrology OR male infertility OR varicocele OR testicular OR erectile dysfunction OR ejaculatory OR urinary'};
@@ -1068,7 +1104,7 @@ async function search(q){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
  const sequence=++activeSearchSequence;
- state.query=q;state.sourceErrors=[];state.ctgovTruncated=false;
+ state.query=q;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;
  
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
@@ -1084,8 +1120,12 @@ async function search(q){
   let all=[];
   settled.forEach((r,i)=>{
    const latency=Date.now()-started[i],mode=tasks[i][1]==='live-api'?'Live Direct API':tasks[i][1]==='live-indexed'?'Live Indexed Feed':'Imported Bulk File';
-   if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records • '+mode+' • '+latency+' ms',true)}
-   else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
+   if(r.status==='fulfilled'){
+    all.push(...r.value);
+    const partial=r.value.partialFailures||[];
+    if(partial.length)state.sourceWarnings.push(tasks[i][0]+' had '+partial.length+' failed query variant(s); successful variants were retained.');
+    sourceStatus(tasks[i][0],r.value.length+' records • '+(partial.length?'partial results':'complete response')+' • '+mode+' • '+latency+' ms',true);
+   }else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
   const imported=(await loadImportedCtri()).filter(x=>isReproductiveSearchQuery(q)?reproductiveRelevant(x):queryRelevant(x,q));
   const retrieved=dedupe([...all,...imported,...euctrImportedRecords]),reproductiveSearch=isReproductiveSearchQuery(q),fresh=retrieved.filter(x=>(reproductiveSearch?reproductiveRelevant(x):queryRelevant(x,q))&&(!/India · ClinicalTrials\\.gov|CTRI India/i.test(x.registry||'')||reproductiveSearch||strictIndiaIngredientMatch(x,q))),excluded=retrieved.length-fresh.length;
@@ -1098,6 +1138,7 @@ async function search(q){
   else{$('changeLog').style.display='none'}
   render();
   if(excluded)$('statusLine').textContent+=' '+excluded+' additional records were screened out as less relevant to this topic.';
+  if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
   if(!fresh.length&&state.sourceErrors.length===tasks.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
  }catch(error){
   if(sequence===activeSearchSequence){
