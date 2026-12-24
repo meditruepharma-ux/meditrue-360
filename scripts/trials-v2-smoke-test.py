@@ -21,6 +21,7 @@ def check(ok,msg):
  print("PASS:",msg)
 def main():
  page=(ROOT/"trials-v2.html").read_text(encoding="utf-8")
+ worker=(ROOT/"cloudflare/dev-worker.js").read_text(encoding="utf-8")
  p=Scripts(); p.feed(page)
  for element in ("q","searchBtn","status","geo","kind","phase","results","sort","detail","compare"):
   check(element in p.ids,f"V2 page includes {element} control")
@@ -35,6 +36,8 @@ def main():
  for text in ("Doctor Briefing","Clinical trial at a glance","Study design and protocol","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO — structured clinical question" in page and "PICO snapshot" in page,"PICO is visible in both Doctor Briefing and trial result cards")
+ check("function picoAssessment(x)" in page and "PICO completeness → recently updated" in page,"complete PICO trials are prioritised ahead of partial PICO records")
+ check("pico.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
  check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
  for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","pubSearch","export"):
   check(text in page,f"V2 page includes {text} workflow")
