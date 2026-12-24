@@ -1,0 +1,72 @@
+import { chromium } from "playwright";
+
+const URL = "https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const errors = [];
+page.on("pageerror", e => errors.push(e.message));
+page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+
+try {
+  const response = await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 45000 });
+  if (!response?.ok()) throw new Error("Trials Desk returned HTTP " + response?.status());
+  await page.locator("#q").waitFor({ state: "visible", timeout: 15000 });
+  if (!(await page.locator("h1").innerText()).includes("Clinical Trials")) throw new Error("Doctor-facing Trials Desk heading missing");
+
+  const checks = [
+    { query: "obstetrics", requireRecords: true },
+    { query: "PCOS", requireRecords: true },
+    { query: "IVF", requireRecords: true },
+    { query: "CoQ10", requireRecords: false },
+    { query: "melatonin pregnancy", requireRecords: false },
+    { query: "Quercetin", requireRecords: false },
+    { query: "PQQ", requireRecords: false }
+  ];
+
+  for (const check of checks) {
+    await page.locator("#q").fill(check.query);
+    await page.locator("#searchBtn").click();
+    await page.waitForFunction(() => {
+      const b = document.querySelector("#searchBtn");
+      return b && !b.disabled && b.textContent.trim() === "Search trials";
+    }, { timeout: 150000 });
+    const status = await page.locator("#statusLine").innerText();
+    if (/The search could not be completed|Search interrupted|All connected registry sources are temporarily unavailable/i.test(status)) {
+      throw new Error(check.query + " failed: " + status);
+    }
+    const cards = await page.locator("#results article.card").count();
+    if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
+    if (cards > 0) {
+      const first = page.locator("#results article.card").first();
+      const picoCount = await first.locator(".pico-grid .pico-card").count();
+      if (picoCount !== 4) throw new Error(check.query + " result does not render all four PICO fields");
+      const picoText = await first.locator(".pico-grid").innerText();
+      if (!/Population/.test(picoText) || !/Intervention/.test(picoText) || !/Comparator/.test(picoText) || !/Outcomes/.test(picoText)) {
+        throw new Error(check.query + " PICO labels are incomplete");
+      }
+      if (/Complete PICO/.test(await first.innerText())) throw new Error("Overconfident Complete PICO label remains");
+      const india = await first.locator(".field").allInnerTexts();
+      if (india.some(t => /India location/.test(t)) && !india.some(t => /India site reported|India site not identified in supplied locations/.test(t))) {
+        throw new Error("India location label is missing or ambiguous");
+      }
+      if (check.query === "obstetrics") {
+        await first.locator("button[data-detail]").click();
+        await page.locator("#detail").waitFor({ state: "visible", timeout: 10000 });
+        const briefing = await page.locator("#detail").innerText();
+        if (!/Intervention/.test(briefing) || !/Comparator/.test(briefing) || !/PICO/.test(briefing)) {
+          throw new Error("Doctor Briefing does not display the corrected PICO fields");
+        }
+        await page.locator("#closeDetail").click();
+      }
+    }
+    if (/Lancet|related publication/i.test(await page.locator("#results").innerText())) {
+      throw new Error("Unrequested related-publication content appears inside the primary trial results");
+    }
+    console.log(JSON.stringify({ query: check.query, visibleTrialCards: cards, status }));
+  }
+
+  if (errors.length) throw new Error("Browser console/page errors: " + errors.join(" | "));
+  console.log("PASS: live doctor-facing search, result rendering, PICO and briefing checks completed.");
+} finally {
+  await browser.close();
+}
