@@ -59,8 +59,8 @@ try {
         await page.locator("#closeDetail").click();
       }
     }
-    if (/Related & Cited Research|Searching Semantic Scholar/i.test(await page.locator("#results").innerText())) {
-      throw new Error("Supplementary publication content appears inside the primary trial results");
+    if (await page.locator("#results #publicationItems").count() > 0) {
+      throw new Error("Publication results are embedded in the primary trial-results container");
     }
     console.log(JSON.stringify({ query: check.query, visibleTrialCards: cards, status }));
   }
