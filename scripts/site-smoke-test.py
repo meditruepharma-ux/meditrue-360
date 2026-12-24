@@ -72,5 +72,9 @@ def main():
  check("sourceLinks" in v2 and "relatedPaperUrl" in v2,"merged trial records retain original registry and publication links")
  node=shutil.which("node"); check(node is not None,"Node.js available for syntax checks")
  syntax(node,"index.html",p); syntax(node,"trials-v2.html",t)
+ prod_worker=ROOT/"cloudflare/trials-api.js"
+ check(prod_worker.is_file(),"dedicated production Trials API Worker source exists")
+ subprocess.run([node,"--check",str(prod_worker)],check=True,capture_output=True,text=True)
+ print("PASS: dedicated production Trials API Worker JavaScript parses")
  print("PASS: unified Trials Desk smoke checks completed")
 if __name__=="__main__": main()
