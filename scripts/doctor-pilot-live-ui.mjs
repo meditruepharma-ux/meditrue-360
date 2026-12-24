@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 
+// Browser smoke test: wait up to 150 seconds for multi-registry searches to settle.
 const URL = "https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -32,7 +33,7 @@ try {
     await page.waitForFunction(() => {
       const b = document.querySelector("#searchBtn");
       return b && !b.disabled && b.textContent.trim() === "Search trials";
-    }, { timeout: 150000 });
+    }, null, { timeout: 150000 });
     const status = await page.locator("#statusLine").innerText();
     if (/The search could not be completed|Search interrupted|All connected registry sources are temporarily unavailable/i.test(status) || /5 registry source\(s\) unavailable/.test(status)) {
       throw new Error(check.query + " failed: " + status);

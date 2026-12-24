@@ -1,0 +1,18 @@
+name: Meditrue 360 portal validation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, trial-radar-parity-v1]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate Trials Desk JavaScript, specialties, PWA and clinical-data cache policy
+        run: node scripts/validate-trials-page.mjs
