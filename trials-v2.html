@@ -1435,6 +1435,6 @@ let deferredInstallPrompt=null;
 const installButton=$('installApp');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;if(installButton)installButton.style.display='inline-block'});
 if(installButton)installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt){installButton.textContent='Use browser menu to install';return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.style.display='none'});
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script></body></html>
