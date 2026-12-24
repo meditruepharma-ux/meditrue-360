@@ -452,6 +452,15 @@ function queryRelevant(item,q){
  const stop=new Set(['in','for','of','and','or','the','with','on','to','a','an','by','from','during','use','using','trial','trials','study','studies','treatment','clinical','effect','effects']);
  const consumed=new Set([...groups].flat().filter(a=>contains(raw,a)).flatMap(a=>a.split(/[^a-z0-9]+/).filter(Boolean)));
  const tokens=raw.trim().split(/\s+/).filter(t=>t.length>2&&!stop.has(t)&&!consumed.has(t)&&!/^\d+$/.test(t));
+ if(topicQuery){
+  const topicConcepts=[
+   ['preterm birth','preterm','premature birth','prematurity','preterm labour','preterm labor','early delivery'],
+   ['fetal growth','foetal growth','fetal growth restriction','foetal growth restriction','iugr','fgr','intrauterine growth restriction','small for gestational age','growth restriction'],
+   ['placental','placenta','placental insufficiency','placental dysfunction'],
+   ['obstetric','obstetrics','maternal','pregnancy','pregnant','gestation','antenatal','prenatal','perinatal','birth','delivery']
+  ];
+  return topicConcepts.some(group=>group.some(term=>contains(focus,term)));
+ }
  return tokens.every(t=>contains(focus,t));
 }
 function strictIndiaIngredientMatch(item,q){
