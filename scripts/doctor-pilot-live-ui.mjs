@@ -21,15 +21,23 @@ try {
     { query: "PCOD", requireRecords: true },
     { query: "PMOS", requireRecords: true },
     { query: "IVF", requireRecords: true },
-    { query: "CoQ10", requireRecords: false },
-    { query: "melatonin pregnancy", requireRecords: false },
-    { query: "Quercetin", requireRecords: false },
-    { query: "PQQ", requireRecords: false }
+    { query: "CoQ10", requireRecords: true },
+    { query: "melatonin pregnancy", requireRecords: true },
+    { query: "Quercetin", requireRecords: true },
+    { query: "PQQ", requireRecords: true }
   ];
 
   for (const check of checks) {
     await page.locator("#q").fill(check.query);
+    const searchStartedAt = Date.now();
     await page.locator("#searchBtn").click();
+    if (check.requireRecords) {
+      await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 5000 });
+    }
+    const firstResultMs = Date.now() - searchStartedAt;
+    if (check.requireRecords && firstResultMs > 5000) {
+      throw new Error(check.query + " first visible trial result exceeded the five-second target: " + firstResultMs + " ms");
+    }
     await page.waitForFunction(() => {
       const b = document.querySelector("#searchBtn");
       return b && !b.disabled && b.textContent.trim() === "Search trials";
@@ -42,6 +50,9 @@ try {
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
     if (cards > 50) throw new Error(check.query + " rendered more than 50 trial cards at once; large result sets must be paginated");
     if (check.query === "PCOS") {
+      // The first batch is intentionally released before synonym enrichment finishes.
+      // Wait for the background merge before testing progressive loading.
+      await page.waitForFunction(() => Boolean(document.querySelector("#loadMoreResults")), null, { timeout: 45000 });
       if (!(await page.locator("#loadMoreResults").count())) throw new Error("PCOS result set should expose progressive loading when more than 50 records match");
       await page.locator("#loadMoreResults").click();
       const expanded = await page.locator("#results article.card").count();
@@ -106,7 +117,7 @@ try {
     if (await page.locator("#results #publicationItems").count() > 0) {
       throw new Error("Publication results are embedded in the primary trial-results container");
     }
-    console.log(JSON.stringify({ query: check.query, visibleTrialCards: cards, status }));
+    console.log(JSON.stringify({ query: check.query, firstResultMs, visibleTrialCards: cards, status }));
   }
 
   if (errors.length) throw new Error("Browser console/page errors: " + errors.join(" | "));
