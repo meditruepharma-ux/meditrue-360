@@ -68,7 +68,7 @@ def main():
  check("void loadRebecSupplemental(q,sequence)" in page and "async function loadRebecSupplemental(q,sequence)" in page and "worker('rebec_search'" in page,"authorised ReBEC search runs as a separate background request after primary results")
  check("sequence!==activeSearchSequence||state.query!==q" in page and "state.items=combined" in page,"late ReBEC responses merge only into the matching active search and cannot overwrite a newer query")
  check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=fastShortcut?Promise.resolve([]):resolveV2IngredientGroups(q).catch(()=>[])" in page,"all typed searches start direct registry retrieval before background ingredient-alias resolution")
- check("const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q,true)]" in page and "searchAcrossVariants(isrctn,q,true)" in page,"all typed searches use the fast first-pass path across registries")
+ check("const tasks=[\n   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,true)]" in page and "searchAcrossVariants(isrctn,q,true)" in page,"all typed searches use the fast first-pass path across registries")
  check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadAliasSupplemental(q,sequence,aliasPromise)" in page,"ingredient and synonym results enrich the first result set asynchronously")
  check("slice(0,fastShortcut?1:5),rows=[],failures=[]" in page,"first visible pass uses the exact query; background enrichment remains bounded to five terms")
  check("thyroid infertility" in page and "hypothyroidism pregnancy" in page and "recurrent implantation failure" in page and "gestational diabetes" in page,"unlisted reproductive-endocrine, implantation and pregnancy keywords receive focused synonyms")
@@ -79,7 +79,7 @@ def main():
  check("melatonin pregnancy" in page and "melatonin during pregnancy" in page,"melatonin pregnancy searches expand into pregnancy-specific registry queries")
  check("polycystic ovarian syndrome" in page and "PMOS" in page,"PCOS/PCOD/PMOS spelling variants are queried")
  check("pcos|pcod|pmos" in page and "'pcos','pco','pcod','pmos'" in page,"PCOD and PMOS aliases survive reproductive relevance filtering")
- check("const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q))" in page and "fresh=retrieved.filter(x=>queryRelevant(x,q))" in page,"all registry sources require query-specific relevance, including combined ingredient and pregnancy searches")
+ check("publish('CTRI-linked indexed reports',(rows||[]).filter(x=>queryRelevant(x,q))" in page and "filter(x=>queryRelevant(x,q))" in page,"all registry sources require query-specific relevance, including combined ingredient and pregnancy searches")
  check("return queryRelevant(mapped,q)" in page,"DRKS snapshot records use the same query-specific relevance filter")
 
 
@@ -105,6 +105,10 @@ def main():
  check("worker('springer_search'" in page and "Springer Nature • Literature" in page,"Springer Nature metadata literature is included in the unified search")
  check("SPRINGER_API_KEY" in worker and "api.springernature.com/metadata/json" in worker,"Springer Nature metadata relay uses a protected Worker secret and official API")
  check("rec.abstract=''" in page and "Metadata only" in worker,"Springer restricted abstracts are not reproduced")
+ check("Promise.race([" in page and "setTimeout(()=>resolve('deadline'),4000)" in page,"doctor-facing first response has a four-second deadline while slower registry calls continue")
+ check("publish(label,rows,latency" in page and "render();updateSnapshot();" in page,"each registry publishes and renders relevant results as soon as its response arrives")
+ check("Promise.allSettled(allTasks).then" in page and "remaining registries are still searching" in page,"late registry responses continue enriching the visible results after the first-response window")
+ check("void loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadRebecSupplemental(q,sequence)" in page,"ingredient aliases and authorised ReBEC results enrich the first batch asynchronously")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
  for i,script in enumerate(p.inline,1):
   if not script.strip(): continue

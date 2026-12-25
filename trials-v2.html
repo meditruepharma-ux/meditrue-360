@@ -1270,53 +1270,101 @@ async function search(q,fastShortcut=false){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
  const sequence=++activeSearchSequence;
- state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;
+ state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=euctrImportedRecords.filter(x=>queryRelevant(x,q));
  activeSearchPreviousSnapshot=read('snapshot:'+q,[]);
- 
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
- try{
-  // Start direct registry searches immediately; ingredient aliases enrich results in background.
-   dynamicIngredientGroups=[];
-   const aliasPromise=fastShortcut?Promise.resolve([]):resolveV2IngredientGroups(q).catch(()=>[]);
-   if(sequence!==activeSearchSequence)return;
-   const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q,true)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q,true)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q,true)],['ISRCTN','live-api',()=>searchAcrossVariants(isrctn,q,true)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q,true)]];
-  const started=tasks.map(()=>Date.now());
-  const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
+ $('changeLog').style.display='none';
+ let completed=0,failed=0,settledAll=false;
+ const totalSources=6;
+ const updateSnapshot=()=>{
   if(sequence!==activeSearchSequence)return;
-  let all=[];
-  settled.forEach((r,i)=>{
-   const latency=Date.now()-started[i],mode=tasks[i][1]==='live-api'?'Live Direct API':tasks[i][1]==='live-indexed'?'Live Indexed Feed':'Imported Bulk File';
-   if(r.status==='fulfilled'){
-    all.push(...r.value);
-    const partial=r.value.partialFailures||[];
-    if(partial.length)state.sourceWarnings.push(tasks[i][0]+' had '+partial.length+' failed query variant(s); successful variants were retained.');
-    sourceStatus(tasks[i][0],r.value.length+' records • '+(partial.length?'partial results':'complete response')+' • '+mode+' • '+latency+' ms',true);
-   }else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
-  });
-  const imported=(await loadImportedCtri()).filter(x=>queryRelevant(x,q));
-  const retrieved=dedupe([...all,...imported,...euctrImportedRecords]),fresh=retrieved.filter(x=>queryRelevant(x,q)),excluded=retrieved.length-fresh.length;
+  state.lastRun=new Date().toISOString();
   const previous=activeSearchPreviousSnapshot,prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
-  fresh.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
-  write('snapshot:'+q,fresh.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));
-  state.items=fresh;state.lastRun=new Date().toISOString();
-  if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('');if(localStorage.getItem(STORE+'notifications')==='enabled'&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('Meditrue 360: trial updates',{body:state.changes.length+' new or changed record(s) found for '+q+'. Open the portal to review the source records.'})}catch(_){}}}
-  else{$('changeLog').style.display='none'}
-  render();
+  state.items.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
+  write('snapshot:'+q,state.items.map(x=>({uid:x.uid,status:x.status,lastUpdate:x.lastUpdate||''})));
+  if(state.changes.length){$('changeLog').style.display='block';$('changeItems').innerHTML=state.changes.slice(0,80).map(x=>'<p class="summary"><b>'+esc(x.type)+'</b> — '+esc(x.title)+' <span class="meta">('+esc(x.registry)+')</span></p>').join('')}
+ };
+ const publish=(label,rows,latency,mode='Live search')=>{
+  if(sequence!==activeSearchSequence||state.query!==q)return;
+  const relevant=(rows||[]).filter(x=>queryRelevant(x,q));
+  const before=state.items.length;
+  state.items=dedupe([...state.items,...relevant]);
+  const added=state.items.length-before;
+  render();updateSnapshot();
+  sourceStatus(label,(rows||[]).length+' retrieved • '+added+' new relevant • '+latency+' ms • '+mode,true);
+  $('statusLine').textContent='Showing '+state.items.length+' relevant trial record(s). '+(settledAll?'Search sources finished.':'More registry results are loading in the background; this list will update automatically.');
+ };
+ const sourceFailure=(label,error,latency)=>{
+  if(sequence!==activeSearchSequence||state.query!==q)return;
+  failed++;state.sourceErrors.push(label);
+  sourceStatus(label,(error?.message||'Temporarily unavailable')+' • '+latency+' ms',false);
+ };
+ try{
+  dynamicIngredientGroups=[];
+  const aliasPromise=fastShortcut?Promise.resolve([]):resolveV2IngredientGroups(q).catch(()=>[]);
+  const tasks=[
+   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,true)],
+   ['ClinicalTrials.gov India',()=>searchAcrossVariants(term=>ctgov(term,true),q,true)],
+   ['EU CTIS',()=>searchAcrossVariants(ctis,q,true)],
+   ['ISRCTN',()=>searchAcrossVariants(isrctn,q,true)],
+   ['DRKS',()=>searchAcrossVariants(drks,q,true)]
+  ];
+  const started=tasks.map(()=>Date.now());
+  const tracked=tasks.map(([label,run],i)=>Promise.resolve().then(run).then(rows=>{
+   if(sequence!==activeSearchSequence)return;
+   completed++;const latency=Date.now()-started[i];
+   const partial=rows.partialFailures||[];
+   if(partial.length)state.sourceWarnings.push(label+' had '+partial.length+' failed query variant(s); successful variants were retained.');
+   publish(label,rows,latency);
+  }).catch(error=>{
+   if(sequence!==activeSearchSequence)return;
+   completed++;sourceFailure(label,error,Date.now()-started[i]);
+  }));
+  const importedTask=Promise.resolve().then(loadImportedCtri).then(rows=>{
+   if(sequence!==activeSearchSequence)return;
+   completed++;
+   publish('CTRI-linked indexed reports',(rows||[]).filter(x=>queryRelevant(x,q)),Date.now()-started[0],'Indexed publications');
+  }).catch(error=>{
+   if(sequence!==activeSearchSequence)return;
+   completed++;sourceFailure('CTRI-linked indexed reports',error,Date.now()-started[0]);
+  });
+  const allTasks=[...tracked,importedTask];
+  // Keep the doctor-facing first response bounded. Each source publishes as soon as
+  // it completes; slower registries continue enriching the same result list.
+  const firstBatch=await Promise.race([
+   Promise.allSettled(allTasks).then(()=> 'all'),
+   new Promise(resolve=>setTimeout(()=>resolve('deadline'),4000))
+  ]);
+  if(sequence!==activeSearchSequence)return;
+  settledAll=firstBatch==='all';
+  if(!state.items.length)render();
+  if(!settledAll){
+   $('statusLine').textContent='First-response window reached. '+state.items.length+' relevant record(s) available so far; remaining registries are still searching and will add results automatically.';
+  }else{
+   $('statusLine').textContent=state.items.length+' relevant trial record(s) found across completed sources.';
+  }
+  if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
+  if(failed===totalSources&&!state.items.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
+  $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
+  // Continue enrichment without blocking the search control or first result batch.
   sourceStatus('ReBEC • Brazil','Loading authorised feed in the background; other registry results are ready.',true);
   void loadRebecSupplemental(q,sequence);
-   if(!fastShortcut)void loadAliasSupplemental(q,sequence,aliasPromise);
-  if(excluded)$('statusLine').textContent+=' '+excluded+' additional records were screened out as less relevant to this topic.';
-  if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
-  if(!fresh.length&&state.sourceErrors.length===tasks.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
+  if(!fastShortcut)void loadAliasSupplemental(q,sequence,aliasPromise);
+  Promise.allSettled(allTasks).then(()=>{
+   if(sequence!==activeSearchSequence||state.query!==q)return;
+   settledAll=true;updateSnapshot();
+   $('statusLine').textContent=state.items.length+' relevant trial record(s) found. Registry searches have finished.';
+   if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
+   if(failed===totalSources&&!state.items.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
+  });
  }catch(error){
   if(sequence===activeSearchSequence){
    $('statusLine').textContent='The search could not be completed: '+(error?.message||'Unexpected error')+'. Please retry.';
    $('results').innerHTML='<div class="panel empty">Search interrupted. Your saved searches and followed trials have not been deleted.</div>';
+   $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
   }
- }finally{
-  if(sequence===activeSearchSequence){$('searchBtn').disabled=false;$('searchBtn').textContent='Search trials'}
  }
 }
 function openRegistrySearch(term,url){
