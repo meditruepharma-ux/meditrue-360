@@ -114,7 +114,12 @@ def main():
  check("Promise.allSettled(allTasks).then" in page and "remaining registries are still searching" in page,"late registry responses continue enriching the visible results after the first-response window")
  check("void loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadRebecSupplemental(q,sequence)" in page,"ingredient aliases and authorised ReBEC results enrich the first batch asynchronously")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
- for i,script in enumerate(p.inline,1):
+ with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(production_worker); worker_path=f.name
+  try: subprocess.run([node,"--check",worker_path],check=True,capture_output=True,text=True)
+  except subprocess.CalledProcessError as e: raise AssertionError(f"Production Worker failed syntax validation:\\n{e.stderr}") from e
+  finally: Path(worker_path).unlink(missing_ok=True)
+  print("PASS: production Worker parses")
+  for i,script in enumerate(p.inline,1):
   if not script.strip(): continue
   with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(script); path=f.name
   try: subprocess.run([node,"--check",path],check=True,capture_output=True,text=True)
