@@ -150,10 +150,13 @@ export default {
      if(query.length<2) return json({error:"Enter at least 2 characters for ClinicalTrials.gov search."},400,origin);
      const searchParam=["query.term","query.intr","query.cond","query.locn","query.spons","query.titles","query.outc"].includes(body.searchParam)?body.searchParam:"query.term";
      const paginate=body.paginate===true;
-     const pageSize=Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||100));
+     const pageSize=Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||50));
      const studies=[];let token=clean(body.pageToken,3000);let truncated=false;let totalCount=null;let nextPageToken="";
      try {
-       const maxPages=paginate?1:5;
+       // Keep every Worker invocation to one ClinicalTrials.gov page. The
+      // browser follows nextPageToken in separate background requests so a
+      // single Free-plan invocation never parses/serializes hundreds of studies.
+      const maxPages=1;
        for(let page=0;page<maxPages;page++) {
          const u=new URL("https://clinicaltrials.gov/api/v2/studies");
          if(body.exactId)u.searchParams.set("filter.ids",clean(body.exactId,40));
@@ -168,7 +171,7 @@ export default {
          if(!paginate&&!token)break;
        }
        nextPageToken=token;
-       if(!paginate&&token)truncated=true;
+       if(token)truncated=true;
        if(!body.exactId) {
          const known=/(?:pqq|pyrroloquinoline|methoxatin)/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
          const extras=await Promise.all(known.map(async id=>{

@@ -23,6 +23,7 @@ def check(ok,msg):
 def main():
  page=(ROOT/"trials-v2.html").read_text(encoding="utf-8")
  worker=(ROOT/"cloudflare/dev-worker.js").read_text(encoding="utf-8")
+ production_worker=(ROOT/"cloudflare/trials-api.js").read_text(encoding="utf-8")
  p=Scripts(); p.feed(page)
  for element in ("q","searchBtn","status","geo","kind","phase","results","sort","detail","compare"):
   check(element in p.ids,f"V2 page includes {element} control")
@@ -56,6 +57,10 @@ def main():
  check("investigator/site makes that determination" in page,"eligibility is not presented as an automated clinical decision")
  check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
+ check("const maxPages=1" in production_worker and "if(token)truncated=true" in production_worker,"production Worker handles only one ClinicalTrials.gov page per invocation to stay within the Free CPU budget")
+ check("Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||50)" in production_worker and "for(let page=0;page<9&&token;page++)" in page and "for(let page=0;page<9&&(termToken||indiaToken);page++)" in page,"ClinicalTrials.gov returns up to 500 records as ten smaller 50-record pages in background")
+ check("async function loadCtgovPages" in page and "async function loadCtgovIndiaPages" in page and "paginate:true,pageToken:token" in page,"additional ClinicalTrials.gov pages are fetched sequentially in the browser without heavy Worker invocations")
+ check("startCtgovPaging(sequence+'|global|'+q" in page and "startCtgovPaging(sequence+'|india|'+q" in page,"background ClinicalTrials.gov pagination is deduplicated per active search")
  check("https://meditrue360-trials-api.wani-vijay.workers.dev" in page and "meditrue360-trials-dev.wani-vijay.workers.dev" not in page,"production Trials Desk uses the dedicated production API Worker, not the development Worker")
 
  check("resolveV2IngredientGroups" in page and "ingredient_aliases" in page,"ingredient search uses the server-backed alias expansion pathway")
@@ -110,11 +115,16 @@ def main():
  check("Promise.allSettled(allTasks).then" in page and "remaining registries are still searching" in page,"late registry responses continue enriching the visible results after the first-response window")
  check("void loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadRebecSupplemental(q,sequence)" in page,"ingredient aliases and authorised ReBEC results enrich the first batch asynchronously")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
+ with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(production_worker); worker_path=f.name
+ try: subprocess.run([node,"--check",worker_path],check=True,capture_output=True,text=True)
+ except subprocess.CalledProcessError as e: raise AssertionError(f"Production Worker failed syntax validation:\\n{e.stderr}") from e
+ finally: Path(worker_path).unlink(missing_ok=True)
+ print("PASS: production Worker parses")
  for i,script in enumerate(p.inline,1):
   if not script.strip(): continue
   with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(script); path=f.name
   try: subprocess.run([node,"--check",path],check=True,capture_output=True,text=True)
-  except subprocess.CalledProcessError as e: raise AssertionError(f"Inline script {i} failed syntax validation:\n{e.stderr}") from e
+  except subprocess.CalledProcessError as e: raise AssertionError(f"Inline script {i} failed syntax validation:\\n{e.stderr}") from e
   finally: Path(path).unlink(missing_ok=True)
   print(f"PASS: inline script {i} parses")
  legacy=(ROOT/"trials.html").read_text(encoding="utf-8")
