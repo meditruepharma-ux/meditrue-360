@@ -153,7 +153,10 @@ export default {
      const pageSize=Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||100));
      const studies=[];let token=clean(body.pageToken,3000);let truncated=false;let totalCount=null;let nextPageToken="";
      try {
-       const maxPages=paginate?1:5;
+       // Keep every Worker invocation to one ClinicalTrials.gov page. The
+      // browser follows nextPageToken in separate background requests so a
+      // single Free-plan invocation never parses/serializes hundreds of studies.
+      const maxPages=1;
        for(let page=0;page<maxPages;page++) {
          const u=new URL("https://clinicaltrials.gov/api/v2/studies");
          if(body.exactId)u.searchParams.set("filter.ids",clean(body.exactId,40));
