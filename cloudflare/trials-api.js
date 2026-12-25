@@ -171,7 +171,7 @@ export default {
          if(!paginate&&!token)break;
        }
        nextPageToken=token;
-       if(!paginate&&token)truncated=true;
+       if(token)truncated=true;
        if(!body.exactId) {
          const known=/(?:pqq|pyrroloquinoline|methoxatin)/i.test(query)?["NCT06245083"]:/anastrozole|arimidex/i.test(query)?["NCT00213148"]:/tamoxifen|nolvadex/i.test(query)?["NCT03011684","NCT02355600"]:[];
          const extras=await Promise.all(known.map(async id=>{
