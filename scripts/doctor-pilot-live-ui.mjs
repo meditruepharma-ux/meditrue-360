@@ -50,6 +50,9 @@ try {
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
     if (cards > 50) throw new Error(check.query + " rendered more than 50 trial cards at once; large result sets must be paginated");
     if (check.query === "PCOS") {
+      // The first batch is intentionally released before synonym enrichment finishes.
+      // Wait for the background merge before testing progressive loading.
+      await page.waitForFunction(() => Boolean(document.querySelector("#loadMoreResults")), null, { timeout: 45000 });
       if (!(await page.locator("#loadMoreResults").count())) throw new Error("PCOS result set should expose progressive loading when more than 50 records match");
       await page.locator("#loadMoreResults").click();
       const expanded = await page.locator("#results article.card").count();
