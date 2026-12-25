@@ -16,6 +16,7 @@
 .lang:focus-visible{outline:3px solid #c48a35;outline-offset:2px}
 
 
+.watch-links a:first-child{background:#e2f2ed;border:2px solid #4b9788;color:#075e53}
 .watch-box{margin:26px 0 18px;padding:18px;border:1px solid #cfe0dc;border-radius:16px;background:#f4faf8}
 .watch-box h3{margin:0 0 6px;color:var(--ink)}
 .watch-box .watch-intro{margin:0 0 13px;color:var(--muted);font-size:14px}
@@ -212,43 +213,44 @@ setLanguage('mr');
 const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
 
 const videoTopics={
- preconception:["preconception pregnancy planning folic acid vaccines","Cloudnine Hospitals"],
- fertility:["female male fertility evaluation ovulation semen analysis","Indira IVF"],
- pcos:["PCOS symptoms diagnosis treatment fertility","PCOS Society of India"],
- trimester1:["first trimester pregnancy care tests warning signs","Cloudnine Hospitals"],
- trimester2:["second trimester pregnancy fetal development anomaly scan","Cloudnine Hospitals"],
- trimester3:["third trimester pregnancy care birth preparation warning signs","Cloudnine Hospitals"],
- birth:["labour stages normal delivery caesarean birth","Cloudnine Hospitals"],
- postpartum:["postpartum recovery warning signs maternal health","WHO India"],
- newborn:["newborn care breastfeeding danger signs","UNICEF India"],
- gdm:["gestational diabetes pregnancy diet testing management","Cloudnine Hospitals"],
- highrisk:["high risk pregnancy antenatal monitoring warning signs","Cloudnine Hospitals"],
- anaemia:["anaemia iron deficiency pregnancy prevention treatment","WHO India"],
- thyroid:["thyroid pregnancy TSH hypothyroidism","Cloudnine Hospitals"],
- loss:["pregnancy loss miscarriage emotional support medical care","Sahyadri Hospitals"],
- ivf:["IVF process embryo transfer patient education","Indira IVF"],
- periods:["endometriosis fibroids painful periods patient education","Sahyadri Hospitals"],
- nutrition:["pregnancy nutrition food safety exercise","UNICEF India"],
- screening:["pregnancy antenatal tests ultrasound screening explained","Cloudnine Hospitals"],
- symptoms:["common pregnancy symptoms when to seek help","Cloudnine Hospitals"],
- ectopic:["ectopic pregnancy symptoms emergency warning signs","Sahyadri Hospitals"],
- twins:["twin pregnancy antenatal care risks","Cloudnine Hospitals"],
- preterm:["preterm labour premature birth warning signs","UNICEF India"],
- medicines:["medicine safety pregnancy supplements","WHO India"],
- breastfeeding:["breastfeeding attachment positioning problems","UNICEF India"],
- mentalhealth:["perinatal mental health pregnancy postpartum","WHO India"],
- contraception:["postpartum contraception birth spacing","WHO India"],
- preeclampsia:["pre eclampsia pregnancy warning signs blood pressure","WHO India"],
- rh:["Rh negative pregnancy anti D explained","Cloudnine Hospitals"],
- infection:["urinary tract infection pregnancy symptoms care","Sahyadri Hospitals"],
- hyperemesis:["severe nausea vomiting pregnancy hyperemesis","Cloudnine Hospitals"],
- cholestasis:["intrahepatic cholestasis pregnancy itching","Cloudnine Hospitals"],
+ preconception:["preconception pregnancy planning folic acid vaccines","Cloudnine Hospitals","गर्भधारणे से पहले तैयारी फोलिक एसिड टीकाकरण"],
+ fertility:["female male fertility evaluation ovulation semen analysis","Indira IVF","महिला पुरुष बांझपन जांच ओव्यूलेशन वीर्य जांच"],
+ pcos:["PCOS symptoms diagnosis treatment fertility","PCOS Society of India","पीसीओएस पीसीओडी लक्षण जांच इलाज गर्भधारण"],
+ trimester1:["first trimester pregnancy care tests warning signs","Cloudnine Hospitals","गर्भावस्था पहली तिमाही शुरुआती तीन महीने देखभाल जांच"],
+ trimester2:["second trimester pregnancy fetal development anomaly scan","Cloudnine Hospitals","गर्भावस्था दूसरी तिमाही बच्चे का विकास एनोमली स्कैन"],
+ trimester3:["third trimester pregnancy care birth preparation warning signs","Cloudnine Hospitals","गर्भावस्था तीसरी तिमाही प्रसव की तैयारी खतरे के संकेत"],
+ birth:["labour stages normal delivery caesarean birth","Cloudnine Hospitals","प्रसव के चरण नॉर्मल डिलीवरी सिजेरियन"],
+ postpartum:["postpartum recovery warning signs maternal health","WHO India","डिलीवरी के बाद मां की देखभाल खतरे के लक्षण"],
+ newborn:["newborn care breastfeeding danger signs","UNICEF India","नवजात शिशु की देखभाल स्तनपान खतरे के संकेत"],
+ gdm:["gestational diabetes pregnancy diet testing management","Cloudnine Hospitals","गर्भावस्था में शुगर जेस्टेशनल डायबिटीज जांच आहार"],
+ highrisk:["high risk pregnancy antenatal monitoring warning signs","Cloudnine Hospitals","हाई रिस्क प्रेग्नेंसी गर्भावस्था में अतिरिक्त देखभाल"],
+ anaemia:["anaemia iron deficiency pregnancy prevention treatment","WHO India","गर्भावस्था में खून की कमी एनीमिया आयरन"],
+ thyroid:["thyroid pregnancy TSH hypothyroidism","Cloudnine Hospitals","थायरॉइड और गर्भावस्था टीएसएच"],
+ loss:["pregnancy loss miscarriage emotional support medical care","Sahyadri Hospitals","मिसकैरेज गर्भपात के बाद देखभाल और भावनात्मक सहारा"],
+ ivf:["IVF process embryo transfer patient education","Indira IVF","आईवीएफ प्रक्रिया एम्ब्रियो ट्रांसफर बांझपन इलाज"],
+ periods:["endometriosis fibroids painful periods patient education","Sahyadri Hospitals","मासिक धर्म में दर्द एंडोमेट्रियोसिस फाइब्रॉइड"],
+ nutrition:["pregnancy nutrition food safety exercise","UNICEF India","गर्भावस्था में खानपान पोषण सुरक्षित व्यायाम"],
+ screening:["pregnancy antenatal tests ultrasound screening explained","Cloudnine Hospitals","गर्भावस्था जांच सोनोग्राफी अल्ट्रासाउंड स्क्रीनिंग"],
+ symptoms:["common pregnancy symptoms when to seek help","Cloudnine Hospitals","गर्भावस्था के सामान्य लक्षण कब डॉक्टर से मिलें"],
+ ectopic:["ectopic pregnancy symptoms emergency warning signs","Sahyadri Hospitals","एक्टोपिक प्रेग्नेंसी गर्भाशय के बाहर गर्भ खतरे के लक्षण"],
+ twins:["twin pregnancy antenatal care risks","Cloudnine Hospitals","जुड़वां गर्भावस्था देखभाल जोखिम"],
+ preterm:["preterm labour premature birth warning signs","UNICEF India","समय से पहले प्रसव प्रीमैच्योर डिलीवरी के संकेत"],
+ medicines:["medicine safety pregnancy supplements","WHO India","गर्भावस्था में दवाइयां और सप्लीमेंट सुरक्षित"],
+ breastfeeding:["breastfeeding attachment positioning problems","UNICEF India","स्तनपान सही तरीका बच्चे को दूध पिलाना"],
+ mentalhealth:["perinatal mental health pregnancy postpartum","WHO India","गर्भावस्था प्रसव के बाद मानसिक स्वास्थ्य तनाव"],
+ contraception:["postpartum contraception birth spacing","WHO India","डिलीवरी के बाद गर्भनिरोधक और बच्चों में अंतर"],
+ preeclampsia:["pre eclampsia pregnancy warning signs blood pressure","WHO India","प्री एक्लेम्पसिया गर्भावस्था में हाई बीपी खतरे के संकेत"],
+ rh:["Rh negative pregnancy anti D explained","Cloudnine Hospitals","आरएच नेगेटिव ब्लड ग्रुप गर्भावस्था एंटी डी"],
+ infection:["urinary tract infection pregnancy symptoms care","Sahyadri Hospitals","गर्भावस्था में यूरिन इन्फेक्शन पेशाब में जलन"],
+ hyperemesis:["severe nausea vomiting pregnancy hyperemesis","Cloudnine Hospitals","गर्भावस्था में बहुत ज्यादा उल्टी हाइपरएमेसिस"],
+ cholestasis:["intrahepatic cholestasis pregnancy itching","Cloudnine Hospitals","गर्भावस्था में तेज खुजली कोलेस्टेसिस"],
  placenta:["placenta previa low lying placenta pregnancy bleeding","Cloudnine Hospitals"]
 };
 function videoSearch(key,lang){
  const item=videoTopics[key];if(!item)return "";
  const words={hi:"Hindi",mr:"Marathi",en:"English"};
- return "https://www.youtube.com/results?search_query="+encodeURIComponent(item[0]+" "+words[lang]+" "+item[1]);
+ const hindiTopic=item[2]||item[0];
+ return "https://www.youtube.com/results?search_query="+encodeURIComponent((lang==="hi"?hindiTopic:item[0])+" "+words[lang]+" "+item[1]);
 }
 function watchLearn(key){
  const lang=localStorage.getItem('meditrue-patient-language')||'mr';
@@ -257,7 +259,7 @@ function watchLearn(key){
  hi:{title:"देखें और सीखें",intro:"इस विषय पर शैक्षिक वीडियो खोजें। जहाँ संभव हो, विशेषज्ञ संस्थानों और रोगी-शिक्षा स्रोतों को प्राथमिकता दी गई है।",hi:"हिंदी वीडियो खोजें",mr:"मराठी वीडियो खोजें",en:"अंग्रेज़ी वीडियो खोजें",note:"YouTube वीडियो बाहरी स्रोतों से आते हैं। वीडियो की जानकारी, तारीख और चिकित्सा सलाह जाँचें। यह व्यक्तिगत चिकित्सा सलाह नहीं है।"},
  en:{title:"Watch & Learn",intro:"Find educational videos on this topic. Searches prioritise specialist hospitals and patient-education organisations where possible.",hi:"Find Hindi videos",mr:"Find Marathi videos",en:"Find English videos",note:"YouTube results are external. Check the speaker's credentials, date and medical claims. Videos do not replace personal clinical advice."}
  }[lang];
- const hrefs=[["hi",labels.hi],["mr",labels.mr],["en",labels.en]].map(([l,t])=>'<a target="_blank" rel="noopener noreferrer" href="'+videoSearch(key,l)+'">'+t+' ↗</a>').join('');
+ const hrefs=[["hi",labels.hi,"प्लेसेंटा नीचे होना प्लेसेंटा प्रीविया गर्भावस्था में ब्लीडिंग"],["mr",labels.mr],["en",labels.en]].map(([l,t])=>'<a target="_blank" rel="noopener noreferrer" href="'+videoSearch(key,l)+'">'+t+' ↗</a>').join('');
  let extra='';
  if(key==="pcos"){
   extra='<p class="watch-note"><strong>विशेषतः शिफारस केलेले / विशेष शिफारस:</strong> PCOS Society of India आणि University of Birmingham यांच्या CoMICs उपक्रमातील वैज्ञानिकरीत्या पडताळलेले PCOS व्हिडिओ.</p><div class="watch-links"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkXU76yWi_-PiV4oruOT1Y4Y">Hindi PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkUw9XmEzVgw0ocO-qK6Lad9">Marathi PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=Bt8M_tYS8ss">Sahyadri: PCOS symptoms & diagnosis (Hindi) ↗</a></div>';
