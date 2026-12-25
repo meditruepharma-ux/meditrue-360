@@ -150,7 +150,7 @@ export default {
      if(query.length<2) return json({error:"Enter at least 2 characters for ClinicalTrials.gov search."},400,origin);
      const searchParam=["query.term","query.intr","query.cond","query.locn","query.spons","query.titles","query.outc"].includes(body.searchParam)?body.searchParam:"query.term";
      const paginate=body.paginate===true;
-     const pageSize=Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||100));
+     const pageSize=Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||50));
      const studies=[];let token=clean(body.pageToken,3000);let truncated=false;let totalCount=null;let nextPageToken="";
      try {
        // Keep every Worker invocation to one ClinicalTrials.gov page. The
