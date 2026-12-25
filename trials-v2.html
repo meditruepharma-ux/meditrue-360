@@ -1270,7 +1270,7 @@ async function search(q,fastShortcut=false){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
  const sequence=++activeSearchSequence;
- state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=[];
+ state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=euctrImportedRecords.filter(x=>queryRelevant(x,q));
  activeSearchPreviousSnapshot=read('snapshot:'+q,[]);
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
@@ -1279,6 +1279,7 @@ async function search(q,fastShortcut=false){
  const totalSources=6;
  const updateSnapshot=()=>{
   if(sequence!==activeSearchSequence)return;
+  state.lastRun=new Date().toISOString();
   const previous=activeSearchPreviousSnapshot,prevById=new Map(previous.map(x=>[x.uid,x]));
   state.changes=[];
   state.items.forEach(x=>{const old=prevById.get(x.uid);if(!old)state.changes.push({type:'New record',title:x.title,registry:x.registry,status:x.status});else if(old.status!==x.status)state.changes.push({type:'Status changed: '+old.status+' → '+x.status,title:x.title,registry:x.registry,status:x.status})});
