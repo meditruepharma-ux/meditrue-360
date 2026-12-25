@@ -324,18 +324,66 @@ async function drks(q){
   url:x.sourceUrl||x.url
  },'DRKS')).slice(0,200)
 }
+const ctgovPagingTasks=new Set();
+function publishCtgovBackgroundRows(rawRows,searchQuery,sequence,indiaOnly=false){
+ if(sequence!==activeSearchSequence||state.query!==searchQuery||!Array.isArray(rawRows)||!rawRows.length)return;
+ const rows=rawRows.map(s=>{const x=mapCt(s);return indiaOnly?{...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'}:x;}).filter(x=>queryRelevant(x,searchQuery));
+ if(!rows.length)return;
+ const merged=dedupe([...state.items,...rows]).filter(x=>queryRelevant(x,searchQuery));
+ if(merged.length>state.items.length){state.items=merged;render();}
+}
+function startCtgovPaging(key,run){
+ if(ctgovPagingTasks.has(key))return;
+ ctgovPagingTasks.add(key);
+ Promise.resolve().then(run).catch(()=>{}).finally(()=>ctgovPagingTasks.delete(key));
+}
+async function loadCtgovPages(q,token,searchQuery,sequence){
+ for(let page=0;page<4&&token;page++){
+  const j=await worker('ctgov_search',q,1,100,{paginate:true,pageToken:token},25000);
+  if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
+  publishCtgovBackgroundRows(j.studies||[],searchQuery,sequence,false);
+  token=j.nextPageToken||'';
+  state.ctgovTruncated=Boolean(token);
+ }
+}
+async function loadCtgovIndiaPages(q,termToken,indiaToken,searchQuery,sequence,termRows,indiaIds){
+ const termById=new Map((termRows||[]).map(x=>[x.protocolSection?.identificationModule?.nctId,x]).filter(x=>x[0]));
+ for(let page=0;page<4&&(termToken||indiaToken);page++){
+  const [byTerm,byIndia]=await Promise.all([
+   termToken?worker('ctgov_search',q,1,100,{searchParam:'query.term',paginate:true,pageToken:termToken},25000):Promise.resolve({studies:[]}),
+   indiaToken?worker('ctgov_search','India',1,100,{searchParam:'query.locn',paginate:true,pageToken:indiaToken},25000):Promise.resolve({studies:[]})
+  ]);
+  if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
+  (byTerm.studies||[]).forEach(x=>{const id=x.protocolSection?.identificationModule?.nctId;if(id)termById.set(id,x);});
+  (byIndia.studies||[]).forEach(x=>{const id=x.protocolSection?.identificationModule?.nctId;if(id)indiaIds.add(id);});
+  publishCtgovBackgroundRows([...termById.values()].filter(x=>indiaIds.has(x.protocolSection?.identificationModule?.nctId)),searchQuery,sequence,true);
+  termToken=byTerm.nextPageToken||'';
+  indiaToken=byIndia.nextPageToken||'';
+  state.ctgovTruncated=Boolean(termToken||indiaToken);
+ }
+}
 async function ctgov(q,indiaOnly=false){
- let j;
+ let j,rows=[];
+ const searchQuery=state.query,sequence=activeSearchSequence;
  if(indiaOnly){
   const [byTerm,byIndia]=await Promise.all([
-   worker('ctgov_search',q,1,100,{searchParam:'query.term'}),
-   worker('ctgov_search','India',1,100,{searchParam:'query.locn'})
+   worker('ctgov_search',q,1,100,{searchParam:'query.term',paginate:true}),
+   worker('ctgov_search','India',1,100,{searchParam:'query.locn',paginate:true})
   ]);
   const indiaIds=new Set((byIndia.studies||[]).map(s=>s.protocolSection?.identificationModule?.nctId).filter(Boolean));
   j={...byTerm,studies:(byTerm.studies||[]).filter(s=>indiaIds.has(s.protocolSection?.identificationModule?.nctId)),truncated:Boolean(byTerm.truncated||byIndia.truncated)};
- }else j=await worker('ctgov_search',q,1,500);
+  if(q===searchQuery&&(byTerm.nextPageToken||byIndia.nextPageToken)){
+   startCtgovPaging(sequence+'|india|'+q,()=>loadCtgovIndiaPages(q,byTerm.nextPageToken||'',byIndia.nextPageToken||'',searchQuery,sequence,byTerm.studies||[],indiaIds));
+  }
+ }else{
+  j=await worker('ctgov_search',q,1,100,{paginate:true});
+  if(q===searchQuery&&j.nextPageToken){
+   startCtgovPaging(sequence+'|global|'+q,()=>loadCtgovPages(q,j.nextPageToken,searchQuery,sequence));
+  }
+ }
  state.ctgovTruncated=Boolean(j.truncated);
- return dedupe((j.studies||[]).map(s=>{const x=mapCt(s);return indiaOnly?{...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'}:x;}));
+ rows=dedupe((j.studies||[]).map(s=>{const x=mapCt(s);return indiaOnly?{...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'}:x;}));
+ return rows;
 }
 async function ctis(q){const all=[];for(let page=1;page<=1;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
