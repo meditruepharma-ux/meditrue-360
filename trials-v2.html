@@ -290,11 +290,7 @@ function workerCacheTtl(payload){
  return 0;
 }
 async function worker(action,query,page=1,limit=20,extra={},timeoutMs=55000){
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
- try{
-  const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit,...extra}),signal:controller.signal});
-  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Registry relay failed');return j;
- }finally{clearTimeout(timer)}
+ return workerPayload({action,query,page,limit,...extra},timeoutMs);
 }
 let drksSnapshotPromise=null;
 async function loadDrksSnapshot(){
@@ -1229,7 +1225,7 @@ async function openAlexTrials(q){
   return mapOther({regId:doi||x.id,title:x.title||'Untitled OpenAlex work',statusLabel:'PUBLICATION',studyType:'OpenAlex-indexed clinical research publication',summary:abstract,condition:abstract,authors:(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(', '),lastUpdateDt:x.publication_date||'',url:x.doi||x.id||'https://openalex.org/'},'OpenAlex • Trial publication');
  });
 }
-async function workerPayload(payload){
+async function workerPayload(payload,timeoutMs=55000){
  const ttl=workerCacheTtl(payload),key=ttl?JSON.stringify(payload):'';
  if(ttl){
   const hit=workerResultCache.get(key);
@@ -1238,7 +1234,7 @@ async function workerPayload(payload){
   if(workerInflight.has(key))return workerInflight.get(key);
  }
  const request=(async()=>{
-  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
    const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
    const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Evidence service failed');
