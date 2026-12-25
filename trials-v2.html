@@ -277,6 +277,11 @@ function sourceStatus(name,msg,ok){const el=$('sourceStatus');if(!el)return;cons
 // Short-lived in-tab cache and in-flight coalescing; no search history is persisted.
 const workerResultCache=new Map();
 const workerInflight=new Map();
+// Cap per-tab Worker bursts; completed sources still publish progressively.
+let workerActiveRequests=0;
+const workerRequestQueue=[];
+function acquireWorkerSlot(){if(workerActiveRequests<4){workerActiveRequests++;return Promise.resolve()}return new Promise(resolve=>workerRequestQueue.push(resolve))}
+function releaseWorkerSlot(){const next=workerRequestQueue.shift();if(next)next();else workerActiveRequests=Math.max(0,workerActiveRequests-1)}
 function workerCacheTtl(payload){
  const action=String(payload?.action||'');
  if(action==='ctgov_search'||action==='isrctn_search')return 120000;
@@ -1234,13 +1239,14 @@ async function workerPayload(payload,timeoutMs=55000){
   if(workerInflight.has(key))return workerInflight.get(key);
  }
  const request=(async()=>{
+  await acquireWorkerSlot();
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
    const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
    const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Evidence service failed');
    if(ttl){if(workerResultCache.size>=60)workerResultCache.delete(workerResultCache.keys().next().value);workerResultCache.set(key,{value:j,expires:Date.now()+ttl});}
    return j;
-  }finally{clearTimeout(timer);if(ttl)workerInflight.delete(key)}
+  }finally{clearTimeout(timer);releaseWorkerSlot();if(ttl)workerInflight.delete(key)}
  })();
  if(ttl)workerInflight.set(key,request);
  return request;
