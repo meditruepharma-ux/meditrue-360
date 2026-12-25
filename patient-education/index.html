@@ -15,6 +15,15 @@
 .lang.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 .lang:focus-visible{outline:3px solid #c48a35;outline-offset:2px}
 
+
+.watch-box{margin:26px 0 18px;padding:18px;border:1px solid #cfe0dc;border-radius:16px;background:#f4faf8}
+.watch-box h3{margin:0 0 6px;color:var(--ink)}
+.watch-box .watch-intro{margin:0 0 13px;color:var(--muted);font-size:14px}
+.watch-links{display:flex;gap:9px;flex-wrap:wrap}
+.watch-links a{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:999px;background:#fff;border:1px solid #c8ddd7;color:#12665d;font-weight:750;text-decoration:none;font-size:13px}
+.watch-links a:hover{background:#e7f3ef}
+.watch-note{font-size:12px;color:var(--muted);margin:12px 0 0}
+
 </style>
 </head>
 <body>
@@ -201,7 +210,62 @@ document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>set
 setLanguage('mr');
 
 const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
-function openGuide(key){const g=guides[key];if(!g)return;content.innerHTML='<div class="eyebrow">Meditrue learning guide</div><h2 id="modalTitle">'+g.title+'</h2><p>'+g.intro+'</p>'+g.sections.map((s,i)=>'<h3>'+s[0]+'</h3><p>'+s[1]+'</p>').join('')+'<p><strong>Remember:</strong> Your own clinician&#39;s advice takes priority. This guide is educational and cannot assess your individual symptoms or risks.</p>';modal.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus()}
+
+const videoTopics={
+ preconception:["preconception pregnancy planning folic acid vaccines","Cloudnine Hospitals"],
+ fertility:["female male fertility evaluation ovulation semen analysis","Indira IVF"],
+ pcos:["PCOS symptoms diagnosis treatment fertility","PCOS Society of India"],
+ trimester1:["first trimester pregnancy care tests warning signs","Cloudnine Hospitals"],
+ trimester2:["second trimester pregnancy fetal development anomaly scan","Cloudnine Hospitals"],
+ trimester3:["third trimester pregnancy care birth preparation warning signs","Cloudnine Hospitals"],
+ birth:["labour stages normal delivery caesarean birth","Cloudnine Hospitals"],
+ postpartum:["postpartum recovery warning signs maternal health","WHO India"],
+ newborn:["newborn care breastfeeding danger signs","UNICEF India"],
+ gdm:["gestational diabetes pregnancy diet testing management","Cloudnine Hospitals"],
+ highrisk:["high risk pregnancy antenatal monitoring warning signs","Cloudnine Hospitals"],
+ anaemia:["anaemia iron deficiency pregnancy prevention treatment","WHO India"],
+ thyroid:["thyroid pregnancy TSH hypothyroidism","Cloudnine Hospitals"],
+ loss:["pregnancy loss miscarriage emotional support medical care","Sahyadri Hospitals"],
+ ivf:["IVF process embryo transfer patient education","Indira IVF"],
+ periods:["endometriosis fibroids painful periods patient education","Sahyadri Hospitals"],
+ nutrition:["pregnancy nutrition food safety exercise","UNICEF India"],
+ screening:["pregnancy antenatal tests ultrasound screening explained","Cloudnine Hospitals"],
+ symptoms:["common pregnancy symptoms when to seek help","Cloudnine Hospitals"],
+ ectopic:["ectopic pregnancy symptoms emergency warning signs","Sahyadri Hospitals"],
+ twins:["twin pregnancy antenatal care risks","Cloudnine Hospitals"],
+ preterm:["preterm labour premature birth warning signs","UNICEF India"],
+ medicines:["medicine safety pregnancy supplements","WHO India"],
+ breastfeeding:["breastfeeding attachment positioning problems","UNICEF India"],
+ mentalhealth:["perinatal mental health pregnancy postpartum","WHO India"],
+ contraception:["postpartum contraception birth spacing","WHO India"],
+ preeclampsia:["pre eclampsia pregnancy warning signs blood pressure","WHO India"],
+ rh:["Rh negative pregnancy anti D explained","Cloudnine Hospitals"],
+ infection:["urinary tract infection pregnancy symptoms care","Sahyadri Hospitals"],
+ hyperemesis:["severe nausea vomiting pregnancy hyperemesis","Cloudnine Hospitals"],
+ cholestasis:["intrahepatic cholestasis pregnancy itching","Cloudnine Hospitals"],
+ placenta:["placenta previa low lying placenta pregnancy bleeding","Cloudnine Hospitals"]
+};
+function videoSearch(key,lang){
+ const item=videoTopics[key];if(!item)return "";
+ const words={hi:"Hindi",mr:"Marathi",en:"English"};
+ return "https://www.youtube.com/results?search_query="+encodeURIComponent(item[0]+" "+words[lang]+" "+item[1]);
+}
+function watchLearn(key){
+ const lang=localStorage.getItem('meditrue-patient-language')||'mr';
+ const labels={
+ mr:{title:"पाहा आणि शिका",intro:"या विषयावरील निवडक शैक्षणिक व्हिडिओ शोधा. शक्य तेथे तज्ज्ञ संस्था आणि रुग्णशिक्षण स्रोतांना प्राधान्य दिले आहे.",hi:"हिंदी व्हिडिओ शोधा",mr:"मराठी व्हिडिओ शोधा",en:"English videos शोधा",note:"YouTube वरील व्हिडिओ बाह्य स्रोतांवरून येतात. प्रत्येक व्हिडिओची माहिती, तारीख आणि वैद्यकीय सल्ला तपासा. हा वैयक्तिक वैद्यकीय सल्ला नाही."},
+ hi:{title:"देखें और सीखें",intro:"इस विषय पर शैक्षिक वीडियो खोजें। जहाँ संभव हो, विशेषज्ञ संस्थानों और रोगी-शिक्षा स्रोतों को प्राथमिकता दी गई है।",hi:"हिंदी वीडियो खोजें",mr:"मराठी वीडियो खोजें",en:"अंग्रेज़ी वीडियो खोजें",note:"YouTube वीडियो बाहरी स्रोतों से आते हैं। वीडियो की जानकारी, तारीख और चिकित्सा सलाह जाँचें। यह व्यक्तिगत चिकित्सा सलाह नहीं है।"},
+ en:{title:"Watch & Learn",intro:"Find educational videos on this topic. Searches prioritise specialist hospitals and patient-education organisations where possible.",hi:"Find Hindi videos",mr:"Find Marathi videos",en:"Find English videos",note:"YouTube results are external. Check the speaker's credentials, date and medical claims. Videos do not replace personal clinical advice."}
+ }[lang];
+ const hrefs=[["hi",labels.hi],["mr",labels.mr],["en",labels.en]].map(([l,t])=>'<a target="_blank" rel="noopener noreferrer" href="'+videoSearch(key,l)+'">'+t+' ↗</a>').join('');
+ let extra='';
+ if(key==="pcos"){
+  extra='<p class="watch-note"><strong>विशेषतः शिफारस केलेले / विशेष शिफारस:</strong> PCOS Society of India आणि University of Birmingham यांच्या CoMICs उपक्रमातील वैज्ञानिकरीत्या पडताळलेले PCOS व्हिडिओ.</p><div class="watch-links"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkXU76yWi_-PiV4oruOT1Y4Y">Hindi PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkUw9XmEzVgw0ocO-qK6Lad9">Marathi PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=Bt8M_tYS8ss">Sahyadri: PCOS symptoms & diagnosis (Hindi) ↗</a></div>';
+ }
+ return '<section class="watch-box" aria-label="Watch and learn"><h3>'+labels.title+'</h3><p class="watch-intro">'+labels.intro+'</p><div class="watch-links">'+hrefs+'</div>'+extra+'<p class="watch-note">'+labels.note+'</p></section>';
+}
+
+function openGuide(key){const g=guides[key];if(!g)return;content.innerHTML='<div class="eyebrow">Meditrue learning guide</div><h2 id="modalTitle">'+g.title+'</h2><p>'+g.intro+'</p>'+g.sections.map((s,i)=>'<h3>'+s[0]+'</h3><p>'+s[1]+'</p>').join('')+watchLearn(key)+'<p><strong>Remember:</strong> Your own clinician&#39;s advice takes priority. This guide is educational and cannot assess your individual symptoms or risks.</p>';modal.classList.add('open');document.body.style.overflow='hidden';document.getElementById('close').focus()}
 function closeGuide(){modal.classList.remove('open');document.body.style.overflow=''}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openGuide(b.dataset.open)));
 document.getElementById('close').addEventListener('click',closeGuide);modal.addEventListener('click',e=>{if(e.target===modal)closeGuide()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
