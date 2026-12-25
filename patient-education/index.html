@@ -357,16 +357,16 @@ function videoSearch(key,lang){
 function watchLearn(key){
  const lang=localStorage.getItem('meditrue-patient-language')||'mr';
  const labels={
- mr:{title:"पाहा आणि शिका",intro:"या विषयावरील निवडक शैक्षणिक व्हिडिओ शोधा. शक्य तेथे तज्ज्ञ संस्था आणि रुग्णशिक्षण स्रोतांना प्राधान्य दिले आहे.",hi:"हिंदी व्हिडिओ शोधा",mr:"मराठी व्हिडिओ शोधा",en:"English videos शोधा",note:"YouTube वरील व्हिडिओ बाह्य स्रोतांवरून येतात. प्रत्येक व्हिडिओची माहिती, तारीख आणि वैद्यकीय सल्ला तपासा. हा वैयक्तिक वैद्यकीय सल्ला नाही."},
+ mr:{title:"पाहा आणि शिका",intro:"या विषयावरील निवडक शैक्षणिक व्हिडिओ शोधा. शक्य तेथे तज्ज्ञ संस्था आणि रुग्णशिक्षण स्रोतांना प्राधान्य दिले आहे.",hi:"हिंदी व्हिडिओ शोधा",mr:"मराठी व्हिडिओ शोधा",en:"इंग्रजी व्हिडिओ शोधा",note:"YouTube वरील व्हिडिओ बाह्य स्रोतांवरून येतात. प्रत्येक व्हिडिओची माहिती, तारीख आणि वैद्यकीय सल्ला तपासा. हा वैयक्तिक वैद्यकीय सल्ला नाही."},
  hi:{title:"देखें और सीखें",intro:"इस विषय पर शैक्षिक वीडियो खोजें। जहाँ संभव हो, विशेषज्ञ संस्थानों और रोगी-शिक्षा स्रोतों को प्राथमिकता दी गई है।",hi:"हिंदी वीडियो खोजें",mr:"मराठी वीडियो खोजें",en:"अंग्रेज़ी वीडियो खोजें",note:"YouTube वीडियो बाहरी स्रोतों से आते हैं। वीडियो की जानकारी, तारीख और चिकित्सा सलाह जाँचें। यह व्यक्तिगत चिकित्सा सलाह नहीं है।"},
  en:{title:"Watch & Learn",intro:"Find educational videos on this topic. Searches prioritise specialist hospitals and patient-education organisations where possible.",hi:"Find Hindi videos",mr:"Find Marathi videos",en:"Find English videos",note:"YouTube results are external. Check the speaker's credentials, date and medical claims. Videos do not replace personal clinical advice."}
  }[lang];
- const hrefs=[["hi",labels.hi,"प्लेसेंटा नीचे होना प्लेसेंटा प्रीविया गर्भावस्था में ब्लीडिंग"],["mr",labels.mr],["en",labels.en]].map(([l,t])=>'<a target="_blank" rel="noopener noreferrer" href="'+videoSearch(key,l)+'">'+t+' ↗</a>').join('');
+ const hrefs=[["hi",labels.hi],["mr",labels.mr],["en",labels.en]].map(([l,t])=>'<a target="_blank" rel="noopener noreferrer" href="'+videoSearch(key,l)+'">'+t+' ↗</a>').join('');
  let extra='';
  if(key==="pcos"){
-  extra='<p class="watch-note"><strong>विशेषतः शिफारस केलेले / विशेष शिफारस:</strong> PCOS Society of India आणि University of Birmingham यांच्या CoMICs उपक्रमातील वैज्ञानिकरीत्या पडताळलेले PCOS व्हिडिओ.</p><div class="watch-links"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkXU76yWi_-PiV4oruOT1Y4Y">Hindi PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkUw9XmEzVgw0ocO-qK6Lad9">Marathi PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=Bt8M_tYS8ss">Sahyadri: PCOS symptoms & diagnosis (Hindi) ↗</a></div>';
+  extra='<p class="watch-note"><strong>विशेष शिफारस:</strong> PCOS Society of India आणि University of Birmingham यांच्या CoMICs उपक्रमातील PCOS विषयीचे शैक्षणिक व्हिडिओ.</p><div class="watch-links"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkXU76yWi_-PiV4oruOT1Y4Y">हिंदी PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLQGMo8zM9RkUw9XmEzVgw0ocO-qK6Lad9">मराठी PCOS CoMICs ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=Bt8M_tYS8ss">सह्याद्री: PCOS लक्षणे व निदान (हिंदी) ↗</a></div>';
  }
- return '<section class="watch-box" aria-label="Watch and learn"><h3>'+labels.title+'</h3><p class="watch-intro">'+labels.intro+'</p><div class="watch-links">'+hrefs+'</div>'+extra+'<p class="watch-note">'+labels.note+'</p></section>';
+ return '<section class="watch-box" aria-label="'+(lang==="mr"?"पाहा आणि शिका":lang==="hi"?"देखें और सीखें":"Watch and learn")+'"><h3>'+labels.title+'</h3><p class="watch-intro">'+labels.intro+'</p><div class="watch-links">'+hrefs+'</div>'+extra+'<p class="watch-note">'+labels.note+'</p></section>';
 }
 
 const guideTranslations={
