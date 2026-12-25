@@ -274,12 +274,28 @@ function picoAssessment(x){
 }
 
 function sourceStatus(name,msg,ok){const el=$('sourceStatus');if(!el)return;const d=[...el.children].find(n=>n.querySelector('b')?.textContent===name);if(d)d.innerHTML='<b>'+esc(name)+'</b><small>'+esc(msg)+'</small>';}
+// Short-lived in-tab cache and in-flight coalescing; no search history is persisted.
+const workerResultCache=new Map();
+const workerInflight=new Map();
+// Cap per-tab Worker bursts; completed sources still publish progressively.
+let workerActiveRequests=0;
+const workerRequestQueue=[];
+function acquireWorkerSlot(){if(workerActiveRequests<4){workerActiveRequests++;return Promise.resolve()}return new Promise(resolve=>workerRequestQueue.push(resolve))}
+function releaseWorkerSlot(){const next=workerRequestQueue.shift();if(next)next();else workerActiveRequests=Math.max(0,workerActiveRequests-1)}
+function workerCacheTtl(payload){
+ const action=String(payload?.action||'');
+ if(action==='ctgov_search'||action==='isrctn_search')return 120000;
+ if(/^europepmc_(search|trials|publications|preprints)$/.test(action)||action==='cochrane_search'||action==='pubmed_search')return 300000;
+ if(action==='openalex_search')return 600000;
+ if(action==='crossref_search')return 1800000;
+ if(action==='ingredient_aliases'||action==='pubchem_synonyms')return 86400000;
+ if(action==='semantic_scholar_search')return 1800000;
+ if(action==='springer_search')return 21600000;
+ if(action==='rebec_search')return 600000;
+ return 0;
+}
 async function worker(action,query,page=1,limit=20,extra={},timeoutMs=55000){
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
- try{
-  const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,query,page,limit,...extra}),signal:controller.signal});
-  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Registry relay failed');return j;
- }finally{clearTimeout(timer)}
+ return workerPayload({action,query,page,limit,...extra},timeoutMs);
 }
 let drksSnapshotPromise=null;
 async function loadDrksSnapshot(){
@@ -1214,12 +1230,26 @@ async function openAlexTrials(q){
   return mapOther({regId:doi||x.id,title:x.title||'Untitled OpenAlex work',statusLabel:'PUBLICATION',studyType:'OpenAlex-indexed clinical research publication',summary:abstract,condition:abstract,authors:(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(', '),lastUpdateDt:x.publication_date||'',url:x.doi||x.id||'https://openalex.org/'},'OpenAlex • Trial publication');
  });
 }
-async function workerPayload(payload){
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
- try{
-  const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
-  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Evidence service failed');return j;
- }finally{clearTimeout(timer)}
+async function workerPayload(payload,timeoutMs=55000){
+ const ttl=workerCacheTtl(payload),key=ttl?JSON.stringify(payload):'';
+ if(ttl){
+  const hit=workerResultCache.get(key);
+  if(hit&&hit.expires>Date.now())return hit.value;
+  if(hit)workerResultCache.delete(key);
+  if(workerInflight.has(key))return workerInflight.get(key);
+ }
+ const request=(async()=>{
+  await acquireWorkerSlot();
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
+  try{
+   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+   const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Evidence service failed');
+   if(ttl){if(workerResultCache.size>=60)workerResultCache.delete(workerResultCache.keys().next().value);workerResultCache.set(key,{value:j,expires:Date.now()+ttl});}
+   return j;
+  }finally{clearTimeout(timer);releaseWorkerSlot();if(ttl)workerInflight.delete(key)}
+ })();
+ if(ttl)workerInflight.set(key,request);
+ return request;
 }
 async function generateManualBrief(){
  const id=$('manualId').value.trim(),manualTitle=$('manualTitle').value.trim(),manualAbstract=$('manualAbstract').value.trim();
