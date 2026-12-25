@@ -1340,7 +1340,7 @@ async function search(q,fastShortcut=false){
   settledAll=firstBatch==='all';
   if(!state.items.length)render();
   if(!settledAll){
-   $('statusLine').textContent='First results shown in '+Math.min(4,Math.max(0,Math.round((Date.now()-Math.min(...started))/100)/10))+' seconds or less where available. '+state.items.length+' relevant record(s) so far; additional registries are still searching.';
+   $('statusLine').textContent='First-response window reached. '+state.items.length+' relevant record(s) available so far; remaining registries are still searching and will add results automatically.';
   }else{
    $('statusLine').textContent=state.items.length+' relevant trial record(s) found across completed sources.';
   }
