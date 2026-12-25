@@ -21,15 +21,23 @@ try {
     { query: "PCOD", requireRecords: true },
     { query: "PMOS", requireRecords: true },
     { query: "IVF", requireRecords: true },
-    { query: "CoQ10", requireRecords: false },
-    { query: "melatonin pregnancy", requireRecords: false },
-    { query: "Quercetin", requireRecords: false },
-    { query: "PQQ", requireRecords: false }
+    { query: "CoQ10", requireRecords: true },
+    { query: "melatonin pregnancy", requireRecords: true },
+    { query: "Quercetin", requireRecords: true },
+    { query: "PQQ", requireRecords: true }
   ];
 
   for (const check of checks) {
     await page.locator("#q").fill(check.query);
+    const searchStartedAt = Date.now();
     await page.locator("#searchBtn").click();
+    if (check.requireRecords) {
+      await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 5000 });
+    }
+    const firstResultMs = Date.now() - searchStartedAt;
+    if (check.requireRecords && firstResultMs > 5000) {
+      throw new Error(check.query + " first visible trial result exceeded the five-second target: " + firstResultMs + " ms");
+    }
     await page.waitForFunction(() => {
       const b = document.querySelector("#searchBtn");
       return b && !b.disabled && b.textContent.trim() === "Search trials";
@@ -106,7 +114,7 @@ try {
     if (await page.locator("#results #publicationItems").count() > 0) {
       throw new Error("Publication results are embedded in the primary trial-results container");
     }
-    console.log(JSON.stringify({ query: check.query, visibleTrialCards: cards, status }));
+    console.log(JSON.stringify({ query: check.query, firstResultMs, visibleTrialCards: cards, status }));
   }
 
   if (errors.length) throw new Error("Browser console/page errors: " + errors.join(" | "));
