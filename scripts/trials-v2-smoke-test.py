@@ -60,6 +60,7 @@ def main():
  check("const workerResultCache=new Map()" in page and "const workerInflight=new Map()" in page,"repeat searches use an in-tab cache and coalesce simultaneous identical Worker requests")
  check("workerCacheTtl(payload)" in page and "return 120000" in page and "return 86400000" in page,"client cache applies different freshness windows to live trial results and stable terminology aliases")
  check("workerResultCache.size>=60" in page and "workerInflight.delete(key)" in page,"client cache is bounded and in-flight entries are cleared after completion")
+ check("workerActiveRequests<4" in page and "workerRequestQueue" in page and "releaseWorkerSlot()" in page,"browser caps simultaneous Worker calls to four while allowing progressive source results")
  check("const maxPages=1" in production_worker and "if(token)truncated=true" in production_worker,"production Worker handles only one ClinicalTrials.gov page per invocation to stay within the Free CPU budget")
  check("Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||50)" in production_worker and "for(let page=0;page<9&&token;page++)" in page and "for(let page=0;page<9&&(termToken||indiaToken);page++)" in page,"ClinicalTrials.gov returns up to 500 records as ten smaller 50-record pages in background")
  check("async function loadCtgovPages" in page and "async function loadCtgovIndiaPages" in page and "paginate:true,pageToken:token" in page,"additional ClinicalTrials.gov pages are fetched sequentially in the browser without heavy Worker invocations")
