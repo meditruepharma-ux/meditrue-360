@@ -338,6 +338,7 @@ function startCtgovPaging(key,run){
  Promise.resolve().then(run).catch(()=>{}).finally(()=>ctgovPagingTasks.delete(key));
 }
 async function loadCtgovPages(q,token,searchQuery,sequence){
+ // Cap this search at five 100-record pages; every relay invocation handles one page only.
  for(let page=0;page<4&&token;page++){
   const j=await worker('ctgov_search',q,1,100,{paginate:true,pageToken:token},25000);
   if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
