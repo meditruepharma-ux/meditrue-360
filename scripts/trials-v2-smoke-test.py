@@ -58,6 +58,7 @@ def main():
  check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
  check("const maxPages=1" in production_worker and "if(token)truncated=true" in production_worker,"production Worker handles only one ClinicalTrials.gov page per invocation to stay within the Free CPU budget")
+ check("Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||50)" in production_worker and "for(let page=0;page<9&&token;page++)" in page and "for(let page=0;page<9&&(termToken||indiaToken);page++)" in page,"ClinicalTrials.gov returns up to 500 records as ten smaller 50-record pages in background")
  check("async function loadCtgovPages" in page and "async function loadCtgovIndiaPages" in page and "paginate:true,pageToken:token" in page,"additional ClinicalTrials.gov pages are fetched sequentially in the browser without heavy Worker invocations")
  check("startCtgovPaging(sequence+'|global|'+q" in page and "startCtgovPaging(sequence+'|india|'+q" in page,"background ClinicalTrials.gov pagination is deduplicated per active search")
  check("https://meditrue360-trials-api.wani-vijay.workers.dev" in page and "meditrue360-trials-dev.wani-vijay.workers.dev" not in page,"production Trials Desk uses the dedicated production API Worker, not the development Worker")
