@@ -377,7 +377,7 @@ async function ctgov(q,indiaOnly=false){
    startCtgovPaging(sequence+'|india|'+q,()=>loadCtgovIndiaPages(q,byTerm.nextPageToken||'',byIndia.nextPageToken||'',searchQuery,sequence,byTerm.studies||[],indiaIds));
   }
  }else{
-  j=await worker('ctgov_search',q,1,100,{paginate:true});
+  j=await worker('ctgov_search',q,1,50,{paginate:true});
   if(q===searchQuery&&j.nextPageToken){
    startCtgovPaging(sequence+'|global|'+q,()=>loadCtgovPages(q,j.nextPageToken,searchQuery,sequence));
   }
