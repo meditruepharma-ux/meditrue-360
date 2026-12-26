@@ -1,0 +1,28 @@
+name: ReBEC authorised index backfill
+on:
+  push:
+    branches:
+      - hybrid-platform-v1
+    paths:
+      - 'scripts/rebec-index-backfill.py'
+      - '.github/workflows/rebec-index-backfill.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rebec-index-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Wake the authenticated Cloudflare ReBEC indexer within registry rate limits
+        run: python scripts/rebec-index-backfill.py
