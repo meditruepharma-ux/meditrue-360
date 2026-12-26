@@ -135,6 +135,7 @@ async function syncRebec(env){
 }
 
 export default {
+ async scheduled(controller,env,ctx) { ctx.waitUntil(syncRebec(env)); },
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
    const allowed=[ "https://meditruepharma-ux.github.io", "https://meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
