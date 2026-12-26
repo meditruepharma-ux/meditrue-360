@@ -79,7 +79,7 @@ def main():
  check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[])" in page,"all typed searches resolve ingredient aliases, including specialty shortcuts")
  check("const tasks=[\n   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,false)]" in page and "searchAcrossVariants(isrctn,q,false)" in page,"all typed searches use synonym-expanded registry queries")
  check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadAliasSupplemental(q,sequence,aliasPromise)" in page,"ingredient and synonym results enrich the first result set asynchronously")
- check("slice(0,fastShortcut?1:18),rows=[],failures=[]" in page,"registry search expands to eighteen bounded query variants per typed query")
+ check("queryVariants(q,fastShortcut).slice(0,fastShortcut?1:18),rows=[],failures=[]" in page,"registry search expands to eighteen bounded query variants per typed query")
  check("thyroid infertility" in page and "hypothyroidism pregnancy" in page and "recurrent implantation failure" in page and "gestational diabetes" in page,"unlisted reproductive-endocrine, implantation and pregnancy keywords receive focused synonyms")
  check("return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth']" in page,"obstetrics shortcut searches pregnancy, maternal-fetal, fetal-growth and preterm concepts")
  check("search(b.dataset.q,true)" in page and "searchAcrossVariants(fn,q,fastShortcut=false)" in page,"specialty chips retain their focused entry while searching expanded synonyms")
