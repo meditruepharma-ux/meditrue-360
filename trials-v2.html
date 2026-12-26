@@ -611,17 +611,13 @@ function queryRelevant(item,q){
    if(!found.length)return false;
    matchedTerms.push(found[0]);
   }
-  const explicitTest=/\b(administer(?:ed|ing)?|receiv(?:e|ed|ing)|supplement(?:ed|ation)?|randomi[sz]ed to|allocated to|treated with|compared|evaluat(?:e|ed|ing)|assess(?:ed|ing)|investigat(?:e|ed|ing)|measur(?:e|ed|ing)|dose(?:d)?|given)\b/i.test(abstractText);
-  const backgroundOnly=/\b(routine|standard[- ]of[- ]care|background|both arms|all participants|usual care)\b/i.test(abstractText+' '+interventionField);
+  // Ingredient discovery is cross-specialty: accept a genuine mention in title,
+  // intervention, arms, summary or outcomes. Eligibility-only mentions do not count.
+  if(!primaryComplete&&!abstractComplete)return false;
   const eligibilityText=String(item.eligibility||item.exclusionText||'');
-  const interventionHasAll=queryGroups.every(group=>group.some(term=>contains(interventionField,term)));
   const exclusionContext=eligibilityText+' '+String(item.summary||'')+' '+String(item.detailed||'');
   const priorUseExclusion=/(?:prior|previous|history of|preexisting|pre existing).{0,80}/i.test(String(item.title||'')+' '+String(item.summary||''))&&/(?:excluded|exclusion|ineligible|not eligible)/i.test(exclusionContext);
-  if(priorUseExclusion&&!interventionField.trim())return false;
-  const abstractOnly=abstractComplete&&explicitTest&&!backgroundOnly;
-  if(!primaryComplete&&!abstractOnly)return false;
-  const titleHasAll=queryGroups.every(group=>group.some(term=>contains(titleField,term)));
-  if(backgroundOnly&&!titleHasAll)return false;
+  if(priorUseExclusion&&!interventionField.trim()&&!titleField.trim())return false;
   const contextFields=norm([item.title,item.officialTitle,item.conditions,item.summary,item.detailed,item.outcomes].join(' '));
   const populationContextFields=norm([item.title,item.officialTitle,item.conditions,item.eligibility,item.exclusionText].join(' '));
   if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal|preeclamp\w*|eclamp\w*|gestational|miscarriage|pregnancy loss)\b/i.test(raw)&&!(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal|preeclamp\w*|eclamp\w*|gestational|miscarriage|pregnancy loss)\b/i.test(populationContextFields)))return false;
@@ -972,7 +968,8 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:18),rows=[],failures=[];
+  const ingredientLookup=/\b(coq10|coenzyme|ubiquinol|ubiquinone|pqq|pyrroloquinoline|quercetin|melatonin|folate|folic acid|mthf|methylfolate|quatrefolic|inositol|carnitine|nac|iron|ferric|ferrous|magnesium|zinc|selenium|lactoferrin|probiotic|dha|epa|omega|vitamin|glycine|arginine|citrulline|lycopene|astaxanthin|curcumin|resveratrol|progesterone|dhea|testosterone|sildenafil|ashwagandha|shatavari|vitex)\b/i.test(String(q||''));
+  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:(ingredientLookup?30:18)),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
