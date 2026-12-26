@@ -109,7 +109,8 @@ for name, payload, validate in relay_checks:
             data = json.loads(response.read(2_000_001).decode())
             latency_ms = round((time.monotonic() - started) * 1000)
             ok = response.status == 200 and validate(data)
-            report(name + " relay", ok, str(latency_ms) + " ms • " + ("valid response" if ok else json.dumps(data)[:400]))
+            detail = (str(latency_ms) + " ms • " + (str(data.get("totalCount",0)) + " indexed matches • sync " + str(data.get("sync",{}).get("mode","unknown")) if name == "ReBEC direct searchable index" else "valid response")) if ok else json.dumps(data)[:400]
+            report(name + " relay", ok, detail)
     except urllib.error.HTTPError as error:
         body = error.read(2000).decode("utf-8", errors="replace")
         if error.code in (429, 502, 503, 504):
