@@ -53,6 +53,24 @@ export default {
      if(!body||typeof body!=="object"||Array.isArray(body)) return json({error:"Request body must be a JSON object."},400,origin);
    } catch { return json({error:"Invalid request body."},400,origin); }
 
+   // ReBEC authenticated API health check. The credential is a Cloudflare secret only.
+   // /status does not consume ReBEC's one-XML-request-per-minute quota.
+   if(body.action==="rebec_status") {
+     if(!env.REBEC_API_TOKEN) return json({registry:"ReBEC",connected:false,error:"ReBEC credential is not configured on this development Worker."},503,origin);
+     try {
+       const upstream=await fetch("https://ensaiosclinicos.gov.br/api2/api/ictrp/status",{
+         headers:{"Authorization":"Bearer "+env.REBEC_API_TOKEN,"User-Agent":"ReBEC-ICTRP-Client/1.0","Accept":"application/json"},
+         signal:AbortSignal.timeout(9000)
+       });
+       const raw=await upstream.text();
+       let data={};try{data=JSON.parse(raw)}catch{}
+       if(!upstream.ok||data.status!=="ok") return json({registry:"ReBEC",connected:false,error:"ReBEC authentication/status check failed.",httpStatus:upstream.status},502,origin);
+       return json({registry:"ReBEC",connected:true,service:data.service||"ReBEC ICTRP XML API",validUntil:data.limit_date||"2027-03-01",retrievedAt:new Date().toISOString(),access:"authenticated"},200,origin);
+     } catch(e) {
+       return json({registry:"ReBEC",connected:false,error:"ReBEC status endpoint is temporarily unavailable. "+clean(e?.message,120)},502,origin);
+     }
+   }
+
    // ReproLens AI runs on Cloudflare Workers AI in the development Worker.
    // This removes the expired Groq credential dependency and leaves production untouched.
    if(body.action==="reprolens_ai") {
