@@ -150,7 +150,7 @@ export default {
      if(query.length<2) return json({error:"Enter at least 2 characters for ClinicalTrials.gov search."},400,origin);
      const searchParam=["query.term","query.intr","query.cond","query.locn","query.spons","query.titles","query.outc"].includes(body.searchParam)?body.searchParam:"query.term";
      const paginate=body.paginate===true;
-     const pageSize=Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||50));
+     const pageSize=Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||100));
      const studies=[];let token=clean(body.pageToken,3000);let truncated=false;let totalCount=null;let nextPageToken="";
      try {
        // Keep every Worker invocation to one ClinicalTrials.gov page. The
@@ -222,7 +222,7 @@ export default {
      const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for PubMed search."},400,origin);
      try {
        const base="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
-       const es=new URL(base+"esearch.fcgi");es.searchParams.set("db","pubmed");es.searchParams.set("term",query);es.searchParams.set("retmode","json");es.searchParams.set("retmax",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));
+       const es=new URL(base+"esearch.fcgi");es.searchParams.set("db","pubmed");es.searchParams.set("term",query);es.searchParams.set("retmode","json");es.searchParams.set("retmax",String(Math.max(1,Math.min(100,Number.parseInt(body.limit,10)||100))));
        if(env.NCBI_API_KEY)es.searchParams.set("api_key",env.NCBI_API_KEY);
        const er=await fetch(es,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!er.ok)throw new Error("PubMed ESearch HTTP "+er.status);
        const ej=await er.json();const ids=ej.esearchresult?.idlist||[];
