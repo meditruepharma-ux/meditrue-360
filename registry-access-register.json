@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Meditrue 360 registry access and integration register",
-  "lastReviewed": "2026-12-23",
+  "lastReviewed": "2026-12-26",
   "policy": "A registry is counted as connected only after an authorised access method is confirmed, data reuse terms are documented, an end-to-end fetch succeeds, and records retain registry identifiers, source links and attribution. Public visibility alone is not permission for automated extraction or redistribution.",
   "statuses": {
     "connected": "Authorised feed implemented and tested end-to-end",
@@ -101,13 +101,13 @@
       "country": "Brazil",
       "url": "https://ensaiosclinicos.gov.br/",
       "whoDataProvider": true,
-      "status": "permission_review",
-      "accessMethod": "Authorised ICTRP XML API; private direct-to-registry importer only",
+      "status": "configured_not_verified",
+      "accessMethod": "Authorised ICTRP XML API; scheduled date-range sync into private Cloudflare D1 index; doctor search through authenticated Worker relay",
       "apiVerified": true,
-      "reusePermission": "Written API retrieval access issued 19 Dec 2026; this does not yet confirm public display, caching or redistribution of selected record fields. Clarification request sent 23 Dec 2026; no reply as of the audit date.",
-      "nextStep": "Do not publish, cache or redistribute ReBEC records. Keep any future XML processing private until written confirmation specifies fields, attribution, update dates, caching and redistribution. The 724 ReBEC records were removed from the development public snapshot.",
+      "reusePermission": "Written confirmation received 23 Dec 2026: selected public metadata may be displayed and cached in Meditrue 360 free/no-advertising clinician portal with ReBEC attribution, retrieval date and direct original-record link; all public fields including summaries, eligibility and outcomes may be displayed/cached. One XML request per token per 60 seconds; sequential date ranges allowed.",
+      "nextStep": "Initial date-range backfill is scheduled every two minutes; after completion the index refreshes daily. Verify first indexed records and counts before marking end-to-end connection complete. API token is stored only as a Cloudflare Worker secret and expires 1 Mar 2027.",
       "apiAccessStatus": "authorized",
-      "publicDisplayStatus": "pending_written_confirmation"
+      "publicDisplayStatus": "authorized"
     },
     {
       "id": "isrctn",
