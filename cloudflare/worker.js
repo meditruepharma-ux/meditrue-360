@@ -73,14 +73,8 @@ async function rebecGetState(db,key){
  const row=await db.prepare("SELECT state_value FROM rebec_sync_state WHERE state_key=?").bind(key).first();
  return row?.state_value||"";
 }
-function rebecMonthEnd(iso){
- const [y,m]=iso.split("-").map(Number);
- return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
-}
-function rebecNextMonth(iso){
- const [y,m]=iso.split("-").map(Number);
- return new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
-}
+function rebecYearEnd(iso){ return iso.slice(0,4)+"-12-31"; }
+function rebecNextYear(iso){ return String(Number(iso.slice(0,4))+1)+"-01-01"; }
 async function syncRebec(env){
  if(!env.REBEC_API_TOKEN||!env.REBEC_DB)return;
  const nowMs=Date.now(),nowIso=new Date(nowMs).toISOString();
@@ -97,9 +91,9 @@ async function syncRebec(env){
   if(cursor>today){mode="incremental";await rebecSetState(env.REBEC_DB,"mode",mode);}
   else{
    dateFrom=cursor;
-   dateTo=rebecMonthEnd(cursor);
+   dateTo=rebecYearEnd(cursor);
    if(dateTo>today)dateTo=today;
-   nextCursor=rebecNextMonth(cursor);
+   nextCursor=rebecNextYear(cursor);
   }
  }
  if(mode==="incremental"){
