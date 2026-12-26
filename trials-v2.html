@@ -355,7 +355,7 @@ function startCtgovPaging(key,run){
 }
 async function loadCtgovPages(q,token,searchQuery,sequence){
  // Cap this search at ten 50-record pages; every relay invocation handles one page only.
- for(let page=0;page<9&&token;page++){
+ for(let page=0;page<4&&token;page++){
   const j=await worker('ctgov_search',q,1,50,{paginate:true,pageToken:token},25000);
   if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
   publishCtgovBackgroundRows(j.studies||[],searchQuery,sequence,false);
@@ -365,7 +365,7 @@ async function loadCtgovPages(q,token,searchQuery,sequence){
 }
 async function loadCtgovIndiaPages(q,termToken,indiaToken,searchQuery,sequence,termRows,indiaIds){
  const termById=new Map((termRows||[]).map(x=>[x.protocolSection?.identificationModule?.nctId,x]).filter(x=>x[0]));
- for(let page=0;page<9&&(termToken||indiaToken);page++){
+ for(let page=0;page<4&&(termToken||indiaToken);page++){
   const [byTerm,byIndia]=await Promise.all([
    termToken?worker('ctgov_search',q,1,50,{searchParam:'query.term',paginate:true,pageToken:termToken},25000):Promise.resolve({studies:[]}),
    indiaToken?worker('ctgov_search','India',1,50,{searchParam:'query.locn',paginate:true,pageToken:indiaToken},25000):Promise.resolve({studies:[]})
@@ -389,12 +389,12 @@ async function ctgov(q,indiaOnly=false){
   ]);
   const indiaIds=new Set((byIndia.studies||[]).map(s=>s.protocolSection?.identificationModule?.nctId).filter(Boolean));
   j={...byTerm,studies:(byTerm.studies||[]).filter(s=>indiaIds.has(s.protocolSection?.identificationModule?.nctId)),truncated:Boolean(byTerm.truncated||byIndia.truncated)};
-  if(q===searchQuery&&(byTerm.nextPageToken||byIndia.nextPageToken)){
+  if(searchQuery&&state.query===searchQuery&&(byTerm.nextPageToken||byIndia.nextPageToken)){
    startCtgovPaging(sequence+'|india|'+q,()=>loadCtgovIndiaPages(q,byTerm.nextPageToken||'',byIndia.nextPageToken||'',searchQuery,sequence,byTerm.studies||[],indiaIds));
   }
  }else{
   j=await worker('ctgov_search',q,1,50,{paginate:true});
-  if(q===searchQuery&&j.nextPageToken){
+  if(searchQuery&&state.query===searchQuery&&j.nextPageToken){
    startCtgovPaging(sequence+'|global|'+q,()=>loadCtgovPages(q,j.nextPageToken,searchQuery,sequence));
   }
  }
@@ -402,7 +402,7 @@ async function ctgov(q,indiaOnly=false){
  rows=dedupe((j.studies||[]).map(s=>{const x=mapCt(s);return indiaOnly?{...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'}:x;}));
  return rows;
 }
-async function ctis(q){const all=[];for(let page=1;page<=1;page++){const j=await worker('ctis_search',q,page,20);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
+async function ctis(q){const all=[];for(let page=1;page<=5;page++){const j=await worker('ctis_search',q,page,100);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,5))||(!totalPages&&rows.length<20))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){
@@ -905,7 +905,7 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:8),rows=[],failures=[];
+  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:10),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
@@ -1020,7 +1020,7 @@ async function handleCtriImport(file){
  }catch(error){status.textContent='Import not completed: '+(error?.message||'file parse error')}
 }
 async function europePmcTrials(q){
- const j=await worker('europepmc_trials',q,1,50);
+ const j=await worker('europepmc_trials',q,1,100);
  const rows=j.data?.resultList?.result||[];
  return rows.filter(x=>{
   const types=(x.pubTypeList?.pubType||[]).map(v=>String(v).toLowerCase());
@@ -1032,7 +1032,7 @@ async function europePmcTrials(q){
  });
 }
 async function pubmedTrials(q){
- const j=await worker('pubmed_search',q,1,20);
+ const j=await worker('pubmed_search',q,1,100);
  const doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');
  if(doc.querySelector('parsererror'))throw Error('PubMed returned unreadable XML');
  return [...doc.querySelectorAll('PubmedArticle')].map(n=>{
