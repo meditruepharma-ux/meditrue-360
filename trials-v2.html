@@ -842,6 +842,20 @@ function queryVariants(q,fastShortcut=false){
  const variants=new Set([q]);
  const add=(...terms)=>terms.forEach(term=>{if(term&&term!==q)variants.add(term)});
  const normalized=String(q||'').toLowerCase();
+ // Ingredient-first expansion: search common scientific, salt and brand-equivalent names
+ // across registry and publication sources, while retaining the exact clinician query first.
+ if(/\\bmelatonin\\b/i.test(q)){
+  add('melatonin','N-acetyl-5-methoxytryptamine','pineal hormone melatonin','melatonin supplementation','melatonin treatment','melatonin randomized trial');
+ }
+ if(/\\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate|levomefolate)\\b/i.test(q)){
+  add('Quatrefolic','glucosamine salt of 5-MTHF','5-methyltetrahydrofolate','5-methyltetrahydrofolic acid','L-5-MTHF','L-methylfolate','levomefolate calcium','calcium L-methylfolate','folate supplementation');
+ }
+ if(/\\b(quercetin)\\b/i.test(q)){
+  add('quercetin','quercetin dihydrate','quercetin phytosome','quercetin supplementation','quercetin randomized trial','quercetin clinical trial');
+ }
+ if(/\\bpqq\\b|pyrroloquinoline|methoxatin/i.test(q)){
+  add('PQQ','pyrroloquinoline quinone','pyrroloquinoline quinol','pyrroloquinoline quinone disodium salt','PQQ disodium salt','methoxatin','pyrroloquinoline quinone supplementation');
+ }
  if(/\bmelatonin\b/i.test(q)&&/\b(pregnan|gestation|maternal|antenatal|prenatal|obstetric)\w*\b/i.test(q)){
   add('melatonin pregnancy','melatonin pregnant women','melatonin during pregnancy','melatonin gestation','melatonin maternal','melatonin obstetrics');
  }
@@ -1225,7 +1239,7 @@ async function cochraneTrials(q){
  },'Cochrane'));
 }
 async function openAlexTrials(q){
- const j=await worker('openalex_search',q,1,25);
+ const j=await worker('openalex_search',q,1,50);
  const rows=j.data?.results||[];
  return rows.filter(x=>{
   const text=[x.title,x.abstract_inverted_index?Object.keys(x.abstract_inverted_index).join(' '):''].join(' ');
@@ -1370,7 +1384,7 @@ async function search(q,fastShortcut=false){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
  const sequence=++activeSearchSequence;
- state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=euctrImportedRecords.filter(x=>queryRelevant(x,q));
+ state.query=q;state.visibleCount=300;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=euctrImportedRecords.filter(x=>queryRelevant(x,q));
  activeSearchPreviousSnapshot=read('snapshot:'+q,[]);
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
