@@ -852,13 +852,13 @@ function queryVariants(q,fastShortcut=false){
   if(fastShortcut){
    const t=String(q||'').toLowerCase();
    if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia|eclampsia|placent/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth','gestational diabetes','GDM'];
-   if(/\\bivf\\b|\\bicsi\\b|embryo transfer|assisted reproduction|oocyte retrieval/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
+   if(/\bivf\b|\bicsi\b|embryo transfer|assisted reproduction|oocyte retrieval/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
    if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
    if(/female infertility|ovarian reserve|amh|diminished ovarian reserve/.test(t))return [q,'female infertility','ovarian reserve','AMH','ovulation','infertility'];
-   if(/\\binfertility\\b|subfertility|subfertile|\\bfertility\\b/.test(t))return [q,'infertility','subfertility','female infertility','male infertility'];
+   if(/\binfertility\b|subfertility|subfertile|\bfertility\b/.test(t))return [q,'infertility','subfertility','female infertility','male infertility'];
    if(/fibroid|leiomyoma|myoma/.test(t))return [q,'uterine fibroid','uterine leiomyoma','myomectomy','fibroid pregnancy'];
-   if(/abnormal uterine bleeding|\\baub\\b|\\bdub\\b|menorrhagia|metrorrhagia/.test(t))return [q,'abnormal uterine bleeding','dysfunctional uterine bleeding','menorrhagia','endometrial'];
-   if(/premature ovarian insufficiency|ovarian insufficiency|\\bpoi\\b|diminished ovarian reserve|\\bdor\\b/.test(t))return [q,'premature ovarian insufficiency','ovarian insufficiency','diminished ovarian reserve','ovarian reserve'];
+   if(/abnormal uterine bleeding|\baub\b|\bdub\b|menorrhagia|metrorrhagia/.test(t))return [q,'abnormal uterine bleeding','dysfunctional uterine bleeding','menorrhagia','endometrial'];
+   if(/premature ovarian insufficiency|ovarian insufficiency|\bpoi\b|diminished ovarian reserve|\bdor\b/.test(t))return [q,'premature ovarian insufficiency','ovarian insufficiency','diminished ovarian reserve','ovarian reserve'];
    if(/cervical insufficiency|short cervix|cervical cerclage/.test(t))return [q,'cervical insufficiency','short cervix','cervical cerclage','preterm birth'];
    if(/lactation|breastfeeding|postpartum/.test(t))return [q,'lactation','breastfeeding','postpartum','maternal health'];
    if(/pcos|pcod|pmos|polycystic/.test(t))return [q,'PCOS','PCOD','polycystic ovary syndrome','ovulation'];
@@ -866,7 +866,7 @@ function queryVariants(q,fastShortcut=false){
    if(/thyroid|hypothyroid|hyperthyroid|tsh|thyroxine/.test(t))return [q,'thyroid infertility','thyroid pregnancy','hypothyroidism pregnancy','thyroid dysfunction'];
    if(/implantation failure|recurrent implantation|endometrial receptivity/.test(t))return [q,'recurrent implantation failure','implantation failure','endometrial receptivity','IVF'];
    if(/recurrent pregnancy loss|recurrent miscarriage|miscarriage/.test(t))return [q,'recurrent pregnancy loss','recurrent miscarriage','pregnancy loss'];
-   if(/gestational diabetes|\\bgdm\\b/.test(t))return [q,'gestational diabetes','GDM','diabetes in pregnancy','maternal glucose'];
+   if(/gestational diabetes|\bgdm\b/.test(t))return [q,'gestational diabetes','GDM','diabetes in pregnancy','maternal glucose'];
    if(/prolactin|hyperprolactin|prolactinoma/.test(t))return [q,'hyperprolactinemia infertility','hyperprolactinaemia infertility','prolactinoma','ovulatory dysfunction'];
    if(/menopause|perimenopause|hot flush|hot flash/.test(t))return [q,'menopause','perimenopause','vasomotor symptoms'];
    if(/endocrin|hormone|ovulatory dysfunction|anovulation/.test(t))return [q,'reproductive endocrinology','ovulatory dysfunction','ovarian reserve','hormonal infertility'];
@@ -888,16 +888,16 @@ function queryVariants(q,fastShortcut=false){
  const normalized=String(q||'').toLowerCase();
  // Ingredient-first expansion: search common scientific, salt and brand-equivalent names
  // across registry and publication sources, while retaining the exact clinician query first.
- if(/\\bmelatonin\\b/i.test(q)){
+ if(/\bmelatonin\b/i.test(q)){
   add('melatonin','N-acetyl-5-methoxytryptamine','pineal hormone melatonin','melatonin supplementation','melatonin treatment','melatonin randomized trial');
  }
- if(/\\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate|levomefolate)\\b/i.test(q)){
+ if(/\b(quatrefolic|folate|folic acid|5.?mthf|methylfolate|levomefolate)\b/i.test(q)){
   add('Quatrefolic','glucosamine salt of 5-MTHF','5-methyltetrahydrofolate','5-methyltetrahydrofolic acid','L-5-MTHF','L-methylfolate','levomefolate calcium','calcium L-methylfolate','folate supplementation');
  }
- if(/\\b(quercetin)\\b/i.test(q)){
+ if(/\b(quercetin)\b/i.test(q)){
   add('quercetin','quercetin dihydrate','quercetin phytosome','quercetin supplementation','quercetin randomized trial','quercetin clinical trial');
  }
- if(/\\bpqq\\b|pyrroloquinoline|methoxatin/i.test(q)){
+ if(/\bpqq\b|pyrroloquinoline|methoxatin/i.test(q)){
   add('PQQ','pyrroloquinoline quinone','pyrroloquinoline quinol','pyrroloquinoline quinone disodium salt','PQQ disodium salt','methoxatin','pyrroloquinoline quinone supplementation');
  }
  if(/\bmelatonin\b/i.test(q)&&/\b(pregnan|gestation|maternal|antenatal|prenatal|obstetric)\w*\b/i.test(q)){
