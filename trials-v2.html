@@ -700,7 +700,7 @@ async function handleCtriImport(file){
  }catch(error){status.textContent='Import not completed: '+(error?.message||'file parse error')}
 }
 async function europePmcTrials(q){
- const j=await worker('europepmc_trials',q,1,50);
+ const j=await worker('europepmc_trials',q,1,100);
  const rows=j.data?.resultList?.result||[];
  return rows.filter(x=>{
   const types=(x.pubTypeList?.pubType||[]).map(v=>String(v).toLowerCase());
@@ -712,7 +712,7 @@ async function europePmcTrials(q){
  });
 }
 async function pubmedTrials(q){
- const j=await worker('pubmed_search',q,1,20);
+ const j=await worker('pubmed_search',q,1,100);
  const doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');
  if(doc.querySelector('parsererror'))throw Error('PubMed returned unreadable XML');
  return [...doc.querySelectorAll('PubmedArticle')].map(n=>{
@@ -726,7 +726,7 @@ async function pubmedTrials(q){
  }).filter(Boolean);
 }
 async function crossrefTrials(q){
- const j=await worker('crossref_search',q,1,30);const rows=j.data?.message?.items||[];
+ const j=await worker('crossref_search',q,1,100);const rows=j.data?.message?.items||[];
  return rows.filter(x=>/clinical trial|randomi[sz]ed|trial protocol|controlled trial/i.test([x.title?.join(' '),x.abstract].join(' '))).map(x=>mapOther({
   regId:x.DOI||'',title:x.title?.[0]||'Untitled Crossref article',statusLabel:'PUBLICATION',studyType:'Crossref indexed journal article',
   summary:x.abstract||'',condition:x.abstract||'',journal:x['container-title']?.[0]||'',lastUpdateDt:x.published?.['date-parts']?.[0]?.join('-')||'',
@@ -734,21 +734,21 @@ async function crossrefTrials(q){
  },'Crossref • Trial publication'));
 }
 async function preprintTrials(q){
- const j=await worker('europepmc_preprints',q,1,30);const rows=j.data?.resultList?.result||[];
+ const j=await worker('europepmc_preprints',q,1,100);const rows=j.data?.resultList?.result||[];
  return rows.map(x=>mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.id,title:x.title||'Untitled preprint',statusLabel:'PREPRINT',
   studyType:'Preprint — Not Yet Peer Reviewed',summary:x.abstractText||'',condition:x.abstractText||'',journal:x.journalTitle||'Preprint server',
   lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url:x.doi?'https://doi.org/'+x.doi:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':'https://europepmc.org/'
  },'Preprints'));
 }
 async function cochraneTrials(q){
- const j=await worker('cochrane_search',q,1,30);const rows=j.data?.resultList?.result||[];
+ const j=await worker('cochrane_search',q,1,100);const rows=j.data?.resultList?.result||[];
  return rows.map(x=>mapOther({regId:x.doi||x.pmid||x.id,title:x.title||'Cochrane systematic review',statusLabel:'PUBLICATION',
   studyType:'Cochrane systematic review',summary:x.abstractText||'',condition:x.abstractText||'',journal:x.journalTitle||'Cochrane Database of Systematic Reviews',
   lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url:x.doi?'https://doi.org/'+x.doi:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':'https://www.cochranelibrary.com/'
  },'Cochrane'));
 }
 async function openAlexTrials(q){
- const j=await worker('openalex_search',q,1,25);
+ const j=await worker('openalex_search',q,1,100);
  const rows=j.data?.results||[];
  return rows.filter(x=>{
   const text=[x.title,x.abstract_inverted_index?Object.keys(x.abstract_inverted_index).join(' '):''].join(' ');
@@ -810,7 +810,7 @@ function regionalRegistryName(text){
 async function regionalIndexedTrials(q){
  const registryTerms='("CTRI/" OR "Clinical Trials Registry-India" OR ACTRN OR ANZCTR OR ChiCTR OR "Chinese Clinical Trial Registry" OR jRCT OR UMIN OR JPRN OR "Japan Registry of Clinical Trials" OR DRKS OR ReBEC OR RBR OR PACTR OR IRCT OR NTR OR NL-OMON)';
  const query='('+q+') AND '+registryTerms;
- const [ep,pm]=await Promise.all([worker('europepmc_publications',query,1,40),worker('pubmed_search',query,1,30)]);
+ const [ep,pm]=await Promise.all([worker('europepmc_publications',query,1,100),worker('pubmed_search',query,1,100)]);
  const out=[];
  for(const x of ep.data?.resultList?.result||[]){
   const text=[x.title,x.abstractText,x.authorString,x.doi].join(' '),registry=regionalRegistryName(text);
