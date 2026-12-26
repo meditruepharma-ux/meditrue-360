@@ -17,6 +17,124 @@ function json(data, status=200, origin="") {
 }
 const clean=(v,n=2500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").slice(0,n);
 
+
+const rebecDecodeXml = value => String(value||"")
+ .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1")
+ .replace(/<[^>]+>/g," ")
+ .replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16)))
+ .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))
+ .replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")
+ .replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+ .replace(/\s+/g," ").trim();
+function rebecField(block,names){
+ for(const name of names){
+  const safe=name.replace(/[.*+?^${}()|[\]\\]/g,"\\export default {");
+  const m=block.match(new RegExp("<(?:[\\w.-]+:)?"+safe+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+safe+"\\s*>","i"));
+  if(m){const value=rebecDecodeXml(m[1]);if(value)return value;}
+ }
+ return "";
+}
+function parseRebecRecords(xml,retrievedAt){
+ const rows=[],seen=new Set();
+ const blocks=String(xml||"").match(/<(?:[\\w.-]+:)?trial(?:\\s[^>]*)?>[\\s\\S]*?<\\/(?:[\\w.-]+:)?trial\\s*>/gi)||[];
+ const scope=/pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|ivf|in.?vitro fertil|icsi|assisted reproduct|infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|pregnancy loss|implantation|preconception|menstrual|uter|ovari|fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate|lactation|breastfeeding|menopause|fibroid|leiomyoma/i;
+ for(const block of blocks){
+  const registryId=rebecField(block,["trial_id","trialid","registration_number","trial_registration_number"]);
+  const title=rebecField(block,["public_title","publictitle","scientific_title","scientifictitle","title"]);
+  if(!registryId||!title||seen.has(registryId))continue;
+  const conditions=[rebecField(block,["hcfreetext","health_condition_free_text","health_condition","condition"]),rebecField(block,["hckeyword","health_condition_keyword","condition_keyword"])].filter(Boolean).join("; ");
+  const interventions=[rebecField(block,["ifreetext","intervention_free_text","intervention","interventions"]),rebecField(block,["ikeyword","intervention_keyword"])].filter(Boolean).join("; ");
+  const studyType=rebecField(block,["study_type","studytype"]);
+  const design=rebecField(block,["study_design","studydesign","design"]);
+  const summary=rebecField(block,["brief_summary","summary","public_summary","scientific_summary"]);
+  const eligibility=rebecField(block,["eligibility_criteria","inclusion_criteria","exclusion_criteria","inclusion_exclusion_criteria"]);
+  const outcomes=[rebecField(block,["primary_outcome","primary_outcomes","primaryoutcome"]),rebecField(block,["secondary_outcome","secondary_outcomes","secondaryoutcome"])].filter(Boolean).join("; ");
+  if(!scope.test([title,conditions,interventions].join(" ")))continue;
+  seen.add(registryId);
+  const url=rebecField(block,["url","trial_url","record_url"])||"https://ensaiosclinicos.gov.br/rg/"+encodeURIComponent(registryId);
+  const sponsor=rebecField(block,["primary_sponsor","primarysponsor"]);
+  const locations=["country1","country2","country3","country4","city"].map(k=>rebecField(block,[k])).filter(Boolean).join("; ");
+  rows.push({
+   registryId,title,status:rebecField(block,["recruitment_status","recruitmentstatus","status"]),
+   studyType,phase:rebecField(block,["phase","trial_phase"]),conditions,interventions,sponsor,locations,
+   registrationDate:rebecField(block,["date_registration","dateregistration","registration_date"]),
+   startDate:rebecField(block,["date_enrolment","dateenrolment","start_date"]),
+   lastUpdate:rebecField(block,["date_last_updated","datelastupdated","date_last_refreshed","last_approval_date"]),
+   summary,eligibility,outcomes,design,url,searchText:[title,conditions,interventions,summary,eligibility,outcomes,design,studyType].join(" ").toLowerCase(),
+   retrievedAt,source:"Brazilian Clinical Trials Registry (ReBEC)"
+  });
+ }
+ return rows;
+}
+async function rebecSetState(db,key,value){
+ await db.prepare("INSERT INTO rebec_sync_state(state_key,state_value,updated_at) VALUES(?,?,?) ON CONFLICT(state_key) DO UPDATE SET state_value=excluded.state_value,updated_at=excluded.updated_at")
+  .bind(key,String(value),new Date().toISOString()).run();
+}
+async function rebecGetState(db,key){
+ const row=await db.prepare("SELECT state_value FROM rebec_sync_state WHERE state_key=?").bind(key).first();
+ return row?.state_value||"";
+}
+function rebecMonthEnd(iso){
+ const [y,m]=iso.split("-").map(Number);
+ return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
+}
+function rebecNextMonth(iso){
+ const [y,m]=iso.split("-").map(Number);
+ return new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
+}
+async function syncRebec(env){
+ if(!env.REBEC_API_TOKEN||!env.REBEC_DB)return;
+ const today=new Date().toISOString().slice(0,10);
+ let mode=await rebecGetState(env.REBEC_DB,"mode");
+ let cursor=await rebecGetState(env.REBEC_DB,"cursor");
+ if(!mode){mode="backfill";cursor="2010-01-01";await rebecSetState(env.REBEC_DB,"mode",mode);await rebecSetState(env.REBEC_DB,"cursor",cursor);}
+ let dateFrom,dateTo,nextCursor="";
+ if(mode==="backfill"){
+  if(cursor>today){mode="incremental";await rebecSetState(env.REBEC_DB,"mode",mode);}
+  else{
+   dateFrom=cursor;
+   dateTo=rebecMonthEnd(cursor);
+   if(dateTo>today)dateTo=today;
+   nextCursor=rebecNextMonth(cursor);
+  }
+ }
+ if(mode==="incremental"){
+  const lastDay=await rebecGetState(env.REBEC_DB,"last_incremental_day");
+  if(lastDay===today)return;
+  dateTo=today;
+  dateFrom=new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+ }
+ const url="https://ensaiosclinicos.gov.br/api2/api/ictrp/xml/range?"+new URLSearchParams({date_from:dateFrom,date_to:dateTo});
+ try{
+  const upstream=await fetch(url,{headers:{"Authorization":"Bearer "+env.REBEC_API_TOKEN,"User-Agent":"ReBEC-ICTRP-Client/1.0","Accept":"application/xml,text/xml"},signal:AbortSignal.timeout(300000)});
+  if(upstream.status===429){
+   const retry=upstream.headers.get("Retry-After")||"60";
+   await rebecSetState(env.REBEC_DB,"last_error","ReBEC rate limit; retry after "+retry+" seconds");
+   return;
+  }
+  if(!upstream.ok)throw new Error("ReBEC XML range HTTP "+upstream.status);
+  const xml=await upstream.text();
+  if(xml.length>20000000)throw new Error("Monthly ReBEC XML exceeded 20 MB safety limit; range was not committed.");
+  const now=new Date().toISOString();
+  const rows=parseRebecRecords(xml,now);
+  for(let offset=0;offset<rows.length;offset+=75){
+   const batch=rows.slice(offset,offset+75).map(x=>env.REBEC_DB.prepare(
+    "INSERT INTO rebec_trials(registry_id,title,status,study_type,phase,conditions,interventions,sponsor,locations,registration_date,start_date,last_update,summary,eligibility,outcomes,design,source_url,search_text,retrieved_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(registry_id) DO UPDATE SET title=excluded.title,status=excluded.status,study_type=excluded.study_type,phase=excluded.phase,conditions=excluded.conditions,interventions=excluded.interventions,sponsor=excluded.sponsor,locations=excluded.locations,registration_date=excluded.registration_date,start_date=excluded.start_date,last_update=excluded.last_update,summary=excluded.summary,eligibility=excluded.eligibility,outcomes=excluded.outcomes,design=excluded.design,source_url=excluded.source_url,search_text=excluded.search_text,retrieved_at=excluded.retrieved_at"
+   ).bind(x.registryId,x.title,x.status,x.studyType,x.phase,x.conditions,x.interventions,x.sponsor,x.locations,x.registrationDate,x.startDate,x.lastUpdate,x.summary,x.eligibility,x.outcomes,x.design,x.url,x.searchText,now));
+   if(batch.length)await env.REBEC_DB.batch(batch);
+  }
+  await rebecSetState(env.REBEC_DB,"last_success_at",now);
+  await rebecSetState(env.REBEC_DB,"last_imported_count",rows.length);
+  await rebecSetState(env.REBEC_DB,"last_error","");
+  if(mode==="backfill"){
+   await rebecSetState(env.REBEC_DB,"cursor",nextCursor);
+   if(nextCursor>today)await rebecSetState(env.REBEC_DB,"mode","incremental");
+  }else await rebecSetState(env.REBEC_DB,"last_incremental_day",today);
+ }catch(error){
+  await rebecSetState(env.REBEC_DB,"last_error",clean(error?.message,300));
+ }
+}
+
 export default {
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
@@ -52,6 +170,22 @@ export default {
      body=JSON.parse(rawBody);
      if(!body||typeof body!=="object"||Array.isArray(body)) return json({error:"Request body must be a JSON object."},400,origin);
    } catch { return json({error:"Invalid request body."},400,origin); }
+
+   if(body.action==="rebec_search") {
+     if(!env.REBEC_DB) return json({error:"ReBEC searchable index is not attached to this Worker.",registry:"ReBEC"},503,origin);
+     const query=clean(body.query,220).trim().toLowerCase();
+     const terms=[...new Set(query.split(/[^a-z0-9-]+/i).map(x=>x.trim()).filter(x=>x.length>=2))].slice(0,6);
+     if(!terms.length) return json({registry:"ReBEC",records:[],totalCount:0},200,origin);
+     const where=terms.map(()=> "search_text LIKE '%' || ? || '%'").join(" AND ");
+     const limit=Math.max(1,Math.min(100,Number.parseInt(body.limit,10)||50));
+     try{
+       const count=await env.REBEC_DB.prepare("SELECT COUNT(*) AS n FROM rebec_trials WHERE "+where).bind(...terms).first();
+       const rows=await env.REBEC_DB.prepare("SELECT registry_id AS registryId,title,status,study_type AS studyType,phase,conditions,interventions,sponsor,locations,registration_date AS registrationDate,start_date AS startDate,last_update AS lastUpdate,summary,eligibility,outcomes,design,source_url AS url,retrieved_at AS retrievedAt FROM rebec_trials WHERE "+where+" ORDER BY COALESCE(last_update,registration_date) DESC LIMIT ?").bind(...terms,limit).all();
+       const mode=await rebecGetState(env.REBEC_DB,"mode");
+       const synced=await rebecGetState(env.REBEC_DB,"last_success_at");
+       return json({registry:"ReBEC",sourceMode:"bulk-sync",totalCount:Number(count?.n||0),records:rows.results||[],sync:{mode:mode||"pending",lastSuccess:synced||null},attribution:"Source: Brazilian Clinical Trials Registry (ReBEC). Retrieved metadata; open original record for verification."},200,origin);
+     }catch(e){return json({error:"ReBEC index query failed. "+clean(e?.message,160),registry:"ReBEC"},502,origin)}
+   }
 
    // ReBEC authenticated API health check. The credential is a Cloudflare secret only.
    // /status does not consume ReBEC's one-XML-request-per-minute quota.
