@@ -910,7 +910,7 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:10),rows=[],failures=[];
+  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:18),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
@@ -1410,9 +1410,9 @@ async function search(q,fastShortcut=false){
    ['EU CTIS',()=>searchAcrossVariants(ctis,q,false)],
    ['ISRCTN',()=>searchAcrossVariants(isrctn,q,false)],
    ['DRKS',()=>searchAcrossVariants(drks,q,false)],
-    ['Europe PMC trial publications',()=>europePmcTrialReports(q)],
-    ['PubMed trial publications',()=>pubmedTrialReports(q)],
-    ['OpenAlex trial publications',()=>openAlexTrials(q)]
+    ['Europe PMC trial publications',()=>searchAcrossVariants(europePmcTrialReports,q,false)],
+    ['PubMed trial publications',()=>searchAcrossVariants(pubmedTrialReports,q,false)],
+    ['OpenAlex trial publications',()=>searchAcrossVariants(openAlexTrials,q,false)]
   ];
   const started=tasks.map(()=>Date.now());
   const tracked=tasks.map(([label,run],i)=>Promise.resolve().then(run).then(rows=>{
