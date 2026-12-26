@@ -181,7 +181,9 @@ export default {
      // A doctor search can safely wake the background indexer if the scheduled
      // trigger has not run yet. A D1 lock still enforces ReBEC's 60-second quota.
      const lastSync=await rebecGetState(env.REBEC_DB,"last_success_at");
-     if(!lastSync||Date.now()-Date.parse(lastSync)>86400000) ctx.waitUntil(syncRebec(env));
+     const syncMode=await rebecGetState(env.REBEC_DB,"mode");
+     const lastRequest=Number(await rebecGetState(env.REBEC_DB,"last_xml_request_at")||0);
+     if((syncMode==="backfill"&&Date.now()-lastRequest>65000)||!lastSync||Date.now()-Date.parse(lastSync)>86400000) ctx.waitUntil(syncRebec(env));
      const query=clean(body.query,220).trim().toLowerCase();
      const terms=[...new Set(query.split(/[^a-z0-9-]+/i).map(x=>x.trim()).filter(x=>x.length>=2))].slice(0,6);
      if(!terms.length) return json({registry:"ReBEC",records:[],totalCount:0},200,origin);
@@ -208,7 +210,16 @@ export default {
        const raw=await upstream.text();
        let data={};try{data=JSON.parse(raw)}catch{}
        if(!upstream.ok||data.status!=="ok") return json({registry:"ReBEC",connected:false,error:"ReBEC authentication/status check failed.",httpStatus:upstream.status},502,origin);
-       return json({registry:"ReBEC",connected:true,service:data.service||"ReBEC ICTRP XML API",validUntil:data.limit_date||"2027-03-01",retrievedAt:new Date().toISOString(),access:"authenticated"},200,origin);
+       let index={mode:"pending",cursor:null,lastSuccess:null,records:0,lastError:""};
+       if(env.REBEC_DB){
+         const [mode,cursor,lastSuccess,lastError,count]=await Promise.all([
+           rebecGetState(env.REBEC_DB,"mode"),rebecGetState(env.REBEC_DB,"cursor"),
+           rebecGetState(env.REBEC_DB,"last_success_at"),rebecGetState(env.REBEC_DB,"last_error"),
+           env.REBEC_DB.prepare("SELECT COUNT(*) AS n FROM rebec_trials").first()
+         ]);
+         index={mode:mode||"pending",cursor:cursor||null,lastSuccess:lastSuccess||null,records:Number(count?.n||0),lastError:lastError||""};
+       }
+       return json({registry:"ReBEC",connected:true,service:data.service||"ReBEC ICTRP XML API",validUntil:data.limit_date||"2027-03-01",retrievedAt:new Date().toISOString(),access:"authenticated",index},200,origin);
      } catch(e) {
        return json({registry:"ReBEC",connected:false,error:"ReBEC status endpoint is temporarily unavailable. "+clean(e?.message,120)},502,origin);
      }
