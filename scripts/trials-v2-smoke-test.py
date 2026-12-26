@@ -77,6 +77,7 @@ def main():
  check("void loadRebecSupplemental(q,sequence)" in page and "async function loadRebecSupplemental(q,sequence)" in page and "worker('rebec_search'" in page,"authorised ReBEC search runs as a separate background request after primary results")
  check("sequence!==activeSearchSequence||state.query!==q" in page and "state.items=combined" in page,"late ReBEC responses merge only into the matching active search and cannot overwrite a newer query")
  check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[])" in page,"all typed searches resolve ingredient aliases, including specialty shortcuts")
+ check("if(/\\bmelatonin\\b/i.test(q))" in page and "if(/\\bpqq\\b|pyrroloquinoline|methoxatin/i.test(q))" in page,"melatonin and PQQ synonym expansion uses working JavaScript word-boundary patterns")
  check("const tasks=[\n   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,false)]" in page and "searchAcrossVariants(isrctn,q,false)" in page,"all typed searches use synonym-expanded registry queries")
  check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadAliasSupplemental(q,sequence,aliasPromise)" in page,"ingredient and synonym results enrich the first result set asynchronously")
  check("ingredientLookup?" in page and "ingredientLookup?30:18" in page,"ingredient searches expand to thirty bounded query variants while other searches remain capped at eighteen")
