@@ -698,7 +698,9 @@ async function handleCtriImport(file){
  const node=$('rebecSourceStatus');if(!node)return;
  try{
   const data=await workerPayload({action:'rebec_status'});
-  node.textContent='Authenticated ReBEC API • connected • access valid through '+(data.validUntil||'1 Mar 2027')+' • direct registry indexing is being prepared';
+  const index=data.index||{};
+  const phase=index.mode==='backfill'?'initial date-range backfill active from '+(index.cursor||'2010-01-01'):index.mode==='incremental'?'daily incremental updates active':'index setup pending';
+  node.textContent='ReBEC • authenticated API • '+phase+' • '+(index.records||0)+' reproductive records indexed • access valid through '+(data.validUntil||'1 Mar 2027');
  }catch(error){
   node.textContent='Authorised ReBEC API • status check temporarily unavailable • '+(error?.message||'retry later');
  }
