@@ -275,9 +275,9 @@ async function ctgov(q,indiaOnly=false){
    const merged=responses.filter(x=>x.status==='fulfilled').flatMap(x=>x.value.studies||[]);
    const failed=responses.filter(x=>x.status==='rejected').length;
    state.ctgovTruncated=Boolean(byIndia.truncated||responses.some(x=>x.status==='fulfilled'&&x.value.truncated));
-   const unique=dedupe(merged).filter(x=>indiaIds.has(x.protocolSection?.identificationModule?.nctId));
+   const unique=dedupe(merged.map(mapCt)).filter(x=>indiaIds.has(x.registryId));
    if(!unique.length&&failed===jobs.length)throw Error('ClinicalTrials.gov India search is temporarily unavailable.');
-   return unique.map(s=>{const x=mapCt(s);return {...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'};}).slice(0,600);
+   return unique.map(x=>({...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'})).slice(0,600);
   }
   const responses=await Promise.allSettled(jobs);
   const merged=responses.filter(x=>x.status==='fulfilled').flatMap(x=>x.value.studies||[]);
