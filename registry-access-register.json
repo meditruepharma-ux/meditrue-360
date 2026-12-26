@@ -105,7 +105,7 @@
       "accessMethod": "Authorised ICTRP XML API; scheduled date-range sync into private Cloudflare D1 index; doctor search through authenticated Worker relay",
       "apiVerified": true,
       "reusePermission": "Written confirmation received 23 Dec 2026: selected public metadata may be displayed and cached in Meditrue 360 free/no-advertising clinician portal with ReBEC attribution, retrieval date and direct original-record link; all public fields including summaries, eligibility and outcomes may be displayed/cached. One XML request per token per 60 seconds; sequential date ranges allowed.",
-      "nextStep": "Initial date-range backfill is scheduled every two minutes; after completion the index refreshes daily. Verify first indexed records and counts before marking end-to-end connection complete. API token is stored only as a Cloudflare Worker secret and expires 1 Mar 2027.",
+      "nextStep": "Initial backfill runs in sequential quarterly date ranges with at least 65 seconds between XML requests; after completion the index refreshes daily. Verify first indexed records and counts before marking end-to-end connection complete. API token is stored only as a Cloudflare Worker secret and expires 1 Mar 2027.",
       "apiAccessStatus": "authorized",
       "publicDisplayStatus": "authorized"
     },
