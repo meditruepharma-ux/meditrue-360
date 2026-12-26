@@ -31,7 +31,7 @@ main{max-width:1060px;margin:14px auto;padding:0 13px 50px}.panel,.card{backgrou
 <main>
 <section class="panel">
  <div class="search"><input id="q" type="search" placeholder="Search a condition, etiology, pathway, mechanism, intervention or trial ID…" aria-label="Search clinical trials"><button id="searchBtn" class="btn">Search trials</button></div>
- <div class="small" style="margin-top:10px;font-weight:800;color:#36516c">Explore etiology &amp; mechanisms</div><div class="chips" id="etiologyTopics"><button class="chip" data-q="PCOS etiology pathophysiology insulin resistance hyperinsulinemia androgen excess adipose tissue inflammation ovarian steroidogenesis">PCOS: upstream drivers</button><button class="chip" data-q="insulin resistance mechanisms adipose tissue inflammation adipokines ectopic fat mitochondrial dysfunction oxidative stress">Insulin resistance: mechanisms</button><button class="chip" data-q="endometriosis etiology pathogenesis estrogen inflammation immune dysfunction retrograde menstruation">Endometriosis: pathogenesis</button><button class="chip" data-q="recurrent implantation failure etiology endometrial receptivity immune thrombophilia embryo factors">Implantation failure: causes</button><button class="chip" data-q="unexplained infertility etiology ovarian reserve sperm function tubal factors endocrine">Unexplained infertility: causes</button></div>\n <div class="chips" id="specialties">
+ <div class="small" style="margin-top:10px;font-weight:800;color:#36516c">Explore etiology &amp; mechanisms</div><div class="chips" id="etiologyTopics"><button class="chip" data-q="PCOS">PCOS: upstream drivers</button><button class="chip" data-q="insulin resistance">Insulin resistance: mechanisms</button><button class="chip" data-q="endometriosis">Endometriosis: pathogenesis</button><button class="chip" data-q="recurrent implantation failure">Implantation failure: causes</button><button class="chip" data-q="unexplained infertility">Unexplained infertility: causes</button></div>\n <div class="chips" id="specialties">
   <button class="chip" data-q="PCOS polycystic ovary syndrome ovulation">PCOS & ovulation</button>
   <button class="chip" data-q="IVF ICSI embryo transfer assisted reproduction">IVF & ICSI</button>
   <button class="chip" data-q="female infertility ovarian reserve AMH">Female infertility</button>
@@ -1352,6 +1352,20 @@ async function resolveV2IngredientGroups(query){
  }));
  return groups.filter(g=>g.length);
 }
+async function europePmcTrialReports(q){
+ const j=await worker('europepmc_trials',q,1,100),rows=j.data?.resultList?.result||[];
+ return rows.map(x=>mapOther({regId:x.pmid?'PMID:'+x.pmid:x.doi||x.pmcid||x.id,title:x.title||'Untitled Europe PMC clinical-trial report',statusLabel:'PUBLICATION',studyType:'Europe PMC indexed clinical-trial publication',summary:x.abstractText||'',detailed:x.abstractText||'',condition:x.abstractText||'',interventions:x.abstractText||'',outcomes:x.abstractText||'',journal:x.journalTitle||'',lastUpdateDt:x.firstPublicationDate||x.pubYear||'',url:x.pmid?'https://pubmed.ncbi.nlm.nih.gov/'+x.pmid+'/':x.doi?'https://doi.org/'+x.doi:x.pmcid?'https://europepmc.org/article/PMC/'+x.pmcid:'https://europepmc.org/'},'Europe PMC • Clinical-trial publications'));
+}
+async function pubmedTrialReports(q){
+ const query='('+q+') AND (clinical trial[Publication Type] OR randomized controlled trial[Publication Type] OR controlled clinical trial[Publication Type])';
+ const j=await worker('pubmed_search',query,1,100),doc=new DOMParser().parseFromString(String(j.xml||''),'text/xml');
+ if(doc.querySelector('parsererror'))throw Error('PubMed returned unreadable trial records');
+ return [...doc.querySelectorAll('PubmedArticle')].map(n=>{
+  const pmid=n.querySelector('PMID')?.textContent||'',title=n.querySelector('ArticleTitle')?.textContent||'Untitled PubMed trial report';
+  const abstract=[...n.querySelectorAll('AbstractText')].map(x=>x.textContent||'').join(' ');
+  return mapOther({regId:pmid?'PMID:'+pmid:'',title,statusLabel:'PUBLICATION',studyType:'PubMed indexed clinical-trial publication',summary:abstract,detailed:abstract,condition:abstract,interventions:abstract,outcomes:abstract,journal:n.querySelector('ISOAbbreviation')?.textContent||'',lastUpdateDt:n.querySelector('PubDate Year')?.textContent||'',url:pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://pubmed.ncbi.nlm.nih.gov/'},'PubMed • Clinical-trial publications');
+ }).filter(x=>x.title);
+}
 async function search(q,fastShortcut=false){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
@@ -1362,7 +1376,7 @@ async function search(q,fastShortcut=false){
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  $('changeLog').style.display='none';
  let completed=0,failed=0,settledAll=false;
- const totalSources=6;
+ const totalSources=9;
  const updateSnapshot=()=>{
   if(sequence!==activeSearchSequence)return;
   state.lastRun=new Date().toISOString();
@@ -1395,7 +1409,10 @@ async function search(q,fastShortcut=false){
    ['ClinicalTrials.gov India',()=>searchAcrossVariants(term=>ctgov(term,true),q,false)],
    ['EU CTIS',()=>searchAcrossVariants(ctis,q,false)],
    ['ISRCTN',()=>searchAcrossVariants(isrctn,q,false)],
-   ['DRKS',()=>searchAcrossVariants(drks,q,false)]
+   ['DRKS',()=>searchAcrossVariants(drks,q,false)],
+    ['Europe PMC trial publications',()=>europePmcTrialReports(q)],
+    ['PubMed trial publications',()=>pubmedTrialReports(q)],
+    ['OpenAlex trial publications',()=>openAlexTrials(q)]
   ];
   const started=tasks.map(()=>Date.now());
   const tracked=tasks.map(([label,run],i)=>Promise.resolve().then(run).then(rows=>{
@@ -1596,6 +1613,7 @@ $('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('butto
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));
 $('manualBriefBtn').addEventListener('click',generateManualBrief);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
+$('etiologyTopics').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,true)});
 $('specialties').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,true)});
 ['specialty','registry','evidenceLevel','status','geo','kind','design','phase','resultsFilter','sort'].forEach(id=>$(id).addEventListener('change',()=>{state.visibleCount=50;render()}));
 $('results').addEventListener('click',e=>{if(e.target.closest('#loadMoreResults')){state.visibleCount+=50;render();return}const b=e.target.closest('button');if(!b)return;const uid=b.dataset.detail||b.dataset.compare||b.dataset.follow||b.dataset.related;if(!uid)return;if(b.dataset.detail){detail(uid);return}if(b.dataset.related){showRelatedResearch(uid);return}if(b.dataset.compare){state.selected.has(uid)?state.selected.delete(uid):state.selected.size<5?state.selected.add(uid):alert('Compare up to five trials at a time.');compare();render();return}if(b.dataset.follow){const x=byUid(uid);const i=state.followed.findIndex(y=>y.uid===uid);if(i>=0)state.followed.splice(i,1);else state.followed.push({...x,followedAt:new Date().toISOString()});write('followed',state.followed);render() }});
