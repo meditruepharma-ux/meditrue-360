@@ -627,13 +627,11 @@ function queryRelevant(item,q){
   if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
   const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','assisted reproductive technology','infertility','subfertility','fertility','pcos','polycystic ovary','polycystic ovarian','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','before conception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
   const hasReproductiveContext=reproductiveContext.some(term=>contains(contextFields,term));
-   const ingredientOnlySearch=isIngredientDiscoveryQuery(q);
-   // Ingredient-only searches also retrieve exact-compound trials from other specialties.
-   // They remain visibly labelled as cross-specialty evidence; reproductive queries stay scoped.
+   // Ingredient queries are global; specialty context is descriptive, not a restriction.
    if(!hasReproductiveContext&&!isIngredient)return false;
    item.matchScope=hasReproductiveContext?'Reproductive medicine':'Cross-specialty ingredient evidence';
   const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','metastatic'].some(term=>contains(contextFields,term))&&!['fertility preservation','oncofertility','ovulation','infertility','subfertility','pcos','ivf','icsi','assisted reproduction','oocyte','embryo','reproductive health'].some(term=>contains(contextFields,term));
-  if(oncologyOnly)return false;
+  if(oncologyOnly&&!isIngredient)return false;
   const matchedFields=[];
   if(queryGroups.every(g=>g.some(t=>contains(titleField,t))))matchedFields.push('Title');
   if(queryGroups.every(g=>g.some(t=>contains(interventionField,t))))matchedFields.push('Intervention / arm');
