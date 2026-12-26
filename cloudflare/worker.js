@@ -28,15 +28,14 @@ const rebecDecodeXml = value => String(value||"")
  .replace(/\s+/g," ").trim();
 function rebecField(block,names){
  for(const name of names){
-  const safe=name.replace(/[.*+?^${}()|[\]\\]/g,"\\export default {");
-  const m=block.match(new RegExp("<(?:[\\w.-]+:)?"+safe+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+safe+"\\s*>","i"));
+   const m=block.match(new RegExp("<(?:[\\w.-]+:)?"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+name+"\\s*>","i"));
   if(m){const value=rebecDecodeXml(m[1]);if(value)return value;}
  }
  return "";
 }
 function parseRebecRecords(xml,retrievedAt){
  const rows=[],seen=new Set();
- const blocks=String(xml||"").match(/<(?:[\\w.-]+:)?trial(?:\\s[^>]*)?>[\\s\\S]*?<\\/(?:[\\w.-]+:)?trial\\s*>/gi)||[];
+ const blocks=String(xml||"").match(/<(?:[\w.-]+:)?trial(?:\s[^>]*)?>[\s\S]*?<\/(?:[\w.-]+:)?trial\s*>/gi)||[];
  const scope=/pregnan|gestation|maternal|antenatal|prenatal|obstetric|perinatal|ivf|in.?vitro fertil|icsi|assisted reproduct|infertil|subfertil|fertilit|reproduct|pcos|polycystic ovary|ovulat|oocyte|ovarian reserve|endometri|adenomy|miscarriage|pregnancy loss|implantation|preconception|menstrual|uter|ovari|fallopian|tubal|placent|preeclamp|eclamp|gestational diabetes|preterm|intrauterine growth|sperm|semen|androlog|testicular|prostate|lactation|breastfeeding|menopause|fibroid|leiomyoma/i;
  for(const block of blocks){
   const registryId=rebecField(block,["trial_id","trialid","registration_number","trial_registration_number"]);
