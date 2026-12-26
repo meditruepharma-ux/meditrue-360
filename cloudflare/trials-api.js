@@ -423,7 +423,7 @@ export default {
      if(!env.DATA_GOV_IN_API_KEY) return json({error:"India Open Government Data API is not activated. The administrator must add DATA_GOV_IN_API_KEY as a Cloudflare Worker secret.",registry:"data.gov.in",code:"DATAGOV_KEY_MISSING"},503,origin);
      const resourceId=clean(body.resourceId,80).trim();
      if(!/^[a-f0-9-]{20,40}$/i.test(resourceId)) return json({error:"A valid data.gov.in resource ID is required.",registry:"data.gov.in"},400,origin);
-     const limit=Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20));
+     const limit=Math.max(1,Math.min(100,Number.parseInt(body.limit,10)||20));
      const offset=Math.max(0,Math.min(5000,Number.parseInt(body.offset,10)||0));
      const filters=body.filters&&typeof body.filters==="object"&&!Array.isArray(body.filters)?body.filters:{};
      try {
