@@ -817,6 +817,24 @@ function regionalRegistryName(text){
  if(/NTR\d+|NL-OMON\d+|Dutch Trial Register/i.test(t))return 'Dutch Trial Register';
  return '';
 }
+async function rebec(q){
+ const data=await worker('rebec_search',q,1,100);
+ const status=$('rebecSourceStatus');
+ if(status){
+  const sync=data.sync||{};
+  status.textContent='Authenticated ReBEC API • '+(sync.mode==='backfill'?'initial index building':sync.mode==='incremental'?'daily updates active':'sync pending')+' • '+(data.totalCount||0)+' matching direct registry records'+(sync.lastSuccess?' • last sync '+sync.lastSuccess:'');
+ }
+ return (data.records||[]).map(x=>{
+  const row=mapOther({
+   regId:x.registryId,title:x.title,statusLabel:x.status,studyType:x.studyType,studyDesign:x.design,
+   phase:x.phase,sponsor:x.sponsor,condition:x.conditions,summary:x.summary,fullAbstract:x.eligibility,
+   interventions:x.interventions,outcomes:x.outcomes,locations:x.locations,
+   lastUpdateDt:x.lastUpdate||x.registrationDate,url:x.url
+  },'ReBEC');
+  row.sourceMode='bulk-sync';row.retrievedAt=x.retrievedAt||'';row.attribution='Source: Brazilian Clinical Trials Registry (ReBEC)';
+  return row;
+ });
+}
 async function regionalIndexedTrials(q){
  const registryTerms='("CTRI/" OR "Clinical Trials Registry-India" OR ACTRN OR ANZCTR OR ChiCTR OR "Chinese Clinical Trial Registry" OR jRCT OR UMIN OR JPRN OR "Japan Registry of Clinical Trials" OR DRKS OR ReBEC OR RBR OR PACTR OR IRCT OR NTR OR NL-OMON)';
  const query='('+q+') AND '+registryTerms;
@@ -879,7 +897,7 @@ async function search(q){
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
  $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
  try{
-  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['CTRI India (Live Indexed Feed)','live-indexed',()=>ctriIndexedPapers(q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
+  const tasks=[['ClinicalTrials.gov','live-api',()=>searchAcrossVariants(ctgov,q)],['ClinicalTrials.gov India','live-api',()=>searchAcrossVariants(term=>ctgov(term,true),q)],['CTRI India (Live Indexed Feed)','live-indexed',()=>ctriIndexedPapers(q)],['EU CTIS','live-api',()=>searchAcrossVariants(ctis,q)],['ISRCTN','live-api',()=>searchIsrctnSequential(q)],['ReBEC','bulk-sync',()=>searchAcrossVariants(rebec,q)],['DRKS','bulk-sync',()=>searchAcrossVariants(drks,q)],['Europe PMC • Trial publications','live-indexed',()=>searchAcrossVariants(europePmcTrials,q)],['PubMed • Trial publications','live-indexed',()=>searchAcrossVariants(pubmedTrials,q)],['OpenAlex • Trial publications','live-indexed',()=>searchAcrossVariants(openAlexTrials,q)],['Crossref • Trial publications','live-indexed',()=>crossrefTrials(q)],['Preprints','live-indexed',()=>preprintTrials(q)],['Cochrane','live-indexed',()=>cochraneTrials(q)],['Regional registry IDs • indexed','live-indexed',()=>regionalIndexedTrials(q)]];
   const aliasPromise=resolveV2IngredientGroups(q);
   const started=tasks.map(()=>Date.now());
   const settled=await Promise.allSettled(tasks.map(t=>t[2]()));
@@ -888,7 +906,7 @@ async function search(q){
   dynamicIngredientGroups=resolvedAliases;
   let all=[];
   settled.forEach((r,i)=>{
-   const latency=Date.now()-started[i],mode=tasks[i][1]==='live-api'?'Live Direct API':tasks[i][1]==='live-indexed'?'Live Indexed Feed':'Imported Bulk File';
+   const latency=Date.now()-started[i],mode=tasks[i][0]==='ReBEC'?'Authenticated ReBEC API • local index':tasks[i][1]==='live-api'?'Live Direct API':tasks[i][1]==='live-indexed'?'Live Indexed Feed':'Imported Bulk File';
    if(r.status==='fulfilled'){all.push(...r.value);sourceStatus(tasks[i][0],r.value.length+' records • '+mode+' • '+latency+' ms',true)}
    else{state.sourceErrors.push(tasks[i][0]);sourceStatus(tasks[i][0],(r.reason?.message||'Unavailable')+' • '+mode+' • '+latency+' ms',false)}
   });
