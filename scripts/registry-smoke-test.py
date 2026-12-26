@@ -94,6 +94,10 @@ relay_checks = [
      lambda d: isinstance(d.get("data",{}).get("message",{}).get("items"), list)),
     ("Ingredient synonym resolver", {"action":"ingredient_aliases","query":"coenzyme Q10"},
      lambda d: isinstance(d.get("aliases"), list) and isinstance(d.get("sourceStatus"), dict)),
+    ("ReBEC authenticated Worker status", {"action":"rebec_status"},
+     lambda d: d.get("registry")=="ReBEC" and d.get("connected") is True and d.get("validUntil")=="2027-03-01"),
+    ("ReBEC direct searchable index", {"action":"rebec_search","query":"infertility","limit":5},
+     lambda d: d.get("registry")=="ReBEC" and isinstance(d.get("records"), list) and isinstance(d.get("totalCount"), int) and isinstance(d.get("sync"), dict)),
 ]
 for name, payload, validate in relay_checks:
     try:
@@ -152,7 +156,7 @@ for label, query in query_matrix:
         except Exception as error:
             report("Query matrix • " + label + " • " + source, False, type(error).__name__ + ": " + str(error)[:200])
 
-print("HOLD | ReBEC public display | API retrieval is authorised; public field-level display permission is still awaiting written confirmation.")
+print("PASS | ReBEC public display | written approval permits public metadata display and caching with attribution, retrieval date and original links.")
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed.")
 print(f"RESULT: {passed} passed; {failed} failed; 2 registry integrations explicitly on hold.")
 if failed:
