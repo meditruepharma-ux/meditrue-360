@@ -1658,8 +1658,23 @@ $('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('butto
 $('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));
 $('manualBriefBtn').addEventListener('click',generateManualBrief);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
-$('etiologyTopics').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,true)});
-$('specialties').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;e.preventDefault();document.querySelectorAll('#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');const query=b.dataset.q;$('q').value=query;$('statusLine').textContent='Selected: '+b.textContent.trim()+'. Searching all matching evidence sources…';$('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});search(query,false).then(()=>{setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),250)});});
+const etiologyTopics=$('etiologyTopics');
+if(etiologyTopics)etiologyTopics.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,false)});
+const specialtyShortcuts=$('specialties');
+if(specialtyShortcuts){
+ specialtyShortcuts.querySelectorAll('button[data-q]').forEach(b=>{
+  b.type='button';
+  b.addEventListener('click',()=>{
+   document.querySelectorAll('#specialties .chip').forEach(x=>x.classList.remove('active'));
+   b.classList.add('active');
+   const query=b.dataset.q;
+   $('q').value=query;
+   $('statusLine').textContent='Selected: '+b.textContent.trim()+'. Searching all matching evidence sources…';
+   $('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});
+   search(query,false).then(()=>{setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),250)});
+  });
+ });
+}
 ['specialty','registry','evidenceLevel','status','geo','kind','design','phase','resultsFilter','sort'].forEach(id=>$(id).addEventListener('change',()=>{state.visibleCount=50;render()}));
 $('results').addEventListener('click',e=>{if(e.target.closest('#loadMoreResults')){state.visibleCount+=50;render();return}const b=e.target.closest('button');if(!b)return;const uid=b.dataset.detail||b.dataset.compare||b.dataset.follow||b.dataset.related;if(!uid)return;if(b.dataset.detail){detail(uid);return}if(b.dataset.related){showRelatedResearch(uid);return}if(b.dataset.compare){state.selected.has(uid)?state.selected.delete(uid):state.selected.size<5?state.selected.add(uid):alert('Compare up to five trials at a time.');compare();render();return}if(b.dataset.follow){const x=byUid(uid);const i=state.followed.findIndex(y=>y.uid===uid);if(i>=0)state.followed.splice(i,1);else state.followed.push({...x,followedAt:new Date().toISOString()});write('followed',state.followed);render() }});
 $('closeDetail').onclick=()=>$('detail').classList.remove('open');$('detail').addEventListener('click',e=>{if(e.target===$('detail'))$('detail').classList.remove('open')});
