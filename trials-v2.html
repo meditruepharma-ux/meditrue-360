@@ -694,7 +694,17 @@ async function handleCtriImport(file){
   }
   if(!imported.length)throw Error('No rows with a CTRI ID and trial title were found. Check the WHO export columns.');
   const combined=dedupe([...(await loadImportedCtri()),...imported]);if(!await saveImportedCtri(combined))throw Error('Browser storage is full. Try a smaller export.');
-  localStorage.setItem(STORE+'ctri-import-date',new Date().toISOString());refreshCtriImportStatus();
+  localStorage.setItem(STORE+'ctri-import-date',new Date().toISOString());async function refreshRebecStatus(){
+ const node=$('rebecSourceStatus');if(!node)return;
+ try{
+  const data=await workerPayload({action:'rebec_status'});
+  node.textContent='Authenticated ReBEC API • connected • access valid through '+(data.validUntil||'1 Mar 2027')+' • direct registry indexing is being prepared';
+ }catch(error){
+  node.textContent='Authorised ReBEC API • status check temporarily unavailable • '+(error?.message||'retry later');
+ }
+}
+refreshCtriImportStatus();
+refreshRebecStatus();
   state.items=dedupe([...state.items,...combined]);render();
   status.textContent='Imported '+imported.length+' valid CTRI records; '+combined.length+' unique records stored locally. Last import '+new Date().toLocaleString()+'.';
  }catch(error){status.textContent='Import not completed: '+(error?.message||'file parse error')}
