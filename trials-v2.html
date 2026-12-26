@@ -446,6 +446,8 @@ function queryRelevant(item,q){
  ];
  const aliases=[
   ['coq10','coenzyme q10','ubiquinone','ubiquinol','kaneka ubiquinol'],
+  ['pqq','pyrroloquinoline quinone','pyrroloquinoline quinol','methoxatin'],
+  ['quercetin','quercetin dihydrate','quercetin phytosome'],
   ['myo inositol','myoinositol','myo inositol'],
   ['d chiro inositol','dchiroinositol','chiro inositol'],
   ['inositol'],
@@ -903,7 +905,7 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:5),rows=[],failures=[];
+  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:8),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
@@ -1382,13 +1384,13 @@ async function search(q,fastShortcut=false){
  };
  try{
   dynamicIngredientGroups=[];
-  const aliasPromise=fastShortcut?Promise.resolve([]):resolveV2IngredientGroups(q).catch(()=>[]);
+  const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[]);
   const tasks=[
-   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,true)],
-   ['ClinicalTrials.gov India',()=>searchAcrossVariants(term=>ctgov(term,true),q,true)],
-   ['EU CTIS',()=>searchAcrossVariants(ctis,q,true)],
-   ['ISRCTN',()=>searchAcrossVariants(isrctn,q,true)],
-   ['DRKS',()=>searchAcrossVariants(drks,q,true)]
+   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,false)],
+   ['ClinicalTrials.gov India',()=>searchAcrossVariants(term=>ctgov(term,true),q,false)],
+   ['EU CTIS',()=>searchAcrossVariants(ctis,q,false)],
+   ['ISRCTN',()=>searchAcrossVariants(isrctn,q,false)],
+   ['DRKS',()=>searchAcrossVariants(drks,q,false)]
   ];
   const started=tasks.map(()=>Date.now());
   const tracked=tasks.map(([label,run],i)=>Promise.resolve().then(run).then(rows=>{
@@ -1430,7 +1432,7 @@ async function search(q,fastShortcut=false){
   // Continue enrichment without blocking the search control or first result batch.
   sourceStatus('ReBEC • Brazil','Loading authorised feed in the background; other registry results are ready.',true);
   void loadRebecSupplemental(q,sequence);
-  if(!fastShortcut)void loadAliasSupplemental(q,sequence,aliasPromise);
+  void loadAliasSupplemental(q,sequence,aliasPromise);
   Promise.allSettled(allTasks).then(()=>{
    if(sequence!==activeSearchSequence||state.query!==q)return;
    settledAll=true;updateSnapshot();
