@@ -298,7 +298,7 @@ console.log("PASS: ClinicalTrials.gov synonym grouping and query sanitization");
     check("for(let page=1;page<=5;page++)" in v2, "EU CTIS retrieval paginates up to five pages")
     check("DRKS snapshot is empty" in v2, "empty DRKS snapshot is reported as pending")
     check("automated retrieval disabled pending written permission" in v2 and "anzctr_search" not in v2, "ANZCTR is link-out only in V2")
-    check("async function rebec(q)" in v2 and "searchAcrossVariants(rebec,q)" in v2 and "rebec_search" in worker, "ReBEC direct registry index is part of the universal search")
+    check("async function rebec(q)" in v2 and "searchAcrossVariants(rebec,q)" in v2 and "rebec_search" in load_text("cloudflare/worker.js"), "ReBEC direct registry index is part of the universal search")
     check("investigator/site makes that determination" in v2, "eligibility is not presented as an automated clinical decision")
 
     worker = load_text("cloudflare/worker.js")
