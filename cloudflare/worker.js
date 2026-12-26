@@ -83,6 +83,11 @@ function rebecNextMonth(iso){
 }
 async function syncRebec(env){
  if(!env.REBEC_API_TOKEN||!env.REBEC_DB)return;
+ const nowMs=Date.now(),nowIso=new Date(nowMs).toISOString();
+ await env.REBEC_DB.prepare("INSERT OR IGNORE INTO rebec_sync_state(state_key,state_value,updated_at) VALUES('last_xml_request_at','0',?)").bind(nowIso).run();
+ const claim=await env.REBEC_DB.prepare("UPDATE rebec_sync_state SET state_value=?,updated_at=? WHERE state_key='last_xml_request_at' AND CAST(state_value AS INTEGER)<?")
+  .bind(String(nowMs),nowIso,String(nowMs-65000)).run();
+ if(!claim.meta?.changes)return;
  const today=new Date().toISOString().slice(0,10);
  let mode=await rebecGetState(env.REBEC_DB,"mode");
  let cursor=await rebecGetState(env.REBEC_DB,"cursor");
@@ -136,7 +141,7 @@ async function syncRebec(env){
 
 export default {
  async scheduled(controller,env,ctx) { ctx.waitUntil(syncRebec(env)); },
- async fetch(request, env) {
+ async fetch(request, env, ctx) {
    const origin=request.headers.get("Origin")||"";
    const allowed=[ "https://meditruepharma-ux.github.io", "https://meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
    // Every hash-based deployment preview for this single Pages project is
@@ -173,6 +178,10 @@ export default {
 
    if(body.action==="rebec_search") {
      if(!env.REBEC_DB) return json({error:"ReBEC searchable index is not attached to this Worker.",registry:"ReBEC"},503,origin);
+     // A doctor search can safely wake the background indexer if the scheduled
+     // trigger has not run yet. A D1 lock still enforces ReBEC's 60-second quota.
+     const lastSync=await rebecGetState(env.REBEC_DB,"last_success_at");
+     if(!lastSync||Date.now()-Date.parse(lastSync)>86400000) ctx.waitUntil(syncRebec(env));
      const query=clean(body.query,220).trim().toLowerCase();
      const terms=[...new Set(query.split(/[^a-z0-9-]+/i).map(x=>x.trim()).filter(x=>x.length>=2))].slice(0,6);
      if(!terms.length) return json({registry:"ReBEC",records:[],totalCount:0},200,origin);
