@@ -356,7 +356,7 @@ function startCtgovPaging(key,run){
 async function loadCtgovPages(q,token,searchQuery,sequence){
  // Cap this search at ten 50-record pages; every relay invocation handles one page only.
  for(let page=0;page<4&&token;page++){
-  const j=await worker('ctgov_search',q,1,50,{paginate:true,pageToken:token},25000);
+  const j=await worker('ctgov_search',q,1,100,{paginate:true,pageToken:token},25000);
   if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
   publishCtgovBackgroundRows(j.studies||[],searchQuery,sequence,false);
   token=j.nextPageToken||'';
@@ -367,8 +367,8 @@ async function loadCtgovIndiaPages(q,termToken,indiaToken,searchQuery,sequence,t
  const termById=new Map((termRows||[]).map(x=>[x.protocolSection?.identificationModule?.nctId,x]).filter(x=>x[0]));
  for(let page=0;page<4&&(termToken||indiaToken);page++){
   const [byTerm,byIndia]=await Promise.all([
-   termToken?worker('ctgov_search',q,1,50,{searchParam:'query.term',paginate:true,pageToken:termToken},25000):Promise.resolve({studies:[]}),
-   indiaToken?worker('ctgov_search','India',1,50,{searchParam:'query.locn',paginate:true,pageToken:indiaToken},25000):Promise.resolve({studies:[]})
+   termToken?worker('ctgov_search',q,1,100,{searchParam:'query.term',paginate:true,pageToken:termToken},25000):Promise.resolve({studies:[]}),
+   indiaToken?worker('ctgov_search','India',1,100,{searchParam:'query.locn',paginate:true,pageToken:indiaToken},25000):Promise.resolve({studies:[]})
   ]);
   if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
   (byTerm.studies||[]).forEach(x=>{const id=x.protocolSection?.identificationModule?.nctId;if(id)termById.set(id,x);});
@@ -384,8 +384,8 @@ async function ctgov(q,indiaOnly=false){
  const searchQuery=state.query,sequence=activeSearchSequence;
  if(indiaOnly){
   const [byTerm,byIndia]=await Promise.all([
-   worker('ctgov_search',q,1,50,{searchParam:'query.term',paginate:true}),
-   worker('ctgov_search','India',1,50,{searchParam:'query.locn',paginate:true})
+   worker('ctgov_search',q,1,100,{searchParam:'query.term',paginate:true}),
+   worker('ctgov_search','India',1,100,{searchParam:'query.locn',paginate:true})
   ]);
   const indiaIds=new Set((byIndia.studies||[]).map(s=>s.protocolSection?.identificationModule?.nctId).filter(Boolean));
   j={...byTerm,studies:(byTerm.studies||[]).filter(s=>indiaIds.has(s.protocolSection?.identificationModule?.nctId)),truncated:Boolean(byTerm.truncated||byIndia.truncated)};
@@ -393,7 +393,7 @@ async function ctgov(q,indiaOnly=false){
    startCtgovPaging(sequence+'|india|'+q,()=>loadCtgovIndiaPages(q,byTerm.nextPageToken||'',byIndia.nextPageToken||'',searchQuery,sequence,byTerm.studies||[],indiaIds));
   }
  }else{
-  j=await worker('ctgov_search',q,1,50,{paginate:true});
+  j=await worker('ctgov_search',q,1,100,{paginate:true});
   if(searchQuery&&state.query===searchQuery&&j.nextPageToken){
    startCtgovPaging(sequence+'|global|'+q,()=>loadCtgovPages(q,j.nextPageToken,searchQuery,sequence));
   }
@@ -580,7 +580,12 @@ function queryRelevant(item,q){
   if(/\b(fetal|foetal|placent\w*|iugr|intrauterine growth restriction|fetal growth restriction)\b/i.test(raw)&&!(/\b(fetal|foetal|placent\w*|iugr|intrauterine growth restriction|fetal growth restriction)\b/i.test(populationContextFields)))return false;
   if(matchedGroups.some(g=>!g.some(a=>contains(contextFields,a))))return false;
   const reproductiveContext=['pregnancy','pregnant','gestation','maternal','obstetric','fetal','foetal','placental','ivf','icsi','assisted reproduction','assisted reproductive technology','infertility','subfertility','fertility','pcos','polycystic ovary','polycystic ovarian','ovulation','ovulatory','ovarian reserve','oocyte','embryo','endometriosis','adenomyosis','reproductive health','reproductive medicine','preconception','before conception','miscarriage','pregnancy loss','lactation','postpartum','menopause','uterine','endometrial'];
-  if(!reproductiveContext.some(term=>contains(contextFields,term)))return false;
+  const hasReproductiveContext=reproductiveContext.some(term=>contains(contextFields,term));
+   const ingredientOnlySearch=!isReproductiveSearchQuery(q);
+   // Ingredient-only searches also retrieve exact-compound trials from other specialties.
+   // They remain visibly labelled as cross-specialty evidence; reproductive queries stay scoped.
+   if(!hasReproductiveContext&&!(isIngredient&&ingredientOnlySearch))return false;
+   item.matchScope=hasReproductiveContext?'Reproductive medicine':'Cross-specialty ingredient evidence';
   const oncologyOnly=['cancer','carcinoma','neoplasm','oncology','metastatic'].some(term=>contains(contextFields,term))&&!['fertility preservation','oncofertility','ovulation','infertility','subfertility','pcos','ivf','icsi','assisted reproduction','oocyte','embryo','reproductive health'].some(term=>contains(contextFields,term));
   if(oncologyOnly)return false;
   const matchedFields=[];
@@ -636,7 +641,7 @@ function strictIndiaIngredientMatch(item,q){
  return re.test(text);
 }
 function ingredientMatchLabel(item,q){
- if(item.matchedTerms?.length)return 'Matched: '+item.matchedTerms.join(' + ')+' • '+(item.matchedFields||[]).join(', ');
+ if(item.matchedTerms?.length)return 'Matched: '+item.matchedTerms.join(' + ')+' • '+(item.matchedFields||[]).join(', ')+' • '+(item.matchScope||'');
  return 'Reproductive-topic match';
 }
 function dedupe(items){
