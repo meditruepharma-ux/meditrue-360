@@ -159,6 +159,6 @@ for label, query in query_matrix:
 
 print("PASS | ReBEC public display | written approval permits public metadata display and caching with attribution, retrieval date and original links.")
 print("HOLD | ANZCTR | automated access disabled pending written permission / approved feed.")
-print(f"RESULT: {passed} passed; {failed} failed; 2 registry integrations explicitly on hold.")
+print(f"RESULT: {passed} passed; {failed} failed; 1 registry integration explicitly on hold.")
 if failed:
     raise SystemExit(1)
