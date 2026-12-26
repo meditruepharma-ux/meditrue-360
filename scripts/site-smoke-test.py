@@ -40,7 +40,7 @@ def main():
  check('href="./trials-v2.html"' in index,"homepage opens the unified Trials Desk")
  check("Look beyond the diagnosis" in index and "Etiology-first scientific approach" in index and "Clinical Research, Etiology &amp; Trials Desk" in index,"homepage communicates the etiology-first clinical research proposition")
  check(index.count('class="workspace"')==1 and 'class="patient-workspace"' in index and 'class="principle"' in index,"homepage keeps the doctor workspace, separate patient education and scientific principles")
- check('class="patient-workspace"' in index and 'href="https://care.meditrue.in/"' in index and "Safe sex &amp; consent" in index,"homepage links to the separate patient education portal and highlights preventive sexual health")
+ check('class="patient-workspace"' in index and 'href="https://care.meditrue.in/"' in index and "Safe sex & consent" in index,"homepage links to the separate patient education portal and highlights preventive sexual health")
  check("Trial discovery" in index and "Doctor Briefings" in index and "PICO &amp; study filters" in index and "Source-linked records" in index,"homepage describes the live doctor-facing capabilities")
  check("Available now" in index and "Doctor Briefings" in index and "Source-linked records" in index,"homepage clearly states current capabilities")
  check('id="dataSourcesTools"' not in v2 and "Data sources &amp; specialist tools" not in v2,"technical source dashboard is removed from the doctor-facing workspace")
