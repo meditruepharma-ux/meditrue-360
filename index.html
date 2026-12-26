@@ -43,6 +43,9 @@ h1{font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(42px,6.8vw,76px);lin
 @media(max-width:390px){.audience{max-width:118px;line-height:1.35;text-align:center}.brand-by{font-size:8px}.hero-copy{padding-top:58px}h1{font-size:39px}.hero-meta{gap:7px}.workspace{padding:20px 16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 a:focus-visible{outline:3px solid #159b8e;outline-offset:4px}
+
+.patient-workspace{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:28px;align-items:center;padding:25px 31px;margin-top:13px;background:linear-gradient(125deg,#f4fffc 0%,#f4fbff 48%,#fbf7ff 100%);border:1px solid #d8ece8;border-radius:20px;box-shadow:0 12px 34px rgba(5,29,44,.07)}.patient-workspace:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#1aa68b,#43b7c7,#8b75dc)}.patient-copy,.patient-action{position:relative;z-index:1}.patient-kicker{font-size:9px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:#168675}.patient-workspace h2{font-family:Manrope,sans-serif;font-size:clamp(22px,2.7vw,29px);line-height:1.2;letter-spacing:-.04em;margin:7px 0 8px;color:#123c4b}.patient-copy p{max-width:680px;color:#5e7481;font-size:12px;line-height:1.75;margin:0}.patient-topics{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.patient-topics span{border:1px solid #d7e9e5;background:#fff;color:#426b70;border-radius:99px;padding:6px 9px;font-size:9px;font-weight:700}.patient-open{min-height:51px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 15px;border-radius:11px;text-decoration:none;color:#fff;background:linear-gradient(110deg,#087f78,#167e9b,#675ac2);font-size:11px;font-weight:800;box-shadow:0 9px 20px rgba(20,125,132,.16);transition:transform .2s}.patient-open:hover{transform:translateY(-2px)}.patient-action p{text-align:center;margin:9px 2px 0;color:#82939a;font-size:9px;line-height:1.55}
+@media(max-width:720px){.patient-workspace{grid-template-columns:1fr;gap:18px;padding:21px 19px;border-radius:17px}.patient-workspace h2{font-size:24px}.patient-copy p{font-size:12px}.patient-action{max-width:100%}.patient-action p{text-align:left}}
 </style>
 </head>
 <body>
@@ -79,6 +82,22 @@ a:focus-visible{outline:3px solid #159b8e;outline-offset:4px}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
    </a>
    <p class="action-note">Research support — not a substitute for independent clinical judgement.</p>
+  </div>
+ </section>
+
+
+ <section class="patient-workspace" aria-labelledby="patient-workspace-title">
+  <div class="patient-copy">
+   <div class="patient-kicker">For individuals, couples & families</div>
+   <h2 id="patient-workspace-title">Understand your health. Make informed choices.</h2>
+   <p>A welcoming, easy-to-understand learning space for reproductive, sexual and pregnancy health — from prevention and healthy relationships to fertility, pregnancy, birth and recovery. Learn at your own pace in Marathi, Hindi or English.</p>
+   <div class="patient-topics" aria-label="Patient learning topics">
+    <span>Safe sex & consent</span><span>Contraception & STI prevention</span><span>Periods & PCOS</span><span>Fertility & IVF</span><span>Pregnancy & birth</span><span>After-delivery care</span><span>Intimate health concerns</span>
+   </div>
+  </div>
+  <div class="patient-action">
+   <a class="patient-open" href="https://care.meditrue.in/" target="_blank" rel="noopener">Explore Patient Health Education <span aria-hidden="true">→</span></a>
+   <p>For education and awareness. Personal symptoms and treatment decisions should be discussed with a qualified healthcare professional.</p>
   </div>
  </section>
 
