@@ -192,7 +192,7 @@ export default {
      const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for PubMed search."},400,origin);
      try {
        const base="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
-       const es=new URL(base+"esearch.fcgi");es.searchParams.set("db","pubmed");es.searchParams.set("term",query);es.searchParams.set("retmode","json");es.searchParams.set("retmax",String(Math.max(1,Math.min(50,Number.parseInt(body.limit,10)||20))));
+       const es=new URL(base+"esearch.fcgi");es.searchParams.set("db","pubmed");es.searchParams.set("term",query);es.searchParams.set("retmode","json");es.searchParams.set("retmax",String(Math.max(1,Math.min(100,Number.parseInt(body.limit,10)||20))));
        if(env.NCBI_API_KEY)es.searchParams.set("api_key",env.NCBI_API_KEY);
        const er=await fetch(es,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!er.ok)throw new Error("PubMed ESearch HTTP "+er.status);
        const ej=await er.json();const ids=ej.esearchresult?.idlist||[];
@@ -214,7 +214,7 @@ export default {
          if(body.filter)u.searchParams.set("filter",clean(body.filter,300));
          u.searchParams.set("page",String(Math.max(1,Number.parseInt(body.page,10)||1)));
        }
-       u.searchParams.set("per-page",String(Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||20))));
+       u.searchParams.set("per-page",String(Math.max(1,Math.min(100,Number.parseInt(body.pageSize||body.limit,10)||20))));
        u.searchParams.set("sort","publication_date:desc");
        if(env.OPENALEX_MAILTO)u.searchParams.set("mailto",env.OPENALEX_MAILTO);
        const r=await fetch(u,{headers:{accept:"application/json","User-Agent":"Meditrue360-EvidenceDesk/1.0"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
@@ -233,7 +233,7 @@ export default {
    if(body.action==="crossref_search") {
      const query=clean(body.query,300).trim();if(query.length<2)return json({error:"Enter at least 2 characters for Crossref search."},400,origin);
      try {
-       const u=new URL("https://api.crossref.org/works");u.searchParams.set("query",query);u.searchParams.set("rows",String(Math.max(1,Math.min(30,Number.parseInt(body.limit,10)||20))));
+       const u=new URL("https://api.crossref.org/works");u.searchParams.set("query",query);u.searchParams.set("rows",String(Math.max(1,Math.min(100,Number.parseInt(body.limit,10)||20))));
        if(env.CROSSREF_MAILTO)u.searchParams.set("mailto",env.CROSSREF_MAILTO);
        const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("Crossref HTTP "+r.status);
        return json({registry:"Crossref",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
