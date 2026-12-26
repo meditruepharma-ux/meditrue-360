@@ -59,7 +59,8 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 <div class="top"><div class="wrap topbar"><a class="portal-brand" href="./index.html" aria-label="Meditrue 360 home"><span class="portal-mark">m<span>360</span></span><span><b>Meditrue 360</b><small>by Meditrue Pharmaceuticals</small></span></a><nav class="portal-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a class="active" href="#searchPanel">Trials &amp; Evidence</a><a href="#sourceNotes">Research sources</a></nav><button id="installApp" class="chip install-chip" type="button">Install app</button></div></div>
 <header><div class="wrap hero"><div class="hero-kicker"><span></span>CLINICAL INTELLIGENCE FOR HEALTHCARE PROFESSIONALS</div><h1>Evidence begins with the <em>right question.</em></h1><p>Explore clinical trials and published research across reproductive medicine, fertility, pregnancy and related specialties. Look beyond the diagnosis, understand the biology, and review the original evidence.</p><div class="hero-tags"><span>Complimentary access</span><i></i><span>Source-linked research</span><i></i><span>Designed for clinicians</span></div></div></header>
 <main>
-<section class="panel">
+<section class="panel search-panel" id="searchPanel">
+ <div class="search-intro"><div class="eyebrow">THE EVIDENCE DESK</div><h2>What would you like to investigate?</h2><p>Search a condition, intervention, ingredient, mechanism or trial registration number.</p></div>
  <div class="search"><input id="q" type="search" placeholder="Search a condition, etiology, pathway, mechanism, intervention or trial ID…" aria-label="Search clinical trials"><button id="searchBtn" class="btn">Search trials</button></div>
  <div class="chips" id="specialties">
   <button class="chip" data-q="PCOS">PCOS & ovulation</button>
@@ -82,7 +83,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
   <select id="phase" aria-label="Trial phase"><option value="">Any phase</option><option>PHASE1</option><option>PHASE2</option><option>PHASE3</option><option>PHASE4</option><option>NA</option></select>
   <select id="resultsFilter" aria-label="Results availability"><option value="">Results: any</option><option value="yes">Results posted</option><option value="no">No registry results posted</option></select>
   <select id="sort" aria-label="Sort results"><option value="updated">PICO completeness → recently updated</option><option value="relevance">PICO completeness → relevance</option></select>
- </div>
+ </div></details>
 
 <div class="actions" id="searchTools"><button class="btn secondary" id="saveSearch">Save this search</button><button class="btn secondary" id="showSaved">Saved searches &amp; trials</button><button class="btn secondary" id="whatsNew">What’s new</button><button class="btn secondary" id="changeAlerts">Enable change notifications</button><button class="btn secondary" id="export">Export results</button></div>
 
