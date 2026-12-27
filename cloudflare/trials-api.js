@@ -7,6 +7,28 @@ let semanticScholarQueue = Promise.resolve();
 let semanticScholarLastRequestAt = 0;
 let rebecQueue = Promise.resolve();
 let rebecLastRequestAt = 0;
+let pubmedQueue = Promise.resolve();
+let pubmedLastRequestAt = 0;
+
+async function fetchPubMed(url, options={}) {
+  const run=async()=>{
+    let response;
+    for(let attempt=0;attempt<3;attempt++){
+      const wait=Math.max(0,1000-(Date.now()-pubmedLastRequestAt));
+      if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
+      pubmedLastRequestAt=Date.now();
+      response=await fetch(url,{...options,signal:AbortSignal.timeout(9000)});
+      if(response.status!==429||attempt===2)return response;
+      const retryAfter=Number(response.headers.get("retry-after"));
+      const delay=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(15000,retryAfter*1000):3000*(attempt+1);
+      await new Promise(resolve=>setTimeout(resolve,delay));
+    }
+    return response;
+  };
+  const task=pubmedQueue.then(run,run);
+  pubmedQueue=task.then(()=>undefined,()=>undefined);
+  return task;
+}
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -47,7 +69,7 @@ async function fetchEuropePmcWithRetry(url, options={}) {
 export default {
  async fetch(request, env) {
    const origin=request.headers.get("Origin")||"";
-   const allowed=[ "https://meditruepharma-ux.github.io", "https://meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
+   const allowed=[ "https://meditruepharma-ux.github.io", "https://360.meditrue.in", "https://meditrue360-dev-preview.pages.dev", ...String(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean) ];
    // Every hash-based deployment preview for this single Pages project is
    // owned by Meditrue. Allow those exact HTTPS subdomains so preview QA and
    // browser AI requests work without adding a new CORS entry per deployment.
@@ -224,11 +246,11 @@ export default {
        const base="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
        const es=new URL(base+"esearch.fcgi");es.searchParams.set("db","pubmed");es.searchParams.set("term",query);es.searchParams.set("retmode","json");es.searchParams.set("retmax",String(Math.max(1,Math.min(100,Number.parseInt(body.limit,10)||100))));
        if(env.NCBI_API_KEY)es.searchParams.set("api_key",env.NCBI_API_KEY);
-       const er=await fetch(es,{headers:{accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!er.ok)throw new Error("PubMed ESearch HTTP "+er.status);
+       const er=await fetchPubMed(es,{headers:{accept:"application/json"}});if(!er.ok)throw new Error("PubMed ESearch HTTP "+er.status);
        const ej=await er.json();const ids=ej.esearchresult?.idlist||[];
        if(!ids.length)return json({registry:"PubMed",sourceMode:"live-indexed",records:[],count:Number(ej.esearchresult?.count||0),retrievedAt:new Date().toISOString()},200,origin);
        const ef=new URL(base+"efetch.fcgi");ef.searchParams.set("db","pubmed");ef.searchParams.set("id",ids.join(","));ef.searchParams.set("retmode","xml");
-       const fr=await fetch(ef,{headers:{accept:"application/xml"},signal:AbortSignal.timeout(9000)});if(!fr.ok)throw new Error("PubMed EFetch HTTP "+fr.status);
+       const fr=await fetchPubMed(ef,{headers:{accept:"application/xml"}});if(!fr.ok)throw new Error("PubMed EFetch HTTP "+fr.status);
        return json({registry:"PubMed",sourceMode:"live-indexed",ids,xml:await fr.text(),count:Number(ej.esearchresult?.count||0),retrievedAt:new Date().toISOString()},200,origin);
      }catch(e){return json({error:"PubMed is temporarily unavailable. "+clean(e?.message,160),registry:"PubMed",sourceMode:"live-indexed"},502,origin)}
    }
@@ -395,7 +417,7 @@ export default {
        // reproductive-condition searches; reserve containAll for ingredient or
        // mixed free-text queries. A pregnancy-only search in containAll can
        // return zero despite relevant registered trials being present.
-       const conditionOnly=/^(?:pregnan\w*|maternal|obstetric|fetal|foetal|preeclampsia|eclampsia|gestational diabetes|gdm|pcos|pcod|polycystic ovary syndrome|infertility|female infertility|male infertility|endometriosis|adenomyosis|ovarian reserve|miscarriage|recurrent pregnancy loss|preterm birth|fetal growth restriction|intrauterine growth restriction|iugr|preeclampsia|lactation|postpartum|menopause)(?:\s+(?:health|care|complication|complications))?$/i.test(query);
+       const conditionOnly=/^(?:pregnan\w*|maternal|obstetric|fetal|foetal|preeclampsia|eclampsia|gestational diabetes|gdm|pcos|pcod|pmos|polycystic ovary syndrome|polycystic ovarian syndrome|polycystic ovarian disease|stein.?leventhal syndrome|hyperandrogenism|ovulatory dysfunction|anovulation|insulin resistance pcos|infertility|female infertility|male infertility|endometriosis|adenomyosis|ovarian reserve|miscarriage|recurrent pregnancy loss|preterm birth|fetal growth restriction|intrauterine growth restriction|iugr|preeclampsia|lactation|postpartum|menopause|ivf|icsi|art|assisted reproduction|assisted reproductive technology|in vitro fertilization|in vitro fertilisation|embryo transfer|frozen embryo transfer|blastocyst transfer|oocyte retrieval|ovarian stimulation|intracytoplasmic sperm injection)(?:\s+(?:health|care|complication|complications))?$/i.test(query);
        const searchCriteria=conditionOnly?{medicalCondition:query}:{containAll:query};
        const upstream=await fetch("https://euclinicaltrials.eu/ctis-public-api/search",{
          method:"POST",
