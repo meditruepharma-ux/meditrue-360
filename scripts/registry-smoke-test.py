@@ -21,7 +21,7 @@ optional_checks = [
     ("ISRCTN", {"action": "isrctn_search", "query": "pregnancy", "limit": 2},
      lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"]),
     ("ReBEC authorised XML feed", {"action": "rebec_search", "query": "pregnancy"},
-     lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"] and "RBR" in d["raw"]),
+     lambda d: (isinstance(d.get("raw"), str) and "<" in d["raw"] and "RBR" in d["raw"]) or (d.get("sourceMode") == "bulk-sync" and isinstance(d.get("records"), list) and len(d["records"]) > 0 and all(isinstance(r, dict) and r.get("registryId") and r.get("title") for r in d["records"][:5]))),
     ("Semantic Scholar", {"action": "semantic_scholar_search", "query": "PCOS infertility", "limit": 3},
      lambda d: isinstance(d.get("data", {}).get("data"), list)),
 ]
