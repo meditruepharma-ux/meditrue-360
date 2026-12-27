@@ -67,7 +67,13 @@ jobs:
             -H 'Access-Control-Request-Headers: content-type' \
             https://meditrue360-trials-api.wani-vijay.workers.dev/)
           test "$code" = "204"
-          echo "Production Worker health and GitHub Pages CORS are healthy."
+          custom_code=$(curl --silent --output /dev/null --write-out '%{http_code}' -X OPTIONS \\
+            -H 'Origin: https://360.meditrue.in' \\
+            -H 'Access-Control-Request-Method: POST' \\
+            -H 'Access-Control-Request-Headers: content-type' \\
+            https://meditrue360-trials-api.wani-vijay.workers.dev/)
+          test "$custom_code" = "204"
+          echo "Production Worker health and both GitHub Pages and 360.meditrue.in CORS are healthy."
 
       - name: Verify live ClinicalTrials.gov search
         env:
