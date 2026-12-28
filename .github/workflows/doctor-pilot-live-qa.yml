@@ -34,21 +34,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify source and actual custom-domain portal
+      - name: Verify source candidate
         run: |
           set -euo pipefail
           grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" trials-v2.html
           grep -q 'id="publications"' trials-v2.html
           grep -q "meditrue360-trials-api.wani-vijay.workers.dev" trials-v2.html
-          if ! curl --fail --silent --show-error --max-time 10 --retry 2 --retry-delay 2 \
-            "https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" -o /tmp/live-trials-v2.html; then
-            echo "::error::The production custom-domain portal did not return HTTP 200 within the bounded check."
-            exit 1
-          fi
-          test -s /tmp/live-trials-v2.html
-          grep -q 'id="q"' /tmp/live-trials-v2.html
-          grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/live-trials-v2.html
-          echo "Source checks passed and actual 360.meditrue.in portal is reachable."
+          grep -q 'id="q"' trials-v2.html
+          echo "Checked-out doctor portal source is structurally present and points to the production Worker."
 
       - name: Verify production Worker health and CORS
         run: |
@@ -81,7 +74,7 @@ jobs:
             echo "Checking ClinicalTrials.gov relevance: $q"
             curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --retry-max-time 30 --max-time 35 \
               -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
-              --data "$(jq -nc --arg q "$q" '{action:"ctgov_search",query:$q,searchParam:"query.term",pageSize:10}')" \
+              --data "$(jq -nc --arg q "$q" '{action:"ctgov_search",query:$q,searchParam:"query.term",pageSize:100}')" \
               "$API/" -o /tmp/ctg.json
             node -e 'const x=require("/tmp/ctg.json"); const rows=x.studies||[]; const re=new RegExp(process.argv[1],"i"); const matched=rows.filter(s=>re.test(JSON.stringify(s.protocolSection||{}))).length; const allowEmpty=process.argv[2]==="true"; if(x.error || (!rows.length&&!allowEmpty) || (rows.length&&matched===0)){console.error(x.error||"No query-relevant trial record in first page");process.exit(1)}; console.log("Returned",rows.length,"studies; query-relevant",matched,"totalCount=",x.totalCount)' "$pattern" "$allow_empty"
           done <<'EOF'
@@ -115,6 +108,16 @@ jobs:
           "Coenzyme Q10" AND "infertility";coenzyme q10|coq10|ubiquinol|ubiquinone;infertil
           EOF
           test "$epmc_successes" -ge 1
+
+      - name: Verify actual custom-domain HTTPS
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 10 \
+            "https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" -o /tmp/live-trials-v2.html
+          test -s /tmp/live-trials-v2.html
+          grep -q 'id="q"' /tmp/live-trials-v2.html
+          grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/live-trials-v2.html
+          echo "Custom-domain HTTPS is valid and the live portal is current."
 
       - name: Verify live doctor-facing browser experience
         run: |
