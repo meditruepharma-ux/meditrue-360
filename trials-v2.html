@@ -458,6 +458,15 @@ function reproductiveRelevant(item){
  const text=' '+String([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.briefSummary,item.detailed,item.detailedText,item.outcomes,item.primaryOutcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].flat().join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim())+' ';
  return /\b(preterm|prematur\w*|fetal|foetal|growth restrict\w*|iugr|fgr|small for gestational age|placent\w*|obstetric\w*|maternal|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|preeclamp\w*|eclamp\w*|stillbirth|intrauterine growth|labou?r|delivery|neonat\w*|ivf|icsi|in vitro fertil\w*|assisted reproduct\w*|embryo\w*|infertil\w*|subfertil\w*|fertilit\w*|reproduct\w*|oocyte\w*|ovarian|ovulation|polycystic ovary|pcos|pcod|pmos|endometriosis|adenomyosis|implantation|sperm\w*|semen|spermatogen\w*|androlog\w*|azoospermia|oligozoospermia|oligospermia|varicocele|amh|ovarian reserve|egg retrieval|follicular|luteal phase)\b/.test(text);
 }
+function isIndexedPublication(item){
+ return /publication|indexed report/i.test(String([item.registry,item.registryName,item.studyType,item.sourceMode].join(' ')));
+}
+function resultCountSummary(items){
+ const rows=Array.isArray(items)?items:[];
+ const publications=rows.filter(isIndexedPublication).length;
+ const registered=rows.length-publications;
+ return rows.length+' relevant records ('+registered+' registered trials + '+publications+' indexed publications)';
+}
 function queryRelevant(item,q){
  const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
  const raw=norm(q);
@@ -1459,7 +1468,7 @@ async function search(q,fastShortcut=false){
   const added=state.items.length-before;
   render();updateSnapshot();
   sourceStatus(label,(rows||[]).length+' retrieved • '+added+' new relevant • '+latency+' ms • '+mode,true);
-  $('statusLine').textContent='Showing '+state.items.length+' relevant trial record(s). '+(settledAll?'Search sources finished.':'More registry results are loading in the background; this list will update automatically.');
+  $('statusLine').textContent='Showing '+resultCountSummary(state.items)+'. '+(settledAll?'Search sources finished.':'More registry results are loading in the background; this list will update automatically.');
  };
  const sourceFailure=(label,error,latency)=>{
   if(sequence!==activeSearchSequence||state.query!==q)return;
@@ -1509,9 +1518,9 @@ async function search(q,fastShortcut=false){
   settledAll=firstBatch==='all';
   if(!state.items.length)render();
   if(!settledAll){
-   $('statusLine').textContent='First-response window reached. '+state.items.length+' relevant record(s) available so far; remaining registries are still searching and will add results automatically.';
+   $('statusLine').textContent='First-response window reached. '+resultCountSummary(state.items)+' available so far; remaining registries are still searching and will add results automatically.';
   }else{
-   $('statusLine').textContent=state.items.length+' relevant trial record(s) found across completed sources.';
+   $('statusLine').textContent=resultCountSummary(state.items)+' found across completed sources.';
   }
   if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
   if(failed===totalSources&&!state.items.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
@@ -1523,7 +1532,7 @@ async function search(q,fastShortcut=false){
   Promise.allSettled(allTasks).then(()=>{
    if(sequence!==activeSearchSequence||state.query!==q)return;
    settledAll=true;updateSnapshot();
-   $('statusLine').textContent=state.items.length+' relevant trial record(s) found. Registry searches have finished.';
+   $('statusLine').textContent=resultCountSummary(state.items)+' found. Registry searches have finished.';
    if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
    if(failed===totalSources&&!state.items.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
   });
