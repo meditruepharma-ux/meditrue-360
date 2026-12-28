@@ -120,6 +120,7 @@ jobs:
           echo "Custom-domain HTTPS is valid and the live portal is current."
 
       - name: Verify live doctor-facing browser experience
+        if: always()
         run: |
           set -euo pipefail
           npm init -y >/dev/null
