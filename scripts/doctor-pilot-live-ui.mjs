@@ -37,10 +37,12 @@ try {
       return /Registry searches have finished|All connected registry sources are temporarily unavailable/i.test(status);
     }, null, { timeout: 150000 });
     const status = await page.locator("#statusLine").innerText();
-    const totalMatch = status.match(/(\d+) relevant trial record\(s\) found/);
+    const totalMatch = status.match(/(\d+) relevant records \((\d+) registered trials \+ (\d+) indexed publications\) found/);
     const totalRelevantRecords = totalMatch ? Number(totalMatch[1]) : 0;
-    if (check.minimumTotal && totalRelevantRecords < check.minimumTotal) {
-      throw new Error(check.query + " returned only " + totalRelevantRecords + " final relevant records; expected at least " + check.minimumTotal + ". Status: " + status);
+    const registeredTrialRecords = totalMatch ? Number(totalMatch[2]) : 0;
+    const indexedPublications = totalMatch ? Number(totalMatch[3]) : 0;
+    if (check.minimumTotal && registeredTrialRecords < check.minimumTotal) {
+      throw new Error(check.query + " returned only " + registeredTrialRecords + " registered trials (+" + indexedPublications + " publications); expected at least " + check.minimumTotal + " registered trials. Status: " + status);
     }
     if (/The search could not be completed|Search interrupted|All connected registry sources are temporarily unavailable/i.test(status) || /5 registry source\(s\) unavailable/.test(status)) {
       throw new Error(check.query + " failed: " + status);
@@ -116,7 +118,7 @@ try {
     if (await page.locator("#results #publicationItems").count() > 0) {
       throw new Error("Publication results are embedded in the primary trial-results container");
     }
-    console.log(JSON.stringify({ query: check.query, firstResultMs, visibleTrialCards: cards, totalRelevantRecords, status }));
+    console.log(JSON.stringify({ query: check.query, firstResultMs, visibleTrialCards: cards, totalRelevantRecords, registeredTrialRecords, indexedPublications, status }));
   }
 
   if (errors.length) throw new Error("Browser console/page errors: " + errors.join(" | "));
