@@ -20,3 +20,7 @@ jobs:
               owner, repo, run_id: 52274080086
             });
             core.info("Cancelled obsolete diagnostic run: " + result.status);
+            const older = await github.request("POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel", {
+              owner, repo, run_id: 52274405413
+            });
+            core.info("Cancelled superseded queued QA run: " + older.status);
