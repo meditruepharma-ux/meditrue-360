@@ -12,7 +12,7 @@ try {
   const response = await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 45000 });
   if (!response?.ok()) throw new Error("Trials Desk returned HTTP " + response?.status());
   await page.locator("#q").waitFor({ state: "visible", timeout: 15000 });
-  if (!(await page.locator("h1").innerText()).includes("Clinical Trials")) throw new Error("Doctor-facing Trials Desk heading missing");
+  if (!(await page.locator("h1").innerText()).includes("Evidence begins")) throw new Error("Doctor-facing Trials Desk heading missing");
   if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
 
   const checks = [
