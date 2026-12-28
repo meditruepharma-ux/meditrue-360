@@ -1548,16 +1548,22 @@ const etiologyTopics=$('etiologyTopics');
 if(etiologyTopics)etiologyTopics.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,false)});
 const specialtyShortcuts=$('specialties');
 if(specialtyShortcuts){
- specialtyShortcuts.querySelectorAll('button[data-q]').forEach(b=>{
-  b.type='button';
-  b.addEventListener('click',()=>{
-   document.querySelectorAll('#specialties .chip').forEach(x=>x.classList.remove('active'));
-   b.classList.add('active');
-   const query=b.dataset.q;
-   $('q').value=query;
-   $('statusLine').textContent='Selected: '+b.textContent.trim()+'. Searching all matching evidence sources…';
-   $('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});
-   search(query,false).then(()=>{setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),250)});
+ specialtyShortcuts.querySelectorAll('button[data-q]').forEach(b=>{b.type='button';b.setAttribute('aria-label','Search evidence for '+b.textContent.trim());});
+ specialtyShortcuts.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');
+  if(!b||!specialtyShortcuts.contains(b))return;
+  e.preventDefault();
+  document.querySelectorAll('#specialties .chip,#etiologyTopics .chip').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const query=b.dataset.q;
+  $('q').value=query;
+  $('statusLine').textContent='Searching evidence for '+b.textContent.trim()+'…';
+  $('results').innerHTML='';
+  $('searchPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  Promise.resolve(search(query,false)).then(()=>{
+   setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),250);
+  }).catch(error=>{
+   $('statusLine').textContent='Search could not be completed: '+(error?.message||'Please try again.');
   });
  });
 }
