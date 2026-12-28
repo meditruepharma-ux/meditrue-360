@@ -26,6 +26,19 @@ jobs:
             }));
             const build = await github.request("POST /repos/{owner}/{repo}/pages/builds", { owner, repo });
             core.info("Build request: " + JSON.stringify(build.data));
+            let latest = null;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              await new Promise(resolve => setTimeout(resolve, 5000));
+              const response = await github.request("GET /repos/{owner}/{repo}/pages/builds/latest", { owner, repo });
+              latest = response.data;
+              core.info("Pages build attempt " + (attempt + 1) + ": " + JSON.stringify({
+                status: latest.status,
+                error: latest.error,
+                commit: latest.commit,
+                duration: latest.duration
+              }));
+              if (latest.status === "built" || latest.status === "errored") break;
+            }
             const after = await github.request("GET /repos/{owner}/{repo}/pages", { owner, repo });
             core.info("After: " + JSON.stringify({
               cname: after.data.cname,
