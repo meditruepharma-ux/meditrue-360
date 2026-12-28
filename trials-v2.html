@@ -841,7 +841,7 @@ function queryVariants(q,fastShortcut=false){
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
   const ingredientLookup=isIngredientDiscoveryQuery(q);
-  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:(ingredientLookup?15:18)),rows=[],failures=[];
+  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?1:(ingredientLookup?30:24)),rows=[],failures=[];
  // Keep a small concurrency ceiling and isolate each term's failure. One throttled
  // synonym must never erase successful records returned for the main query.
  for(let i=0;i<terms.length;i+=3){
