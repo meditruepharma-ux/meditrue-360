@@ -46,3 +46,11 @@ jobs:
               https_enforced: after.data.https_enforced,
               certificate: after.data.https_certificate
             }));
+
+      - name: Verify custom-domain HTTPS after Pages rebuild
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 15 \
+            "https://360.meditrue.in/trials-v2.html?verify=${GITHUB_SHA}" -o /tmp/live.html
+          grep -q 'id="q"' /tmp/live.html
+          echo "Custom-domain HTTPS certificate and portal content are valid."
