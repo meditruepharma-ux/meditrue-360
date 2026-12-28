@@ -1,13 +1,68 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T21:23:08+00:00",
-  "windowStart": "2026-12-20",
-  "windowEnd": "2026-12-27",
+  "generatedAt": "2026-12-28T21:28:36+00:00",
+  "windowStart": "2026-12-21",
+  "windowEnd": "2026-12-28",
   "windowLabel": "First publication date within the last 7 days",
   "source": "Europe PMC REST API",
   "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
   "count": 40,
   "items": [
+    {
+      "key": "43242714",
+      "topic": "Pregnancy loss",
+      "title": "Only 12 of 54 cohorts separate absent from reversed umbilical artery flow.",
+      "authors": "Marchand GJ, Gonzalez Herrera D, Robinson M, Anderson D, Mera S, Palma A, Ibrahim F, O'Connell B.",
+      "journal": "Journal of perinatal medicine",
+      "publicationDate": "2026-12-28",
+      "year": "2026",
+      "doi": "10.1515/jpm-2026-0586",
+      "pmid": "43242714",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Objectives Reversed end-diastolic flow is treated as a more advanced stage than absent flow and often prompts delivery. We asked whether the literature supports that distinction. Methods We searched eight databases through July 2026 without language or design restrictions. This registered evidence map followed PRISMA (OSF osf.io/syqp5, PROSPERO CRD420261446978). Eligible reports described human pregnancies with absen",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43242714/"
+    },
+    {
+      "key": "43243599",
+      "topic": "Gynaecology & menstrual health",
+      "title": "Hormonal intrauterine device use and menstrual cycle phase modify autophagy-related responses to exercise-heat stress in young females.",
+      "authors": "McCormick KE, McCormick JJ, Johnson SJI, Kirby NV, Meade RD, Kenny GP.",
+      "journal": "The Journal of physiology",
+      "publicationDate": "2026-12-27",
+      "year": "2026",
+      "doi": "10.1113/jp292199",
+      "pmid": "43243599",
+      "pmcid": "",
+      "publicationTypes": [
+        "Journal Article"
+      ],
+      "abstractExcerpt": "Hormonal intrauterine devices (IUDs) provide effective long-acting contraception but may also alter endogenous sex hormone profiles. Whether hormonal IUD use modifies cellular stress regulation during exercise-heat stress is unknown. We assessed autophagy-related responses in females with and without hormonal IUDs under matched metabolic and thermal strain. Twenty-eight females [median age 24 years (IQR 21-27); n = 1",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43243599/"
+    },
+    {
+      "key": "43243649",
+      "topic": "Gestational diabetes",
+      "title": "Development of a self-report tool to assess diabetes-related worries, fears and burdens in women with gestational diabetes mellitus: The GDM-21-A mixed-methods developmental study.",
+      "authors": "Jakobi A, Weschenfelder F, Lindemann Y, Zeise N, Schmitt A, Müller N.",
+      "journal": "Diabetic medicine : a journal of the British Diabetic Association",
+      "publicationDate": "2026-12-27",
+      "year": "2026",
+      "doi": "10.1111/dme.70565",
+      "pmid": "43243649",
+      "pmcid": "",
+      "publicationTypes": [
+        "IM",
+        "Journal Article"
+      ],
+      "abstractExcerpt": "To develop a self-report measurement tool for assessing diabetes-related worries, fears and burdens of women with gestational diabetes mellitus (GDM). A mixed-methods study was conducted in Germany. The conceptualisation of the questionnaire items was based on qualitative interviews with nine women with GDM, expert consensus discussions and a literature search of potentially relevant scales to extract suitable items ",
+      "source": "Europe PMC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43243649/"
+    },
     {
       "key": "43243303",
       "topic": "Pregnancy & maternal health",
@@ -20,10 +75,9 @@
       "pmid": "43243303",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "Fitness clubs have become popular settings for promoting regular exercise. However, despite access to extensive facilities, a wide range of equipment and guidance delivered by professional staff, many members struggle to maintain regular participation. Previous research highlights that exercise behaviour is a complex phenomenon shaped by an interplay of personal, environmental and social factors. This qualitative stu",
+      "abstractExcerpt": "Objectives Fitness clubs have become popular settings for promoting regular exercise. However, despite access to extensive facilities, a wide range of equipment and guidance delivered by professional staff, many members struggle to maintain regular participation. Previous research highlights that exercise behaviour is a complex phenomenon shaped by an interplay of personal, environmental and social factors. This qual",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43243303/"
     },
@@ -76,10 +130,9 @@
       "pmid": "43243332",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "The Study of How Adiposity in Pregnancy has an Effect on outcomeS (SHAPES) prospective cohort study was initially established to explore early pregnancy measures of adiposity, such as waist circumference and ultrasound measures of visceral fat as potential measures for pregnancy risk prediction. The unique prospective cohort has participant consent for future research including data linkage for both maternal and chil",
+      "abstractExcerpt": "Purpose The Study of How Adiposity in Pregnancy has an Effect on outcomeS (SHAPES) prospective cohort study was initially established to explore early pregnancy measures of adiposity, such as waist circumference and ultrasound measures of visceral fat as potential measures for pregnancy risk prediction. The unique prospective cohort has participant consent for future research including data linkage for both maternal ",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43243332/"
     },
@@ -95,7 +148,6 @@
       "pmid": "43243203",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article",
         "Case Reports"
       ],
@@ -169,10 +221,9 @@
       "pmid": "43243148",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "Pregnancy increases circulatory and metabolic demands, yet how glucose metabolism is changed in association with these adaptations is poorly understood. We tested the hypothesis that maternal organ growth is associated with selective redistribution of glucose carbon into biosynthetic pathways. Using 18-hour dietary [13C6]-glucose tracing coupled with ion chromatography-mass spectrometry and nuclear magnetic resonance",
+      "abstractExcerpt": "Pregnancy increases circulatory and metabolic demands, yet how glucose metabolism is changed in association with these adaptations is poorly understood. We tested the hypothesis that maternal organ growth is associated with selective redistribution of glucose carbon into biosynthetic pathways. Using 18-hour dietary [ 13 C 6 ]-glucose tracing coupled with ion chromatography-mass spectrometry and nuclear magnetic reson",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43243148/"
     },
@@ -188,10 +239,9 @@
       "pmid": "43243286",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "To evaluate the predictive performance of early serum β-human chorionic gonadotropin (β-hCG) levels and their 48-hour changes for clinical and ongoing pregnancy after frozen embryo transfer (FET), and to describe performance across maternal age groups. Retrospective cohort study. Acıbadem Fulya Hospital, Istanbul, Türkiye. A total of 559 women with a positive pregnancy test following the FET of a single untested day-",
+      "abstractExcerpt": "Objectives To evaluate the predictive performance of early serum β-human chorionic gonadotropin (β-hCG) levels and their 48-hour changes for clinical and ongoing pregnancy after frozen embryo transfer (FET), and to describe performance across maternal age groups. Design Retrospective cohort study. Setting Acıbadem Fulya Hospital, Istanbul, Türkiye. Participants A total of 559 women with a positive pregnancy test foll",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43243286/"
     },
@@ -207,10 +257,9 @@
       "pmid": "43242781",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "To examine patient decision-making following identification of carrier screening (CS) variants with reduced or uncertain risk compared with variants with typical risk estimates in CFTR, SMN1, and HBA1/2. We conducted a retrospective chart review of pregnant patients with due dates between 6/1/21 and 12/31/22 and positive CS. Variable-risk variants included silent alpha thalassemia, alpha thalassemia trait in trans, t",
+      "abstractExcerpt": "Objective To examine patient decision-making following identification of carrier screening (CS) variants with reduced or uncertain risk compared with variants with typical risk estimates in CFTR, SMN1, and HBA1/2. Methods We conducted a retrospective chart review of pregnant patients with due dates between 6/1/21 and 12/31/22 and positive CS. Variable-risk variants included silent alpha thalassemia, alpha thalassemia",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43242781/"
     },
@@ -226,7 +275,6 @@
       "pmid": "43242765",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article",
         "Case Reports"
       ],
@@ -246,7 +294,6 @@
       "pmid": "43243158",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Review",
         "Journal Article"
       ],
@@ -266,7 +313,6 @@
       "pmid": "43243134",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
       "abstractExcerpt": "Polychlorinated biphenyl 138 (PCB138), a highly chlorinated persistent organic pollutant, remains ubiquitous in environmental and biological matrices despite global bans. While its long-term male reproductive toxicity and underlying mechanisms remain largely uncharacterized. This study investigated the reproductive hazards of lactational PCB138 exposure and the mediating role of aryl hydrocarbon receptor (AhR) signal",
@@ -303,7 +349,6 @@
       "pmid": "43243141",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
       "abstractExcerpt": "Autism spectrum disorder (ASD) is a complex neurodevelopmental disorder characterized by impaired social interaction and communication, with limited effective therapeutic options. This study investigated the neuroprotective effects of hesperidin and its treatment timing in a valproic acid (VPA)-induced rat model of ASD, focusing on behavioral abnormalities and cerebellar alterations. Pregnant rats received a single i",
@@ -358,7 +403,6 @@
       "pmid": "43242772",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Review",
         "Journal Article"
       ],
@@ -379,10 +423,9 @@
       "pmcid": "",
       "publicationTypes": [
         "Comparative Study",
-        "IM",
         "Journal Article"
       ],
-      "abstractExcerpt": "Endometriosis, polyendocrine metabolic ovarian syndrome (PMOS) and uterine fibroids are common gynaecological conditions associated with chronic morbidity, multisystem involvement and sustained healthcare utilisation across the life course. How frequently these conditions are mentioned in the titles and abstracts of selected general medical journals, relative to other clinical conditions, has not been systematically ",
+      "abstractExcerpt": "Introduction Endometriosis, polyendocrine metabolic ovarian syndrome (PMOS) and uterine fibroids are common gynaecological conditions associated with chronic morbidity, multisystem involvement and sustained healthcare utilisation across the life course. How frequently these conditions are mentioned in the titles and abstracts of selected general medical journals, relative to other clinical conditions, has not been sy",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43243279/"
     },
@@ -398,30 +441,11 @@
       "pmid": "43243212",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
       "abstractExcerpt": "O-glycosylation is a potential quality attribute of therapeutic proteins, but its occurrence and impact in asymmetric bispecific antibodies (BsAbs) remain poorly characterized. Here, we identified a low-abundance core 1 O-glycan (HexNAcHexNeuAc) in an asymmetric IgG-like BsAb comprising a conventional IgG1 arm and a single-domain antibody (VHH)-containing heavy-chain-only arm. Intact and subunit-level liquid chromato",
       "source": "Europe PMC",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43243212/"
-    },
-    {
-      "key": "43242480",
-      "topic": "Pregnancy & maternal health",
-      "title": "Breastfeeding Attitudes and Infant-Feeding Decisions Among Mothers with HIV-1 Infection in Italy: A Mixed-Methods Study.",
-      "authors": "Patti E, Borchi B, Trotta M, Galli L, Chiappini E.",
-      "journal": "AIDS patient care and STDs",
-      "publicationDate": "2026-12-26",
-      "year": "2026",
-      "doi": "10.1177/10872914261517962",
-      "pmid": "43242480",
-      "pmcid": "",
-      "publicationTypes": [
-        "Journal Article"
-      ],
-      "abstractExcerpt": "Breastfeeding has historically been discouraged among women with HIV-1 infection in high-income settings, but evolving recommendations increasingly support shared decision-making in those maintaining viral suppression. We compared breastfeeding attitudes and counseling experiences of mothers with and without HIV infection in Italy, and the future feeding preferences of those with HIV. In a cross-sectional mixed-metho",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43242480/"
     },
     {
       "key": "43243090",
@@ -435,7 +459,6 @@
       "pmid": "43243090",
       "pmcid": "",
       "publicationTypes": [
-        "IM",
         "Journal Article"
       ],
       "abstractExcerpt": "Evidence has shown that adolescents with dysmenorrhea (menstrual pain) may experience central sensitization, as demonstrated by broadly increased sensitivity to painful stimuli assessed by quantitative sensory testing (QST) paradigms. However, QST outcomes are often investigated in relation to menstrual pain intensity only, even though QST variables may be linked to other clinical indicators of menstruation. This stu",
@@ -663,7 +686,7 @@
     {
       "key": "43241873",
       "topic": "Gestational diabetes",
-      "title": "Environmental phenol mixture exposure and gestational diabetes mellitus: statistical mediation by plasma metabolites and prediction using interpretable machine learning.",
+      "title": "Environmental Phenol Mixture Exposure and Gestational Diabetes Mellitus: Statistical Mediation by Plasma Metabolites and Prediction Using Interpretable Machine Learning.",
       "authors": "Lu R, Cai W, Zhang Q, Zhao S, Mu J, Heng Y, Dai Y, Wen J, Hu L.",
       "journal": "Environmental pollution (Barking, Essex : 1987)",
       "publicationDate": "2026-12-25",
@@ -713,43 +736,6 @@
       "abstractExcerpt": "Abstract Background The World Health Organization (WHO) recommends that antenatal care (ANC) starts within the first 12 weeks of gestation, yet many women in Ethiopia begin ANC late. Earlier studies mostly dated pregnancies from the last menstrual period and used a 16-week cut-off. This study identified determinants of late first ANC initiation among pregnant women attending public hospitals in Gamo Zone, South Ethio",
       "source": "Europe PMC",
       "url": "https://doi.org/10.21203/rs.3.rs-11680323/v1"
-    },
-    {
-      "key": "10.21203/rs.3.rs-12136076/v1",
-      "topic": "Maternal nutrition; Infertility & ovarian reserve",
-      "title": "Delivery of an anti-folate receptor alpha bispecific T-cell engager via a precision virotherapy induces T-cell activation and ovarian tumour cell killing",
-      "authors": "Parker A, Naskretski A, Bayliss R, Seaton G, Phesse T, Burdett S.",
-      "journal": "",
-      "publicationDate": "2026-12-25",
-      "year": "2026",
-      "doi": "10.21203/rs.3.rs-12136076/v1",
-      "pmid": "",
-      "pmcid": "",
-      "publicationTypes": [
-        "Preprint"
-      ],
-      "abstractExcerpt": "Abstract Ovarian cancer remains the most lethal gynaecological malignancy, with limited effective treatment options for recurrent disease. Immunotherapies have transformed outcomes in several cancers but have demonstrated limited efficacy in ovarian cancer. Bispecific T-cell engagers can redirect T cells towards tumour-associated antigens, although systemic administration may be limited by off-target immune activatio",
-      "source": "Europe PMC",
-      "url": "https://doi.org/10.21203/rs.3.rs-12136076/v1"
-    },
-    {
-      "key": "43241904",
-      "topic": "Male factor infertility",
-      "title": "Comprehensive analysis of the roles of CCDC proteins acting as molecular fasteners in cell cycle regulation, genome stability, and mitotic fidelity.",
-      "authors": "Wei J, Ying M.",
-      "journal": "Gene",
-      "publicationDate": "2026-12-25",
-      "year": "2026",
-      "doi": "10.1016/j.gene.2026.150563",
-      "pmid": "43241904",
-      "pmcid": "",
-      "publicationTypes": [
-        "Review",
-        "Journal Article"
-      ],
-      "abstractExcerpt": "The coiled-coil domain-containing (CCDC) designation encompasses approximately 180 genes encoding proteins with one or more coiled-coil domains. Many CCDC proteins primarily function as structural scaffolds or adaptors that facilitate the spatial organization of multiprotein complexes rather than acting as catalytic enzymes. However, the group is functionally heterogeneous, and individual proteins may contain additio",
-      "source": "Europe PMC",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43241904/"
     }
   ],
   "topicSearchFailures": [],
