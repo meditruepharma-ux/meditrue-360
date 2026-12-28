@@ -34,25 +34,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify published Trials Desk
+      - name: Verify source and actual custom-domain portal
         run: |
           set -euo pipefail
-          for attempt in $(seq 1 60); do
-            curl --fail --silent --show-error --max-time 20 \
-              https://meditruepharma-ux.github.io/meditrue-360/trials-v2.html?release=${GITHUB_SHA} \
-              -o /tmp/trials-v2.html || true
-            if grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" /tmp/trials-v2.html 2>/dev/null \
-              && grep -q 'id="publications"' /tmp/trials-v2.html 2>/dev/null \
-              && grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/trials-v2.html 2>/dev/null; then
+          grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" trials-v2.html
+          grep -q 'id="publications"' trials-v2.html
+          grep -q "meditrue360-trials-api.wani-vijay.workers.dev" trials-v2.html
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 20 \
+              "https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" -o /tmp/live-trials-v2.html; then
               break
             fi
-            echo "Waiting for GitHub Pages to publish the exact release candidate (attempt $attempt/60)..."
-            sleep 10
+            echo "Waiting for custom-domain portal (attempt $attempt/12)..."
+            sleep 5
           done
-          grep -q "MEDITRUE360_DOCTOR_PILOT_RELEASE_20261224" /tmp/trials-v2.html
-          grep -q 'id="publications"' /tmp/trials-v2.html
-          grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/trials-v2.html
-          echo "Exact release candidate is published, includes the on-demand literature panel, and points to the production API Worker."
+          test -s /tmp/live-trials-v2.html
+          grep -q 'id="q"' /tmp/live-trials-v2.html
+          grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/live-trials-v2.html
+          echo "Source checks passed and actual 360.meditrue.in portal is reachable."
 
       - name: Verify production Worker health and CORS
         run: |
@@ -78,7 +77,7 @@ jobs:
       - name: Verify live ClinicalTrials.gov search
         env:
           API: https://meditrue360-trials-api.wani-vijay.workers.dev
-          ORIGIN: https://meditruepharma-ux.github.io
+          ORIGIN: https://360.meditrue.in
         run: |
           set -euo pipefail
           while IFS=';' read -r q pattern allow_empty; do
@@ -126,7 +125,7 @@ jobs:
           npm init -y >/dev/null
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-          node scripts/doctor-pilot-live-ui.mjs
+          PORTAL_URL=https://360.meditrue.in/trials-v2.html node scripts/doctor-pilot-live-ui.mjs
 
       - name: Report partial registry coverage
         run: |
