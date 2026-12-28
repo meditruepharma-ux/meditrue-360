@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#041d3b"><meta name="description" content="Free reproductive-medicine clinical trial discovery and evidence desk for healthcare professionals."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/meditrue-icon.svg" type="image/svg+xml"><title>Meditrue 360 | Clinical Research & Evidence</title>
+<meta name="theme-color" content="#041d3b"><meta name="description" content="A clinician-focused research workspace bringing together registered clinical trials and indexed scientific literature across reproductive and maternal health."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/meditrue-icon.svg" type="image/svg+xml"><title>Meditrue 360 | Clinical Evidence & Trial Intelligence</title>
 <style>
 :root{--navy:#041d3b;--blue:#0f4c81;--teal:#0d9488;--bg:#eef4fa;--ink:#172033;--muted:#64748b;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -57,46 +57,46 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 </style></head>
 <body>
 <div class="top"><div class="wrap topbar"><a class="portal-brand" href="./index.html" aria-label="Meditrue 360 home"><span class="portal-mark">m<span>360</span></span><span><b>Meditrue 360</b><small>by Meditrue Pharmaceuticals</small></span></a><nav class="portal-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a class="active" href="#searchPanel">Trials &amp; Evidence</a></nav><button id="installApp" class="chip install-chip" type="button">Install app</button></div></div>
-<header><div class="wrap hero"><div class="hero-kicker"><span></span>CLINICAL INTELLIGENCE FOR HEALTHCARE PROFESSIONALS</div><h1>Evidence begins with the <em>right question.</em></h1><p>Explore clinical trials and published research across reproductive medicine, fertility, pregnancy and related specialties. Look beyond the diagnosis, understand the biology, and review the original evidence.</p><div class="hero-tags"><span>Complimentary access</span><i></i><span>Source-linked research</span><i></i><span>Designed for clinicians</span></div></div></header>
+<header><div class="wrap hero"><div class="hero-kicker"><span></span>CLINICAL EVIDENCE · REPRODUCTIVE & MATERNAL HEALTH</div><h1>Explore the evidence. <em>Understand the science.</em></h1><p>A unified research experience for clinicians exploring reproductive medicine, fertility, pregnancy and related specialties. Investigate clinical questions, examine trial design and outcomes, and open the original source record.</p><div class="hero-tags"><span>Complimentary access</span><i></i><span>Original-source access</span><i></i><span>Designed for clinicians</span></div></div></header>
 <main>
 <section class="panel search-panel" id="searchPanel">
- <div class="search-intro"><div class="eyebrow">THE EVIDENCE DESK</div><h2>What would you like to investigate?</h2><p>Search a condition, intervention, ingredient, mechanism or trial registration number.</p></div>
- <div class="search"><input id="q" type="search" placeholder="Search a condition, etiology, pathway, mechanism, intervention or trial ID…" aria-label="Search clinical trials"><button id="searchBtn" class="btn">Search trials</button></div>
+ <div class="search-intro"><div class="eyebrow">UNIFIED CLINICAL SEARCH</div><h2>Search the clinical question.</h2><p>Search across conditions, interventions, individual ingredients, mechanisms and trial identifiers.</p></div>
+ <div class="search"><input id="q" type="search" placeholder="Enter a condition, ingredient, intervention, pathway, mechanism or trial registration ID…" aria-label="Search clinical trials"><button id="searchBtn" class="btn">Search evidence</button></div>
  <div class="chips" id="specialties">
-  <button class="chip" data-q="PCOS">PCOS & ovulation</button>
-  <button class="chip" data-q="IVF">IVF & ICSI</button>
+  <button class="chip" data-q="PCOS">PCOS · ovulation</button>
+  <button class="chip" data-q="IVF">IVF · ICSI · ART</button>
   <button class="chip" data-q="female infertility">Female infertility</button>
-  <button class="chip" data-q="male infertility">Male infertility</button><button class="chip" data-q="hypogonadism">Male hormones</button><button class="chip" data-q="thyroid dysfunction">Thyroid &amp; fertility</button><button class="chip" data-q="reproductive urology">Reproductive urology</button>
+  <button class="chip" data-q="male infertility">Male infertility</button><button class="chip" data-q="hypogonadism">Andrology · male hormones</button><button class="chip" data-q="thyroid dysfunction">Thyroid · fertility</button><button class="chip" data-q="reproductive urology">Reproductive urology</button>
   <button class="chip" data-q="endometriosis">Endometriosis</button>
-  <button class="chip" data-q="gestational diabetes">GDM</button>
+  <button class="chip" data-q="gestational diabetes">Gestational diabetes</button>
   <button class="chip" data-q="preeclampsia">Preeclampsia</button>
-  <button class="chip" data-q="pregnancy">Obstetrics</button>
+  <button class="chip" data-q="pregnancy">Pregnancy · obstetrics</button>
  </div>
- <details class="filter-drawer"><summary><span>Refine your search</span><small>Specialty · evidence source · status · location · design · phase</small></summary><div class="filters">
+ <details class="filter-drawer"><summary><span>Refine results</span><small>Specialty · record type · recruitment · location · study design</small></summary><div class="filters">
   <select id="specialty" aria-label="Specialty"><option value="">All specialties</option><option>Gynecology</option><option>IVF &amp; ART</option><option>Infertility</option><option>Fetal Medicine</option><option>Reproductive Endocrinology</option><option>Andrology</option><option>Urology</option></select>
-  <select id="registry" aria-label="Evidence type"><option value="">All evidence sources</option><option value="Trial registries">Registered trial records</option><option value="Published trial reports">Published trial reports</option><option value="Systematic reviews">Systematic reviews &amp; meta-analyses</option></select>
+  <select id="registry" aria-label="Evidence type"><option value="">All record types</option><option value="Trial registries">Registered clinical trials</option><option value="Published trial reports">Published trial reports</option><option value="Systematic reviews">Systematic reviews · meta-analyses</option></select>
   <select id="evidenceLevel" aria-label="Evidence level"><option value="">All evidence levels</option><option>Systematic Reviews &amp; Meta-Analyses</option><option>Completed RCTs with Results</option><option>Recruiting Trials</option><option>Observational / Cohort</option><option>Preprints</option></select>
-  <select id="status" aria-label="Recruitment status"><option value="">Any recruitment status</option><option>RECRUITING</option><option>NOT_YET_RECRUITING</option><option>ACTIVE_NOT_RECRUITING</option><option>COMPLETED</option><option>SUSPENDED</option><option>TERMINATED</option><option>WITHDRAWN</option></select>
-  <select id="geo" aria-label="Geography"><option value="">Any location</option><option value="India">India</option><option value="Maharashtra">Maharashtra</option><option value="Pune">Pune</option></select>
+  <select id="status" aria-label="Recruitment status"><option value="">All recruitment statuses</option><option>RECRUITING</option><option>NOT_YET_RECRUITING</option><option>ACTIVE_NOT_RECRUITING</option><option>COMPLETED</option><option>SUSPENDED</option><option>TERMINATED</option><option>WITHDRAWN</option></select>
+  <select id="geo" aria-label="Geography"><option value="">All locations</option><option value="India">India</option><option value="Maharashtra">Maharashtra</option><option value="Pune">Pune</option></select>
   <select id="kind" aria-label="Study type"><option value="">Any study type</option><option>INTERVENTIONAL</option><option>OBSERVATIONAL</option></select>
   <select id="design" aria-label="Study design"><option value="">Any design</option><option value="RANDOMIZED">Randomized</option><option value="NON_RANDOMIZED">Non-randomized</option><option value="PROSPECTIVE">Prospective</option><option value="RETROSPECTIVE">Retrospective</option></select>
   <select id="phase" aria-label="Trial phase"><option value="">Any phase</option><option>PHASE1</option><option>PHASE2</option><option>PHASE3</option><option>PHASE4</option><option>NA</option></select>
-  <select id="resultsFilter" aria-label="Results availability"><option value="">Results: any</option><option value="yes">Results posted</option><option value="no">No registry results posted</option></select>
-  <select id="sort" aria-label="Sort results"><option value="updated">PICO completeness → recently updated</option><option value="relevance">PICO completeness → relevance</option></select>
+  <select id="resultsFilter" aria-label="Results availability"><option value="">Registry results: any</option><option value="yes">Results posted</option><option value="no">No registry results posted</option></select>
+  <select id="sort" aria-label="Sort results"><option value="updated">Recently updated · PICO · completeness</option><option value="relevance">Relevance · PICO · completeness</option></select>
  </div></details>
 
-<div class="actions" id="searchTools"><button class="btn secondary" id="saveSearch">Save this search</button><button class="btn secondary" id="showSaved">Saved searches &amp; trials</button><button class="btn secondary" id="whatsNew">What’s new</button><button class="btn secondary" id="changeAlerts">Enable change notifications</button><button class="btn secondary" id="export">Export results</button></div>
+<div class="actions" id="searchTools"><button class="btn secondary" id="saveSearch">Save search</button><button class="btn secondary" id="showSaved">Saved searches · followed trials</button><button class="btn secondary" id="whatsNew">Recent changes</button><button class="btn secondary" id="changeAlerts">Track trial updates</button><button class="btn secondary" id="export">Export results</button></div>
 
-<div class="status" id="statusLine" role="status">Enter a clinical question or choose a specialty shortcut. No patient information is needed.</div>
-<section class="panel" id="trialAnalytics" aria-live="polite"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Trial intelligence snapshot</b><span class="small" id="analyticsMeta">Updates with the current search and filters</span></div><div id="analyticsBody" class="grid" style="margin-top:9px"><div class="field"><b>Search a topic</b><span>Registry and study analytics will appear here.</span></div></div></section>
+<div class="status" id="statusLine" role="status">Start with a clinical question or select a topic above. Patient information is not required.</div>
+<section class="panel" id="trialAnalytics" aria-live="polite"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Search overview</b><span class="small" id="analyticsMeta">Evidence summary for this search</span></div><div id="analyticsBody" class="grid" style="margin-top:9px"><div class="field"><b>Search a topic</b><span>Search results and evidence metrics will appear here.</span></div></div></section>
 <section id="results" aria-live="polite"></section>
-<section id="publications" class="panel" style="display:none" aria-live="polite"><h2 style="font-size:16px">Supplementary literature</h2><div id="publicationItems"></div></section>
-<section id="changeLog" class="panel" style="display:none" aria-live="polite"><h2 style="font-size:15px">Changes since your previous search</h2><div id="changeItems"></div><p class="small">Change tracking is stored only in this browser. Optional browser notifications appear only when you revisit the portal and run the same search; there is no background push service.</p></section>
+<section id="publications" class="panel" style="display:none" aria-live="polite"><h2 style="font-size:16px">Related published research</h2><div id="publicationItems"></div></section>
+<section id="changeLog" class="panel" style="display:none" aria-live="polite"><h2 style="font-size:15px">Updates since your previous search</h2><div id="changeItems"></div><p class="small">Change tracking is stored only in this browser. Optional browser notifications appear only when you revisit the portal and run the same search; there is no background push service.</p></section>
 
-<section id="compare" class="panel"><h2 style="font-size:16px">Trial comparison</h2><div id="compareBody"></div><button class="btn secondary" id="clearCompare">Clear comparison</button></section>
+<section id="compare" class="panel"><h2 style="font-size:16px">Compare selected trials</h2><div id="compareBody"></div><button class="btn secondary" id="clearCompare">Clear comparison</button></section>
 
 </main>
-<div id="detail" role="dialog" aria-modal="true" aria-label="Trial details"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial details</b><button class="btn secondary" id="closeDetail">Close</button></div><div class="detail-tabs" style="display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)"><button type="button" class="btn" id="briefTab" aria-selected="true">Doctor Briefing</button><button type="button" class="btn secondary" id="fullTab" aria-selected="false">Full Registry Details</button></div><div class="detailbody" id="detailBody"></div></div></div>
+<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" style="display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)"><button type="button" class="btn" id="briefTab" aria-selected="true">Clinician’s trial brief</button><button type="button" class="btn secondary" id="fullTab" aria-selected="false">Original registry details</button></div><div class="detailbody" id="detailBody"></div></div></div>
 <script>
 (()=> {
 'use strict';
@@ -647,7 +647,7 @@ function render(){
  if($('sort').value==='updated')return String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated));
  return String(b.lastUpdate||b.updated).localeCompare(String(a.lastUpdate||a.updated));
  });const cappedList=list.slice(0,1000);$('statusLine').textContent=Math.min(cappedList.length,state.visibleCount||50)+' of '+cappedList.length+' records displayed from '+resultCountSummary(list)+'. '+state.sourceErrors.length+' registry source(s) unavailable; '+state.sourceWarnings.length+' source(s) returned partial results.'+(state.ctgovTruncated?' One or more ClinicalTrials.gov query variants reached the current pagination cap; results may be incomplete.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No matching records were found in the sources currently available. Try a related clinical term or remove filters. This does not mean that no research exists.</div>';return}
-const visible=cappedList.slice(0,Math.min(1000,state.visibleCount||50));$('results').innerHTML=visible.map(x=>{const id=esc(x.uid),status=esc(x.status.replace(/_/g,' ')),pico=picoAssessment(x);return '<article class="card"><div class="badges">'+(pico.complete?'<span class="badge green">PICO 4/4 reported</span>':'<span class="badge">PICO '+pico.present+'/4 reported</span>')+'<span class="badge">'+esc(x.registry)+'</span><span class="badge">'+esc(x.sourceMode==='live-api'?'Live Direct API':x.sourceMode==='live-indexed'?'Live Indexed Feed':'Imported Bulk File')+'</span><span class="badge '+(x.status==='RECRUITING'?'green':'amber')+'">'+status+'</span>'+(titleCounts.get(clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())>1?'<span class="badge amber">Possible same-title record in another source</span>':'')+(x.results?'<span class="badge green">Registry results posted</span>':'')+'<span class="badge">'+esc(ingredientMatchLabel(x,state.query))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.registryId)+(x.secondaryIds?.length?' • '+esc(x.secondaryIds.join(' • ')):'')+(x.pmid?' • PMID: '+esc(x.pmid):'')+(x.doi?' • DOI: '+esc(x.doi):'')+' • '+esc(x.studyType||'Study type not reported')+' • '+esc(x.phases||'Phase not reported')+'</div><div class="meta">Condition: '+esc((Array.isArray(x.conditions)?x.conditions.join(', '):x.conditions||'Not reported').slice(0,180))+' • Intervention: '+esc((Array.isArray(x.interventions)?x.interventions.join(', '):x.interventions||'Not reported').slice(0,180))+'</div><p class="summary">'+esc((x.summary||'No summary supplied by source').slice(0,430))+'</p><div class="brief-heading" style="margin:10px 0 6px">PICO snapshot</div><div class="pico-grid"><section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc(pico.fields.P||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(pico.fields.I||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(pico.fields.C||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p>'+esc(pico.fields.O||'Not reported in source record')+'</p></div></section></div><div class="grid"><div class="field"><b>Enrolment</b><span>'+esc(x.enrollment||'Not reported')+'</span></div><div class="field"><b>Last update</b><span>'+esc(x.lastUpdate||'Not supplied')+'</span></div><div class="field"><b>India location</b><span>'+((isIndia(x))?'India site reported':'India site not identified in supplied locations')+'</span></div></div><div class="actions"><button data-detail="'+id+'">Doctor Briefing</button><button data-compare="'+id+'">'+(state.selected.has(x.uid)?'✓ Comparing':'+ Compare')+'</button><button data-follow="'+id+'">'+(state.followed.some(y=>y.uid===x.uid)?'★ Following':'☆ Follow')+'</button><button data-related="'+id+'">Related &amp; Cited Research</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Original source ↗</a>':'')+(officialRegistrySearchUrl(x.registry)?'<a href="'+esc(officialRegistrySearchUrl(x.registry))+'" target="_blank" rel="noopener">Official registry search ↗</a>':'')+(x.relatedPaperUrl&&x.relatedPaperUrl!==x.url?'<a href="'+esc(x.relatedPaperUrl)+'" target="_blank" rel="noopener">Linked paper ↗</a>':'')+'</div></article>'}).join('')+(visible.length<cappedList.length?'<div class="load-more-wrap"><button class="btn" id="loadMoreResults" type="button">Show next '+Math.min(50,cappedList.length-visible.length)+' of '+cappedList.length+' more trials</button></div>':'');}
+const visible=cappedList.slice(0,Math.min(1000,state.visibleCount||50));$('results').innerHTML=visible.map(x=>{const id=esc(x.uid),status=esc(x.status.replace(/_/g,' ')),pico=picoAssessment(x);return '<article class="card"><div class="badges">'+(pico.complete?'<span class="badge green">PICO · · 4 domains reported</span>':'<span class="badge">PICO · '+pico.present+'/4 reported</span>')+'<span class="badge">'+esc(x.registry)+'</span><span class="badge">'+esc(x.sourceMode==='live-api'?'Live Direct API':x.sourceMode==='live-indexed'?'Live Indexed Feed':'Imported Bulk File')+'</span><span class="badge '+(x.status==='RECRUITING'?'green':'amber')+'">'+status+'</span>'+(titleCounts.get(clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())>1?'<span class="badge amber">Possible same-title record in another source</span>':'')+(x.results?'<span class="badge green">Registry results posted</span>':'')+'<span class="badge">'+esc(ingredientMatchLabel(x,state.query))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.registryId)+(x.secondaryIds?.length?' • '+esc(x.secondaryIds.join(' • ')):'')+(x.pmid?' • PMID: '+esc(x.pmid):'')+(x.doi?' • DOI: '+esc(x.doi):'')+' • '+esc(x.studyType||'Study type not reported')+' • '+esc(x.phases||'Phase not reported')+'</div><div class="meta">Condition: '+esc((Array.isArray(x.conditions)?x.conditions.join(', '):x.conditions||'Not reported').slice(0,180))+' • Intervention: '+esc((Array.isArray(x.interventions)?x.interventions.join(', '):x.interventions||'Not reported').slice(0,180))+'</div><p class="summary">'+esc((x.summary||'No summary supplied by source').slice(0,430))+'</p><div class="brief-heading" style="margin:10px 0 6px">PICO · snapshot</div><div class="pico-grid"><section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc(pico.fields.P||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(pico.fields.I||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(pico.fields.C||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p>'+esc(pico.fields.O||'Not reported in source record')+'</p></div></section></div><div class="grid"><div class="field"><b>Enrolment</b><span>'+esc(x.enrollment||'Not reported')+'</span></div><div class="field"><b>Last update</b><span>'+esc(x.lastUpdate||'Not supplied')+'</span></div><div class="field"><b>India location</b><span>'+((isIndia(x))?'India study site reported':'India site not identified in supplied locations')+'</span></div></div><div class="actions"><button data-detail="'+id+'">Clinician’s trial brief</button><button data-compare="'+id+'">'+(state.selected.has(x.uid)?'✓ Comparing':'+ Compare')+'</button><button data-follow="'+id+'">'+(state.followed.some(y=>y.uid===x.uid)?'★ Following':'☆ Follow')+'</button><button data-related="'+id+'">Related &amp; Cited Research</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Original source ↗</a>':'')+(officialRegistrySearchUrl(x.registry)?'<a href="'+esc(officialRegistrySearchUrl(x.registry))+'" target="_blank" rel="noopener">Official registry search ↗</a>':'')+(x.relatedPaperUrl&&x.relatedPaperUrl!==x.url?'<a href="'+esc(x.relatedPaperUrl)+'" target="_blank" rel="noopener">Linked paper ↗</a>':'')+'</div></article>'}).join('')+(visible.length<cappedList.length?'<div class="load-more-wrap"><button class="btn" id="loadMoreResults" type="button">Show next '+Math.min(50,cappedList.length-visible.length)+' of '+cappedList.length+' more trials</button></div>':'');}
 async function showRelatedResearch(uid){
  const x=byUid(uid);if(!x)return;
  const box=$('publications');box.style.display='block';$('publicationItems').textContent='Searching Semantic Scholar for related and citing research…';
@@ -656,7 +656,7 @@ async function showRelatedResearch(uid){
   const relevant=rows.filter(r=>/clinical trial|randomi[sz]ed|trial|systematic review|meta.analysis/i.test([r.title,r.abstract,(r.publicationTypes||[]).join(' ')].join(' ')));
   $('publicationItems').innerHTML='<h3 style="font-size:13px">Related &amp; Cited Research — '+esc(x.title)+'</h3>'+ (relevant.length?relevant.map(r=>{
    const url=r.url||((r.externalIds||{}).DOI?'https://doi.org/'+r.externalIds.DOI:((r.externalIds||{}).PubMed?'https://pubmed.ncbi.nlm.nih.gov/'+r.externalIds.PubMed+'/':'https://www.semanticscholar.org/'));
-   return '<article class="field" style="margin:7px 0"><b>'+esc(r.venue||'Journal not supplied')+' • '+esc(r.year||'Year not supplied')+'</b><span>'+esc(r.title||'Untitled paper')+'</span><p class="small">'+esc(r.abstract||'Abstract not supplied')+'</p><div class="actions"><a href="'+esc(url)+'" target="_blank" rel="noopener">Open source ↗</a><span class="small">'+esc(String(r.citationCount??'Citation count not supplied'))+' citations</span></div></article>'
+   return '<article class="field" style="margin:7px 0"><b>'+esc(r.venue||'Journal not supplied')+' • '+esc(r.year||'Year not supplied')+'</b><span>'+esc(r.title||'Untitled paper')+'</span><p class="small">'+esc(r.abstract||'Abstract not supplied')+'</p><div class="actions"><a href="'+esc(url)+'" target="_blank" rel="noopener">View original source ↗</a><span class="small">'+esc(String(r.citationCount??'Citation count not supplied'))+' citations</span></div></article>'
   }).join(''):'No related trial or systematic-review papers were returned by Semantic Scholar. The source may be rate-limited or may not index closely related records.');
  }catch(e){$('publicationItems').innerHTML='<p class="error">Semantic Scholar unavailable or rate-limited: '+esc(e.message)+'</p>'}
 }
@@ -666,7 +666,7 @@ function renderEligibilityChecklist(x){
  if(!raw)return '<div class="checklist"><b>Clinician review checklist unavailable</b><p class="small">The source record did not provide eligibility criteria.</p></div>';
  const lines=raw.split(/\n+|(?<=[.;])\s+(?=[A-Z(])/).map(v=>v.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,'').trim()).filter(v=>v.length>12).slice(0,24);
  const items=lines.length?lines:[raw];
- return '<div class="checklist"><b>Eligibility review aid</b><p class="small">Review each source-reported criterion manually. These checkboxes do not determine eligibility and do not store patient information.</p>'+items.map((v,i)=>'<label><input type="checkbox" data-eligibility-check="'+i+'"><span>'+esc(v)+'</span></label>').join('')+'<div class="checklist-note">Not an eligibility decision. Confirm the complete protocol and contact the trial site/investigator for an official determination.</div></div>';
+ return '<div class="checklist"><b>Eligibility criteria · review aid</b><p class="small">Review each source-reported criterion manually. These checkboxes do not determine eligibility and do not store patient information.</p>'+items.map((v,i)=>'<label><input type="checkbox" data-eligibility-check="'+i+'"><span>'+esc(v)+'</span></label>').join('')+'<div class="checklist-note">This checklist is an aid only, not an eligibility decision. Review the complete protocol and confirm eligibility with the study team.</div></div>';
 }
 function renderAnalytics(){
  const host=$('analyticsBody');if(!host)return;
@@ -680,26 +680,26 @@ function renderAnalytics(){
  const bars=groups.map(([label,items])=>'<div class="field"><b>'+esc(label)+'</b>'+(items.length?items.map(([name,n])=>'<div style="margin-top:8px;font-size:11px;display:flex;justify-content:space-between;gap:8px"><span>'+esc(name)+'</span><strong>'+n+'</strong></div><div class="mini-bar"><span style="width:'+Math.round(n/max*100)+'%"></span></div>').join(''):'<span class="small">No records yet</span>')+'</div>').join('');
  const complete=rows.filter(x=>picoAssessment(x).complete).length;
  const india=rows.filter(isIndia).length;
- host.innerHTML=metric('Visible trial records',rows.length)+metric('Complete PICO',complete)+metric('India site reported',india)+metric('Followed on this device',state.followed.length)+bars;
+ host.innerHTML=metric('Trial records displayed',rows.length)+metric('All four PICO domains reported',complete)+metric('India study site reported',india)+metric('Trials followed on this device',state.followed.length)+bars;
  $('analyticsMeta').textContent=state.lastRun?'Updated '+new Date(state.lastRun).toLocaleString():'Updates with current results and filters';
 }
 function detail(uid){
  const x=byUid(uid);if(!x)return;
  $('detailTitle').textContent=x.title;
- const field=(label,value)=>'<section class="brief-field"><b>'+esc(label)+'</b><p>'+esc(value||'Not reported in the available registry record')+'</p></section>';
+ const field=(label,value)=>'<section class="brief-field"><b>'+esc(label)+'</b><p>'+esc(value||'Not reported in the source record')+'</p></section>';
  const block=(heading,content)=>'<h3 class="brief-heading">'+esc(heading)+'</h3>'+content;
  const protocol=[x.studyType,x.studyDesign,x.phases].filter(Boolean).join(' • ');
  const population=[x.enrollment?(x.enrollment+' participants planned/reported ('+(x.enrollmentType||'enrolment type not supplied')+')'):'',x.age,x.sex,x.healthy?'Healthy volunteers: '+x.healthy:''].filter(Boolean).join(' • ');
  const briefing=
-  '<div class="brief-intro"><b>Clinical trial at a glance</b><p>This briefing summarizes information available in the registry record. Missing information is explicitly identified; no protocol, result or conclusion is inferred.</p></div>'+
+  '<div class="brief-intro"><b>Trial overview</b><p>This brief summarizes the information reported in the source record. Missing details are identified rather than inferred.</p></div>'+
   block('1. Trial identity',field('Registry / registration ID',x.registry+' • '+x.registryId)+field('Official title',x.officialTitle||x.title)+field('Sponsor / collaborators',x.sponsor)+field('Registration and latest update',[x.firstPost,x.lastUpdate].filter(Boolean).join(' • '))+(x.retrievedAt?field('Source data retrieved',x.retrievedAt):''))+
   block('2. Clinical question and objective',field('Condition / population studied',x.conditions)+field('Study summary / objective',x.summary)+field('Detailed rationale / description',x.detailed))+
-  block('3. PICO — structured clinical question', '<div class="pico-grid">'+
+  block('3. PICO · — structured clinical question', '<div class="pico-grid">'+
    '<section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc([x.conditions,x.age,x.sex].filter(Boolean).join(' • ')||'Population details not reported')+'</p><small>'+esc(x.eligibility||'Eligibility criteria not supplied in this record')+'</small></div></section>'+
-   '<section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(picoAssessment(x).fields.I||'Not reported in the available registry record')+'</p><small>'+esc(x.doseSchedule||'Dose, route and duration: see protocol / original record')+'</small></div></section>'+
-   '<section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(picoAssessment(x).fields.C||'Not reported in the available registry record')+'</p><small>'+esc(String(x.arms||'').split(String.fromCharCode(10)).filter(Boolean).join(String.fromCharCode(10))||'No study-arm descriptions supplied by this source')+'</small></div></section>'+
+   '<section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(picoAssessment(x).fields.I||'Not reported in the source record')+'</p><small>'+esc(x.doseSchedule||'Dose, route and duration: refer to the original protocol')+'</small></div></section>'+
+   '<section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(picoAssessment(x).fields.C||'Not reported in the source record')+'</p><small>'+esc(String(x.arms||'').split(String.fromCharCode(10)).filter(Boolean).join(String.fromCharCode(10))||'Study-arm descriptions not supplied in this record')+'</small></div></section>'+
    '<section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p><strong>Primary:</strong> '+esc(Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):x.primaryOutcomes||x.outcomes||'Not separately reported')+'</p><small><strong>Secondary:</strong> '+esc(Array.isArray(x.secondaryOutcomes)?x.secondaryOutcomes.join('; '):x.secondaryOutcomes||'Not separately reported')+'</small><small><strong>Assessment timepoints:</strong> '+esc(x.outcomeTimepoints||'See outcome descriptions in the original record')+'</small></div></section></div>')+
-  block('4. Study design and protocol',field('Design / phase',protocol)+field('Protocol design details',x.protocolDetails)+field('Treatment protocol / intervention',x.interventions)+field('Study arms and comparator',x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in the available registry feed; inspect intervention and arm descriptions in Full Registry Details.')+field('Recruitment status',x.status))+
+  block('4. Study design and protocol',field('Design / phase',protocol)+field('Protocol design details',x.protocolDetails)+field('Treatment protocol / intervention',x.interventions)+field('Study arms and comparator',x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in the available registry feed; inspect intervention and arm descriptions in Original registry details.')+field('Recruitment status',x.status))+
   block('5. Participants and eligibility',field('Sample size',population)+field('Inclusion / exclusion criteria',x.eligibility)+field('Study locations',x.locations)+renderEligibilityChecklist(x))+
   block('6. Outcomes and findings',field('Primary and secondary endpoints',x.outcomes)+field('Posted registry results',x.resultsSummary)+field('Safety / adverse events',x.safetySummary||'Not separately reported in the available registry data')+field('Results availability',x.results?'Registry indicates a results section; see posted results and original record.':'No posted results section is indicated in this record.'))+
   block('7. Conclusion and clinical interpretation',field('Authors\' conclusion',x.authorsConclusion||'Not supplied as a structured conclusion in this registry record. Open linked publication(s) or the original record to verify the authors\' interpretation.')+field('Clinical interpretation',x.clinicalInterpretation||'Not generated. A clinical interpretation requires review of the complete methods, numerical results, risk of bias and publication; the registry record alone may be insufficient.'))+
@@ -720,7 +720,7 @@ function queryVariants(q,fastShortcut=false){
   // High-yield synonym expansions apply to all typed searches, not only visible chips.
   if(fastShortcut){
    const t=String(q||'').toLowerCase();
-   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia|eclampsia|placent/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth','gestational diabetes','GDM'];
+   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia|eclampsia|placent/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth','gestational diabetes','Gestational diabetes'];
    if(/\bivf\b|\bicsi\b|embryo transfer|assisted reproduction|oocyte retrieval/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
    if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
    if(/female infertility|ovarian reserve|amh|diminished ovarian reserve/.test(t))return [q,'female infertility','ovarian reserve','AMH','ovulation','infertility'];
@@ -735,7 +735,7 @@ function queryVariants(q,fastShortcut=false){
    if(/thyroid|hypothyroid|hyperthyroid|tsh|thyroxine/.test(t))return [q,'thyroid infertility','thyroid pregnancy','hypothyroidism pregnancy','thyroid dysfunction'];
    if(/implantation failure|recurrent implantation|endometrial receptivity/.test(t))return [q,'recurrent implantation failure','implantation failure','endometrial receptivity','IVF'];
    if(/recurrent pregnancy loss|recurrent miscarriage|miscarriage/.test(t))return [q,'recurrent pregnancy loss','recurrent miscarriage','pregnancy loss'];
-   if(/gestational diabetes|\bgdm\b/.test(t))return [q,'gestational diabetes','GDM','diabetes in pregnancy','maternal glucose'];
+   if(/gestational diabetes|\bgdm\b/.test(t))return [q,'gestational diabetes','Gestational diabetes','diabetes in pregnancy','maternal glucose'];
    if(/prolactin|hyperprolactin|prolactinoma/.test(t))return [q,'hyperprolactinemia infertility','hyperprolactinaemia infertility','prolactinoma','ovulatory dysfunction'];
    if(/menopause|perimenopause|hot flush|hot flash/.test(t))return [q,'menopause','perimenopause','vasomotor symptoms'];
    if(/endocrin|hormone|ovulatory dysfunction|anovulation/.test(t))return [q,'reproductive endocrinology','ovulatory dysfunction','ovarian reserve','hormonal infertility'];
@@ -809,7 +809,7 @@ function queryVariants(q,fastShortcut=false){
   if(/pcos|pcod|pmos|polycystic/i.test(q))add('PCOS endocrine','insulin resistance PCOS','ovulatory dysfunction');
   add('reproductive endocrinology','ovarian reserve AMH','premature ovarian insufficiency');
  }
- // Close clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
+ // Close record clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
   add('pregnancy','pregnant women','gestation','maternal','antenatal');
  }
@@ -1299,12 +1299,12 @@ async function pubmedTrialReports(q){
 }
 async function search(q,fastShortcut=false){
  q=clean(q);
- if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search the registries.';return}
+ if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search.';return}
  const sequence=++activeSearchSequence;
  state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=euctrImportedRecords.filter(x=>queryRelevant(x,q));
  activeSearchPreviousSnapshot=read('snapshot:'+q,[]);
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
- $('statusLine').textContent='Searching public trial registries…';$('results').innerHTML='';
+ $('statusLine').textContent='Searching connected clinical-trial registries and evidence sources…';$('results').innerHTML='';
  $('changeLog').style.display='none';
  let completed=0,failed=0,settledAll=false;
  const totalSources=9;
@@ -1325,7 +1325,7 @@ async function search(q,fastShortcut=false){
   const added=state.items.length-before;
   render();updateSnapshot();
   sourceStatus(label,(rows||[]).length+' retrieved • '+added+' new relevant • '+latency+' ms • '+mode,true);
-  $('statusLine').textContent='Showing '+resultCountSummary(state.items)+'. '+(settledAll?'Search sources finished.':'More registry results are loading in the background; this list will update automatically.');
+  $('statusLine').textContent='Showing '+resultCountSummary(state.items)+'. '+(settledAll?'Connected source searches are complete.':'Additional source results are still being retrieved and will appear here automatically.');
  };
  const sourceFailure=(label,error,latency)=>{
   if(sequence!==activeSearchSequence||state.query!==q)return;
@@ -1375,13 +1375,13 @@ async function search(q,fastShortcut=false){
   settledAll=firstBatch==='all';
   if(!state.items.length)render();
   if(!settledAll){
-   $('statusLine').textContent='First-response window reached. '+resultCountSummary(state.items)+' available so far; remaining registries are still searching and will add results automatically.';
+   $('statusLine').textContent='Initial results are available. '+resultCountSummary(state.items)+' available so far; remaining registries are still searching and will add results automatically.';
   }else{
    $('statusLine').textContent=resultCountSummary(state.items)+' found across completed sources.';
   }
   if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
-  if(failed===totalSources&&!state.items.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
-  $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
+  if(failed===totalSources&&!state.items.length)$('statusLine').textContent='Connected evidence sources are temporarily unavailable. Please try again shortly.';
+  $('searchBtn').disabled=false;$('searchBtn').textContent='Search evidence';
   // Continue enrichment without blocking the search control or first result batch.
   sourceStatus('ReBEC • Brazil','Loading authorised feed in the background; other registry results are ready.',true);
   void loadRebecSupplemental(q,sequence);
@@ -1391,13 +1391,13 @@ async function search(q,fastShortcut=false){
    settledAll=true;updateSnapshot();
    $('statusLine').textContent=resultCountSummary(state.items)+' found. Registry searches have finished.';
    if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
-   if(failed===totalSources&&!state.items.length)$('statusLine').textContent='All connected registry sources are temporarily unavailable. Please retry shortly or use the official registry links.';
+   if(failed===totalSources&&!state.items.length)$('statusLine').textContent='Connected evidence sources are temporarily unavailable. Please try again shortly.';
   });
  }catch(error){
   if(sequence===activeSearchSequence){
-   $('statusLine').textContent='The search could not be completed: '+(error?.message||'Unexpected error')+'. Please retry.';
-   $('results').innerHTML='<div class="panel empty">Search interrupted. Your saved searches and followed trials have not been deleted.</div>';
-   $('searchBtn').disabled=false;$('searchBtn').textContent='Search trials';
+   $('statusLine').textContent='Search could not be completed: '+(error?.message||'Unexpected error')+'. Please retry.';
+   $('results').innerHTML='<div class="panel empty">This search was interrupted. Your saved searches and followed trials remain on this device.</div>';
+   $('searchBtn').disabled=false;$('searchBtn').textContent='Search evidence';
   }
  }
 }
@@ -1566,7 +1566,7 @@ $('results').addEventListener('click',e=>{if(e.target.closest('#loadMoreResults'
 $('closeDetail').onclick=()=>$('detail').classList.remove('open');$('detail').addEventListener('click',e=>{if(e.target===$('detail'))$('detail').classList.remove('open')});
 $('clearCompare').onclick=()=>{state.selected.clear();compare();render()};
 const alertButton=$('changeAlerts');
-function refreshAlertButton(){if(alertButton)alertButton.textContent=localStorage.getItem(STORE+'notifications')==='enabled'?'✓ Change notifications enabled':'Enable change notifications'}
+function refreshAlertButton(){if(alertButton)alertButton.textContent=localStorage.getItem(STORE+'notifications')==='enabled'?'✓ Change notifications enabled':'Track trial updates'}
 if(alertButton){refreshAlertButton();alertButton.onclick=async()=>{if(!('Notification' in window)){alert('This browser does not support notifications. Saved searches and the change log will still work.');return}let permission=Notification.permission;if(permission==='default')permission=await Notification.requestPermission();if(permission==='granted'){localStorage.setItem(STORE+'notifications','enabled');refreshAlertButton();alert('Notifications enabled on this device. You will be notified only when you revisit and run a saved topic search.')}else{localStorage.removeItem(STORE+'notifications');refreshAlertButton();alert('Notifications were not enabled. You can still review the change log in the portal.')}}}
 $('saveSearch').onclick=()=>{if(!state.query){alert('Run a search first.');return}const item={query:state.query,filters:{specialty:$('specialty').value,status:$('status').value,geo:$('geo').value,kind:$('kind').value,design:$('design').value,phase:$('phase').value,resultsFilter:$('resultsFilter').value},savedAt:new Date().toISOString()};state.saved=[item,...state.saved.filter(x=>x.query!==item.query)].slice(0,30);write('searches',state.saved);alert('Search saved on this device. It does not sync to other devices.');};
 $('showSaved').onclick=()=>{const searches=state.saved.map((x,i)=>'<button class="chip" data-search-index="'+i+'">'+esc(x.query)+' • '+new Date(x.savedAt).toLocaleDateString()+'</button>').join('');const followed=state.followed.map(x=>'<button class="chip" data-openfollow="'+esc(x.uid)+'">'+esc(x.title)+'</button>').join('');$('results').innerHTML='<section class="panel"><h3>Saved searches (this device)</h3><div class="chips">'+(searches||'None yet')+'</div><h3 style="margin-top:14px">Followed trials (this device)</h3><div class="chips">'+(followed||'None yet')+'</div><p class="small">Local browser storage only. Clearing site data or changing device may remove these records.</p></section>'};
