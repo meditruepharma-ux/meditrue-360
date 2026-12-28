@@ -97,7 +97,7 @@ jobs:
       - name: Verify live Europe PMC search
         env:
           API: https://meditrue360-trials-api.wani-vijay.workers.dev
-          ORIGIN: https://meditruepharma-ux.github.io
+          ORIGIN: https://360.meditrue.in
         run: |
           set -euo pipefail
           epmc_successes=0
