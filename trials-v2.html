@@ -969,7 +969,7 @@ function queryVariants(q,fastShortcut=false){
   for(const context of ['male infertility','sperm quality','sperm motility','semen parameters','spermatogenesis'])add(q+' '+context);
  }
  if(!ingredientDiscovery&&/\b(ivf|icsi|infertil\w*|fertilit\w*|reproduct\w*|embryo|oocyte|ovarian|ovulation|pcos|endometriosis|sperm|semen|androlog\w*|implantation|amh|azoospermia|oligospermia|varicocele)\b/i.test(q)){
-  for(const term of ['IVF','ICSI','assisted reproduction','assisted reproductive technology','in vitro fertilization','in vitro fertilisation','embryo transfer','frozen embryo transfer','infertility','female infertility','male infertility','reproductive medicine','ovarian stimulation','oocyte','sperm quality'])add(term);
+  for(const term of ['IVF','ICSI','assisted reproduction','assisted reproductive technology','in vitro fertilization','in vitro fertilisation','embryo transfer','frozen embryo transfer','embryo cryopreservation','embryo freezing','embryo culture','blastocyst','preimplantation genetic testing','PGT-A','PGT-M','oocyte retrieval','egg retrieval','ovarian stimulation','intrauterine insemination','IUI','fertility preservation','infertility','female infertility','male infertility','reproductive medicine','oocyte','sperm quality'])add(term);
  }
  return [...variants].filter(Boolean);
 }
