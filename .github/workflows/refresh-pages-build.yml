@@ -48,6 +48,7 @@ jobs:
             }));
 
       - name: Verify custom-domain HTTPS after Pages rebuild
+        if: always()
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --max-time 15 \
