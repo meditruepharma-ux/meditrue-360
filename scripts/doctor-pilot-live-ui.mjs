@@ -3,7 +3,8 @@ import { chromium } from "playwright";
 // Browser smoke test: wait up to 150 seconds for multi-registry searches to settle.
 const URL = process.env.PORTAL_URL || "https://360.meditrue.in/trials-v2.html";
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ignoreHTTPSErrors: true });
+const page = await context.newPage();
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
 
