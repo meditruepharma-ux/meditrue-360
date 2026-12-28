@@ -1409,10 +1409,10 @@ function openRegistrySearch(term,url){
 refreshCtriImportStatus();
 if($('ctriImportFile'))$('ctriImportFile').addEventListener('change',e=>handleCtriImport(e.target.files?.[0]));
 if($('ctriSearchOfficial'))$('ctriSearchOfficial').addEventListener('click',()=>openRegistrySearch($('q').value,CTRI_OFFICIAL));
-$('anzctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('anzctrQuery').value,'https://anzctr.org.au/TrialSearch.aspx'));
- $('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/'));
- $('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://www.umin.ac.jp/ctr/')});
- $('uminQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/')});
+if($('anzctrSearchBtn'))$('anzctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('anzctrQuery').value,'https://anzctr.org.au/TrialSearch.aspx'));
+ if($('uminSearchBtn'))$('uminSearchBtn').addEventListener('click',()=>openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/'));
+ if($('uminShortcuts'))$('uminShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-umin]');if(!b)return;$('uminQuery').value=b.dataset.umin;openRegistrySearch(b.dataset.umin,'https://www.umin.ac.jp/ctr/')});
+ if($('uminQuery'))$('uminQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openRegistrySearch($('uminQuery').value,'https://www.umin.ac.jp/ctr/')});
 
 function parseUminCsv(text){
  const rows=[];let row=[],field='',quoted=false;
@@ -1477,7 +1477,7 @@ function processUminLocal(){
  };
  reader.readAsText(file,'UTF-8');
 }
-$('uminProcessBtn').addEventListener('click',processUminLocal);
+if($('uminProcessBtn'))$('uminProcessBtn').addEventListener('click',processUminLocal);
 
 let euctrImportedRecords=[];
 function parseEuctrText(raw){
@@ -1537,11 +1537,11 @@ function importEuctrLocal(){
  reader.readAsText(file,'UTF-8');
 }
 
-$('euctrImportBtn').addEventListener('click',importEuctrLocal);
-$('euctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('euctrQuery').value,'https://www.clinicaltrialsregister.eu/ctr-search/search'));
-$('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-euctr]');if(!b)return;$('euctrQuery').value=b.dataset.euctr;openRegistrySearch(b.dataset.euctr,'https://www.clinicaltrialsregister.eu/ctr-search/search')});
+if($('euctrImportBtn'))$('euctrImportBtn').addEventListener('click',importEuctrLocal);
+if($('euctrSearchBtn'))$('euctrSearchBtn').addEventListener('click',()=>openRegistrySearch($('euctrQuery').value,'https://www.clinicaltrialsregister.eu/ctr-search/search'));
+if($('euctrShortcuts'))$('euctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-euctr]');if(!b)return;$('euctrQuery').value=b.dataset.euctr;openRegistrySearch(b.dataset.euctr,'https://www.clinicaltrialsregister.eu/ctr-search/search')});
 
-$('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
+if($('anzctrShortcuts'))$('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));
 $('manualBriefBtn').addEventListener('click',generateManualBrief);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 const etiologyTopics=$('etiologyTopics');
@@ -1585,9 +1585,9 @@ async function searchPublications(q){
 }
 
 function openCtrSearch(){const term=$('ctriQuery').value.trim();if(term.length<2){$('ctriQuery').focus();return}window.open('https://www.ctri.nic.in/Clinicaltrials/gsearch.php','_blank','noopener,noreferrer');if(navigator.clipboard?.writeText){navigator.clipboard.writeText(term).then(()=>alert('Search term copied. Paste it into the relevant field on CTRI general search.')).catch(()=>alert('CTRI general search opened. Copy your search term and enter it in the relevant field.'))}else{alert('CTRI general search opened. Copy your search term and enter it in the relevant field.')}}
-$('ctriSearchBtn').addEventListener('click',openCtrSearch);
-$('ctriQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openCtrSearch()});
-$('ctriShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-ctri]');if(!b)return;$('ctriQuery').value=b.dataset.ctri;openCtrSearch()});
+if($('ctriSearchBtn'))$('ctriSearchBtn').addEventListener('click',openCtrSearch);
+if($('ctriQuery'))$('ctriQuery').addEventListener('keydown',e=>{if(e.key==='Enter')openCtrSearch()});
+if($('ctriShortcuts'))$('ctriShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-ctri]');if(!b)return;$('ctriQuery').value=b.dataset.ctri;openCtrSearch()});
 let ccrasRecords=[];
 async function loadCcrasProjects(){
  const status=$('ccrasStatus'),results=$('ccrasResults');
@@ -1609,9 +1609,9 @@ function renderCcrasProjects(query){
  $('ccrasStatus').textContent=rows.length+' matching CCRAS project records. Project codes are not CTRI IDs; status is as published by CCRAS.';
  $('ccrasResults').innerHTML=rows.length?rows.map(x=>'<article class="field" style="margin:7px 0"><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><b>'+esc(x.projectCode)+' • '+esc(x.studyType)+'</b><span class="badge '+(x.status.toLowerCase()==='ongoing'?'green':'')+'">'+esc(x.status)+'</span></div><span style="margin-top:5px">'+esc(x.title)+'</span><span class="small" style="margin-top:4px">Institutions: '+esc(x.institutions)+' • Project period: '+esc(x.projectPeriod)+'</span><div class="actions"><a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener">Verify on official CCRAS source ↗</a></div></article>').join(''):'<div class="empty">No matching records in the current CCRAS reproductive-health snapshot. This does not mean no such study exists; try another term or search CTRI and AYUSH Research Portal.</div>';
 }
-$('ccrasSearchBtn').addEventListener('click',()=>renderCcrasProjects($('ccrasQuery').value));
-$('ccrasQuery').addEventListener('keydown',e=>{if(e.key==='Enter')renderCcrasProjects($('ccrasQuery').value)});
-$('ccrasShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-ccras]');if(!b)return;$('ccrasQuery').value=b.dataset.ccras;renderCcrasProjects(b.dataset.ccras)});
+if($('ccrasSearchBtn'))$('ccrasSearchBtn').addEventListener('click',()=>renderCcrasProjects($('ccrasQuery').value));
+if($('ccrasQuery'))$('ccrasQuery').addEventListener('keydown',e=>{if(e.key==='Enter')renderCcrasProjects($('ccrasQuery').value)});
+if($('ccrasShortcuts'))$('ccrasShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-ccras]');if(!b)return;$('ccrasQuery').value=b.dataset.ccras;renderCcrasProjects(b.dataset.ccras)});
 loadCcrasProjects();
 async function searchNinEvidence(q){
  q=String(q||'').trim();if(q.length<2){$('ninStatus').textContent='Enter at least 2 characters.';return}
@@ -1626,8 +1626,8 @@ async function searchNinEvidence(q){
  }catch(e){$('ninStatus').textContent='NIN publication search is temporarily unavailable.';$('ninResults').innerHTML='<p class="error">'+esc(e.message)+'</p>'}
  finally{$('ninSearchBtn').disabled=false}
 }
-$('ninSearchBtn').addEventListener('click',()=>searchNinEvidence($('ninQuery').value));
-$('indiaDataTopics').addEventListener('click',e=>{const b=e.target.closest('[data-india-topic]');if(!b)return;const q=b.dataset.indiaTopic;$('indiaDataStatus').textContent='Topic selected: '+q+'. Open the official catalogues above and use this phrase in their search field.';try{navigator.clipboard?.writeText(q)}catch{};});$('ninQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchNinEvidence($('ninQuery').value)});$('ninShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-nin]');if(!b)return;$('ninQuery').value=b.dataset.nin;searchNinEvidence(b.dataset.nin)});
+if($('ninSearchBtn'))$('ninSearchBtn').addEventListener('click',()=>searchNinEvidence($('ninQuery').value));
+if($('indiaDataTopics'))$('indiaDataTopics').addEventListener('click',e=>{const b=e.target.closest('[data-india-topic]');if(!b)return;const q=b.dataset.indiaTopic;$('indiaDataStatus').textContent='Topic selected: '+q+'. Open the official catalogues above and use this phrase in their search field.';try{navigator.clipboard?.writeText(q)}catch{};});if($('ninQuery'))$('ninQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchNinEvidence($('ninQuery').value)});if($('ninShortcuts'))$('ninShortcuts').addEventListener('click',e=>{const b=e.target.closest('[data-nin]');if(!b)return;$('ninQuery').value=b.dataset.nin;searchNinEvidence(b.dataset.nin)});
 $('export').onclick=()=>{const rows=filterItems(state.items);const blob=new Blob([JSON.stringify({query:state.query,generatedAt:new Date().toISOString(),records:rows},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='meditrue-trials-results.json';a.click();URL.revokeObjectURL(url)};
 let deferredInstallPrompt=null;
 const installButton=$('installApp');
