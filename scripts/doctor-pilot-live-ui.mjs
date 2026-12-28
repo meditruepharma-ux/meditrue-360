@@ -16,9 +16,21 @@ try {
   if (!(await page.locator("h1").innerText()).includes("Evidence begins")) throw new Error("Doctor-facing Trials Desk heading missing");
   if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
 
+  // Broad conditions, synonyms, and single-ingredient searches are tested separately.
+  // Thresholds are deliberately modest for narrow ingredient/population combinations;
+  // the test verifies actual matching records rather than inflating counts with publications.
   const checks = [
     { query: "PCOS", requireRecords: true, minimumTotal: 200 },
-    { query: "IVF", requireRecords: true, minimumTotal: 400 }
+    { query: "PCOD", requireRecords: true, minimumTotal: 1 },
+    { query: "PMOS", requireRecords: true, minimumTotal: 1 },
+    { query: "IVF", requireRecords: true, minimumTotal: 400 },
+    { query: "infertility", requireRecords: true, minimumTotal: 1 },
+    { query: "obstetrics", requireRecords: true, minimumTotal: 1 },
+    { query: "endometriosis", requireRecords: true, minimumTotal: 1 },
+    { query: "CoQ10", requireRecords: true, minimumTotal: 1 },
+    { query: "melatonin pregnancy", requireRecords: true, minimumTotal: 1 },
+    { query: "Quercetin", requireRecords: true, minimumTotal: 1 },
+    { query: "PQQ", requireRecords: true, minimumTotal: 1 }
   ];
 
   for (const check of checks) {
