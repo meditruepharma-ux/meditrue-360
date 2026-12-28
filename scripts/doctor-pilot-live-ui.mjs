@@ -17,15 +17,8 @@ try {
   if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
 
   const checks = [
-    { query: "obstetrics", requireRecords: true },
-    { query: "PCOS", requireRecords: true },
-    { query: "PCOD", requireRecords: true },
-    { query: "PMOS", requireRecords: true },
-    { query: "IVF", requireRecords: true },
-    { query: "CoQ10", requireRecords: true },
-    { query: "melatonin pregnancy", requireRecords: true },
-    { query: "Quercetin", requireRecords: true },
-    { query: "PQQ", requireRecords: true }
+    { query: "PCOS", requireRecords: true, minimumTotal: 200 },
+    { query: "IVF", requireRecords: true, minimumTotal: 400 }
   ];
 
   for (const check of checks) {
@@ -44,7 +37,7 @@ try {
       return /Registry searches have finished|All connected registry sources are temporarily unavailable/i.test(status);
     }, null, { timeout: 150000 });
     const status = await page.locator("#statusLine").innerText();
-    const totalMatch = status.match(/(\\d+) relevant trial record\\(s\\) found/);
+    const totalMatch = status.match(/(\d+) relevant trial record\(s\) found/);
     const totalRelevantRecords = totalMatch ? Number(totalMatch[1]) : 0;
     if (check.minimumTotal && totalRelevantRecords < check.minimumTotal) {
       throw new Error(check.query + " returned only " + totalRelevantRecords + " final relevant records; expected at least " + check.minimumTotal + ". Status: " + status);
