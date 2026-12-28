@@ -1,0 +1,44 @@
+name: Repair Meditrue 360 GitHub Pages HTTPS
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/repair-pages-https.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+jobs:
+  refresh-custom-domain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-register the existing custom domain and request a Pages build
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const before = await github.request("GET /repos/{owner}/{repo}/pages", { owner, repo });
+            core.info("Before: " + JSON.stringify({
+              cname: before.data.cname,
+              status: before.data.status,
+              https_enforced: before.data.https_enforced,
+              certificate: before.data.https_certificate
+            }));
+            if (before.data.cname !== "360.meditrue.in") {
+              throw new Error("Safety stop: GitHub Pages custom domain is not 360.meditrue.in; refusing to overwrite it.");
+            }
+            await github.request("PUT /repos/{owner}/{repo}/pages", {
+              owner, repo, cname: null, https_enforced: false
+            });
+            await github.request("PUT /repos/{owner}/{repo}/pages", {
+              owner, repo, cname: "360.meditrue.in", https_enforced: false
+            });
+            const build = await github.request("POST /repos/{owner}/{repo}/pages/builds", { owner, repo });
+            core.info("Pages build request: " + JSON.stringify(build.data));
+            const after = await github.request("GET /repos/{owner}/{repo}/pages", { owner, repo });
+            core.info("After: " + JSON.stringify({
+              cname: after.data.cname,
+              status: after.data.status,
+              https_enforced: after.data.https_enforced,
+              certificate: after.data.https_certificate
+            }));
