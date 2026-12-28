@@ -461,12 +461,12 @@ function reproductiveRelevant(item){
 function queryRelevant(item,q){
  const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
  const raw=norm(q);
- const record=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.detailed,item.outcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].join(' '));
+ const record=norm([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.briefSummary,item.detailed,item.detailedText,item.outcomes,item.primaryOutcomes,item.eligibility,item.exclusionText,item.studyDesign,item.arms,item.keywords,item.matchedTerms,item.matchedFields].join(' '));
  // Broad specialty shortcuts match clinical topics across title, condition,
  // intervention and abstract fields instead of requiring exact ingredient mentions.
  const broadTopics=[
-  [/^pcos$|^pcod$|^pmos$|polycystic/i,['pcos','pcod','polycystic ovary','polycystic ovarian','stein leventhal','ovulation','ovulatory dysfunction','ovarian morphology','insulin resistance']],
-  [/^ivf$|^icsi$|ivf|assisted reproduction/i,['ivf','icsi','in vitro fertil','assisted reproduct','embryo transfer','embryology','oocyte retrieval','ovarian stimulation','intracytoplasmic sperm']],
+  [/^pcos$|^pcod$|^pmos$|polycystic/i,['pcos','pcod','pmos','polycystic ovary','polycystic ovarian','polycystic ovaries','polycystic ovarian disease','stein leventhal','hyperandrogenism','anovulation','oligo ovulation','ovulation','ovulatory dysfunction','ovarian morphology','insulin resistance','hyperinsulinemia','hyperinsulinaemia','hirsutism','metabolic syndrome','menstrual irregularity','amenorrhea','acne']],
+  [/^ivf$|^icsi$|ivf|assisted reproduction/i,['ivf','icsi','in vitro fertil','assisted reproduct','assisted conception','assisted reproductive technology','embryo transfer','frozen embryo transfer','embryology','embryo cryopreservation','embryo freezing','embryo culture','blastocyst','preimplantation genetic testing','pgta','pgd','oocyte retrieval','oocyte pick up','ovarian stimulation','intracytoplasmic sperm','fertility treatment','fertility preservation','intrauterine insemination','iui','artificial insemination']],
   [/female infertility|^infertility$/i,['infertil','subfertil','female factor','ovarian reserve','tubal factor','conception','fertility treatment','reproductive medicine']],
   [/male infertility|^andrology$/i,['male infertil','sperm','semen','spermatogen','azoospermia','oligozoospermia','varicocele','testicular','androlog']],
   [/hypogonadism|male hormones/i,['hypogonad','testosterone','androgen deficiency','gonadal dysfunction','testicular function','male infertility']],
