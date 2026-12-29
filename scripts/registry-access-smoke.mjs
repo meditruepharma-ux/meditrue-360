@@ -6,9 +6,9 @@ async function post(action,payload){
 }
 const rebec=await post('rebec_search',{date_from:'2026-12-01',date_to:'2026-12-29'});
 const xml=typeof rebec.data.raw==='string'?rebec.data.raw:'';
-const recordTags=(xml.match(/<(?:[A-Za-z_][\\w.-]*:)?(?:trial|clinicalTrial|study|clinical_study|trial_record|clinicalTrialRecord)\\b/gi)||[]).length;
-const rootMatch=xml.match(/<([A-Za-z_][\\w:.-]*)\\b/);
-const tagNames=[...new Set([...xml.matchAll(/<([A-Za-z_][\\w:.-]*)\\b/g)].map(x=>x[1]))].slice(0,30);
+const recordTags=(xml.match(/<(?:[A-Za-z_][\w.-]*:)?(?:trial|clinicalTrial|study|clinical_study|trial_record|clinicalTrialRecord)\b/gi)||[]).length;
+const rootMatch=xml.match(/<([A-Za-z_][\w:.-]*)\b/);
+const tagNames=[...new Set([...xml.matchAll(/<([A-Za-z_][\w:.-]*)\b/g)].map(x=>x[1]))].slice(0,30);
 console.log(JSON.stringify({source:'ReBEC',httpStatus:rebec.status,hasXml:xml.length>100,bytes:xml.length,recordTagCount:recordTags,rootTag:rootMatch?.[1]||null,tagNames,cached:rebec.data.cached===true,error:rebec.data.error||null,code:rebec.data.code||null}));
 if(rebec.status!==200||xml.length<100)console.log('WARN ReBEC live feed not verified; token is present but upstream/permission needs follow-up.');
 else console.log('PASS ReBEC authorised live feed returned XML; registry attribution retained.');
