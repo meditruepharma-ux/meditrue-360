@@ -3,7 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import { chromium } from "playwright";
 
-const html=fs.readFileSync("index.html","utf8");
+const html=fs.readFileSync("rebuild/index.html","utf8");
 const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(html);});
 await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
 const browser=await chromium.launch({headless:true});
