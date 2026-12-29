@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const API='https://meditrue360-trials-api.wani-vijay.workers.dev/';
 const ORIGIN='https://360.meditrue.in';
-const DOMAIN='(pregnancy OR pregnant OR maternal OR obstetric OR fetal OR foetal OR gynecology OR gynaecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR "polycystic ovary" OR endometriosis OR ovarian OR ovulation OR implantation OR miscarriage OR "recurrent pregnancy loss" OR "male infertility" OR semen OR andrology OR preconception OR postpartum OR lactation)';
+const DOMAIN='(pregnancy OR maternal OR obstetric OR fetal OR gynecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR endometriosis OR ovarian OR miscarriage OR andrology OR semen OR postpartum)';
 async function post(action,payload={},timeout=18000){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','origin':ORIGIN},body:JSON.stringify({action,...payload}),signal:controller.signal});const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{throw new Error(action+' returned non-JSON HTTP '+r.status)}assert.equal(r.status,200,action+' HTTP '+r.status+': '+(data.error||raw.slice(0,200)));return data;}finally{clearTimeout(timer)}
