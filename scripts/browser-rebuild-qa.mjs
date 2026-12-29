@@ -47,12 +47,12 @@ try{
  await page.goto("http://127.0.0.1:4173");
  await page.getByRole("button",{name:"CoQ10",exact:true}).click();
  await page.getByText("CoQ10 in female infertility study").waitFor({timeout:10000}).catch(async e=>{throw new Error(e.message+" | status="+await page.locator("#status").textContent()+" | errors="+errors.join(" || "));});
- await page.getByRole("button",{name:"Dr Briefing"}).click();
+ await page.getByRole("button",{name:"Dr Briefing"}).first().click();
  const brief=await page.locator("#detail-0").textContent();
  assert.match(brief,/PICO completeness: 4\/4/);
  assert.match(brief,/Placebo Comparator/);
  assert.match(brief,/Clinical pregnancy/);
- await page.getByRole("button",{name:"Read Full Trial"}).click();
+ await page.getByRole("button",{name:"Read Full Trial"}).first().click();
  const full=await page.locator("#detail-0").textContent();
  assert.match(full,/Eligibility: Women with infertility/);
  assert.match(full,/Posted results: Clinical pregnancy/);
