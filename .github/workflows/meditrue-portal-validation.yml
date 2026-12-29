@@ -1,18 +1,40 @@
 name: Meditrue 360 portal validation
+
+concurrency:
+  group: meditrue-360-validation-${{ github.ref }}
+  cancel-in-progress: true
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'index.html'
+      - 'rebuild/index.html'
+      - 'scripts/validate-rebuild.mjs'
+      - 'scripts/live-rebuild-qa.mjs'
+      - 'scripts/browser-rebuild-qa.mjs'
+      - 'scripts/google-cse-smoke.mjs'
+      - '.github/workflows/meditrue-portal-validation.yml'
   push:
     branches: [main, trial-radar-parity-v1]
 permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate Trials Desk JavaScript, specialties, PWA and clinical-data cache policy
-        run: node scripts/validate-trials-page.mjs
+      - name: Validate Meditrue 360 clean rebuild search, pagination and interface
+        run: node scripts/validate-rebuild.mjs
+      - name: Live Worker and ingredient-search QA
+        run: node scripts/live-rebuild-qa.mjs
+      - name: Install browser QA runtime
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Browser interaction and mobile layout QA
+        run: node scripts/browser-rebuild-qa.mjs
+      - name: Live Google CSE discovery QA
+        run: node scripts/google-cse-smoke.mjs
