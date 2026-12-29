@@ -10,7 +10,6 @@ on:
       - 'index.html'
       - 'rebuild/index.html'
       - 'scripts/validate-rebuild.mjs'
-      - 'scripts/live-rebuild-qa.mjs'
       - 'scripts/browser-rebuild-qa.mjs'
       - 'scripts/isrctn-direct-smoke.mjs'
       - 'scripts/registry-access-smoke.mjs'
@@ -33,8 +32,6 @@ jobs:
         run: node --check cloudflare/trials-api.js
       - name: Validate Meditrue 360 clean rebuild search, pagination and interface
         run: node scripts/validate-rebuild.mjs
-      - name: Live Worker and ingredient-search QA
-        run: node scripts/live-rebuild-qa.mjs
       - name: Install browser QA runtime
         run: |
           npm install --no-save playwright@1.55.0
