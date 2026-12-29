@@ -61,8 +61,12 @@ try{
  await page.setViewportSize({width:360,height:800});
  const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
  assert.ok(dimensions.scroll<=dimensions.client+2,"mobile layout must not overflow horizontally");
+ await page.getByRole("button",{name:"CoQ10",exact:true}).click();
+ await page.getByRole("button",{name:"PCOS",exact:true}).click();
+ await page.getByText("PCOS reproductive health study").waitFor({timeout:10000});
+ assert.equal(await page.locator("#results").getByText("CoQ10 in female infertility study").count(),0,"stale CoQ10 results must not overwrite the newer PCOS search");
  assert.deepEqual(errors,[],"browser console and runtime errors");
- console.log("PASS browser QA: keyword chip auto-search, PICO/arms/results, full record, publications, mobile layout; no runtime errors.");
+ console.log("PASS browser QA: keyword chips, progressive sources, PICO/arms/results, full record, CTIS, PubMed, Crossref, rapid-search stale-response guard, mobile layout; no runtime errors.");
 }finally{
  await browser.close();
  await new Promise(resolve=>server.close(resolve));
