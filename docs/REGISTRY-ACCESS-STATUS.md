@@ -1,0 +1,29 @@
+# Meditrue 360 — registry integration status
+
+Last checked: 29 December 2026. This status distinguishes a verified live feed from an official link-out; a public search page is not treated as permission to scrape or redistribute its records.
+
+| Source | Verified state | Portal treatment |
+|---|---|---|
+| ClinicalTrials.gov | Live API and pagination verified; 100 records/page and duplicate-free next page in QA. | Live trial results |
+| EU CTIS | Live API adapter verified; pagination and source fields tested. | Live trial results |
+| DRKS | 274-record local reproductive-health snapshot is loaded and browser-tested. | Snapshot results with update date |
+| ReBEC | Cloudflare Worker secret REBEC_API_TOKEN exists; live API returned HTTP 200 and about 2 MB XML in QA. Record-level XML parser has not yet been validated. | Do not count as trial results until parser QA passes; official link-out remains visible |
+| PubMed | Live adapter verified. | Publication results |
+| Europe PMC | Live search verified. | Publication / trial-index results as separately labelled |
+| Crossref | Live adapter verified. | Publication results |
+| OpenAlex | Unauthenticated live requests previously returned HTTP 429. Worker now supports optional OPENALEX_API_KEY, cache, serialized requests and Retry-After backoff. No key is configured yet. | Not shown as connected until free key is installed and live QA passes |
+| ISRCTN | Official API documentation describes /api/query/format/default, but live requests to the official host returned HTTP 404 HTML. | Official link-out only pending registry support response |
+| ANZCTR | Terms prohibit unauthorised third-party software collecting data from the site. | Official search link-out; request express permission before automation |
+| CTRI | Official site is public and searchable; no approved automated feed permission was verified. | Official search link-out pending written permission/API route |
+| UMIN-CTR | Terms prohibit commercial/promotional use of extracted records and allow hyperlink-only search in a commercial web service. | Official search link-out only |
+| CRiS Korea | Worker route exists; CRIS_SERVICE_KEY is absent. The public data.go.kr OpenAPI licence is attribution plus non-commercial use. | Official link-out only unless KDCA grants written commercial-use permission and key is issued |
+
+## Required owner-side items
+
+1. OpenAlex: create a free account and API key at https://help.openalex.org/api/authentication/ and add it to the Cloudflare Worker as secret `OPENALEX_API_KEY`. Never put the key in source code or the browser.
+2. ANZCTR: obtain written express permission for automated retrieval and display from the registry before enabling a feed.
+3. CTRI: ask ICMR-NIMS/CTRI for written permission or an official API/export route suitable for a public commercial-company portal.
+4. CRiS: first obtain KDCA written approval for commercial display; only then apply for the data.go.kr service key and add it as secret `CRIS_SERVICE_KEY`.
+5. ISRCTN: request support confirmation of the currently supported public XML API endpoint because the documented endpoint returned HTTP 404.
+
+No restricted feed is enabled merely because an endpoint can be reached. All displayed trial counts must come from records actually returned and parsed.
