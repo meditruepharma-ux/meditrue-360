@@ -30,7 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate Cloudflare Worker source syntax\n        run: node --check cloudflare/trials-api.js\n      - name: Validate Meditrue 360 clean rebuild search, pagination and interface
+      - name: Validate Cloudflare Worker source syntax
+        run: node --check cloudflare/trials-api.js
+      - name: Validate Meditrue 360 clean rebuild search, pagination and interface
         run: node scripts/validate-rebuild.mjs
       - name: Live Worker and ingredient-search QA
         run: node scripts/live-rebuild-qa.mjs
