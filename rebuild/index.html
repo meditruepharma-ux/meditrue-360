@@ -33,7 +33,7 @@
 <section class="panel"><div class="head"><h2>Matching registered trials</h2><span class="count" id="count">0 records</span></div><div id="results"><div class="empty">Trial results will appear here.</div></div><div id="more" class="hint"></div><button id="loadMore" class="btn" type="button" hidden style="margin-top:12px">Load next page of trials</button></section>
 \n
 
-<section class="panel"><p class="disclaimer">Meditrue 360 is an evidence-discovery aid, not a treatment recommendation system. A registered study does not establish efficacy. Every record links to its original source; unavailable fields are not inferred. Results depend on the public registry's coverage and indexing.</p></section>
+<section class="panel"><p class="disclaimer">Meditrue 360 is an evidence-discovery aid, not a treatment recommendation system. A registered study does not establish efficacy. Trial identifiers are retained for traceability; unavailable fields are not inferred. Results depend on the public registry's coverage and indexing.</p></section>
 </main>
 <div id="papers" hidden></div><span id="pc" hidden></span><span id="registryQuery" hidden></span>
 <script>
@@ -91,7 +91,7 @@ const ctQuery='('+quoted+') AND '+DOMAIN;
 const pubmedQuery="";
 const jobs=[
  ["ClinicalTrials.gov",async()=>{const token=loadMore?nextCtToken:"";const d=await relay("ctgov_search",{query:ctQuery,searchParam:"query.term",pageSize:50,...(/^NCT\\d{8}$/i.test(q)?{exactId:q}:{}),...(token?{pageToken:token}:{})},signal);const rows=(d.studies||[]).map(trialObj).filter((row,i)=>relevant(d.studies[i],terms));return {rows,total:d.totalCount??rows.length,nextToken:d.nextPageToken||""};}],
- ["EU CTIS",async()=>{const d=await relay("ctis_search",{query:q,page:1},signal);const data=d.data||{};const pagination=data.pagination||{};const rows=(data.data||[]).filter(x=>ctisRelevant(x,terms)).map(ctisObj);return {rows,total:Number(pagination.totalRecords??rows.length),more:Number(pagination.totalPages||1)>1};}],
+ ["EU CTIS",async()=>{const ctisQuery=(SPECIALTY[norm(q)]||[q])[0];const d=await relay("ctis_search",{query:ctisQuery,page:1},signal);const data=d.data||{};const pagination=data.pagination||{};const rows=(data.data||[]).filter(x=>ctisRelevant(x,terms)).map(ctisObj);return {rows,total:Number(pagination.totalRecords??rows.length),more:Number(pagination.totalPages||1)>1};}],
  ["DRKS snapshot",async()=>{const response=await fetch("../data/drks-reproductive.json",{signal,cache:"force-cache"});if(!response.ok)throw new Error("DRKS snapshot unavailable");const data=await response.json();const rows=(data.records||[]).filter(x=>drksRelevant(x,terms)).map(drksObj);return {rows,total:rows.length};}]
 ];
 let completed=0;
