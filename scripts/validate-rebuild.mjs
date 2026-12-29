@@ -23,8 +23,14 @@ for(const [label,needle] of [
  ['full registry record','Read Full Trial'],
  ['cancellable searches','AbortController'],
  ['stale response guard','id!==seq'],
- ['reproductive scope filter','function relevant(']
+ ['reproductive scope filter','function relevant('],
+ ['reported study arms','armGroups'],
+ ['PICO completeness indicator','PICO completeness:'],
+ ['posted registry results','postedResults'],
+ ['progressive source rendering','Results are appearing as each source responds'],
+ ['bounded synonym query','queryLength+extra>285']
 ]) assert.ok(html.includes(needle),label+' is present');
 assert.ok(html.includes('pageSize:100'),'registry page size is 100');
-assert.ok(html.includes('Promise.allSettled'),'one source failure does not block another');
+assert.ok(html.includes('Promise.all'),'source requests are awaited without blocking progressive rendering');
+assert.ok(!html.includes('Promise.allSettled'),'source panels are not held until the slowest source finishes');
 console.log('Meditrue 360 clean-rebuild static validation passed.');
