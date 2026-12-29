@@ -6,6 +6,7 @@ on:
       - 'rebuild/index.html'
       - 'scripts/validate-rebuild.mjs'
       - 'scripts/live-rebuild-qa.mjs'
+      - 'scripts/browser-rebuild-qa.mjs'
       - '.github/workflows/meditrue-portal-validation.yml'
   push:
     branches: [main, trial-radar-parity-v1]
@@ -23,3 +24,9 @@ jobs:
         run: node scripts/validate-rebuild.mjs
       - name: Live Worker and ingredient-search QA
         run: node scripts/live-rebuild-qa.mjs
+      - name: Install browser QA runtime
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Browser interaction and mobile layout QA
+        run: node scripts/browser-rebuild-qa.mjs
