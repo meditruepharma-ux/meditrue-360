@@ -11,7 +11,7 @@ Last checked: 29 December 2026. This status distinguishes a verified live feed f
 | PubMed | Live adapter verified. | Publication results |
 | Europe PMC | Live search verified. | Publication / trial-index results as separately labelled |
 | Crossref | Live adapter verified. | Publication results |
-| OpenAlex | Unauthenticated live requests previously returned HTTP 429. PR #48 adds optional OPENALEX_API_KEY support, cache, serialized requests and Retry-After backoff; this Worker change is not yet deployed. No key is configured yet. | Not shown as connected until free key is installed and live QA passes |
+| OpenAlex | Unauthenticated live requests previously returned HTTP 429. Cloudflare Worker v8 is deployed with optional OPENALEX_API_KEY support, cache, serialized requests and Retry-After backoff. Post-deployment QA confirms the route now returns OPENALEX_KEY_MISSING (HTTP 503) instead of repeatedly hitting the unauthenticated API; the free key is still not configured. No key is configured yet. | Not shown as connected until free key is installed and live QA passes |
 | ISRCTN | Official API documentation describes /api/query/format/default, but live requests to the official host returned HTTP 404 HTML. | Official link-out only pending registry support response |
 | ANZCTR | Terms prohibit unauthorised third-party software collecting data from the site. | Official search link-out; request express permission before automation |
 | CTRI | Official site is public and searchable; no approved automated feed permission was verified. | Official search link-out pending written permission/API route |
