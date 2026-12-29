@@ -16,7 +16,7 @@ Last checked: 29 December 2026. This status distinguishes a verified live feed f
 | ANZCTR | Terms prohibit unauthorised third-party software collecting data from the site. | Official search link-out; request express permission before automation |
 | CTRI | Official site is public and searchable; no approved automated feed permission was verified. | Official search link-out pending written permission/API route |
 | UMIN-CTR | Terms prohibit commercial/promotional use of extracted records and allow hyperlink-only search in a commercial web service. | Official search link-out only |
-| CRiS Korea | Worker route exists; CRIS_SERVICE_KEY is absent. The public data.go.kr OpenAPI licence is attribution plus non-commercial use. | Official link-out only unless KDCA grants written commercial-use permission and key is issued |
+| WHO ICTRP | Global search portal includes data providers such as ANZCTR, ReBEC, CRiS, CTRI and ISRCTN; automated Web Service is restricted to research/institutional partners and data terms prohibit commercial/promotional use. | Global official link-out only; request institutional access only if eligibility and use terms fit |\n| CRiS Korea | Worker route exists; CRIS_SERVICE_KEY is absent. The public data.go.kr OpenAPI licence is attribution plus non-commercial use. | Official link-out only unless KDCA grants written commercial-use permission and key is issued |
 
 ## Required owner-side items
 
