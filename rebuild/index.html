@@ -35,6 +35,7 @@
 
 <section class="panel"><p class="disclaimer">Meditrue 360 is an evidence-discovery aid, not a treatment recommendation system. A registered study does not establish efficacy. Every record links to its original source; unavailable fields are not inferred. Results depend on the public registry's coverage and indexing.</p></section>
 </main>
+<div id="papers" hidden></div><span id="pc" hidden></span><span id="registryQuery" hidden></span>
 <script>
 const API="https://meditrue360-trials-api.wani-vijay.workers.dev";
 const DOMAIN='(pregnancy OR maternal OR obstetric OR fetal OR gynecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR endometriosis OR ovarian OR ovulation OR miscarriage OR andrology OR semen OR urology)';
@@ -56,21 +57,18 @@ function paperRelevant(p,terms){const text=norm([p.title,p.abstractText,p.journa
 
 function renderTrials(rows){$("results").innerHTML=rows.length?rows.map((r,i)=>'<article class="result"><span class="tag">Registered trial</span><h3>'+esc(r.title)+'</h3><div class="meta">'+esc([r.id,r.status,r.phase].filter(Boolean).join(" · "))+'</div><p class="summary">'+esc((r.summary||"No summary supplied by registry.").slice(0,500))+'</p><div class="tabs"><button class="tab active" data-view="brief" data-i="'+i+'">Dr Briefing</button><button class="tab" data-view="full" data-i="'+i+'">Read Full Trial</button></div><div class="detail" id="detail-'+i+'">'+esc("PICO / population: "+(r.conditions||"Not reported in retrieved record") +"\nIntervention: "+(r.interventions||"Not reported") +"\nStudy design: "+r.design+"\nPrimary outcomes: "+(r.outcomes||"Not reported") +"\nEnrollment: "+r.enrollment+"\nStatus: "+r.status+"\nImportant: This is a registry summary, not an independent efficacy assessment.")+'</div></article>').join(""):'<div class="empty">No matching registered trials were returned by the connected registry pages.</div>';}
 function renderPapers(rows){$("papers").innerHTML=rows.length?rows.map(r=>'<article class="result"><span class="tag">Publication</span><span class="tag">'+esc(r.source||"Publication index")+'</span><h3>'+esc(r.title)+'</h3><div class="meta">'+esc([r.pubYear,r.journalTitle,r.pmid].filter(Boolean).join(" · "))+'</div><p class="summary">'+esc((r.abstractText||"Abstract not available.").slice(0,420))+'</p><a class="link" href="'+esc(r.url)+'" target="_blank" rel="noopener">Open publication ↗</a></article>').join(""):'<div class="empty">No publications returned for this query.</div>';}
-async function search(q,loadMore=false){q=q.trim();if(q.length<2)return;if(active)active.abort();active=new AbortController();const signal=active.signal,id=++seq;if(!loadMore){nextCtToken="";activeQuery=q;allTrials=[];$("loadMore").hidden=true;}$("go").disabled=true;$("status").textContent="Resolving ingredient names and searching registries…";$("sources").innerHTML="";$("results").innerHTML='<div class="empty">Searching registry records…</div>';$("papers").innerHTML='<div class="empty">Searching publications…</div>';$("more").textContent="";
-let terms=[q,...(COMMON[norm(q)]||[])],aliasState="standard terms";
+async function search(q,loadMore=false){q=q.trim();if(q.length<2)return;if(active)active.abort();active=new AbortController();const signal=active.signal,id=++seq;if(!loadMore){nextCtToken="";activeQuery=q;allTrials=[];$("loadMore").hidden=true;}$("go").disabled=true;$("status").textContent="Finding relevant clinical trials…";$("sources").innerHTML="";$("results").innerHTML='<div class="empty">Finding relevant trials…</div>';$("more").textContent="";
+let terms=[q,...(COMMON[norm(q)]||[]),...(SPECIALTY[norm(q)]||[])],aliasState="";
 try{const a=await relay("ingredient_aliases",{query:q},signal);if(Array.isArray(a.aliases)){terms=[...new Set([...terms,...a.aliases])];aliasState="synonyms expanded";}}catch(e){if(e.name==="AbortError")return;aliasState="public synonym lookup unavailable; common aliases retained";}
 if(id!==seq)return;
 $("registryQuery").textContent=q;
 const queryTerms=[];let queryLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(queryTerms.length?4:0);if(queryLength+extra>285)continue;queryTerms.push(piece);queryLength+=extra;if(queryTerms.length>=12)break;}const quoted=queryTerms.join(" OR ");
-const ctQuery='('+quoted+')';
+const ctQuery='('+quoted+') AND '+DOMAIN;
 const pubTerms=[];let pubTermLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(pubTerms.length?4:0);if(pubTermLength+extra>135)continue;pubTerms.push(piece);pubTermLength+=extra;if(pubTerms.length>=4)break;}const pubmedQuery='('+pubTerms.join(" OR ")+') AND (pregnancy OR infertility OR fertility OR reproductive OR IVF OR PCOS OR endometriosis OR ovarian OR obstetric OR andrology)';
 const jobs=[
- ["ClinicalTrials.gov",async()=>{let token=loadMore?nextCtToken:"",all=[],total=null,seen=new Set(),pages=0;do{const d=await relay("ctgov_search",{query:ctQuery,searchParam:"query.term",pageSize:100,...(/^NCT\\d{8}$/i.test(q)?{exactId:q}:{}),...(token?{pageToken:token}:{})},signal);total=d.totalCount??total;for(const s of d.studies||[]){const row=trialObj(s);if(!seen.has(row.id)){seen.add(row.id);if(relevant(s,terms))all.push(row);}}token=d.nextPageToken||"";pages++;if(!token||pages>=20)break;}while(true);return {rows:all,total,pages,more:Boolean(token),nextToken:token};}],
- ["EU CTIS",async()=>{const first=await relay("ctis_search",{query:q,page:1},signal);const data=first.data||{};const pagination=data.pagination||{};const totalPages=Math.max(1,Number(pagination.totalPages)||1);const pageLimit=Math.min(totalPages,5);const rest=await Promise.all(Array.from({length:pageLimit-1},(_,i)=>relay("ctis_search",{query:q,page:i+2},signal)));const records=[...(data.data||[]),...rest.flatMap(x=>x.data?.data||[])];const unique=new Map(records.map(x=>[x.ctNumber||JSON.stringify(x),x]));const rows=[...unique.values()].filter(x=>ctisRelevant(x,terms)).map(ctisObj);return {rows,total:Number(pagination.totalRecords??records.length),pages:pageLimit,more:pageLimit<totalPages};}],
- ["Europe PMC trials",async()=>{let cursor="*",all=[],pages=0,total=0;do{const d=await relay("europepmc_trials",{query:ctQuery,pageSize:100,resultType:"core",cursorMark:cursor},signal);const data=d.data||{};total=Number(data.hitCount||0);const arr=data.resultList?.result||[];all.push(...arr);const next=data.nextCursorMark||"";pages++;if(!next||next===cursor||arr.length===0||pages>=8)break;cursor=next;}while(true);return {rows:all,total,pages};}],
- ["PubMed",async()=>{const d=await relay("pubmed_search",{query:pubmedQuery,limit:100},signal);const rows=parsePubMed(d.xml||"").filter(p=>paperRelevant(p,terms));return {rows,total:d.count||rows.length};}],
- ["Crossref",async()=>{const d=await relay("crossref_search",{query:q,limit:30},signal);const rows=crossrefRows(d.data).filter(p=>paperRelevant(p,terms));return {rows,total:d.data?.message?.totalResults??rows.length};}],
- ["DRKS snapshot",async()=>{const response=await fetch("../data/drks-reproductive.json",{signal,cache:"no-cache"});if(!response.ok)throw new Error("DRKS snapshot HTTP "+response.status);const data=await response.json();const rows=(data.records||[]).filter(x=>drksRelevant(x,terms)).map(drksObj);return {rows,total:data.records?.length??rows.length,downloadedAt:data.downloadedAt,attribution:data.attribution};}]
+ ["ClinicalTrials.gov",async()=>{const token=loadMore?nextCtToken:"";const d=await relay("ctgov_search",{query:ctQuery,searchParam:"query.term",pageSize:50,...(/^NCT\\d{8}$/i.test(q)?{exactId:q}:{}),...(token?{pageToken:token}:{})},signal);const rows=(d.studies||[]).map(trialObj).filter((row,i)=>relevant(d.studies[i],terms));return {rows,total:d.totalCount??rows.length,nextToken:d.nextPageToken||""};}],
+ ["EU CTIS",async()=>{const d=await relay("ctis_search",{query:q,page:1},signal);const data=d.data||{};const pagination=data.pagination||{};const rows=(data.data||[]).filter(x=>ctisRelevant(x,terms)).map(ctisObj);return {rows,total:Number(pagination.totalRecords??rows.length),more:Number(pagination.totalPages||1)>1};}],
+ ["DRKS snapshot",async()=>{const response=await fetch("../data/drks-reproductive.json",{signal,cache:"force-cache"});if(!response.ok)throw new Error("DRKS snapshot unavailable");const data=await response.json();const rows=(data.records||[]).filter(x=>drksRelevant(x,terms)).map(drksObj);return {rows,total:rows.length};}]
 ];
 let completed=0;
 const sourceStates=jobs.map(j=>({name:j[0],html:'<span class="source">'+j[0]+': searching…</span>'}));
@@ -92,9 +90,8 @@ const tasks=jobs.map(async(job,i)=>{
    ctisRows=value.rows;updateTrials();
    sourceStates[i].html='<span class="source ok">EU CTIS: '+(value.total??value.rows.length)+' indexed · '+value.pages+' pages checked'+(value.more?" · more pages available":"")+"</span>";
   }else if(i===2){
-   epmcRows=value.rows.map(x=>({title:x.title,abstractText:x.abstractText,pmid:x.pmid||"",doi:x.doi||"",pubYear:x.firstPublicationDate||x.pubYear,journalTitle:x.journalTitle,source:"Europe PMC",url:x.doi?"https://doi.org/"+x.doi:x.pmid?"https://pubmed.ncbi.nlm.nih.gov/"+x.pmid:"https://europepmc.org/search?query="+encodeURIComponent(q)})).filter(p=>paperRelevant(p,terms));
-   updatePapers();
-   sourceStates[i].html='<span class="source ok">Europe PMC trials: '+(value.total??value.rows.length)+' indexed</span>';
+   drksRows=value.rows;updateTrials();
+   sourceStates[i].html='<span class="source ok">Trials updated</span>';
   }else if(i===5){
    drksRows=value.rows;updateTrials();
    sourceStates[i].html='<span class="source ok">DRKS: '+value.rows.length+' matching snapshot records · updated '+(value.downloadedAt||"date not supplied")+"</span>";
@@ -117,8 +114,8 @@ const tasks=jobs.map(async(job,i)=>{
   if(id===seq){
    $("sources").innerHTML=sourceStates.map(x=>x.html).join("");
    $("status").textContent=completed===jobs.length
-    ?"Search finished · "+aliasState+". Results are combined from connected registries and literature indexes; source totals are shown separately."
-    :"Results are appearing as each source responds · "+aliasState+".";
+    ?"Search complete. Relevant trials are shown below."
+    :"Relevant trials are loading…";
    if(completed===jobs.length)$("go").disabled=false;
   }
  }
