@@ -27,6 +27,15 @@ const scope=/pregnan|maternal|obstetric|fetal|gynecol|gynaecol|reproduct|fertil|
 const relevant=records.filter(x=>ingredient.test(x)&&scope.test(x));
 console.log('ClinicalTrials.gov CoQ10: page records='+records.length+', query total='+ct.totalCount+', reproductive+ingredient matches='+relevant.length+', next page='+(ct.nextPageToken?'yes':'no'));
 assert.ok(records.length>0||Number(ct.totalCount)===0,'CoQ10 registry query returned records or a true zero total');
+if(ct.nextPageToken){
+ const second=await post('ctgov_search',{query,searchParam:'query.term',pageSize:100,pageToken:ct.nextPageToken},15000);
+ const firstIds=new Set((ct.studies||[]).map(x=>x.protocolSection?.identificationModule?.nctId).filter(Boolean));
+ const secondIds=(second.studies||[]).map(x=>x.protocolSection?.identificationModule?.nctId).filter(Boolean);
+ const overlap=secondIds.filter(x=>firstIds.has(x));
+ assert.ok(secondIds.length>0,'ClinicalTrials.gov second page is populated');
+ assert.equal(overlap.length,0,'ClinicalTrials.gov pagination does not repeat first-page trial IDs');
+ console.log('PASS CoQ10 pagination: second page='+secondIds.length+', duplicate IDs='+overlap.length+', further page='+(second.nextPageToken?'yes':'no'));
+}
 
 try {
  const ep=await post('europepmc_search',{query:'("Coenzyme Q10" OR CoQ10 OR ubiquinol OR ubiquinone) AND (infertility OR fertility OR IVF OR reproductive)',pageSize:10,resultType:'core'},18000);
