@@ -41,6 +41,7 @@ for(const [label,needle] of [
  ['bounded synonym query','queryLength+extra>285']
 ]) assert.ok(html.includes(needle),label+' is present');
 assert.ok(html.includes('pageSize:100'),'registry page size is 100');
+for(const aliasKey of ['"l carnitine"','"myo inositol"','"n acetylcysteine"','"nac"','"pqq"'])assert.ok(html.includes(aliasKey),'normalized common alias key '+aliasKey+' is present');
 assert.ok(html.includes('Promise.all'),'source requests are awaited without blocking progressive rendering');
 assert.ok(!html.includes('Promise.allSettled'),'source panels are not held until the slowest source finishes');
 console.log('Meditrue 360 clean-rebuild static validation passed.');
