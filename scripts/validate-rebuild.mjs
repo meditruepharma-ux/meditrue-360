@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('rebuild/index.html','utf8');
 const start=html.indexOf('<script>');
 assert.notEqual(start,-1,'rebuild application script exists');
 const from=start+'<script>'.length;
