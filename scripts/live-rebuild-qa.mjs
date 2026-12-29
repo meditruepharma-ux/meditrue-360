@@ -74,7 +74,7 @@ for(const [name,action,payload,check] of [
  ["Crossref","crossref_search",{query:"CoQ10 female infertility",limit:10},d=>Array.isArray(d.data?.message?.items)]
 ]){
  await new Promise(resolve=>setTimeout(resolve,1200));
- try{const d=await post(action,payload,22000);assert.ok(check(d),name+" response schema");console.log("PASS "+name+" live source adapter");if(name==="EU CTIS"&&d.data.data[0])console.log("CTIS pagination fields:",Object.keys(d.data.pagination||{}).join(", "),"pagination:",JSON.stringify(d.data.pagination));console.log("CTIS sample fields:",Object.keys(d.data.data[0]).join(", "),"sample:",JSON.stringify(d.data.data[0]).slice(0,1800));}
+ try{const d=await post(action,payload,22000);assert.ok(check(d),name+" response schema");console.log("PASS "+name+" live source adapter");if(name==="EU CTIS"&&d.data.data[0]){console.log("CTIS pagination fields:",Object.keys(d.data.pagination||{}).join(", "),"pagination:",JSON.stringify(d.data.pagination));console.log("CTIS sample fields:",Object.keys(d.data.data[0]).join(", "),"sample:",JSON.stringify(d.data.data[0]).slice(0,1800));}}
  catch(e){console.log("WARN "+name+" not verified in this run: "+e.message);}
 }
-console.log('LIVE REBUILD QA PASSED');
+console.log('LIVE REBUILD QA COMPLETED; source-specific WARN lines above require follow-up and are not counted as passing integrations.');
