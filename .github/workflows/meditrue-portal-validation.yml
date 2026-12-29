@@ -1,4 +1,8 @@
 name: Meditrue 360 portal validation
+
+concurrency:
+  group: meditrue-360-validation-${{ github.ref }}
+  cancel-in-progress: true
 on:
   pull_request:
     branches: [main]
