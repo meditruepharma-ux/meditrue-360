@@ -28,3 +28,11 @@ Last checked: 29 December 2026. This status distinguishes a verified live feed f
 5. ISRCTN: request support confirmation of the currently supported public XML API endpoint because the documented endpoint returned HTTP 404.
 
 No restricted feed is enabled merely because an endpoint can be reached. All displayed trial counts must come from records actually returned and parsed.
+
+## Worker deployment record
+
+- 29 December 2026: Cloudflare Worker version 8 was uploaded and deployed to 100% traffic after source syntax and portal QA passed.
+- The upload explicitly retained the existing `AI` and `REBEC_API_TOKEN` bindings. A post-deployment binding check confirmed `REBEC_API_TOKEN` remains present.
+- OpenAlex now has protected-key gating, a free-key integration path, cache and retry/backoff in the deployed source. The `OPENALEX_API_KEY` secret is not yet configured, so OpenAlex is intentionally unavailable rather than repeatedly hitting the unauthenticated API.
+- ISRCTN now uses the documented `default` XML format in the deployed source; the upstream API still returns HTTP 404 HTML, so its portal search remains disabled.
+- ReBEC live API access was verified once with 171 XML trial records. Subsequent repeat calls inside the 60-second limit returned HTTP 429; do not query it on every doctor search. Use controlled, isolated syncs or a scheduled snapshot.
