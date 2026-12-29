@@ -154,7 +154,7 @@ const tasks=jobs.map(async(job,i)=>{
    $("status").textContent=completed===jobs.length
     ?"Search complete. Relevant trials are shown below."
     :"Relevant trials are loading…";
-   if(completed===jobs.length)$("go").disabled=false;
+   $("go").disabled=false;
   }
  }
 });
