@@ -38,9 +38,53 @@ const queryTerms=[];let queryLength=2;for(const term of [...new Set(terms)]){con
 const ctQuery='('+quoted+')';
 const jobs=[["ClinicalTrials.gov",async()=>{let token=loadMore?nextCtToken:"",all=[],total=null,seen=new Set(),pages=0;do{const d=await relay("ctgov_search",{query:ctQuery,searchParam:"query.term",pageSize:100,...(token?{pageToken:token}:{})},signal);total=d.totalCount??total;for(const s of d.studies||[]){const row=trialObj(s);if(!seen.has(row.id)){seen.add(row.id);if(relevant(s,terms))all.push(row);}}token=d.nextPageToken||"";pages++;if(!token||pages>=20)break;}while(true);return {rows:all,total,pages,more:Boolean(token),nextToken:token};}],
 ["Europe PMC trials",async()=>{let cursor="*",all=[],pages=0,total=0;do{const d=await relay("europepmc_trials",{query:ctQuery,pageSize:100,resultType:"core",cursorMark:cursor},signal);const data=d.data||{};total=Number(data.hitCount||0);const arr=data.resultList?.result||[];all.push(...arr);const next=data.nextCursorMark||"";pages++;if(!next||next===cursor||arr.length===0||pages>=8)break;cursor=next;}while(true);return {rows:all,total,pages};}]];
-const settled=await Promise.allSettled(jobs.map(j=>j[1]()));if(id!==seq)return;let trials=[],papers=[],status=[];
-settled.forEach((r,i)=>{if(r.status==="rejected"){status.push('<span class="source err">'+jobs[i][0]+': unavailable</span>');return;}status.push('<span class="source ok">'+jobs[i][0]+': '+(r.value.total??r.value.rows.length)+' indexed</span>');if(i===0){trials=loadMore?[...allTrials,...r.value.rows]:r.value.rows;allTrials=trials;nextCtToken=r.value.nextToken||"";$("loadMore").hidden=!nextCtToken;$("more").textContent="ClinicalTrials.gov pages retrieved in this batch: "+r.value.pages+(r.value.more?" · Additional pages are available.":" · No further pages reported by the registry.");}else{papers=r.value.rows.map(x=>({title:x.title,abstractText:x.abstractText,pmid:x.pmid||"",pubYear:x.firstPublicationDate||x.pubYear,journalTitle:x.journalTitle,url:x.doi?"https://doi.org/"+x.doi:x.pmid?"https://pubmed.ncbi.nlm.nih.gov/"+x.pmid:"https://europepmc.org/search?query="+encodeURIComponent(q)}));}});
-if(id!==seq)return;$("sources").innerHTML=status.join("");$("count").textContent=trials.length+" relevant trials";$("pc").textContent=papers.length+" publications";renderTrials(trials);renderPapers(papers);$("status").textContent="Search finished · "+aliasState+". Relevant registry trials and publications are separated. Indexed totals may include records outside the displayed relevant subset.";$("go").disabled=false;}
+let completed=0;
+const sourceStates=jobs.map(j=>({name:j[0],html:'<span class="source">'+j[0]+': searching…</span>'}));
+$("sources").innerHTML=sourceStates.map(x=>x.html).join("");
+let trials=loadMore?[...allTrials]:[],papers=[];
+const tasks=jobs.map(async(job,i)=>{
+ try{
+  const value=await job[1]();
+  if(id!==seq)return;
+  if(i===0){
+   trials=loadMore?[...allTrials,...value.rows]:value.rows;
+   allTrials=trials;
+   nextCtToken=value.nextToken||"";
+   $("loadMore").hidden=!nextCtToken;
+   $("more").textContent="ClinicalTrials.gov pages retrieved in this batch: "+value.pages+(value.more?" · Additional pages are available.":" · No further pages reported by the registry.");
+   $("count").textContent=trials.length+" relevant trials";
+   renderTrials(trials);
+   sourceStates[i].html='<span class="source ok">ClinicalTrials.gov: '+(value.total??value.rows.length)+" indexed</span>";
+  }else{
+   papers=value.rows.map(x=>({title:x.title,abstractText:x.abstractText,pmid:x.pmid||"",pubYear:x.firstPublicationDate||x.pubYear,journalTitle:x.journalTitle,url:x.doi?"https://doi.org/"+x.doi:x.pmid?"https://pubmed.ncbi.nlm.nih.gov/"+x.pmid:"https://europepmc.org/search?query="+encodeURIComponent(q)}));
+   $("pc").textContent=papers.length+" publications";
+   renderPapers(papers);
+   sourceStates[i].html='<span class="source ok">Europe PMC: '+(value.total??value.rows.length)+" indexed</span>";
+  }
+ }catch(error){
+  if(error.name==="AbortError")return;
+  if(id!==seq)return;
+  sourceStates[i].html='<span class="source err">'+job[0]+": unavailable</span>";
+  if(i===0){
+   $("count").textContent="0 relevant trials";
+   $("results").innerHTML='<div class="empty">ClinicalTrials.gov could not be reached. Try again; other sources may still respond.</div>';
+  }else{
+   $("pc").textContent="0 publications";
+   $("papers").innerHTML='<div class="empty">Europe PMC could not be reached for this search.</div>';
+  }
+ }finally{
+  completed++;
+  if(id===seq){
+   $("sources").innerHTML=sourceStates.map(x=>x.html).join("");
+   $("status").textContent=completed===jobs.length
+    ?"Search finished · "+aliasState+". Each source reports its own status. Indexed totals may include records outside the displayed relevant subset."
+    :"Results are appearing as each source responds · "+aliasState+".";
+   if(completed===jobs.length)$("go").disabled=false;
+  }
+ }
+});
+await Promise.all(tasks);
+}
 $("form").addEventListener("submit",e=>{e.preventDefault();search($("q").value).catch(err=>{if(err.name!=="AbortError")$("status").textContent="Search error: "+err.message;$("go").disabled=false;});});
 document.addEventListener("click",e=>{if(e.target.closest("#loadMore")){if(activeQuery)search(activeQuery,true).catch(err=>{if(err.name!=="AbortError")$("status").textContent="Search error: "+err.message;$("go").disabled=false;});return;}const chip=e.target.closest("[data-query]");if(chip){document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===chip));$("q").value=chip.dataset.query;search(chip.dataset.query).catch(err=>{if(err.name!=="AbortError")$("status").textContent="Search error: "+err.message;$("go").disabled=false;});return;}const tab=e.target.closest("[data-view]");if(tab){const i=Number(tab.dataset.i),row=window.currentTrials?.[i];if(!row)return;tab.parentElement.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));const full=tab.dataset.view==="full";$("detail-"+i).textContent=full?["Title: "+row.title,"Registry ID: "+row.id,"Status: "+row.status,"Phase: "+row.phase,"Study design: "+row.design,"Conditions: "+row.conditions,"Interventions: "+row.interventions,"Enrollment: "+row.enrollment,"Start date: "+row.start,"Last updated: "+row.updated,"Primary outcomes: "+row.outcomes,"Registry summary: "+row.summary,"Population details: "+(row.population||"Not reported"),"Study arms: "+(row.arms?.map(a=>[a.label,a.type,a.interventions,a.description].filter(Boolean).join(" | ")).join("\n")||"Not reported"),"Posted results: "+(row.postedResults?.map(x=>[x.title,x.description,x.timeFrame,...x.groups.map(g=>g.title+": "+g.values)].join(" | ")).join("\n")||"Not reported"),"Eligibility: "+row.eligibility].join("\n\n"):["PICO completeness: "+[Boolean(row.conditions||row.population),Boolean(row.interventions),Boolean(row.arms?.length),Boolean(row.outcomes)].filter(Boolean).length+"/4 fields reported","Population: "+(row.conditions||"Not reported")+(row.population?"; "+row.population:""),"Intervention: "+(row.interventions||"Not reported"),"Study arms / comparator: "+(row.arms?.length?row.arms.map(a=>[a.label,a.type,a.interventions,a.description].filter(Boolean).join(" | ")).join("\n"):"Not reported in retrieved record"),"Primary outcomes: "+(row.outcomes||"Not reported"),"Design: "+row.design,"Enrollment: "+row.enrollment,"Status: "+row.status,"Posted outcome data: "+(row.postedResults?.length?row.postedResults.map(x=>[x.title,x.timeFrame,...x.groups.map(g=>g.title+": "+g.values)].join(" | ")).join("\n"):"No outcome results included in retrieved record"),"Interpretation: Registry fields only; no results or efficacy conclusions inferred."].join("\n");}});
 const originalRender=renderTrials;renderTrials=rows=>{window.currentTrials=rows;originalRender(rows);};
