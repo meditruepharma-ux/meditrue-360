@@ -7,7 +7,7 @@ Last checked: 29 December 2026. This status distinguishes a verified live feed f
 | ClinicalTrials.gov | Live API and pagination verified; 100 records/page and duplicate-free next page in QA. | Live trial results |
 | EU CTIS | Live API adapter verified; pagination and source fields tested. | Live trial results |
 | DRKS | 274-record local reproductive-health snapshot is loaded and browser-tested. | Snapshot results with update date |
-| ReBEC | Cloudflare Worker secret REBEC_API_TOKEN exists; live API returned HTTP 200 and about 2 MB XML in QA. Record-level XML parser has not yet been validated. | Do not count as trial results until parser QA passes; official link-out remains visible |
+| ReBEC | Cloudflare Worker secret REBEC_API_TOKEN exists; live API returned HTTP 200 and about 2 MB XML, containing 171 trial records, in one successful QA call. A repeat within the token's 60-second limit returned HTTP 429. Record-level XML parser has not yet been validated; routine CI no longer calls this rate-limited feed. | Do not count as trial results until parser QA passes; official link-out remains visible |
 | PubMed | Live adapter verified. | Publication results |
 | Europe PMC | Live search verified. | Publication / trial-index results as separately labelled |
 | Crossref | Live adapter verified. | Publication results |
