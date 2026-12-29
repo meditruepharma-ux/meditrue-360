@@ -70,7 +70,8 @@ for(const [name,action,payload,check] of [
  ["EU CTIS","ctis_search",{query:"PCOS",page:1},d=>Array.isArray(d.data?.data)&&Boolean(d.data?.pagination)],
  ["ISRCTN","isrctn_search",{query:"PCOS",limit:10},d=>typeof d.raw==="string"&&d.raw.length>20],
  ["PubMed","pubmed_search",{query:'("Coenzyme Q10" OR CoQ10) AND (infertility OR IVF)',limit:10},d=>typeof d.xml==="string"&&Array.isArray(d.ids)],
- ["OpenAlex","openalex_search",{query:"CoQ10 female infertility",page:1,pageSize:10},d=>Array.isArray(d.data?.results)]
+ ["OpenAlex","openalex_search",{query:"CoQ10 female infertility",page:1,pageSize:10},d=>Array.isArray(d.data?.results)],
+ ["Crossref","crossref_search",{query:"CoQ10 female infertility",limit:10},d=>Array.isArray(d.data?.message?.items)]
 ]){
  await new Promise(resolve=>setTimeout(resolve,1200));
  try{const d=await post(action,payload,22000);assert.ok(check(d),name+" response schema");console.log("PASS "+name+" live source adapter");if(name==="EU CTIS"&&d.data.data[0])console.log("CTIS pagination fields:",Object.keys(d.data.pagination||{}).join(", "),"pagination:",JSON.stringify(d.data.pagination));console.log("CTIS sample fields:",Object.keys(d.data.data[0]).join(", "),"sample:",JSON.stringify(d.data.data[0]).slice(0,1800));}
