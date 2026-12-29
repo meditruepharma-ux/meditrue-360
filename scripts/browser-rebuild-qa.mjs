@@ -55,7 +55,7 @@ try{
  assert.match(brief,/Clinical pregnancy/);
  assert.equal(await page.locator("#registryQuery").textContent(),"CoQ10","official registry link-out panel reflects the active search term");
  const officialLinks=await page.locator("#otherRegistries a").evaluateAll(els=>els.map(x=>x.href));
- for(const href of ["https://anzctr.org.au/TrialSearch.aspx","https://ctri.nic.in/Clinicaltrials/advancesearchmain.php","https://center6.umin.ac.jp/cgi-open-bin/ctr_e/index.cgi?function=02","https://www.isrctn.com/","https://ensaiosclinicos.gov.br/","https://cris.nih.go.kr/"])assert.ok(officialLinks.includes(href),"official registry link exists: "+href);
+ for(const href of ["https://trialsearch.who.int/Default.aspx","https://anzctr.org.au/TrialSearch.aspx","https://ctri.nic.in/Clinicaltrials/advancesearchmain.php","https://center6.umin.ac.jp/cgi-open-bin/ctr_e/index.cgi?function=02","https://www.isrctn.com/","https://ensaiosclinicos.gov.br/","https://cris.nih.go.kr/"])assert.ok(officialLinks.includes(href),"official registry link exists: "+href);
  await page.getByRole("button",{name:"Read Full Trial"}).first().click();
  const full=await page.locator("#detail-0").textContent();
  assert.match(full,/Eligibility: Women with infertility/);
