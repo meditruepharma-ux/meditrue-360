@@ -20,6 +20,7 @@ for(const [label,needle] of [
  ['urology and male reproductive shortcut','Urology & Male Reproductive Health'],
  ['PCOS shortcut','data-query="PCOS and polycystic ovary syndrome"'],
  ['fetal medicine shortcut','Fetal Medicine'],
+ ['gynecology shortcut','Gynecology'],
  ['ingredient synonym resolver','ingredient_aliases'],
  ['ingredient synonym cache','__meditrueAliasCache'],
  ['specialty query expansion','const SPECIALTY='],
