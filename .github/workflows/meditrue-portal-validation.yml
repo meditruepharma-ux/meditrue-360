@@ -13,6 +13,7 @@ on:
       - 'scripts/live-rebuild-qa.mjs'
       - 'scripts/browser-rebuild-qa.mjs'
       - 'scripts/google-cse-smoke.mjs'
+      - 'scripts/isrctn-direct-smoke.mjs'
       - '.github/workflows/meditrue-portal-validation.yml'
   push:
     branches: [main, trial-radar-parity-v1]
@@ -36,5 +37,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser interaction and mobile layout QA
         run: node scripts/browser-rebuild-qa.mjs
-      - name: Live Google CSE discovery QA
+      - name: ISRCTN official API format diagnostic\n        run: node scripts/isrctn-direct-smoke.mjs\n      - name: Live Google CSE discovery QA
         run: node scripts/google-cse-smoke.mjs
