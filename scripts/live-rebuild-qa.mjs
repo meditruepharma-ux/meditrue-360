@@ -4,8 +4,21 @@ const API='https://meditrue360-trials-api.wani-vijay.workers.dev/';
 const ORIGIN='https://360.meditrue.in';
 const DOMAIN='(pregnancy OR maternal OR obstetric OR fetal OR gynecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR endometriosis OR ovarian OR miscarriage OR andrology OR semen OR postpartum)';
 async function post(action,payload={},timeout=18000){
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
- try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','origin':ORIGIN},body:JSON.stringify({action,...payload}),signal:controller.signal});const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{throw new Error(action+' returned non-JSON HTTP '+r.status)}assert.equal(r.status,200,action+' HTTP '+r.status+': '+(data.error||raw.slice(0,200)));return data;}finally{clearTimeout(timer)}
+ let lastError;
+ for(let attempt=0;attempt<4;attempt++){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
+  try{
+   const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','origin':ORIGIN},body:JSON.stringify({action,...payload}),signal:controller.signal});
+   const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{data={error:raw.slice(0,200)}}
+   if(r.status===200)return data;
+   const err=new Error(action+' HTTP '+r.status+': '+(data.error||raw.slice(0,200)));
+   if(![429,500,502,503,504].includes(r.status)||attempt===3)throw err;
+   lastError=err;
+  }catch(e){if(e.name==="AbortError"&&attempt<3){lastError=e;}else if(attempt===3)throw e;else if(!lastError)lastError=e;}
+  finally{clearTimeout(timer)}
+  await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)));
+ }
+ throw lastError||new Error(action+" failed after retries");
 }
 const health=await fetch(API+'health',{signal:AbortSignal.timeout(10000)});
 assert.equal(health.status,200,'Worker health endpoint');
@@ -45,6 +58,7 @@ try {
 } catch(e) { console.log('WARN Europe PMC temporarily unavailable; independent registry QA continues: '+e.message); }
 
 for(const [q,rx] of [['PCOS',/pcos|polycystic/i],['IVF',/ivf|in vitro fertil|embryo transfer|icsi/i],['male infertility',/male infertility|semen|sperm|androlog/i]]){
+ await new Promise(resolve=>setTimeout(resolve,1500));
  const d=await post('ctgov_search',{query:q,searchParam:'query.term',pageSize:100},15000);
  const rows=d.studies||[];const hits=rows.filter(x=>rx.test(JSON.stringify(x.protocolSection||{})));
  console.log('ClinicalTrials.gov '+q+': page='+rows.length+', total='+d.totalCount+', matching first-page='+hits.length);
