@@ -5,7 +5,8 @@ const ORIGIN='https://360.meditrue.in';
 const DOMAIN='(pregnancy OR maternal OR obstetric OR fetal OR gynecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR endometriosis OR ovarian OR miscarriage OR andrology OR semen OR postpartum)';
 async function post(action,payload={},timeout=18000){
  let lastError;
- for(let attempt=0;attempt<4;attempt++){
+ const maxAttempts=(action==='openalex_search'||action==='isrctn_search')?1:4;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
   try{
    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','origin':ORIGIN},body:JSON.stringify({action,...payload}),signal:controller.signal});
@@ -13,9 +14,9 @@ async function post(action,payload={},timeout=18000){
    if(r.status===200)return data;
    const err=new Error(action+' HTTP '+r.status+': '+(data.error||raw.slice(0,200)));
    if(![429,500,502,503,504].includes(r.status)){err.retryable=false;throw err;}
-   if(attempt===3)throw err;
+   if(attempt===maxAttempts-1)throw err;
    lastError=err;
-  }catch(e){if(e.retryable===false||attempt===3)throw e;lastError=e;}
+  }catch(e){if(e.retryable===false||attempt===maxAttempts-1)throw e;lastError=e;}
   finally{clearTimeout(timer)}
   await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)));
  }
