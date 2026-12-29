@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import { chromium } from "playwright";
+
+const html=fs.readFileSync("rebuild/index.html","utf8");
+const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(html);});
+await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844}});
+const errors=[];
+page.on("pageerror",e=>errors.push(e.message));
+page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+await page.route("**://meditrue360-trials-api.wani-vijay.workers.dev**",async route=>{
+ const req=route.request();
+ const cors={"access-control-allow-origin":"http://127.0.0.1:4173","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"Content-Type","content-type":"application/json"};
+ if(req.method()==="OPTIONS"){await route.fulfill({status:204,headers:cors,body:""});return;}
+ const body=req.postDataJSON();
+ let data={};
+ if(body.action==="ingredient_aliases")data={aliases:[body.query,"Coenzyme Q10","ubiquinol"]};
+ else if(body.action==="ctgov_search"){
+  const isPcos=/pcos/i.test(body.query);
+  const id=isPcos?"NCT00000002":"NCT00000001";
+  data={totalCount:1,studies:[{protocolSection:{
+   identificationModule:{nctId:id,briefTitle:isPcos?"PCOS reproductive health study":"CoQ10 in female infertility study"},
+   statusModule:{overallStatus:"COMPLETED",startDateStruct:{date:"2022-01"},studyFirstPostDateStruct:{date:"2024-01"}},
+   designModule:{studyType:"INTERVENTIONAL",phases:["PHASE2"],enrollmentInfo:{count:80}},
+   descriptionModule:{briefSummary:"A reproductive health clinical study."},
+   conditionsModule:{conditions:[isPcos?"Polycystic Ovary Syndrome":"Female Infertility"]},
+   armsInterventionsModule:{interventions:[{name:isPcos?"Lifestyle intervention":"Coenzyme Q10"}],armGroups:[{label:"Experimental",type:"EXPERIMENTAL",description:"Active intervention group",interventionNames:["Coenzyme Q10"]},{label:"Placebo Comparator",type:"PLACEBO_COMPARATOR",description:"Placebo group",interventionNames:["Placebo"]}]},
+   outcomesModule:{primaryOutcomes:[{measure:"Clinical pregnancy rate",timeFrame:"12 months"}]},
+   eligibilityModule:{sex:"FEMALE",minimumAge:"18 Years",maximumAge:"40 Years",healthyVolunteers:"No",eligibilityCriteria:"Women with infertility."}
+  },resultsSection:{outcomeMeasuresModule:{outcomeMeasures:[{title:"Clinical pregnancy",description:"Number of pregnancies",timeFrame:"12 months",groups:[{title:"Experimental",values:[{value:"18"}]},{title:"Placebo Comparator",values:[{value:"9"}]}]}]}}}]};
+ }
+ else if(body.action==="europepmc_trials")data={data:{hitCount:1,resultList:{result:[{title:"CoQ10 and reproductive outcomes",abstractText:"Study abstract",pmid:"123456",pubYear:"2024",journalTitle:"Fertility Research"}]}}};
+ await route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});
+});
+try{
+ await page.goto("http://127.0.0.1:4173");
+ await page.getByRole("button",{name:"CoQ10",exact:true}).click();
+ await page.getByText("CoQ10 in female infertility study").waitFor({timeout:10000});
+ await page.getByRole("button",{name:"Dr Briefing"}).click();
+ const brief=await page.locator("#detail-0").textContent();
+ assert.match(brief,/PICO completeness: 4\/4/);
+ assert.match(brief,/Placebo Comparator/);
+ assert.match(brief,/Clinical pregnancy/);
+ await page.getByRole("button",{name:"Read Full Trial"}).click();
+ const full=await page.locator("#detail-0").textContent();
+ assert.match(full,/Eligibility: Women with infertility/);
+ assert.match(full,/Posted results: Clinical pregnancy/);
+ await page.getByText("CoQ10 and reproductive outcomes").waitFor({timeout:5000});
+ await page.setViewportSize({width:360,height:800});
+ const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+ assert.ok(dimensions.scroll<=dimensions.client+2,"mobile layout must not overflow horizontally");
+ assert.deepEqual(errors,[],"browser console and runtime errors");
+ console.log("PASS browser QA: keyword chip auto-search, PICO/arms/results, full record, publications, mobile layout; no runtime errors.");
+}finally{
+ await browser.close();
+ await new Promise(resolve=>server.close(resolve));
+}
