@@ -17,7 +17,7 @@ assert.ok(Array.isArray(alias.aliases)&&alias.aliases.length>0,'CoQ10 synonym re
 console.log('PASS CoQ10 aliases:',alias.aliases.slice(0,10).join(' | '));
 
 const domainTerms=['"coenzyme Q10"','"CoQ10"','"ubiquinone"','"ubiquinol"'];
-const query='('+domainTerms.join(' OR ')+') AND '+DOMAIN;
+const query='('+domainTerms.join(' OR ')+')';
 const ct=await post('ctgov_search',{query,searchParam:'query.term',pageSize:100},15000);
 assert.ok(Array.isArray(ct.studies),'ClinicalTrials.gov response has studies array');
 assert.ok(Number.isFinite(Number(ct.totalCount)),'ClinicalTrials.gov reports indexed total');
