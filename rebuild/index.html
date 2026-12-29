@@ -40,6 +40,20 @@
 const API="https://meditrue360-trials-api.wani-vijay.workers.dev";
 const DOMAIN='(pregnancy OR maternal OR obstetric OR fetal OR gynecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR endometriosis OR ovarian OR ovulation OR miscarriage OR andrology OR semen OR urology)';
 const COMMON={"q10":["coenzyme Q10","CoQ10","ubiquinone","ubiquinol"],"coq10":["coenzyme Q10","CoQ10","ubiquinone","ubiquinol"],"coenzyme q10":["CoQ10","ubiquinone","ubiquinol"],"l carnitine":["levocarnitine","L carnitine","carnitine"],"myo inositol":["myo inositol","inositol"],"n acetylcysteine":["NAC","acetylcysteine"],"nac":["N-acetylcysteine","acetylcysteine"],"pqq":["pyrroloquinoline quinone","methoxatin"],"5 mthf":["5 methyltetrahydrofolate","L-methylfolate","levomefolate"],"folate":["folic acid","5-methyltetrahydrofolate"],"vitamin d":["cholecalciferol","25-hydroxyvitamin D"],"magnesium":["magnesium bisglycinate","magnesium citrate","magnesium sulfate"]};
+const SPECIALTY={
+"pregnancy and maternal health":["pregnancy","pregnant","maternal","obstetric","antenatal","prenatal","gestation","high risk pregnancy"],
+"ivf and assisted reproductive technology":["IVF","in vitro fertilization","in vitro fertilisation","ART","assisted reproduction","ICSI","intracytoplasmic sperm injection","embryo transfer","oocyte retrieval"],
+"female infertility":["female infertility","infertility","subfertility","ovulatory dysfunction","tubal factor infertility","unexplained infertility"],
+"male infertility and andrology":["male infertility","andrology","semen","sperm","oligospermia","azoospermia","spermatogenesis","varicocele"],
+"urology and male reproductive health":["urology","male reproductive health","male infertility","andrology","varicocele","azoospermia","erectile dysfunction"],
+"pcos and polycystic ovary syndrome":["PCOS","PCOD","polycystic ovary syndrome","polycystic ovarian syndrome","Stein-Leventhal syndrome"],
+"endometriosis":["endometriosis","endometrioma","adenomyosis"],
+"ovulation and ovarian reserve":["ovulation","ovarian reserve","AMH","anti-Mullerian hormone","anovulation","ovarian stimulation","diminished ovarian reserve"],
+"fetal medicine and fetal growth":["fetal medicine","foetal medicine","fetal growth","fetal development","fetal growth restriction","IUGR","prenatal diagnosis"],
+"obstetrics and high risk pregnancy":["obstetrics","high risk pregnancy","preeclampsia","eclampsia","gestational diabetes","preterm birth","maternal"],
+"recurrent pregnancy loss and miscarriage":["recurrent pregnancy loss","recurrent miscarriage","miscarriage","spontaneous abortion","pregnancy loss"],
+"preconception and reproductive health":["preconception","pre-pregnancy","reproductive health","fertility"]
+};
 let active=null,seq=0,nextCtToken="",activeQuery="",allTrials=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -59,12 +73,22 @@ function renderTrials(rows){$("results").innerHTML=rows.length?rows.map((r,i)=>'
 function renderPapers(rows){$("papers").innerHTML=rows.length?rows.map(r=>'<article class="result"><span class="tag">Publication</span><span class="tag">'+esc(r.source||"Publication index")+'</span><h3>'+esc(r.title)+'</h3><div class="meta">'+esc([r.pubYear,r.journalTitle,r.pmid].filter(Boolean).join(" · "))+'</div><p class="summary">'+esc((r.abstractText||"Abstract not available.").slice(0,420))+'</p><a class="link" href="'+esc(r.url)+'" target="_blank" rel="noopener">Open publication ↗</a></article>').join(""):'<div class="empty">No publications returned for this query.</div>';}
 async function search(q,loadMore=false){q=q.trim();if(q.length<2)return;if(active)active.abort();active=new AbortController();const signal=active.signal,id=++seq;if(!loadMore){nextCtToken="";activeQuery=q;allTrials=[];$("loadMore").hidden=true;}$("go").disabled=true;$("status").textContent="Finding relevant clinical trials…";$("sources").innerHTML="";$("results").innerHTML='<div class="empty">Finding relevant trials…</div>';$("more").textContent="";
 let terms=[q,...(COMMON[norm(q)]||[]),...(SPECIALTY[norm(q)]||[])],aliasState="";
-try{const a=await relay("ingredient_aliases",{query:q},signal);if(Array.isArray(a.aliases)){terms=[...new Set([...terms,...a.aliases])];aliasState="synonyms expanded";}}catch(e){if(e.name==="AbortError")return;aliasState="public synonym lookup unavailable; common aliases retained";}
+if(!SPECIALTY[norm(q)]){
+ try{
+  const cached=window.__meditrueAliasCache?.[norm(q)];
+  if(cached)terms=[...new Set([...terms,...cached])];
+  else{
+   const aliasSignal=AbortSignal.any([signal,AbortSignal.timeout(6000)]);
+   const a=await relay("ingredient_aliases",{query:q},aliasSignal);
+   if(Array.isArray(a.aliases)){terms=[...new Set([...terms,...a.aliases])];window.__meditrueAliasCache=window.__meditrueAliasCache||{};window.__meditrueAliasCache[norm(q)]=a.aliases;}
+  }
+ }catch(e){if(signal.aborted)return;}
+}
 if(id!==seq)return;
-$("registryQuery").textContent=q;
+
 const queryTerms=[];let queryLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(queryTerms.length?4:0);if(queryLength+extra>285)continue;queryTerms.push(piece);queryLength+=extra;if(queryTerms.length>=12)break;}const quoted=queryTerms.join(" OR ");
 const ctQuery='('+quoted+') AND '+DOMAIN;
-const pubTerms=[];let pubTermLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(pubTerms.length?4:0);if(pubTermLength+extra>135)continue;pubTerms.push(piece);pubTermLength+=extra;if(pubTerms.length>=4)break;}const pubmedQuery='('+pubTerms.join(" OR ")+') AND (pregnancy OR infertility OR fertility OR reproductive OR IVF OR PCOS OR endometriosis OR ovarian OR obstetric OR andrology)';
+const pubmedQuery="";
 const jobs=[
  ["ClinicalTrials.gov",async()=>{const token=loadMore?nextCtToken:"";const d=await relay("ctgov_search",{query:ctQuery,searchParam:"query.term",pageSize:50,...(/^NCT\\d{8}$/i.test(q)?{exactId:q}:{}),...(token?{pageToken:token}:{})},signal);const rows=(d.studies||[]).map(trialObj).filter((row,i)=>relevant(d.studies[i],terms));return {rows,total:d.totalCount??rows.length,nextToken:d.nextPageToken||""};}],
  ["EU CTIS",async()=>{const d=await relay("ctis_search",{query:q,page:1},signal);const data=d.data||{};const pagination=data.pagination||{};const rows=(data.data||[]).filter(x=>ctisRelevant(x,terms)).map(ctisObj);return {rows,total:Number(pagination.totalRecords??rows.length),more:Number(pagination.totalPages||1)>1};}],
@@ -83,32 +107,20 @@ const tasks=jobs.map(async(job,i)=>{
   if(i===0){
    ctgovRows=loadMore?[...allTrials,...value.rows]:value.rows;allTrials=ctgovRows;nextCtToken=value.nextToken||"";
    $("loadMore").hidden=!nextCtToken;
-   $("more").textContent="ClinicalTrials.gov pages retrieved in this batch: "+value.pages+(value.more?" · Additional pages are available.":" · No further pages reported by the registry.");
+   $("more").textContent=nextCtToken?"More matching trials are available. Select Load next page when ready.":"";
    updateTrials();
-   sourceStates[i].html='<span class="source ok">ClinicalTrials.gov: '+(value.total??value.rows.length)+' indexed</span>';
+   sourceStates[i].html='<span class="source ok">Trials updated</span>';
   }else if(i===1){
    ctisRows=value.rows;updateTrials();
-   sourceStates[i].html='<span class="source ok">EU CTIS: '+(value.total??value.rows.length)+' indexed · '+value.pages+' pages checked'+(value.more?" · more pages available":"")+"</span>";
-  }else if(i===2){
+   sourceStates[i].html='<span class="source ok">Trials updated</span>';
+  }else{
    drksRows=value.rows;updateTrials();
    sourceStates[i].html='<span class="source ok">Trials updated</span>';
-  }else if(i===5){
-   drksRows=value.rows;updateTrials();
-   sourceStates[i].html='<span class="source ok">DRKS: '+value.rows.length+' matching snapshot records · updated '+(value.downloadedAt||"date not supplied")+"</span>";
-  }else if(i===3){
-   pubmedRows=value.rows;updatePapers();
-   sourceStates[i].html='<span class="source ok">PubMed: '+(value.total??value.rows.length)+' indexed</span>';
-  }else{
-   crossrefRowsData=value.rows;updatePapers();
-   sourceStates[i].html='<span class="source ok">Crossref: '+(value.total??value.rows.length)+' indexed</span>';
   }
  }catch(error){
   if(error.name==="AbortError")return;
   if(id!==seq)return;
-  sourceStates[i].html='<span class="source err">'+job[0]+": unavailable</span>";
-  if(i===0){$("results").innerHTML=ctisRows.length?"":'<div class="empty">ClinicalTrials.gov could not be reached. Other registry results may still appear.</div>';}
-  if(i===1&&ctgovRows.length===0)$("results").innerHTML='<div class="empty">EU CTIS could not be reached. Other registry results may still appear.</div>';
-  if(i>=2)updatePapers();
+  if(ctgovRows.length===0&&ctisRows.length===0&&drksRows.length===0)$("results").innerHTML='<div class="empty">Trial search is temporarily unavailable. Please retry in a moment.</div>';
  }finally{
   completed++;
   if(id===seq){
