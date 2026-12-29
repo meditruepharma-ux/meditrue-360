@@ -47,7 +47,7 @@ assert.ok(!html.includes('otherRegistries'),'no external registry link panel is 
 assert.ok(!html.includes('Open original registry record'),'no external registry links are displayed in trial cards');
 assert.ok(!html.includes('Automatic keyword search'),'no technical auto-search wording is shown');
 assert.ok(!html.includes('data-query="CoQ10"'),'ingredient chips are replaced by clinician topic shortcuts');
-assert.ok(html.includes('AbortSignal.timeout(6000)'),'slow synonym resolution has a bounded timeout');
+assert.ok(html.includes('AbortSignal.timeout(4000)'),'slow synonym resolution has a bounded timeout');
 assert.ok(html.includes('Promise.all'),'only the three bounded trial-source tasks are awaited concurrently');
 
 console.log('Meditrue 360 doctor-first search validation passed.');
