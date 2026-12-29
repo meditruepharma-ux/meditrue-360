@@ -81,6 +81,7 @@ async function search(q,loadMore=false){q=q.trim();if(q.length<2)return;if(activ
 let terms=[q,...(COMMON[norm(q)]||[])],aliasState="standard terms";
 try{const a=await relay("ingredient_aliases",{query:q},signal);if(Array.isArray(a.aliases)){terms=[...new Set([...terms,...a.aliases])];aliasState="synonyms expanded";}}catch(e){if(e.name==="AbortError")return;aliasState="public synonym lookup unavailable; common aliases retained";}
 if(id!==seq)return;
+$("registryQuery").textContent=q;
 const queryTerms=[];let queryLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(queryTerms.length?4:0);if(queryLength+extra>285)continue;queryTerms.push(piece);queryLength+=extra;if(queryTerms.length>=12)break;}const quoted=queryTerms.join(" OR ");
 const ctQuery='('+quoted+')';
 const pubTerms=[];let pubTermLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(pubTerms.length?4:0);if(pubTermLength+extra>135)continue;pubTerms.push(piece);pubTermLength+=extra;if(pubTerms.length>=4)break;}const pubmedQuery='('+pubTerms.join(" OR ")+') AND (pregnancy OR infertility OR fertility OR reproductive OR IVF OR PCOS OR endometriosis OR ovarian OR obstetric OR andrology)';
