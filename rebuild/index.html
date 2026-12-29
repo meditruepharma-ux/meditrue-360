@@ -49,6 +49,35 @@ const SPECIALTY={
 "recurrent pregnancy loss and miscarriage":["recurrent pregnancy loss","recurrent miscarriage","miscarriage","spontaneous abortion","pregnancy loss"],
 "preconception and reproductive health":["preconception","pre-pregnancy","reproductive health","fertility"]
 };
+const EXTRA_ALIASES={
+"q10":["ubidecarenone","ubiquinone-10","coenzyme Q10","ubiquinol"],
+"coq10":["ubidecarenone","ubiquinone-10","coenzyme Q10","ubiquinol"],
+"ubiquinol":["reduced coenzyme Q10","ubiquinol acetate","CoQ10"],
+"l carnitine l tartrate":["LCLT","levocarnitine tartrate","carnitine tartrate"],
+"l carnitine":["levocarnitine","L-carnitine L-tartrate","acetyl-L-carnitine"],
+"myo inositol":["myo-inositol","inositol","1,2,3,5-trans-4,6-cyclohexanehexol"],
+"nac":["N-acetyl-L-cysteine","acetylcysteine"],
+"pqq":["pyrroloquinoline quinone","PQQ disodium salt","methoxatin"],
+"quatrefolic":["5-MTHF glucosamine salt","glucosamine salt of 5-methyltetrahydrofolate","L-methylfolate"],
+"5 mthf":["5-methyltetrahydrofolate","L-methylfolate","levomefolate","Quatrefolic"],
+"melatonin":["N-acetyl-5-methoxytryptamine"],
+"magnesium bisglycinate":["magnesium glycinate","magnesium diglycinate"],
+"magnesium glycinate":["magnesium bisglycinate","magnesium diglycinate"],
+"vitamin d3":["cholecalciferol","colecalciferol"],
+"vitamin d":["cholecalciferol","25-hydroxyvitamin D","calcifediol"],
+"zinc l carnosine":["polaprezinc","zinc carnosine"],
+"polaprezinc":["zinc L-carnosine","zinc carnosine"],
+"hyaluronic acid":["sodium hyaluronate","hyaluronan"],
+"sodium hyaluronate":["hyaluronic acid","hyaluronan"],
+"l proline":["proline"],
+"dha":["docosahexaenoic acid"],
+"choline bitartrate":["choline","bitartrate"],
+"methylfolate":["5-MTHF","5-methyltetrahydrofolate","L-methylfolate"],
+"p5p":["pyridoxal 5 phosphate","pyridoxal-5-phosphate","vitamin B6"],
+"riboflavin 5 phosphate":["R5P","riboflavin-5-phosphate"],
+"lactoferrin":["apolactoferrin","apo-lactoferrin"],
+"ferric pyrophosphate":["iron pyrophosphate","ferric diphosphate"]
+};
 let active=null,seq=0,nextCtToken="",activeQuery="",allTrials=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -67,13 +96,13 @@ function paperRelevant(p,terms){const text=norm([p.title,p.abstractText,p.journa
 function renderTrials(rows){$("results").innerHTML=rows.length?rows.map((r,i)=>'<article class="result"><span class="tag">Registered trial</span><h3>'+esc(r.title)+'</h3><div class="meta">'+esc([r.id,r.status,r.phase].filter(Boolean).join(" · "))+'</div><p class="summary">'+esc((r.summary||"No summary supplied by registry.").slice(0,500))+'</p><div class="tabs"><button class="tab active" data-view="brief" data-i="'+i+'">Dr Briefing</button><button class="tab" data-view="full" data-i="'+i+'">Read Full Trial</button></div><div class="detail" id="detail-'+i+'">'+esc("PICO / population: "+(r.conditions||"Not reported in retrieved record") +"\nIntervention: "+(r.interventions||"Not reported") +"\nStudy design: "+r.design+"\nPrimary outcomes: "+(r.outcomes||"Not reported") +"\nEnrollment: "+r.enrollment+"\nStatus: "+r.status+"\nImportant: This is a registry summary, not an independent efficacy assessment.")+'</div></article>').join(""):'<div class="empty">No matching registered trials were returned by the connected registry pages.</div>';}
 function renderPapers(rows){$("papers").innerHTML=rows.length?rows.map(r=>'<article class="result"><span class="tag">Publication</span><span class="tag">'+esc(r.source||"Publication index")+'</span><h3>'+esc(r.title)+'</h3><div class="meta">'+esc([r.pubYear,r.journalTitle,r.pmid].filter(Boolean).join(" · "))+'</div><p class="summary">'+esc((r.abstractText||"Abstract not available.").slice(0,420))+'</p><a class="link" href="'+esc(r.url)+'" target="_blank" rel="noopener">Open publication ↗</a></article>').join(""):'<div class="empty">No publications returned for this query.</div>';}
 async function search(q,loadMore=false){q=q.trim();if(q.length<2)return;if(active)active.abort();active=new AbortController();const signal=active.signal,id=++seq;if(!loadMore){nextCtToken="";activeQuery=q;allTrials=[];$("loadMore").hidden=true;}$("go").disabled=true;$("status").textContent="Finding relevant clinical trials…";$("sources").innerHTML="";$("results").innerHTML='<div class="empty">Finding relevant trials…</div>';$("more").textContent="";
-let terms=[q,...(COMMON[norm(q)]||[]),...(SPECIALTY[norm(q)]||[])],aliasState="";
+let terms=[q,...(COMMON[norm(q)]||[]),...(EXTRA_ALIASES[norm(q)]||[]),...(SPECIALTY[norm(q)]||[])],aliasState="";
 if(!SPECIALTY[norm(q)]){
  try{
   const cached=window.__meditrueAliasCache?.[norm(q)];
   if(cached)terms=[...new Set([...terms,...cached])];
   else{
-   const aliasSignal=AbortSignal.any([signal,AbortSignal.timeout(6000)]);
+   const aliasSignal=AbortSignal.any([signal,AbortSignal.timeout(4000)]);
    const a=await relay("ingredient_aliases",{query:q},aliasSignal);
    if(Array.isArray(a.aliases)){terms=[...new Set([...terms,...a.aliases])];window.__meditrueAliasCache=window.__meditrueAliasCache||{};window.__meditrueAliasCache[norm(q)]=a.aliases;}
   }
