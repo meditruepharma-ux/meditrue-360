@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate Trials Desk JavaScript, specialties, PWA and clinical-data cache policy
-        run: node scripts/validate-trials-page.mjs
+      - name: Validate Meditrue 360 clean rebuild search, pagination and interface
+        run: node scripts/validate-rebuild.mjs
