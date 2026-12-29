@@ -34,7 +34,9 @@ await page.route("**/*",async route=>{
    eligibilityModule:{sex:"FEMALE",minimumAge:"18 Years",maximumAge:"40 Years",healthyVolunteers:"No",eligibilityCriteria:"Women with infertility."}
   },resultsSection:{outcomeMeasuresModule:{outcomeMeasures:[{title:"Clinical pregnancy",description:"Number of pregnancies",timeFrame:"12 months",groups:[{title:"Experimental",values:[{value:"18"}]},{title:"Placebo Comparator",values:[{value:"9"}]}]}]}}}]};
  }
- else if(body.action==="europepmc_trials")data={data:{hitCount:1,resultList:{result:[{title:"CoQ10 and reproductive outcomes",abstractText:"Study abstract",pmid:"123456",pubYear:"2024",journalTitle:"Fertility Research"}]}}};
+ else if(body.action==="ctis_search")data={page:1,data:{pagination:{totalElements:1,totalPages:1},data:[{ctNumber:"2024-000001-11-00",ctTitle:"EU CTIS CoQ10 female infertility study",ctStatus:4,conditions:"Female infertility",product:"Coenzyme Q10",trialPhase:"Phase II",totalNumberEnrolled:60,gender:"Female",ageGroup:"Adults"}]}};
+ else if(body.action==="europepmc_trials")data={data:{hitCount:1,resultList:{result:[{title:"CoQ10 and reproductive outcomes",abstractText:"Study abstract on female infertility",pmid:"123456",pubYear:"2024",journalTitle:"Fertility Research"}]}}};
+ else if(body.action==="pubmed_search")data={count:1,ids:["987654"],xml:'<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>987654</PMID><Article><ArticleTitle>CoQ10 in female infertility</ArticleTitle><Abstract><AbstractText>Study of coenzyme Q10 in reproductive medicine and female infertility.</AbstractText></Abstract><Journal><Title>Reproductive Research</Title><JournalIssue><PubDate><Year>2025</Year></PubDate></JournalIssue></Journal></Article></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.1000/example</ArticleId></ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>'};
  await route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});
 });
 try{
@@ -50,7 +52,9 @@ try{
  const full=await page.locator("#detail-0").textContent();
  assert.match(full,/Eligibility: Women with infertility/);
  assert.match(full,/Posted results: Clinical pregnancy/);
- await page.getByText("CoQ10 and reproductive outcomes").waitFor({timeout:5000});
+ await page.getByText("EU CTIS CoQ10 female infertility study").waitFor({timeout:5000});
+ await page.getByText("CoQ10 in female infertility").waitFor({timeout:5000});
+ assert.ok(await page.locator("#papers").getByText("PubMed").count()>0,"PubMed source label is shown");
  await page.setViewportSize({width:360,height:800});
  const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
  assert.ok(dimensions.scroll<=dimensions.client+2,"mobile layout must not overflow horizontally");
