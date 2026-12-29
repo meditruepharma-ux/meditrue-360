@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const html=fs.readFileSync('rebuild/index.html','utf8');
+const html=fs.readFileSync('index.html','utf8');
 const start=html.indexOf('<script>');
 assert.notEqual(start,-1,'rebuild application script exists');
 const from=start+'<script>'.length;
 const end=html.indexOf('</script>',from);
 assert.ok(end>from,'rebuild application script closes');
 const js=html.slice(from,end);
-new vm.Script(js,{filename:'rebuild/index.html:inline-script'});
+new vm.Script(js,{filename:'index.html:inline-script'});
 for(const [label,needle] of [
  ['single main search','id="q"'],
  ['Google CSE engine ID','a418a908ec0ea4cb2'],
