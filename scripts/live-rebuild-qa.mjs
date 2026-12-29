@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+
+const API='https://meditrue360-trials-api.wani-vijay.workers.dev/';
+const ORIGIN='https://360.meditrue.in';
+const DOMAIN='(pregnancy OR pregnant OR maternal OR obstetric OR fetal OR foetal OR gynecology OR gynaecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR "polycystic ovary" OR endometriosis OR ovarian OR ovulation OR implantation OR miscarriage OR "recurrent pregnancy loss" OR "male infertility" OR semen OR andrology OR preconception OR postpartum OR lactation)';
+async function post(action,payload={},timeout=18000){
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
+ try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','origin':ORIGIN},body:JSON.stringify({action,...payload}),signal:controller.signal});const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{throw new Error(action+' returned non-JSON HTTP '+r.status)}assert.equal(r.status,200,action+' HTTP '+r.status+': '+(data.error||raw.slice(0,200)));return data;}finally{clearTimeout(timer)}
+}
+const health=await fetch(API+'health',{signal:AbortSignal.timeout(10000)});
+assert.equal(health.status,200,'Worker health endpoint');
+const healthData=await health.json();assert.equal(healthData.status,'alive','Worker reports alive');
+console.log('PASS Worker health:',healthData.status);
+
+const alias=await post('ingredient_aliases',{query:'CoQ10'},12000);
+assert.ok(Array.isArray(alias.aliases)&&alias.aliases.length>0,'CoQ10 synonym resolver returns aliases');
+console.log('PASS CoQ10 aliases:',alias.aliases.slice(0,10).join(' | '));
+
+const domainTerms=['"coenzyme Q10"','"CoQ10"','"ubiquinone"','"ubiquinol"'];
+const query='('+domainTerms.join(' OR ')+') AND '+DOMAIN;
+const ct=await post('ctgov_search',{query,searchParam:'query.term',pageSize:100},15000);
+assert.ok(Array.isArray(ct.studies),'ClinicalTrials.gov response has studies array');
+assert.ok(Number.isFinite(Number(ct.totalCount)),'ClinicalTrials.gov reports indexed total');
+const records=ct.studies.map(x=>JSON.stringify(x.protocolSection||{}));
+const ingredient=/coenzyme\s*q\s*10|coq\s*10|ubiquinone|ubiquinol/i;
+const scope=/pregnan|maternal|obstetric|fetal|gynecol|gynaecol|reproduct|fertil|infertil|ivf|icsi|pcos|polycystic|endometri|ovarian|ovulation|implantation|miscarriage|androlog|semen|preconception|postpartum|lactat/i;
+const relevant=records.filter(x=>ingredient.test(x)&&scope.test(x));
+console.log('ClinicalTrials.gov CoQ10: page records='+records.length+', query total='+ct.totalCount+', reproductive+ingredient matches='+relevant.length+', next page='+(ct.nextPageToken?'yes':'no'));
+assert.ok(records.length>0||Number(ct.totalCount)===0,'CoQ10 registry query returned records or a true zero total');
+
+const ep=await post('europepmc_search',{query:'("Coenzyme Q10" OR CoQ10 OR ubiquinol OR ubiquinone) AND (infertility OR fertility OR IVF OR reproductive)',pageSize:10,resultType:'core'},18000);
+const papers=ep.data?.resultList?.result||[];
+assert.ok(Array.isArray(papers),'Europe PMC result list is present');
+console.log('PASS Europe PMC CoQ10 reproductive publications: hitCount='+ep.data?.hitCount+', first-page='+papers.length);
+
+for(const [q,rx] of [['PCOS',/pcos|polycystic/i],['IVF',/ivf|in vitro fertil|embryo transfer|icsi/i],['male infertility',/male infertility|semen|sperm|androlog/i]]){
+ const d=await post('ctgov_search',{query:q,searchParam:'query.term',pageSize:100},15000);
+ const rows=d.studies||[];const hits=rows.filter(x=>rx.test(JSON.stringify(x.protocolSection||{})));
+ console.log('ClinicalTrials.gov '+q+': page='+rows.length+', total='+d.totalCount+', matching first-page='+hits.length);
+ assert.ok(rows.length>0,'Expected public registry records for '+q);
+ assert.ok(hits.length>0,'No query-relevant first-page records for '+q);
+}
+console.log('LIVE REBUILD QA PASSED');
