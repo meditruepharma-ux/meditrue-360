@@ -1,6 +1,8 @@
 // Meditrue 360 production Trials API Worker — approved registry relays and Cloudflare Workers AI.
 // No Groq/OpenAI key is used by the development ReproLens path.
 // Serialize ISRCTN calls within each Worker isolate and keep at least 2 seconds between requests.
+let openAlexQueue = Promise.resolve();
+let openAlexLastRequestAt = 0;
 let isrctnQueue = Promise.resolve();
 let isrctnLastRequestAt = 0;
 let semanticScholarQueue = Promise.resolve();
@@ -257,21 +259,52 @@ export default {
    if(body.action==="openalex_search") {
      const query=clean(body.query,300).trim();
      if(query.length<2&&!body.exactId)return json({error:"Enter at least 2 characters for OpenAlex search."},400,origin);
+     if(!env.OPENALEX_API_KEY)return json({error:"OpenAlex is not activated yet. Add a free OPENALEX_API_KEY as a protected Cloudflare Worker secret.",registry:"OpenAlex",sourceMode:"live-indexed",code:"OPENALEX_KEY_MISSING"},503,origin);
+     const page=Math.max(1,Number.parseInt(body.page,10)||1);
+     const perPage=Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||20));
+     const cacheKey=new Request("https://meditrue360-cache.invalid/openalex-v2-"+encodeURIComponent(JSON.stringify({query,filter:clean(body.filter,300),exactId:body.exactId||null,page,perPage})));
      try {
-       const u=new URL("https://api.openalex.org/works");
-       if(body.exactId?.type==="doi")u.searchParams.set("filter","doi:"+clean(body.exactId.value,180));
-       else if(body.exactId?.type==="pmid")u.searchParams.set("filter","pmid:"+clean(body.exactId.value,40));
-       else {
-         if(query)u.searchParams.set("search",query);
-         if(body.filter)u.searchParams.set("filter",clean(body.filter,300));
-         u.searchParams.set("page",String(Math.max(1,Number.parseInt(body.page,10)||1)));
-       }
-       u.searchParams.set("per-page",String(Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||20))));
-       u.searchParams.set("sort","publication_date:desc");
-       if(env.OPENALEX_MAILTO)u.searchParams.set("mailto",env.OPENALEX_MAILTO);
-       const r=await fetch(u,{headers:{accept:"application/json","User-Agent":"Meditrue360-EvidenceDesk/1.0"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("OpenAlex HTTP "+r.status);
-       return json({registry:"OpenAlex",sourceMode:"live-indexed",data:await r.json(),retrievedAt:new Date().toISOString()},200,origin);
-     }catch(e){return json({error:"OpenAlex is temporarily unavailable. "+clean(e?.message,160),registry:"OpenAlex",sourceMode:"live-indexed"},502,origin)}
+       const cached=await caches.default.match(cacheKey);
+       if(cached)return json({registry:"OpenAlex",sourceMode:"live-indexed",data:await cached.json(),cached:true,retrievedAt:new Date().toISOString()},200,origin);
+       const run=async()=>{
+         const secondCheck=await caches.default.match(cacheKey);
+         if(secondCheck)return await secondCheck.json();
+         const wait=Math.max(0,1200-(Date.now()-openAlexLastRequestAt));
+         if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+         openAlexLastRequestAt=Date.now();
+         const u=new URL("https://api.openalex.org/works");
+         if(body.exactId?.type==="doi")u.searchParams.set("filter","doi:"+clean(body.exactId.value,180));
+         else if(body.exactId?.type==="pmid")u.searchParams.set("filter","pmid:"+clean(body.exactId.value,40));
+         else {
+           if(query)u.searchParams.set("search",query);
+           if(body.filter)u.searchParams.set("filter",clean(body.filter,300));
+           u.searchParams.set("page",String(page));
+         }
+         u.searchParams.set("per-page",String(perPage));
+         u.searchParams.set("sort","publication_date:desc");
+         if(env.OPENALEX_API_KEY)u.searchParams.set("api_key",env.OPENALEX_API_KEY);
+         if(env.OPENALEX_MAILTO)u.searchParams.set("mailto",env.OPENALEX_MAILTO);
+         let upstream;
+         for(let attempt=0;attempt<3;attempt++){
+           upstream=await fetch(u.toString(),{headers:{accept:"application/json","User-Agent":"Meditrue360-EvidenceDesk/1.0"},signal:AbortSignal.timeout(12000)});
+           if(upstream.status!==429||attempt===2)break;
+           const retryAfter=Number(upstream.headers.get("retry-after"));
+           const delay=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(15000,retryAfter*1000):Math.min(10000,2000*(attempt+1));
+           await new Promise(resolve=>setTimeout(resolve,delay));
+           const spacing=Math.max(0,1200-(Date.now()-openAlexLastRequestAt));
+           if(spacing)await new Promise(resolve=>setTimeout(resolve,spacing));
+           openAlexLastRequestAt=Date.now();
+         }
+         if(!upstream?.ok)throw new Error("OpenAlex HTTP "+(upstream?.status||"unavailable"));
+         const payload=await upstream.json();
+         await caches.default.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json","cache-control":"public, max-age=1800"}}));
+         return payload;
+       };
+       const task=openAlexQueue.then(run,run);
+       openAlexQueue=task.then(()=>undefined,()=>undefined);
+       const payload=await task;
+       return json({registry:"OpenAlex",sourceMode:"live-indexed",data:payload,retrievedAt:new Date().toISOString(),authenticated:Boolean(env.OPENALEX_API_KEY)},200,origin);
+     }catch(e){return json({error:"OpenAlex is temporarily unavailable. "+clean(e?.message,160),registry:"OpenAlex",sourceMode:"live-indexed",code:"OPENALEX_TEMPORARY"},502,origin)}
    }
    if(body.action==="semantic_scholar_search") {
      const query=clean(body.query,300).trim();
@@ -385,7 +418,7 @@ export default {
      const limit=Math.max(1,Math.min(20,Number.parseInt(body.limit,10)||10));
      if(query.length<3) return json({error:"Enter at least 3 characters for ISRCTN search."},400,origin);
      try {
-       const url="https://www.isrctn.com/api/query/format/who?q="+encodeURIComponent(query)+"&limit="+limit;
+       const url="https://www.isrctn.com/api/query/format/default?q="+encodeURIComponent(query)+"&limit="+limit;
        const run=async()=>{
          const wait=Math.max(0,2000-(Date.now()-isrctnLastRequestAt));
          if(wait) await new Promise(resolve=>setTimeout(resolve,wait));

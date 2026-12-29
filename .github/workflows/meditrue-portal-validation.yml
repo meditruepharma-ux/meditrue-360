@@ -13,6 +13,10 @@ on:
       - 'scripts/live-rebuild-qa.mjs'
       - 'scripts/browser-rebuild-qa.mjs'
       - 'scripts/google-cse-smoke.mjs'
+      - 'scripts/isrctn-direct-smoke.mjs'
+      - 'scripts/registry-access-smoke.mjs'
+      - 'cloudflare/trials-api.js'
+      - 'docs/REGISTRY-ACCESS-STATUS.md'
       - '.github/workflows/meditrue-portal-validation.yml'
   push:
     branches: [main, trial-radar-parity-v1]
@@ -26,6 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate Cloudflare Worker source syntax
+        run: node --check cloudflare/trials-api.js
       - name: Validate Meditrue 360 clean rebuild search, pagination and interface
         run: node scripts/validate-rebuild.mjs
       - name: Live Worker and ingredient-search QA
@@ -36,5 +42,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser interaction and mobile layout QA
         run: node scripts/browser-rebuild-qa.mjs
+      - name: ReBEC and CRiS credential/access smoke test
+        run: node scripts/registry-access-smoke.mjs
+      - name: ISRCTN official API format diagnostic
+        run: node scripts/isrctn-direct-smoke.mjs
       - name: Live Google CSE discovery QA
         run: node scripts/google-cse-smoke.mjs
