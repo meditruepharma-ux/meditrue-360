@@ -4,7 +4,8 @@ import http from "node:http";
 import { chromium } from "playwright";
 
 const html=fs.readFileSync("rebuild/index.html","utf8");
-const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(html);});
+const drks=fs.readFileSync("data/drks-reproductive.json","utf8");
+const server=http.createServer((req,res)=>{if(req.url==="/data/drks-reproductive.json"){res.writeHead(200,{"content-type":"application/json; charset=utf-8"});res.end(drks);return;}res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(html);});
 await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:390,height:844}});
@@ -69,8 +70,11 @@ try{
  await page.getByRole("button",{name:"PCOS",exact:true}).click();
  await page.getByText("PCOS reproductive health study").waitFor({timeout:10000});
  assert.equal(await page.locator("#results").getByText("CoQ10 in female infertility study").count(),0,"stale CoQ10 results must not overwrite the newer PCOS search");
+ await page.getByRole("button",{name:"Male infertility",exact:true}).click();
+ await page.getByText("Project B4: Infertility and inflammatory urogenital diseases").waitFor({timeout:10000});
+ assert.ok(await page.locator("#results").getByText("DRKS").count()>0,"DRKS snapshot records are displayed as registered trials");
  assert.deepEqual(errors,[],"browser console and runtime errors");
- console.log("PASS browser QA: keyword chips, progressive sources, PICO/arms/results, full record, CTIS, PubMed, Crossref, rapid-search stale-response guard, mobile layout; no runtime errors.");
+ console.log("PASS browser QA: keyword chips, progressive sources, PICO/arms/results, full record, CTIS, PubMed, Crossref, rapid-search stale-response guard, DRKS snapshot, mobile layout; no runtime errors.");
 }finally{
  await browser.close();
  await new Promise(resolve=>server.close(resolve));
