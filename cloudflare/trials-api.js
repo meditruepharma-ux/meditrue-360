@@ -259,6 +259,7 @@ export default {
    if(body.action==="openalex_search") {
      const query=clean(body.query,300).trim();
      if(query.length<2&&!body.exactId)return json({error:"Enter at least 2 characters for OpenAlex search."},400,origin);
+     if(!env.OPENALEX_API_KEY)return json({error:"OpenAlex is not activated yet. Add a free OPENALEX_API_KEY as a protected Cloudflare Worker secret.",registry:"OpenAlex",sourceMode:"live-indexed",code:"OPENALEX_KEY_MISSING"},503,origin);
      const page=Math.max(1,Number.parseInt(body.page,10)||1);
      const perPage=Math.max(1,Math.min(50,Number.parseInt(body.pageSize||body.limit,10)||20));
      const cacheKey=new Request("https://meditrue360-cache.invalid/openalex-v2-"+encodeURIComponent(JSON.stringify({query,filter:clean(body.filter,300),exactId:body.exactId||null,page,perPage})));
