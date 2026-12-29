@@ -19,7 +19,7 @@
 </main>
 <script>
 const API="https://meditrue360-trials-api.wani-vijay.workers.dev";
-const DOMAIN='(pregnancy OR pregnant OR maternal OR obstetric OR fetal OR foetal OR gynecology OR gynaecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR "polycystic ovary" OR endometriosis OR ovarian OR ovulation OR implantation OR miscarriage OR "recurrent pregnancy loss" OR "male infertility" OR semen OR andrology OR preconception OR postpartum OR lactation)';
+const DOMAIN='(pregnancy OR pregnant OR maternal OR obstetric OR fetal OR gynecology OR reproductive OR fertility OR infertility OR IVF OR ICSI OR PCOS OR endometriosis OR ovarian OR ovulation OR miscarriage OR andrology OR semen OR postpartum)';
 const COMMON={"q10":["coenzyme Q10","CoQ10","ubiquinone","ubiquinol"],"coq10":["coenzyme Q10","CoQ10","ubiquinone","ubiquinol"],"coenzyme q10":["CoQ10","ubiquinone","ubiquinol"],"l-carnitine":["levocarnitine","L carnitine","carnitine"],"myo-inositol":["myo inositol","inositol"],"n-acetylcysteine":["NAC","acetylcysteine"],"5-mthf":["5 methyltetrahydrofolate","L-methylfolate","levomefolate"],"folate":["folic acid","5-methyltetrahydrofolate"],"vitamin d":["cholecalciferol","25-hydroxyvitamin D"],"magnesium":["magnesium bisglycinate","magnesium citrate","magnesium sulfate"]};
 let active=null,seq=0,nextCtToken="",activeQuery="",allTrials=[];
 const $=id=>document.getElementById(id);
@@ -34,7 +34,7 @@ async function search(q,loadMore=false){q=q.trim();if(q.length<2)return;if(activ
 let terms=[q,...(COMMON[norm(q)]||[])],aliasState="standard terms";
 try{const a=await relay("ingredient_aliases",{query:q},signal);if(Array.isArray(a.aliases)){terms=[...new Set([...terms,...a.aliases])];aliasState="synonyms expanded";}}catch(e){if(e.name==="AbortError")return;aliasState="public synonym lookup unavailable; common aliases retained";}
 if(id!==seq)return;
-const quoted=[...new Set(terms)].slice(0,12).map(x=>'"'+x.replace(/"/g,"")+'"').join(" OR ");
+const quoted=[...new Set(terms)].slice(0,6).map(x=>'"'+x.replace(/"/g,"")+'"').join(" OR ");
 const ctQuery='('+quoted+') AND '+DOMAIN;
 const jobs=[["ClinicalTrials.gov",async()=>{let token=loadMore?nextCtToken:"",all=[],total=null,seen=new Set(),pages=0;do{const d=await relay("ctgov_search",{query:ctQuery,searchParam:"query.term",pageSize:100,...(token?{pageToken:token}:{})},signal);total=d.totalCount??total;for(const s of d.studies||[]){const row=trialObj(s);if(!seen.has(row.id)){seen.add(row.id);if(relevant(s,terms))all.push(row);}}token=d.nextPageToken||"";pages++;if(!token||pages>=20)break;}while(true);return {rows:all,total,pages,more:Boolean(token),nextToken:token};}],
 ["Europe PMC trials",async()=>{let cursor="*",all=[],pages=0,total=0;do{const d=await relay("europepmc_trials",{query:ctQuery,pageSize:100,resultType:"core",cursorMark:cursor},signal);const data=d.data||{};total=Number(data.hitCount||0);const arr=data.resultList?.result||[];all.push(...arr);const next=data.nextCursorMark||"";pages++;if(!next||next===cursor||arr.length===0||pages>=8)break;cursor=next;}while(true);return {rows:all,total,pages};}]];
