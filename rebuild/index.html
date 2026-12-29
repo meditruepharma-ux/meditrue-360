@@ -110,7 +110,7 @@ if(!SPECIALTY[norm(q)]){
 }
 if(id!==seq)return;
 
-const queryTerms=[];let queryLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(queryTerms.length?4:0);if(queryLength+extra>285)continue;queryTerms.push(piece);queryLength+=extra;if(queryTerms.length>=12)break;}const quoted=queryTerms.join(" OR ");
+const queryTerms=[];let queryLength=2;for(const term of [...new Set(terms)]){const cleanTerm=String(term||"").replace(/["\\]/g," ").trim();if(cleanTerm.length<2)continue;const piece='"'+cleanTerm+'"';const extra=piece.length+(queryTerms.length?4:0);if(queryLength+extra>90)continue;queryTerms.push(piece);queryLength+=extra;if(queryTerms.length>=6)break;}const quoted=queryTerms.join(" OR ");
 const ctQuery='('+quoted+') AND '+DOMAIN;
 const pubmedQuery="";
 const jobs=[
