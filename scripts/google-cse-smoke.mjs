@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
 
-const html=fs.readFileSync("rebuild/index.html","utf8");
+const html=fs.readFileSync("index.html","utf8");
 for(const required of ["a418a908ec0ea4cb2","function runGoogleDiscovery","runGoogleDiscovery(q);",'id="googleDiscoveryResults"']){
  if(!html.includes(required))throw new Error("Google CSE integration missing: "+required);
 }
@@ -14,7 +14,7 @@ page.on("pageerror",e=>errors.push(e.message));
 try{
  await page.route("**/*",async route=>{
   const url=route.request().url();
-  if(url==="https://360.meditrue.in/rebuild/index.html"){
+  if(url==="https://360.meditrue.in/index.html"){
    await route.fulfill({status:200,contentType:"text/html; charset=utf-8",body:html});return;
   }
   if(url.includes("meditrue360-trials-api.wani-vijay.workers.dev")){
