@@ -12,6 +12,9 @@ const js=html.slice(from,end);
 new vm.Script(js,{filename:'rebuild/index.html:inline-script'});
 for(const [label,needle] of [
  ['single main search','id="q"'],
+ ['Google CSE engine ID','a418a908ec0ea4cb2'],
+ ['separate Google web discovery panel','googleDiscoveryResults'],
+ ['Google discovery uses main query','runGoogleDiscovery(q);'],
  ['automatic keyword chips','data-query='],
  ['automatic chip search','search(chip.dataset.query)'],
  ['ingredient synonym resolver','ingredient_aliases'],
