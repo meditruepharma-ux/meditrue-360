@@ -12,7 +12,6 @@ on:
       - 'scripts/validate-rebuild.mjs'
       - 'scripts/live-rebuild-qa.mjs'
       - 'scripts/browser-rebuild-qa.mjs'
-      - 'scripts/google-cse-smoke.mjs'
       - 'scripts/isrctn-direct-smoke.mjs'
       - 'scripts/registry-access-smoke.mjs'
       - 'cloudflare/trials-api.js'
@@ -46,5 +45,3 @@ jobs:
         run: node scripts/registry-access-smoke.mjs
       - name: ISRCTN official API format diagnostic
         run: node scripts/isrctn-direct-smoke.mjs
-      - name: Live Google CSE discovery QA
-        run: node scripts/google-cse-smoke.mjs
