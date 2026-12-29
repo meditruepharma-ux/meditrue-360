@@ -20,6 +20,8 @@ for(const [label,needle] of [
  ['ingredient synonym resolver','ingredient_aliases'],
  ['registered trial retrieval','ctgov_search'],
  ['EU CTIS registry retrieval','ctis_search'],
+ ['DRKS snapshot integration','DRKS snapshot'],
+ ['DRKS record normalization','function drksObj('],
  ['PubMed literature retrieval','pubmed_search'],
  ['Crossref literature retrieval','crossref_search'],
  ['Crossref metadata normalization','function crossrefRows('],
