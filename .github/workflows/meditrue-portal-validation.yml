@@ -16,7 +16,7 @@ on:
       - 'scripts/isrctn-direct-smoke.mjs'
       - '.github/workflows/meditrue-portal-validation.yml'
   push:
-    branches: [main, trial-radar-parity-v1]
+    branches: [main, trial-radar-parity-v1, isrctn-repair-and-registry-status-v1]
 permissions:
   contents: read
 jobs:
