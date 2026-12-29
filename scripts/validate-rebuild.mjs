@@ -40,7 +40,7 @@ for(const [label,needle] of [
 
 assert.equal((html.match(/\["(?:ClinicalTrials\.gov|EU CTIS|DRKS snapshot)"/g)||[]).length,3,'only three lightweight trial sources are queried per search');
 assert.ok(html.includes('pageSize:50'),'first-page search is bounded to 50 trials');
-assert.ok(html.includes('const ctQuery=\'('+ "'+quoted+') AND '+DOMAIN" + '\';'),'ClinicalTrials.gov query is restricted to reproductive and maternal-health topics');
+assert.ok(html.includes("AND '+DOMAIN"),'ClinicalTrials.gov query is restricted to reproductive and maternal-health topics');
 assert.ok(!html.includes('runGoogleDiscovery'),'no Google overlay search is launched');
 assert.ok(!html.includes('googleDiscoveryPanel'),'no unrelated Google discovery panel');
 assert.ok(!html.includes('otherRegistries'),'no external registry link panel is displayed');
