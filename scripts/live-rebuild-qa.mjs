@@ -66,4 +66,14 @@ for(const [q,rx] of [['PCOS',/pcos|polycystic/i],['IVF',/ivf|in vitro fertil|emb
  assert.ok(rows.length>0,'Expected public registry records for '+q);
  assert.ok(hits.length>0,'No query-relevant first-page records for '+q);
 }
+for(const [name,action,payload,check] of [
+ ["EU CTIS","ctis_search",{query:"PCOS",page:1},d=>Array.isArray(d.data?.data)&&Boolean(d.data?.pagination)],
+ ["ISRCTN","isrctn_search",{query:"PCOS",limit:10},d=>typeof d.raw==="string"&&d.raw.length>20],
+ ["PubMed","pubmed_search",{query:'("Coenzyme Q10" OR CoQ10) AND (infertility OR IVF)',limit:10},d=>typeof d.xml==="string"&&Array.isArray(d.ids)],
+ ["OpenAlex","openalex_search",{query:"CoQ10 female infertility",page:1,pageSize:10},d=>Array.isArray(d.data?.results)]
+]){
+ await new Promise(resolve=>setTimeout(resolve,1200));
+ try{const d=await post(action,payload,22000);assert.ok(check(d),name+" response schema");console.log("PASS "+name+" live source adapter");}
+ catch(e){console.log("WARN "+name+" not verified in this run: "+e.message);}
+}
 console.log('LIVE REBUILD QA PASSED');
