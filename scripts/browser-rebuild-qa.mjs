@@ -23,8 +23,9 @@ await page.route("**/*",async route=>{
  let data={};
  if(body.action==="ingredient_aliases")data={aliases:[body.query,"Coenzyme Q10","ubiquinol"]};
  else if(body.action==="ctgov_search"){
-  const isPcos=/pcos|polycystic/i.test(body.query);
-  const isMale=/male infertility|andrology|azoospermia/i.test(body.query);
+  const queryPart=String(body.query||"").split(" AND ")[0];
+  const isPcos=/pcos|polycystic/i.test(queryPart);
+  const isMale=/male infertility|andrology|azoospermia/i.test(queryPart);
   const id=isPcos?"NCT00000002":isMale?"NCT00000003":"NCT00000001";
   data={totalCount:1,studies:[{protocolSection:{
    identificationModule:{nctId:id,briefTitle:isPcos?"PCOS reproductive health study":isMale?"Male infertility and andrology study":"CoQ10 in female infertility study"},
