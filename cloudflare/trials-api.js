@@ -418,7 +418,7 @@ export default {
      const limit=Math.max(1,Math.min(20,Number.parseInt(body.limit,10)||10));
      if(query.length<3) return json({error:"Enter at least 3 characters for ISRCTN search."},400,origin);
      try {
-       const url="https://www.isrctn.com/api/query/format/who?q="+encodeURIComponent(query)+"&limit="+limit;
+       const url="https://www.isrctn.com/api/query/format/default?q="+encodeURIComponent(query)+"&limit="+limit;
        const run=async()=>{
          const wait=Math.max(0,2000-(Date.now()-isrctnLastRequestAt));
          if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
