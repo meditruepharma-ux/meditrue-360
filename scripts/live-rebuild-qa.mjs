@@ -12,9 +12,10 @@ async function post(action,payload={},timeout=18000){
    const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{data={error:raw.slice(0,200)}}
    if(r.status===200)return data;
    const err=new Error(action+' HTTP '+r.status+': '+(data.error||raw.slice(0,200)));
-   if(![429,500,502,503,504].includes(r.status)||attempt===3)throw err;
+   if(![429,500,502,503,504].includes(r.status)){err.retryable=false;throw err;}
+   if(attempt===3)throw err;
    lastError=err;
-  }catch(e){if(e.name==="AbortError"&&attempt<3){lastError=e;}else if(attempt===3)throw e;else if(!lastError)lastError=e;}
+  }catch(e){if(e.retryable===false||attempt===3)throw e;lastError=e;}
   finally{clearTimeout(timer)}
   await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)));
  }
