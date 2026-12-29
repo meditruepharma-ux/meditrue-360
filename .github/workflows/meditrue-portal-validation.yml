@@ -7,6 +7,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'index.html'
       - 'rebuild/index.html'
       - 'scripts/validate-rebuild.mjs'
       - 'scripts/live-rebuild-qa.mjs'
