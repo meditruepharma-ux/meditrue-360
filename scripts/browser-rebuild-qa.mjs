@@ -9,6 +9,8 @@ await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];
+let coq10RequestCount=0,resolveSecondCoq10;
+const secondCoq10Started=new Promise(resolve=>{resolveSecondCoq10=resolve;});
 page.on("pageerror",e=>errors.push(e.message));
 page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
 page.on("requestfailed",r=>{const reason=r.failure()?.errorText||"";if(!reason.includes("ERR_ABORTED"))errors.push("request failed: "+r.url()+" "+reason);});
@@ -18,7 +20,7 @@ await page.route("**/*",async route=>{
  const cors={"access-control-allow-origin":"http://127.0.0.1:4173","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"Content-Type","content-type":"application/json"};
  if(req.method()==="OPTIONS"){await route.fulfill({status:204,headers:cors,body:""});return;}
  const body=req.postDataJSON();
- if(body.action==="ctgov_search"&&/coq10/i.test(body.query))await new Promise(resolve=>setTimeout(resolve,450));
+ if(body.action==="ctgov_search"&&/coq10/i.test(body.query)){coq10RequestCount++;if(coq10RequestCount===2){resolveSecondCoq10();await new Promise(resolve=>setTimeout(resolve,700));}}
  let data={};
  if(body.action==="ingredient_aliases")data={aliases:[body.query,"Coenzyme Q10","ubiquinol"]};
  else if(body.action==="ctgov_search"){
@@ -63,6 +65,7 @@ try{
  const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
  assert.ok(dimensions.scroll<=dimensions.client+2,"mobile layout must not overflow horizontally");
  await page.getByRole("button",{name:"CoQ10",exact:true}).click();
+ await Promise.race([secondCoq10Started,new Promise((_,reject)=>setTimeout(()=>reject(new Error("second CoQ10 request did not start")),5000))]);
  await page.getByRole("button",{name:"PCOS",exact:true}).click();
  await page.getByText("PCOS reproductive health study").waitFor({timeout:10000});
  assert.equal(await page.locator("#results").getByText("CoQ10 in female infertility study").count(),0,"stale CoQ10 results must not overwrite the newer PCOS search");
