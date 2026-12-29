@@ -23,6 +23,7 @@
 <button class="chip" type="button" data-query="Obstetrics and high risk pregnancy">Obstetrics</button>
 <button class="chip" type="button" data-query="Recurrent pregnancy loss and miscarriage">Recurrent Pregnancy Loss</button>
 <button class="chip" type="button" data-query="Preconception and reproductive health">Preconception</button>
+<button class="chip" type="button" data-query="Gynecology and reproductive health">Gynecology</button>
 </div><div class="hint">Search any ingredient, medicine, condition or intervention to find matching reproductive-health research.</div>Tap any keyword to run the same search automatically. Ingredient synonyms are resolved where public synonym services support them.</div>
 <div id="status" class="status" aria-live="polite">Ready. Enter a keyword or tap a suggested search.</div><div id="sources" class="sources" hidden></div></section>
 <section class="panel"><div class="head"><h2>Matching registered trials</h2><span class="count" id="count">0 records</span></div><div id="results"><div class="empty">Trial results will appear here.</div></div><div id="more" class="hint"></div><button id="loadMore" class="btn" type="button" hidden style="margin-top:12px">Load next page of trials</button></section>
@@ -47,7 +48,8 @@ const SPECIALTY={
 "fetal medicine and fetal growth":["fetal medicine","foetal medicine","fetal growth","fetal development","fetal growth restriction","IUGR","prenatal diagnosis"],
 "obstetrics and high risk pregnancy":["obstetrics","high risk pregnancy","preeclampsia","eclampsia","gestational diabetes","preterm birth","maternal"],
 "recurrent pregnancy loss and miscarriage":["recurrent pregnancy loss","recurrent miscarriage","miscarriage","spontaneous abortion","pregnancy loss"],
-"preconception and reproductive health":["preconception","pre-pregnancy","reproductive health","fertility"]
+"preconception and reproductive health":["preconception","pre-pregnancy","reproductive health","fertility"],
+"gynecology and reproductive health":["gynecology","gynaecology","gynecologic","gynaecological","reproductive health","uterine","fibroid","adenomyosis","endometrial","menstrual","cervical","pelvic pain"]
 };
 const EXTRA_ALIASES={
 "q10":["ubidecarenone","ubiquinone-10","coenzyme Q10","ubiquinol"],
