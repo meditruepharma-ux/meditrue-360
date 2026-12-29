@@ -45,7 +45,7 @@ try{
  assert.equal(await page.locator("#otherRegistries").count(),0,"external registry link panel is removed");
  assert.equal(await page.locator("#googleDiscoveryPanel").count(),0,"Google overlay discovery is removed");
  assert.equal(await page.getByText("Automatic keyword search").count(),0,"technical auto-search wording is absent");
- assert.equal(await page.locator(".chip").count(),12,"doctor-facing topic shortcuts are shown");
+ assert.equal(await page.locator(".chip").count(),13,"doctor-facing topic shortcuts are shown");
  assert.equal(await page.locator(".chip").filter({hasText:"CoQ10"}).count(),0,"ingredient keyword chips are not shown");
  await page.locator("#q").fill("CoQ10");
  await page.getByRole("button",{name:"Search trials"}).click();
