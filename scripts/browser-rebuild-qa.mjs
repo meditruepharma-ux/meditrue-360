@@ -11,13 +11,14 @@ const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
-page.on("requestfailed",r=>errors.push("request failed: "+r.url()+" "+r.failure()?.errorText));
+page.on("requestfailed",r=>{const reason=r.failure()?.errorText||"";if(!reason.includes("ERR_ABORTED"))errors.push("request failed: "+r.url()+" "+reason);});
 await page.route("**/*",async route=>{
  const req=route.request();
  if(!req.url().includes("meditrue360-trials-api.wani-vijay.workers.dev")){await route.continue();return;}
  const cors={"access-control-allow-origin":"http://127.0.0.1:4173","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"Content-Type","content-type":"application/json"};
  if(req.method()==="OPTIONS"){await route.fulfill({status:204,headers:cors,body:""});return;}
  const body=req.postDataJSON();
+ if(body.action==="ctgov_search"&&/coq10/i.test(body.query))await new Promise(resolve=>setTimeout(resolve,450));
  let data={};
  if(body.action==="ingredient_aliases")data={aliases:[body.query,"Coenzyme Q10","ubiquinol"]};
  else if(body.action==="ctgov_search"){
@@ -38,7 +39,7 @@ await page.route("**/*",async route=>{
  else if(body.action==="europepmc_trials")data={data:{hitCount:1,resultList:{result:[{title:"CoQ10 and reproductive outcomes",abstractText:"Study abstract on female infertility",pmid:"123456",pubYear:"2024",journalTitle:"Fertility Research"}]}}};
  else if(body.action==="pubmed_search")data={count:1,ids:["987654"],xml:'<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>987654</PMID><Article><ArticleTitle>CoQ10 in female infertility</ArticleTitle><Abstract><AbstractText>Study of coenzyme Q10 in reproductive medicine and female infertility.</AbstractText></Abstract><Journal><Title>Reproductive Research</Title><JournalIssue><PubDate><Year>2025</Year></PubDate></JournalIssue></Journal></Article></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.1000/example</ArticleId></ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>'};
  else if(body.action==="crossref_search")data={data:{message:{totalResults:1,items:[{title:["CoQ10 in female infertility"],DOI:"10.1000/crossref",published:{"date-parts":[[2025]]},"container-title":["Fertility and Sterility"],URL:"https://doi.org/10.1000/crossref"}]}}};
- await route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});
+ try{await route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});}catch{}
 });
 try{
  await page.goto("http://127.0.0.1:4173");
@@ -54,8 +55,8 @@ try{
  assert.match(full,/Eligibility: Women with infertility/);
  assert.match(full,/Posted results: Clinical pregnancy/);
  await page.getByText("EU CTIS CoQ10 female infertility study").waitFor({timeout:5000});
- await page.getByText("CoQ10 in female infertility").waitFor({timeout:5000});
- await page.getByText("Crossref").waitFor({timeout:5000});
+ await page.locator("#papers").getByText("CoQ10 in female infertility").first().waitFor({timeout:5000});
+ await page.locator("#papers").getByText("Crossref").first().waitFor({timeout:5000});
  assert.ok(await page.locator("#papers").getByText("Crossref").count()>0,"Crossref source label is shown");
  assert.ok(await page.locator("#papers").getByText("PubMed").count()>0,"PubMed source label is shown");
  await page.setViewportSize({width:360,height:800});
