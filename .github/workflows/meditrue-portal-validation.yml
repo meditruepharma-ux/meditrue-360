@@ -37,5 +37,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser interaction and mobile layout QA
         run: node scripts/browser-rebuild-qa.mjs
-      - name: ISRCTN official API format diagnostic\n        run: node scripts/isrctn-direct-smoke.mjs\n      - name: Live Google CSE discovery QA
+      - name: ISRCTN official API format diagnostic
+        run: node scripts/isrctn-direct-smoke.mjs
+      - name: Live Google CSE discovery QA
         run: node scripts/google-cse-smoke.mjs
