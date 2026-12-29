@@ -11,8 +11,10 @@ const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
-await page.route("**://meditrue360-trials-api.wani-vijay.workers.dev**",async route=>{
+page.on("requestfailed",r=>errors.push("request failed: "+r.url()+" "+r.failure()?.errorText));
+await page.route("**/*",async route=>{
  const req=route.request();
+ if(!req.url().includes("meditrue360-trials-api.wani-vijay.workers.dev")){await route.continue();return;}
  const cors={"access-control-allow-origin":"http://127.0.0.1:4173","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"Content-Type","content-type":"application/json"};
  if(req.method()==="OPTIONS"){await route.fulfill({status:204,headers:cors,body:""});return;}
  const body=req.postDataJSON();
@@ -38,7 +40,7 @@ await page.route("**://meditrue360-trials-api.wani-vijay.workers.dev**",async ro
 try{
  await page.goto("http://127.0.0.1:4173");
  await page.getByRole("button",{name:"CoQ10",exact:true}).click();
- await page.getByText("CoQ10 in female infertility study").waitFor({timeout:10000});
+ await page.getByText("CoQ10 in female infertility study").waitFor({timeout:10000}).catch(async e=>{throw new Error(e.message+" | status="+await page.locator("#status").textContent()+" | errors="+errors.join(" || "));});
  await page.getByRole("button",{name:"Dr Briefing"}).click();
  const brief=await page.locator("#detail-0").textContent();
  assert.match(brief,/PICO completeness: 4\/4/);
