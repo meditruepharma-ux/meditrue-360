@@ -62,7 +62,7 @@ def main():
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
  check("const workerResultCache=new Map()" in page and "const workerInflight=new Map()" in page,"repeat searches use an in-tab cache and coalesce simultaneous identical Worker requests")
  check("workerCacheTtl(payload)" in page and "return 120000" in page and "return 86400000" in page,"client cache applies different freshness windows to live trial results and stable terminology aliases")
- check("workerResultCache.size>=60" in page and "workerInflight.delete(key)" in page,"client cache is bounded and in-flight entries are cleared after completion")
+ check("workerResultCache.size>=60" in page and "workerInflight.delete(inflightKey)" in page,"client cache is bounded and in-flight entries are cleared after completion")
  check("workerActiveRequests<4" in page and "workerRequestQueue" in page and "releaseWorkerSlot()" in page,"browser caps simultaneous Worker calls to four while allowing progressive source results")
  check("activeSearchAbortController.abort()" in page and "__searchSequence:activeSearchSequence" in page and "Search superseded by a newer query." in page and "searchSequence!==activeSearchSequence" in page,"obsolete in-flight and queued requests are cancelled when a doctor changes search topic")
  check("const maxPages=1" in production_worker and "if(token)truncated=true" in production_worker,"production Worker handles only one ClinicalTrials.gov page per invocation to stay within the Free CPU budget")
