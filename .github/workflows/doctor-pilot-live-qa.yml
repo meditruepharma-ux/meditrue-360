@@ -47,9 +47,18 @@ jobs:
       - name: Verify production Worker health and CORS
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error \
-            https://meditrue360-trials-api.wani-vijay.workers.dev/health \
-            -o /tmp/health.json
+          health_ok=false
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 10 \
+              https://meditrue360-trials-api.wani-vijay.workers.dev/health \
+              -o /tmp/health.json 2>/dev/null; then
+              health_ok=true
+              break
+            fi
+            echo "Waiting for the Workers.dev route to finish propagating (attempt $attempt/12)…"
+            sleep 10
+          done
+          test "$health_ok" = "true" || { echo "Production Trials API health endpoint did not become available."; exit 1; }
           node -e "const x=require('/tmp/health.json'); if(!x.ok || x.worker!=='meditrue360-trials-api' || x.status!=='alive') process.exit(1); console.log(x)"
           code=$(curl --silent --output /dev/null --write-out '%{http_code}' -X OPTIONS \
             -H 'Origin: https://meditruepharma-ux.github.io' \
@@ -141,7 +150,7 @@ jobs:
           fi
 
       - name: Verify live doctor-facing browser experience
-        if: always()
+        if: success()
         env:
           REQUIRE_NEW_DOCTOR_EXPERIENCE: ${{ github.event_name == 'push' }}
         run: |
