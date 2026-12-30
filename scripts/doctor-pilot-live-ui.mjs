@@ -38,7 +38,6 @@ try {
     }
     await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 20000 });
     await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
-  }
   const registeredQuickView = page.locator('#evidenceQuickFilters [data-evidence-view="registered"]');
   if (await registeredQuickView.count()) {
     await registeredQuickView.click();
