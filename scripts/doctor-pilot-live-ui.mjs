@@ -188,6 +188,26 @@ try {
               !/Inclusion \/ exclusion criteria/i.test(methods)) {
             throw new Error("Methods & Eligibility tab is missing protocol or eligibility details: " + methods.slice(0, 900));
           }
+          // Exercise every detail-reader tab against the same live result.
+          const tabChecks = [
+            { id: "#cmeTab", title: /CME learning card/i, required: /not an accredited CME activity/i },
+            { id: "#picoTab", title: /PICO/i, required: /Population/i },
+            { id: "#outcomesTab", title: /Outcomes and findings/i, required: /Primary and secondary endpoints/i },
+            { id: "#clinicalTab", title: /Conclusion and clinical interpretation/i, required: /Authors.? conclusion/i },
+            { id: "#fullTab", title: /Registry \/ ID/i, required: /Open original registry record/i }
+          ];
+          for (const tab of tabChecks) {
+            await page.locator(tab.id).click();
+            const body = await page.locator("#detailBody").innerText();
+            if (!tab.title.test(body) || !tab.required.test(body)) {
+              throw new Error("Trial reader tab " + tab.id + " did not render its expected source-grounded content: " + body.slice(0, 700));
+            }
+          }
+          await page.locator("#briefTab").click();
+          const restoredBrief = await page.locator("#detailBody").innerText();
+          if (!/Study question:/.test(restoredBrief) || !/Clinical takeaway:/.test(restoredBrief)) {
+            throw new Error("Dr Brief did not restore after switching between reader tabs");
+          }
         } else if (requireNewDoctorExperience) {
           throw new Error("The deployed portal is missing the new Dr Brief tab");
         } else if (!/Intervention/.test(briefing) || !/Comparator/.test(briefing) || !/PICO/.test(briefing)) {
