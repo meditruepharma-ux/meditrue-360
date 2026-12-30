@@ -180,11 +180,13 @@ try {
             throw new Error("Dr Brief is missing its concise study question, methods, population, intervention, outcomes, results or clinical takeaway");
           }
           await page.locator("#methodsTab").click();
+          await page.waitForFunction(() => document.querySelector("#detailBody")?.innerText.includes("Study methods and eligibility"), null, { timeout: 5000 });
           const methods = await page.locator("#detailBody").innerText();
+          console.log("Methods & Eligibility content:", methods.slice(0, 900));
           if (!/Study methods and eligibility/.test(methods) ||
               !/Dose, route, frequency and duration/.test(methods) ||
               !/Inclusion \/ exclusion criteria/.test(methods)) {
-            throw new Error("Methods & Eligibility tab is missing protocol or eligibility details");
+            throw new Error("Methods & Eligibility tab is missing protocol or eligibility details: " + methods.slice(0, 900));
           }
         } else if (requireNewDoctorExperience) {
           throw new Error("The deployed portal is missing the new Dr Brief tab");
