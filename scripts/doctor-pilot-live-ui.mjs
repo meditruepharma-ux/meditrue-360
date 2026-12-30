@@ -17,11 +17,14 @@ try {
   if (!(await page.locator("h1").innerText()).includes("Explore the evidence.")) throw new Error("Doctor-facing Trials Desk heading missing");
   if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
 
-  // A specialty keyword must launch the search itself; the doctor must not need to press Search again.
-  await page.locator('#specialties button[data-q="PCOS"]').click();
-  await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && !/Start with a clinical question|Select a topic/i.test(document.querySelector("#statusLine")?.innerText || ""), null, { timeout: 5000 });
-  await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 5000 });
-  await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
+  // On the merged release, a specialty keyword must launch the search itself;
+  // the PR run still points at production until that release has been deployed.
+  if (requireNewDoctorExperience) {
+    await page.locator('#specialties button[data-q="PCOS"]').click();
+    await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && !/Start with a clinical question|Select a topic/i.test(document.querySelector("#statusLine")?.innerText || ""), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 10000 });
+    await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
+  }
   const registeredQuickView = page.locator('#evidenceQuickFilters [data-evidence-view="registered"]');
   if (await registeredQuickView.count()) {
     await registeredQuickView.click();
