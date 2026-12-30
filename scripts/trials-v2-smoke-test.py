@@ -122,7 +122,7 @@ def main():
  check("rec.abstract=''" in page and "Metadata only" in worker,"Springer restricted abstracts are not reproduced")
  check("Promise.race([" in page and "setTimeout(()=>resolve('deadline'),4000)" in page,"doctor-facing first response has a four-second deadline while slower registry calls continue")
  check("publish(label,rows,latency" in page and "render();updateSnapshot();" in page,"each registry publishes and renders relevant results as soon as its response arrives")
- check("Promise.allSettled(allTasks).then" in page and "remaining registries are still searching" in page,"late registry responses continue enriching the visible results after the first-response window")
+ check("Promise.allSettled(allTasks).then(async()" in page and "additional registries and related clinical terms are still searching" in page and "await Promise.allSettled(backgroundTasks)" in page,"late registry responses continue enriching the visible results after the first-response window")
  check("void loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadRebecSupplemental(q,sequence)" in page,"ingredient aliases and authorised ReBEC results enrich the first batch asynchronously")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
  with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(production_worker); worker_path=f.name
