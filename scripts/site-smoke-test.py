@@ -58,6 +58,7 @@ def main():
  check(">Dr Brief</button>" in index and "function buildDoctorBrief(x)" in index and "Primary outcome(s):" in index and "Results:" in index,"trial reader opens with a concise source-grounded Dr Brief")
  check('id="evidenceQuickFilters"' in index and all(x in index for x in ('data-evidence-view="registered"','data-evidence-view="publications"','data-evidence-view="reviews"','data-evidence-view="results"','data-evidence-view="recruiting"')),"doctor can switch between registered trials, publications, reviews, posted results and recruiting trials")
  check("searchAcrossVariants(ctgov,q,fastShortcut)" in index and "slice(0,fastShortcut?8:(ingredientLookup?10:8))" in index,"specialty shortcuts and typed searches use a bounded synonym expansion budget")
+ check("if($('manualBriefBtn'))$('manualBriefBtn').addEventListener" in index,"optional manual-brief control cannot stop the rest of the search UI from initializing")
 
  check(".pico-grid" in v2 and "@media(max-width:700px)" in v2,"PICO cards and workspace are responsive on mobile")
  check("No matching records were found in the sources currently available" in v2 and "This does not mean that no research exists" in v2,"empty results explain current source coverage without implying no research exists")
