@@ -127,7 +127,21 @@ jobs:
             curl --fail --silent --show-error --max-time 10 \
               "https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" -o /tmp/live-trials-v2.html || true
             if test -s /tmp/live-trials-v2.html && grep -q 'id="q"' /tmp/live-trials-v2.html && grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/live-trials-v2.html; then
-              if grep -q '>Dr Brief</button>' /tmp/live-trials-v2.html && grep -q 'id="evidenceQuickFilters"' /tmp/live-trials-v2.html && grep -q 'search(b.dataset.q,true)' /tmp/live-trials-v2.html; then
+              if python - <<'PY'
+          from pathlib import Path
+          page = Path("/tmp/live-trials-v2.html").read_text()
+          required = [
+              ">Dr Brief</button>",
+              'id="evidenceQuickFilters"',
+              "search(b.dataset.q,true)",
+              "if($('manualBriefBtn'))",
+              "if(!status||!results)return;",
+          ]
+          ok = all(item in page for item in required)
+          ok = ok and page.index('id="evidenceQuickFilters"') < page.index('<details class="filter-drawer">')
+          raise SystemExit(0 if ok else 1)
+          PY
+              then
                 deployed_new_ui=true
               fi
               if [[ "${GITHUB_EVENT_NAME}" != "push" || "$deployed_new_ui" == "true" ]]; then
