@@ -1346,13 +1346,18 @@ function googleIndexedRegistryLeads(query,sequence){
    }
    finish(dedupe(rows));
   };
-  const element=window.google?.search?.cse?.element?.getElement?.('m360google');
-  if(!element){timer=setTimeout(()=>finish([]),7000);return}
-  observer=new MutationObserver(()=>{if(root.querySelector('.gsc-webResult'))parse()});
-  observer.observe(root,{childList:true,subtree:true});
-  timer=setTimeout(parse,7000);
-  try{element.clearAllResults?.();element.execute('('+query+') clinical trial registry trial registration CTRI ANZCTR UMIN ChiCTR jRCT ISRCTN DRKS ReBEC')}
-  catch(_){finish([])}
+  const startedAt=Date.now();
+  const begin=()=>{
+   if(finished)return;
+   const element=window.google?.search?.cse?.element?.getElement?.('m360google');
+   if(!element){if(Date.now()-startedAt>9000){finish([]);return}timer=setTimeout(begin,250);return}
+   observer=new MutationObserver(()=>{if(root.querySelector('.gsc-webResult'))parse()});
+   observer.observe(root,{childList:true,subtree:true});
+   timer=setTimeout(parse,7000);
+   try{element.clearAllResults?.();element.execute('('+query+') clinical trial registry trial registration CTRI ANZCTR UMIN ChiCTR jRCT ISRCTN DRKS ReBEC')}
+   catch(_){finish([])}
+  };
+  begin();
  });
 }
 async function search(q,fastShortcut=false){
