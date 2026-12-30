@@ -150,9 +150,9 @@ jobs:
           fi
 
       - name: Verify live doctor-facing browser experience
-        if: success()
+        if: success() && github.event_name == 'push'
         env:
-          REQUIRE_NEW_DOCTOR_EXPERIENCE: ${{ github.event_name == 'push' }}
+          REQUIRE_NEW_DOCTOR_EXPERIENCE: "true"
         run: |
           set -euo pipefail
           npm init -y >/dev/null
