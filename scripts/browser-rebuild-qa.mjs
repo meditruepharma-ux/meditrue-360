@@ -11,6 +11,7 @@ const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];
 const actions=[];
+const ctisPages=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
 page.on("requestfailed",r=>{const reason=r.failure()?.errorText||"";if(!reason.includes("ERR_ABORTED"))errors.push("request failed: "+r.url()+" "+reason);});
@@ -38,28 +39,56 @@ await page.route("**/*",async route=>{
    eligibilityModule:{sex:"FEMALE",minimumAge:"18 Years",maximumAge:"40 Years",healthyVolunteers:"No",eligibilityCriteria:"Participants with reproductive health concerns."}
   },resultsSection:{outcomeMeasuresModule:{outcomeMeasures:[{title:"Clinical pregnancy",description:"Number of pregnancies",timeFrame:"12 months",groups:[{title:"Experimental",values:[{value:"18"}]},{title:"Placebo Comparator",values:[{value:"9"}]}]}]}}}]};
  }
- else if(body.action==="ctis_search")data={page:1,data:{pagination:{totalRecords:1,totalPages:1},data:[{ctNumber:"2024-000001-11-00",ctTitle:"EU CTIS reproductive medicine study",ctStatus:4,conditions:"Female infertility",product:"Coenzyme Q10",trialPhase:"Phase II",totalNumberEnrolled:60,gender:"Female",ageGroup:"Adults"}]}};
+ else if(body.action==="ctis_search"){ctisPages.push(body.page);const offset=(Number(body.page||1)-1)*60;data={page:Number(body.page||1),data:{pagination:{totalRecords:120,totalPages:2},data:Array.from({length:60},(_,i)=>({ctNumber:"2024-"+String(offset+i+1).padStart(6,"0")+"-11-00",ctTitle:"EU CTIS reproductive medicine study "+(offset+i+1),ctStatus:4,conditions:"Female infertility",product:"Coenzyme Q10",trialPhase:"Phase II",totalNumberEnrolled:60,gender:"Female",ageGroup:"Adults"}))}};}
+ else if(body.action==="isrctn_search")data={raw:'<?xml version="1.0"?><searchResults><trial><trialId>ISRCTN12345678</trialId><publicTitle>CoQ10 female infertility trial</publicTitle><condition>Female infertility</condition><intervention>Coenzyme Q10</intervention><plainEnglishSummary>A reproductive health trial.</plainEnglishSummary><recruitmentStatus>Completed</recruitmentStatus></trial></searchResults>'};
  try{await route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});}catch{}
 });
 try{
  await page.goto("http://127.0.0.1:4173");
+ assert.equal(await page.locator(".architecture").count(),1,"global evidence search architecture is visible");
+ for(const label of ["One doctor search","Global registries","Regional registries","Research publications","Evidence discovery","Deduplicate → verify relevance → rank → display","Four-box clinician reader"]) assert.ok((await page.locator(".architecture").innerText()).includes(label),"architecture includes "+label);
+ assert.match(await page.locator(".architecture").innerText(),/PubMed/);
+ assert.match(await page.locator(".architecture").innerText(),/ReBEC.*integration pending/);
  assert.equal(await page.locator("#otherRegistries").count(),0,"external registry link panel is removed");
  assert.equal(await page.locator("#googleDiscoveryPanel").count(),0,"Google overlay discovery is removed");
  assert.equal(await page.getByText("Automatic keyword search").count(),0,"technical auto-search wording is absent");
  assert.equal(await page.locator(".chip").count(),13,"doctor-facing topic shortcuts are shown");
  assert.equal(await page.locator(".chip").filter({hasText:"CoQ10"}).count(),0,"ingredient keyword chips are not shown");
+ assert.equal(await page.locator("#more").isVisible(),false,"pagination controls stay hidden until another page exists");
  await page.locator("#q").fill("CoQ10");
  await page.getByRole("button",{name:"Search trials"}).click();
  await page.getByText("CoQ10 in female infertility study").waitFor({timeout:10000});
- await page.getByRole("button",{name:"Dr Briefing"}).first().click();
- const brief=await page.locator("#detail-0").textContent();
- assert.match(brief,/PICO completeness: 4\/4/);
- assert.match(brief,/Placebo Comparator/);
- assert.match(brief,/Clinical pregnancy/);
- await page.getByRole("button",{name:"Read Full Trial"}).first().click();
- const full=await page.locator("#detail-0").textContent();
- assert.match(full,/Eligibility: Participants with reproductive health concerns/);
+ await page.waitForFunction(()=>window.currentTrials?.some(row=>row.id==="ISRCTN12345678"),null,{timeout:10000});
+ const boxNames=["Trial Snapshot","PICO","Outcomes & Results","Clinical Interpretation","Full Trial"];
+ for(const name of boxNames)assert.equal(await page.locator(".reader").first().getByRole("button",{name:new RegExp(name)}).count(),1,"reader exposes "+name+" box");
+ const snapshot=await page.locator("#detail-0").textContent();
+ assert.match(snapshot,/PICO completeness: 4\/4/);
+ assert.match(snapshot,/Placebo Comparator/);
+ assert.match(snapshot,/Eligibility criteria/);
+ await page.getByRole("button",{name:/PICO/}).first().click();
+ assert.match(await page.locator("#detail-0").textContent(),/Population \/ Problem/);
+ await page.getByRole("button",{name:/Outcomes & Results/}).first().click();
+ const outcomes=await page.locator("#detail-0").textContent();
+ assert.match(outcomes,/Clinical pregnancy/);
+ assert.match(outcomes,/18/);
+ await page.getByRole("button",{name:/Clinical Interpretation/}).first().click();
+ const interpretation=await page.locator("#detail-0").textContent();
+ assert.match(interpretation,/evidence limits/i);
+ assert.match(interpretation,/complete retrieved trial details/i);
+ assert.match(interpretation,/Participants with reproductive health concerns/);
+ await page.getByRole("button",{name:/Full Trial/}).first().click();
+ const fullTrial=await page.locator("#detail-0").textContent();
+ assert.match(fullTrial,/Full trial details/);
+ assert.match(fullTrial,/Intervention details, dose and regimen/);
+ assert.match(fullTrial,/Last updated/);
+ assert.match(fullTrial,/First posted/);
  assert.equal(await page.locator("#results a[href]").count(),0,"trial cards contain no registry link-outs");
+ assert.equal(await page.locator(".result").count(),50,"large result sets render one lightweight batch at a time");
+ assert.match(await page.locator("#count").innerText(),/showing 50 of 1\d\d/);
+ assert.ok(ctisPages.includes(2),"EU CTIS pagination retrieves the second result page");
+ await page.locator("#loadMore").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#results .result").length===100,null,{timeout:10000});
+ assert.match(await page.locator("#count").innerText(),/showing 100 of 1\d\d/);
  const aliasCalls=actions.filter(x=>x==="ingredient_aliases").length;
  assert.equal(aliasCalls,1,"ingredient synonym service is called for ingredient searches");
  await page.getByRole("button",{name:"PCOS",exact:true}).click();
@@ -71,7 +100,7 @@ try{
  const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
  assert.ok(dimensions.scroll<=dimensions.client+2,"mobile layout must not overflow horizontally");
  assert.deepEqual(errors,[],"browser console and runtime errors");
- console.log("PASS doctor-facing browser QA: specialty shortcuts, ingredient synonym expansion, reproductive relevance, no registry links, Dr Briefing, full trial, responsive mobile layout.");
+ console.log("PASS doctor-facing browser QA: specialty shortcuts, ingredient synonym expansion, paginated ClinicalTrials.gov/CTIS results, ISRCTN parsing, reproductive relevance, no registry links, four-box clinician reader, full retrieved record, responsive mobile layout.");
 }finally{
  await browser.close();
  await new Promise(resolve=>server.close(resolve));
