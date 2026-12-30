@@ -1814,5 +1814,6 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();def
 if(installButton)installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt){alert('To install Meditrue 360: on iPhone/iPad use Safari Share → Add to Home Screen; on Android use the browser menu → Install app or Add to Home Screen.');return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.style.display='none'});
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
-</script></body></html>
+</script><!-- Compact 15-at-a-time trial reader, 500-record ceiling and persistent page navigation. -->
+</body></html>
 <!-- Doctor Pilot live QA rerun after Playwright timeout correction -->
