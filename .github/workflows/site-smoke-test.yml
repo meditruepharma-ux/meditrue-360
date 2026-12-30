@@ -1,5 +1,17 @@
 name: Doctor Experience Smoke Tests
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'trials.html'
+      - 'trials-v2.html'
+      - 'cloudflare/trials-api.js'
+      - 'data/trials-unified.json'
+      - 'data/drks-reproductive.json'
+      - 'scripts/site-smoke-test.py'
+      - 'scripts/trials-v2-smoke-test.py'
+      - '.github/workflows/site-smoke-test.yml'
   push:
     paths:
       - 'index.html'
