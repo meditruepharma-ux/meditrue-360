@@ -44,6 +44,12 @@ def main():
  check("wa.me" in index and "WhatsApp" in index and 'property="og:title"' in index and 'property="og:image"' in index,"doctor portal retains WhatsApp sharing and social preview metadata")
  check('id="dataSourcesTools"' not in v2 and "Data sources &amp; specialist tools" not in v2,"technical source dashboard is removed from the doctor-facing workspace")
  check("PICO · snapshot" in v2 and "Population" in v2 and "<b>Intervention</b>" in v2 and "<b>Comparator</b>" in v2 and "Primary:" in v2 and "Secondary:" in v2,"Doctor Briefing includes structured PICO with source-classified intervention/comparator fields and outcomes")
+ check('id="m360GoogleCse"' in index and 'class="m360-google-cse"' in index and "googleIndexedRegistryLeads(q,sequence)" in index and "cse.google.com/cse.js" in index,"Google-indexed registry leads are searched invisibly and merged into the main portal results")
+ check("regionalIndexedTrials(q)" in index and "Regional registry-indexed reports" in index,"regional registry discovery enriches the same main search")
+ check("isIndexedRegistryLead" in index and "indexed registry leads" in index and "registered trials +" in index,"registered trials, indexed registry leads and publications are counted separately")
+ check("const totalSources=11" in index and "maxAdditionalPages=isIngredientDiscoveryQuery(searchQuery)&&q===searchQuery?19:4" in index,"main search runs expanded multi-source retrieval and deep ClinicalTrials.gov pagination")
+ check("data-detail-tab" in index and "tabs.forEach(tab=>{tab.onclick=()=>activate(tab.dataset.detailTab);})" in index,"all five trial-reader tabs are wired to their own content panels")
+
  check(".pico-grid" in v2 and "@media(max-width:700px)" in v2,"PICO cards and workspace are responsive on mobile")
  check("No matching records were found in the sources currently available" in v2 and "This does not mean that no research exists" in v2,"empty results explain current source coverage without implying no research exists")
  check('id="pubSearch"' not in v2 and 'id="publications"' in v2 and 'id="publicationItems"' in v2 and 'id="publications" class="panel" style="display:none"' in v2 and "Lancet journals" not in v2,"supplementary literature panel is hidden until requested and kept separate from primary trial results")
