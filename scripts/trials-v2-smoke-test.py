@@ -55,7 +55,7 @@ def main():
  check("localStorage" in page and "does not sync to other devices" in page,"saved searches and followed trials are local-only with limitation disclosed")
  check("Possible same-title record in another source" in page,"possible cross-source same-title records are flagged")
  check("investigator/site makes that determination" in page,"eligibility is not presented as an automated clinical decision")
- check("https://ctri.nic.in/Clinicaltrials/advancesearchmain.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
+ check("https://ctri.nic.in/Clinicaltrials/advsearch.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
  check("const workerResultCache=new Map()" in page and "const workerInflight=new Map()" in page,"repeat searches use an in-tab cache and coalesce simultaneous identical Worker requests")
  check("workerCacheTtl(payload)" in page and "return 120000" in page and "return 86400000" in page,"client cache applies different freshness windows to live trial results and stable terminology aliases")
