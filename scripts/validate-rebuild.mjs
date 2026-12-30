@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const html=fs.readFileSync('rebuild/index.html','utf8');
-const inlineScripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const inlineScripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.ok(inlineScripts.length>=2,'Google integration and application inline scripts exist');
 for(let i=0;i<inlineScripts.length;i++)new vm.Script(inlineScripts[i][1],{filename:'index.html:inline-script-'+i});
 
