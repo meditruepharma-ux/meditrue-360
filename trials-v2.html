@@ -1674,7 +1674,7 @@ if($('anzctrShortcuts'))$('anzctrShortcuts').addEventListener('click',e=>{const 
 $('searchBtn').addEventListener('click',()=>search($('q').value));
 $('manualBriefBtn').addEventListener('click',generateManualBrief);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 const etiologyTopics=$('etiologyTopics');
-if(etiologyTopics)etiologyTopics.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,false)});
+if(etiologyTopics)etiologyTopics.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,true)});
 const specialtyShortcuts=$('specialties');
 if(specialtyShortcuts){
  specialtyShortcuts.querySelectorAll('button[data-q]').forEach(b=>{
