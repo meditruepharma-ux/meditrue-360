@@ -31,13 +31,13 @@ def main():
   check(text.lower() in page.lower(),f"V2 page labels {text} source/route")
  for text in ("RECRUITING","NOT_YET_RECRUITING","ACTIVE_NOT_RECRUITING","COMPLETED","SUSPENDED","TERMINATED","WITHDRAWN"):
   check(text in page,f"V2 page supports recruitment status {text}")
- for text in ("Inclusion / exclusion criteria","Primary / secondary outcomes","Sponsor","Locations / sites","Registry results"):
+ for text in ("Inclusion / exclusion criteria","Primary / secondary outcomes","Sponsor","Locations / sites","Registry results","Study methods and eligibility"):
   check(text in page,f"V2 detail view includes {text}")
- for element in ("briefTab","fullTab"):
+ for element in ("briefTab","methodsTab","fullTab"):
   check(element in p.ids,f"V2 detail view includes {element} tab")
- for text in ("Study design and protocol","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
+ for text in ("Study methods and eligibility","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
- check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
+ check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page and "Clinical takeaway:" in page and "const methods=block(" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
  check("function picoAssessment(x)" in page and "Recently updated · PICO · completeness" in page,"complete PICO trials are prioritised ahead of partial PICO records")
  check("const eligibility=value(x.eligibility)" in page and "Eligibility: '+eligibility.slice(0,280)" in page,"PICO population shows reported eligibility context when available")
  check('id="evidenceQuickFilters"' in page and 'data-evidence-view="recruiting"' in page and 'data-evidence-view="results"' in page and page.index('id="evidenceQuickFilters"')<page.index('<details class="filter-drawer">'),"quick evidence views are visible above the collapsed advanced-filter drawer")
@@ -77,12 +77,12 @@ def main():
  check("searchLancetPublications" not in page and "ISSN:3050-5038" not in page,"automatic Lancet lookup is removed")
  task_line=next((line for line in page.splitlines() if "const tasks=" in line),"")
  check("publication" not in task_line.lower() and "rebecTrials(q)" not in task_line,"primary registry results do not wait for the slower ReBEC supplementary feed")
- check("void loadRebecSupplemental(q,sequence)" in page and "async function loadRebecSupplemental(q,sequence)" in page and "worker('rebec_search'" in page,"authorised ReBEC search runs as a separate background request after primary results")
+ check("backgroundTasks.push(Promise.resolve(loadRebecSupplemental(q,sequence)))" in page and "async function loadRebecSupplemental(q,sequence)" in page and "worker('rebec_search'" in page,"authorised ReBEC search runs as a separate background request after primary results")
  check("sequence!==activeSearchSequence||state.query!==q" in page and "state.items=combined" in page,"late ReBEC responses merge only into the matching active search and cannot overwrite a newer query")
- check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[])" in page and "slice(0,fastShortcut?8:(ingredientLookup?10:8))" in page,"search resolves ingredient aliases while keeping query expansion bounded")
+ check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[])" in page and "slice(0,fastShortcut?8:(ingredientLookup?10:8))" in page and "primary.enrichmentPromise" in page,"search resolves ingredient aliases while keeping query expansion bounded")
  check("if(/\\bmelatonin\\b/i.test(q))" in page and "if(/\\bpqq\\b|pyrroloquinoline|methoxatin/i.test(q))" in page,"melatonin and PQQ synonym expansion uses working JavaScript word-boundary patterns")
  check("const tasks=[\n   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,fastShortcut)]" in page and "searchAcrossVariants(isrctn,q,fastShortcut)" in page,"shortcut and typed searches pass the correct synonym-expansion mode to registry queries")
- check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadAliasSupplemental(q,sequence,aliasPromise)" in page,"ingredient and synonym results enrich the first result set asynchronously")
+ check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "backgroundTasks.push(Promise.resolve(loadAliasSupplemental(q,sequence,aliasPromise)))" in page,"ingredient and synonym results enrich the first result set asynchronously")
  check("function isIngredientDiscoveryQuery(q)" in page and "ingredientLookup?10:8" in page,"ingredient and condition searches use a bounded synonym budget")
  check("if(!hasReproductiveContext&&!isIngredient)return false" in page and "if(oncologyOnly&&!isIngredient)return false" in page,"ingredient searches include relevant cross-specialty and oncology trials worldwide")
  check("const maxAdditionalPages=4;" in page and "const maxPages=q===state.query?5:2;" in page,"only the primary query receives deeper registry pagination; synonyms stay bounded")
@@ -99,7 +99,7 @@ def main():
 
 
  check("dynamicIngredientGroups" in page and "add(...group)" in page,"server terminology aliases are included in registry query variants")
- check("Promise.allSettled(terms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
+ check("Promise.allSettled(relatedTerms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
  check("dynamicIngredientGroups.length" in page and "add(...group)" in page,"server-resolved ingredient aliases are prioritised before broad specialty expansions")
  check("queryVariants(q).slice(0,5)" in page,"ISRCTN respects sequential rate limits while checking up to five variants")
  check("queryVariants(q).slice(0,5)" in page,"ISRCTN background synonym search remains sequential and bounded")
@@ -122,8 +122,8 @@ def main():
  check("rec.abstract=''" in page and "Metadata only" in worker,"Springer restricted abstracts are not reproduced")
  check("Promise.race([" in page and "setTimeout(()=>resolve('deadline'),4000)" in page,"doctor-facing first response has a four-second deadline while slower registry calls continue")
  check("publish(label,rows,latency" in page and "render();updateSnapshot();" in page,"each registry publishes and renders relevant results as soon as its response arrives")
- check("Promise.allSettled(allTasks).then" in page and "remaining registries are still searching" in page,"late registry responses continue enriching the visible results after the first-response window")
- check("void loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadRebecSupplemental(q,sequence)" in page,"ingredient aliases and authorised ReBEC results enrich the first batch asynchronously")
+ check("Promise.allSettled(allTasks).then(async()" in page and "additional registries and related clinical terms are still searching" in page and "await Promise.allSettled(backgroundTasks)" in page,"late registry responses continue enriching the visible results after the first-response window")
+ check("backgroundTasks.push(Promise.resolve(loadAliasSupplemental(q,sequence,aliasPromise)))" in page and "backgroundTasks.push(Promise.resolve(loadRebecSupplemental(q,sequence)))" in page,"ingredient aliases and authorised ReBEC results enrich the first batch asynchronously")
  node=shutil.which("node"); check(node is not None,"Node.js available for JavaScript syntax validation")
  with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f: f.write(production_worker); worker_path=f.name
  try: subprocess.run([node,"--check",worker_path],check=True,capture_output=True,text=True)

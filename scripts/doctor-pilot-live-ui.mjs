@@ -108,7 +108,7 @@ try {
       const loadMore = page.locator("#loadMoreResults");
       if (await loadMore.count() && await loadMore.isVisible()) {
         const loadMoreLabel = await loadMore.innerText();
-        const availableMatch = loadMoreLabel.match(/of (\\d+) more trials/i);
+        const availableMatch = loadMoreLabel.match(/of (\d+) more trials/i);
         if (!availableMatch) throw new Error("PCOS pagination button did not disclose its available result count: " + loadMoreLabel);
         const available = Number(availableMatch[1]);
         if (available > 50) {
@@ -172,12 +172,19 @@ try {
         const briefing = await page.locator("#detail").innerText();
         const briefLabel = (await page.locator("#briefTab").innerText()).trim();
         if (briefLabel === "Dr Brief") {
-          if (!/Objective \/ study question/.test(briefing) ||
-              !/Design:/.test(briefing) || !/Participants:/.test(briefing) ||
-              !/Intervention \/ protocol:/.test(briefing) ||
-              !/Primary outcome\(s\):/.test(briefing) || !/Results:/.test(briefing) ||
-              !/Conclusion:/.test(briefing) || !/PICO/.test(briefing)) {
-            throw new Error("Dr Brief is missing its concise objective, methods, population, intervention, outcomes, results or conclusion fields");
+          if (!/Study question:/.test(briefing) ||
+              !/Design & participants:/.test(briefing) ||
+              !/Intervention & comparator:/.test(briefing) ||
+              !/Outcomes:/.test(briefing) || !/Results:/.test(briefing) ||
+              !/Clinical takeaway:/.test(briefing) || !/PICO/.test(briefing)) {
+            throw new Error("Dr Brief is missing its concise study question, methods, population, intervention, outcomes, results or clinical takeaway");
+          }
+          await page.locator("#methodsTab").click();
+          const methods = await page.locator("#detailBody").innerText();
+          if (!/Study methods and eligibility/.test(methods) ||
+              !/Dose, route, frequency and duration/.test(methods) ||
+              !/Inclusion \/ exclusion criteria/.test(methods)) {
+            throw new Error("Methods & Eligibility tab is missing protocol or eligibility details");
           }
         } else if (requireNewDoctorExperience) {
           throw new Error("The deployed portal is missing the new Dr Brief tab");
