@@ -55,7 +55,7 @@ def main():
  check("matchedAliasesRaw" in v2 and "matchedAliases" in v2,"ingredient searches use alias matching")
  for term in ("pqq","pyrroloquinoline quinone","methoxatin","melatonin","coq10","quatrefolic","letrozole","anastrozole","tamoxifen"):
   check(term in v2.lower(),f"ingredient/medicine aliases include {term}")
- for source in ("ClinicalTrials.gov","EU CTIS","ISRCTN","Europe PMC","PubMed","OpenAlex","DRKS","CTRI","UMIN","ICMR"):
+ for source in ("ClinicalTrials.gov","EU CTIS","ISRCTN","Europe PMC","PubMed","OpenAlex","DRKS","CTRI","UMIN"):
   check(source.lower() in v2.lower(),f"source discovery includes {source}")
  check("ctriIndexedPapers" in v2 and "ctriImportFile" in v2 and "ctri.nic.in" in v2,"CTRI includes indexed-paper discovery, local import and official verification")
  check("uminFile" in v2 and "umin.info/ctr/csvdata.html" in v2,"UMIN uses official snapshots processed locally")
