@@ -91,7 +91,7 @@ def main():
  check("if(/\\bmelatonin\\b/i.test(q))" in page and "if(/\\bpqq\\b|pyrroloquinoline|methoxatin/i.test(q))" in page,"melatonin and PQQ synonym expansion uses working JavaScript word-boundary patterns")
  check("const tasks=[\n   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,fastShortcut)]" in page and "searchAcrossVariants(isrctn,q,fastShortcut)" in page,"shortcut and typed searches pass the correct synonym-expansion mode to registry queries")
  check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "backgroundTasks.push(Promise.resolve(loadAliasSupplemental(q,sequence,aliasPromise)))" in page,"ingredient and synonym results enrich the first result set asynchronously")
- check("function isIngredientDiscoveryQuery(q)" in page and "ingredientLookup?10:8" in page,"ingredient and condition searches use a bounded synonym budget")
+ check("function isIngredientDiscoveryQuery(q)" in page and "ingredientLookup?12:10" in page,"ingredient and condition searches use a bounded synonym budget")
  check("if(!hasReproductiveContext&&!isIngredient)return false" in page and "if(oncologyOnly&&!isIngredient)return false" in page,"ingredient searches include relevant cross-specialty and oncology trials worldwide")
  check("const maxAdditionalPages=9;" in page and "const maxPages=q===state.query?8:2" in page,"only the primary query receives deeper registry pagination; synonyms stay bounded")
  check("thyroid infertility" in page and "hypothyroidism pregnancy" in page and "recurrent implantation failure" in page and "gestational diabetes" in page,"unlisted reproductive-endocrine, implantation and pregnancy keywords receive focused synonyms")
