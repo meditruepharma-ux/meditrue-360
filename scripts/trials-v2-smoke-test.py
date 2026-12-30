@@ -40,7 +40,8 @@ def main():
  check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
  check("function picoAssessment(x)" in page and "Recently updated · PICO · completeness" in page,"complete PICO trials are prioritised ahead of partial PICO records")
  check("const eligibility=value(x.eligibility)" in page and "Eligibility: '+eligibility.slice(0,280)" in page,"PICO population shows reported eligibility context when available")
- check('id="evidenceQuickFilters"' in page and 'data-evidence-view="recruiting"' in page and 'data-evidence-view="results"' in page,"quick evidence views support recruiting and posted-results filtering")
+ check('id="evidenceQuickFilters"' in page and 'data-evidence-view="recruiting"' in page and 'data-evidence-view="results"' in page and page.index('id="evidenceQuickFilters"')<page.index('<details class="filter-drawer">'),"quick evidence views are visible above the collapsed advanced-filter drawer")
+ check("if(!status||!results)return;" in page,"optional CCRAS loader safely skips when its panel is absent")
  check("if($('manualBriefBtn'))$('manualBriefBtn').addEventListener" in page,"optional manual-brief control is guarded so the search handlers always initialize")
 
  check("function isIndia(x){const locations=" in page and "x.title,x.summary" not in page.split("function isIndia(x){",1)[1].split("function mapCt",1)[0],"India site labels use location fields only, not title or summary text")
