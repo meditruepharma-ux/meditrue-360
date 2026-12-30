@@ -59,7 +59,7 @@ try{
  await page.getByRole("button",{name:"Search trials"}).click();
  await page.getByText("CoQ10 in female infertility study").waitFor({timeout:10000});
  await page.waitForFunction(()=>window.currentTrials?.some(row=>row.id==="ISRCTN12345678"),null,{timeout:10000});
- const boxNames=["Trial Snapshot","PICO","Outcomes & Results","Clinical Interpretation"];
+ const boxNames=["Trial Snapshot","PICO","Outcomes & Results","Clinical Interpretation","Full Trial"];
  for(const name of boxNames)assert.equal(await page.locator(".reader").first().getByRole("button",{name:new RegExp(name)}).count(),1,"reader exposes "+name+" box");
  const snapshot=await page.locator("#detail-0").textContent();
  assert.match(snapshot,/PICO completeness: 4\/4/);
@@ -76,6 +76,12 @@ try{
  assert.match(interpretation,/evidence limits/i);
  assert.match(interpretation,/complete retrieved trial details/i);
  assert.match(interpretation,/Participants with reproductive health concerns/);
+ await page.getByRole("button",{name:/Full Trial/}).first().click();
+ const fullTrial=await page.locator("#detail-0").textContent();
+ assert.match(fullTrial,/Full trial details/);
+ assert.match(fullTrial,/Intervention details, dose and regimen/);
+ assert.match(fullTrial,/Last updated/);
+ assert.match(fullTrial,/First posted/);
  assert.equal(await page.locator("#results a[href]").count(),0,"trial cards contain no registry link-outs");
  assert.equal(await page.locator(".result").count(),50,"large result sets render one lightweight batch at a time");
  assert.match(await page.locator("#count").innerText(),/showing 50 of 1\d\d/);
