@@ -61,7 +61,7 @@ def main():
  check("if(!status||!results)return;" in index,"optional CCRAS panel cannot throw when its display is absent")
  check("let queryDebounceTimer=null" in index and "addEventListener('input'" in index and "typed!==state.query" in index,"typing a keyword automatically starts a debounced unified search")
  check('data-detail-tab="cme"' in index and "const cme=block('CME learning card · non-accredited'" in index,"each trial has a source-grounded non-accredited CME learning card")
- check("Best match · newest update first" in index and "const recent=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''))" in index,"relevance-first sorting uses newest update as the tie-break")
+ check("Best match · newest update first" in index and "const date=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''))" in index,"relevance-first sorting uses newest update as the tie-break")
  check("searchAcrossVariants(ctgov,q,fastShortcut)" in index and "slice(0,ingredientLookup?12:10)" in index and "primary.enrichmentPromise" in index and "Exact-term first pass" in index,"exact-term results publish first while related clinical terms enrich the search in the background")
  check("if($('manualBriefBtn'))$('manualBriefBtn').addEventListener" in index,"optional manual-brief control cannot stop the rest of the search UI from initializing")
 
