@@ -184,8 +184,8 @@ try {
           const methods = await page.locator("#detailBody").innerText();
           console.log("Methods & Eligibility content:", methods.slice(0, 900));
           if (!/Study methods and eligibility/.test(methods) ||
-              !/Dose, route, frequency and duration/.test(methods) ||
-              !/Inclusion \/ exclusion criteria/.test(methods)) {
+              !/Dose, route, frequency and duration/i.test(methods) ||
+              !/Inclusion \/ exclusion criteria/i.test(methods)) {
             throw new Error("Methods & Eligibility tab is missing protocol or eligibility details: " + methods.slice(0, 900));
           }
         } else if (requireNewDoctorExperience) {
