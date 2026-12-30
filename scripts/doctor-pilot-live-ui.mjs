@@ -7,7 +7,7 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 1000
 const page = await context.newPage();
 const errors = [];
 const requireNewDoctorExperience = process.env.REQUIRE_NEW_DOCTOR_EXPERIENCE === "true";
-page.on("pageerror", e => errors.push(e.message));
+page.on("pageerror", e => errors.push(e.stack || e.message));
 
 
 try {
