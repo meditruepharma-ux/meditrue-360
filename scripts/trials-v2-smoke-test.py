@@ -49,7 +49,7 @@ def main():
  check("arms:x.arms||''" in page and "comparator:x.comparator||x.controlGroup||''" in page,"non-ClinicalTrials.gov records preserve arm and comparator fields for PICO")
  check("active[_ ]comparator|placebo[_ ]comparator|sham[_ ]comparator" in page,"PICO recognizes registry comparator arm enum labels")
  check("armLines.length?'':value(x.interventions)" in page,"PICO does not mislabel unclassified multi-arm interventions as the experimental arm")
- check("pico.complete?" in page and "pico.present+'/4 reported" in page and "complete:present===4" in page,"PICO completeness badges report source-field presence without claiming clinical completeness")
+ check("function picoAssessment(x)" in page and "complete:present===4" in page,"PICO completeness is still calculated from source-field presence for the full trial reader")
 
  check("pa.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
  check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
