@@ -79,7 +79,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
   <section class="specialty-card"><div class="specialty-card-head"><span class="specialty-symbol">03</span><div><h3>Pregnancy &amp; Fetal Medicine</h3><p>Maternal outcomes and fetal development</p></div></div><div class="chips"><button class="chip" data-q="pregnancy">Pregnancy · obstetrics</button><button class="chip" data-q="gestational diabetes">Gestational diabetes</button><button class="chip" data-q="preeclampsia">Preeclampsia</button><button class="chip" data-q="fetal growth restriction">Fetal growth</button><button class="chip" data-q="preterm birth">Preterm birth</button><button class="chip" data-q="maternal anemia pregnancy">Maternal anaemia</button></div></section>
   <section class="specialty-card"><div class="specialty-card-head"><span class="specialty-symbol">04</span><div><h3>Andrology &amp; Urology</h3><p>Male fertility and reproductive urology</p></div></div><div class="chips"><button class="chip" data-q="male infertility">Male infertility</button><button class="chip" data-q="sperm DNA fragmentation">Sperm DNA fragmentation</button><button class="chip" data-q="semen quality">Semen quality</button><button class="chip" data-q="azoospermia">Azoospermia</button><button class="chip" data-q="varicocele">Varicocele</button><button class="chip" data-q="hypogonadism">Hypogonadism</button></div></section>
  </div>
- <details class="filter-drawer"><summary><span>Refine results</span><small>Specialty · record type · recruitment · location · study design</small></summary><div class="evidence-quick-filters" id="evidenceQuickFilters" aria-label="Quick evidence views">
+ <div class="evidence-quick-filters" id="evidenceQuickFilters" aria-label="Quick evidence views">
   <button type="button" class="chip active" data-evidence-view="all">All evidence</button>
   <button type="button" class="chip" data-evidence-view="registered">Registered trials</button>
   <button type="button" class="chip" data-evidence-view="publications">Published trial reports</button>
@@ -87,7 +87,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
   <button type="button" class="chip" data-evidence-view="results">Results posted</button>
   <button type="button" class="chip" data-evidence-view="recruiting">Recruiting now</button>
  </div>
-<div class="filters">
+<details class="filter-drawer"><summary><span>Refine results</span><small>Specialty · record type · recruitment · location · study design</small></summary><div class="filters">
   <select id="specialty" aria-label="Specialty"><option value="">All specialties</option><option>Gynecology</option><option>IVF &amp; ART</option><option>Infertility</option><option>Fetal Medicine</option><option>Reproductive Endocrinology</option><option>Andrology</option><option>Urology</option></select>
   <select id="registry" aria-label="Evidence type"><option value="">All record types</option><option value="Trial registries">Registered clinical trials</option><option value="Published trial reports">Published trial reports</option><option value="Systematic reviews">Systematic reviews · meta-analyses</option></select>
   <select id="evidenceLevel" aria-label="Evidence level"><option value="">All evidence levels</option><option>Systematic Reviews &amp; Meta-Analyses</option><option>Completed RCTs with Results</option><option>Recruiting Trials</option><option>Observational / Cohort</option><option>Preprints</option></select>
@@ -1725,6 +1725,7 @@ if($('ctriShortcuts'))$('ctriShortcuts').addEventListener('click',e=>{const b=e.
 let ccrasRecords=[];
 async function loadCcrasProjects(){
  const status=$('ccrasStatus'),results=$('ccrasResults');
+ if(!status||!results)return;
  try{
   const response=await fetch('./data/ccras-clinical-research.json',{cache:'no-cache'});
   if(!response.ok)throw Error('CCRAS index HTTP '+response.status);
