@@ -97,7 +97,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
   <select id="design" aria-label="Study design"><option value="">Any design</option><option value="RANDOMIZED">Randomized</option><option value="NON_RANDOMIZED">Non-randomized</option><option value="PROSPECTIVE">Prospective</option><option value="RETROSPECTIVE">Retrospective</option></select>
   <select id="phase" aria-label="Trial phase"><option value="">Any phase</option><option>PHASE1</option><option>PHASE2</option><option>PHASE3</option><option>PHASE4</option><option>NA</option></select>
   <select id="resultsFilter" aria-label="Results availability"><option value="">Registry results: any</option><option value="yes">Results posted</option><option value="no">No registry results posted</option></select>
-  <select id="sort" aria-label="Sort results"><option value="updated">Recently updated · PICO · completeness</option><option value="relevance">Relevance · PICO · completeness</option><option value="recruiting">Recruiting first</option><option value="results">Results posted first</option></select>
+  <select id="sort" aria-label="Sort results"><option value="relevance">Best match · newest update first</option><option value="updated">Newest update first</option><option value="recruiting">Recruiting first</option><option value="results">Results posted first</option></select>
  </div></details>
 
 <div class="actions" id="searchTools"><button class="btn secondary" id="saveSearch">Save search</button><button class="btn secondary" id="showSaved">Saved searches · followed trials</button><button class="btn secondary" id="whatsNew">Recent changes</button><button class="btn secondary" id="changeAlerts">Track trial updates</button><button class="btn secondary" id="export">Export results</button></div>
@@ -112,7 +112,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 
 <div id="m360GoogleCse" class="m360-google-cse" aria-hidden="true"><div class="gcse-searchresults-only" data-gname="m360google"></div></div>
 </main>
-<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" role="tablist" aria-label="Trial record sections"><button type="button" class="btn" id="briefTab" data-detail-tab="snapshot" role="tab" aria-selected="true">Dr Brief</button><button type="button" class="btn secondary" id="picoTab" data-detail-tab="pico" role="tab" aria-selected="false">PICO</button><button type="button" class="btn secondary" id="methodsTab" data-detail-tab="methods" role="tab" aria-selected="false">Methods &amp; Eligibility</button><button type="button" class="btn secondary" id="outcomesTab" data-detail-tab="outcomes" role="tab" aria-selected="false">Outcomes &amp; Results</button><button type="button" class="btn secondary" id="clinicalTab" data-detail-tab="clinical" role="tab" aria-selected="false">Clinical Interpretation</button><button type="button" class="btn secondary" id="fullTab" data-detail-tab="full" role="tab" aria-selected="false">Full Trial</button></div><div class="detailbody" id="detailBody"></div></div></div>
+<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" role="tablist" aria-label="Trial record sections"><button type="button" class="btn" id="briefTab" data-detail-tab="snapshot" role="tab" aria-selected="true">Dr Brief</button><button type="button" class="btn secondary" id="cmeTab" data-detail-tab="cme" role="tab" aria-selected="false">CME Card</button><button type="button" class="btn secondary" id="picoTab" data-detail-tab="pico" role="tab" aria-selected="false">PICO</button><button type="button" class="btn secondary" id="methodsTab" data-detail-tab="methods" role="tab" aria-selected="false">Methods &amp; Eligibility</button><button type="button" class="btn secondary" id="outcomesTab" data-detail-tab="outcomes" role="tab" aria-selected="false">Outcomes &amp; Results</button><button type="button" class="btn secondary" id="clinicalTab" data-detail-tab="clinical" role="tab" aria-selected="false">Clinical Interpretation</button><button type="button" class="btn secondary" id="fullTab" data-detail-tab="full" role="tab" aria-selected="false">Full Trial</button></div><div class="detailbody" id="detailBody"></div></div></div>
 <script>
 (()=> {
 'use strict';
@@ -269,7 +269,7 @@ function startCtgovPaging(key,run){
 }
 async function loadCtgovPages(q,token,searchQuery,sequence){
  // Ingredient searches retrieve up to 2,000 records for the exact query; synonyms retain a bounded 500-record pass.
- const maxAdditionalPages=4;
+ const maxAdditionalPages=9;
  for(let page=0;page<maxAdditionalPages&&token;page++){
   const j=await worker('ctgov_search',q,1,100,{paginate:true,pageToken:token},25000);
   if(sequence!==activeSearchSequence||state.query!==searchQuery)return;
@@ -318,12 +318,12 @@ async function ctgov(q,indiaOnly=false){
  rows=dedupe((j.studies||[]).map(s=>{const x=mapCt(s);return indiaOnly?{...x,registry:'India · ClinicalTrials.gov',registryName:'India · ClinicalTrials.gov'}:x;}));
  return rows;
 }
-async function ctis(q){const all=[];const maxPages=q===state.query?5:2;for(let page=1;page<=maxPages;page++){const j=await worker('ctis_search',q,page,100);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,maxPages))||(!totalPages&&rows.length<100))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
+async function ctis(q){const all=[];const maxPages=q===state.query?8:2;for(let page=1;page<=maxPages;page++){const j=await worker('ctis_search',q,page,100);const rows=Array.isArray(j.data?.data)?j.data.data:[];all.push(...rows);const pagination=j.data?.pagination||{};const totalPages=Number(pagination.totalPages||pagination.totalPageCount||pagination.pageCount||0);if((totalPages&&page>=Math.min(totalPages,maxPages))||(!totalPages&&rows.length<100))break}return dedupe(all.map(x=>mapOther({regId:x.ctNumber,title:x.ctTitle||x.shortTitle,statusLabel:x.ctStatus,phase:x.trialPhase,summary:x.summary||x.briefSummary,condition:x.conditions,interventions:x.product,outcomes:x.primaryEndPoint,eligibility:x.eligibilityCriteria,authors:x.sponsor,locations:x.trialCountries,lastUpdateDt:x.lastUpdated,url:x.publicUrl||x.url||''},'EU CTIS')))}
 async function isrctn(q){const j=await worker('isrctn_search',q,1,20);const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');if(doc.querySelector('parsererror'))throw Error('Unreadable ISRCTN XML');return [...doc.getElementsByTagName('trial')].map(node=>{const vals={};[...node.getElementsByTagName('*')].forEach(n=>{const k=(n.localName||n.nodeName).toLowerCase().replace(/[^a-z0-9]/g,'');if(n.children.length===0&&n.textContent.trim())vals[k]=n.textContent.trim()});const id=vals.trialid||vals.isrctn||vals.registrationnumber||vals.id;const title=vals.publictitle||vals.scientifictitle||vals.title;if(!id||!title)return null;return mapOther({regId:id,title,statusLabel:vals.recruitmentstatus||vals.status,summary:vals.plainenglishsummary||vals.summary,condition:vals.condition,interventions:vals.intervention,outcomes:vals.primaryoutcome,eligibility:vals.inclusioncriteria+'\n'+vals.exclusioncriteria,authors:vals.sponsor,locations:vals.recruitmentsites||vals.countries,url:'https://www.isrctn.com/'+id},'ISRCTN')}).filter(Boolean)}
 let isrctnClientLastRequestAt=0;
 async function searchIsrctnSequential(q){
  const rows=[],failures=[];
- for(const term of queryVariants(q).slice(0,5)){
+ for(const term of queryVariants(q).slice(0,10)){
   const wait=Math.max(0,2000-(Date.now()-isrctnClientLastRequestAt));
   if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
   isrctnClientLastRequestAt=Date.now();
@@ -693,6 +693,8 @@ function render(){
  if($('sort').value==='relevance'){
   const relevance=relevanceScore(b,state.query)-relevanceScore(a,state.query);
   if(relevance)return relevance;
+  const recent=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''));
+  if(recent)return recent;
  }else if($('sort').value==='recruiting'){
   const recruitingOrder=Number(b.status==='RECRUITING')-Number(a.status==='RECRUITING');
   if(recruitingOrder)return recruitingOrder;
@@ -703,10 +705,12 @@ function render(){
   const dateOrder=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''));
   if(dateOrder)return dateOrder;
  }
+ const recent=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''));
+ if(recent)return recent;
  const pa=picoAssessment(a),pb=picoAssessment(b);
  if(pa.complete!==pb.complete)return pa.complete?-1:1;
  if(pa.present!==pb.present)return pb.present-pa.present;
- return String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''));
+ return String(b.title||'').localeCompare(String(a.title||''));
  });const cappedList=list.slice(0,1000);$('statusLine').textContent=Math.min(cappedList.length,state.visibleCount||50)+' of '+cappedList.length+' records displayed from '+resultCountSummary(list)+'. '+state.sourceErrors.length+' source(s) unavailable; '+state.sourceWarnings.length+' source(s) returned partial results.'+(state.ctgovTruncated?' One or more ClinicalTrials.gov query variants reached the current pagination cap; results may be incomplete.':'');if(!list.length){$('results').innerHTML='<div class="panel empty">No matching records were found in the sources currently available. Try a related clinical term or remove filters. This does not mean that no research exists.</div>';return}
 const visible=cappedList.slice(0,Math.min(1000,state.visibleCount||50));$('results').innerHTML=visible.map(x=>{const id=esc(x.uid),status=esc(x.status.replace(/_/g,' ')),pico=picoAssessment(x);return '<article class="card"><div class="badges">'+(pico.complete?'<span class="badge green">PICO · · 4 domains reported</span>':'<span class="badge">PICO · '+pico.present+'/4 reported</span>')+'<span class="badge">'+esc(x.registry)+'</span><span class="badge">'+esc(x.sourceMode==='live-api'?'Live Direct API':x.sourceMode==='live-indexed'?'Live Indexed Feed':'Imported Bulk File')+'</span><span class="badge '+(x.status==='RECRUITING'?'green':'amber')+'">'+status+'</span>'+(titleCounts.get(clean(x.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())>1?'<span class="badge amber">Possible same-title record in another source</span>':'')+(x.results?'<span class="badge green">Registry results posted</span>':'')+'<span class="badge">'+esc(ingredientMatchLabel(x,state.query))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.registryId)+(x.secondaryIds?.length?' • '+esc(x.secondaryIds.join(' • ')):'')+(x.pmid?' • PMID: '+esc(x.pmid):'')+(x.doi?' • DOI: '+esc(x.doi):'')+' • '+esc(x.studyType||'Study type not reported')+' • '+esc(x.phases||'Phase not reported')+'</div><div class="meta">Condition: '+esc((Array.isArray(x.conditions)?x.conditions.join(', '):x.conditions||'Not reported').slice(0,180))+' • Intervention: '+esc((Array.isArray(x.interventions)?x.interventions.join(', '):x.interventions||'Not reported').slice(0,180))+'</div><p class="summary">'+esc((x.summary||'No summary supplied by source').slice(0,430))+'</p><div class="brief-heading" style="margin:10px 0 6px">PICO · snapshot</div><div class="pico-grid"><section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc(pico.fields.P||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(pico.fields.I||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(pico.fields.C||'Not reported in source record')+'</p></div></section><section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p>'+esc(pico.fields.O||'Not reported in source record')+'</p></div></section></div><div class="grid"><div class="field"><b>Enrolment</b><span>'+esc(x.enrollment||'Not reported')+'</span></div><div class="field"><b>Last update</b><span>'+esc(x.lastUpdate||'Not supplied')+'</span></div><div class="field"><b>India location</b><span>'+((isIndia(x))?'India study site reported':'India site not identified in supplied locations')+'</span></div></div><div class="actions"><button data-detail="'+id+'">Clinician’s trial brief</button><button data-compare="'+id+'">'+(state.selected.has(x.uid)?'✓ Comparing':'+ Compare')+'</button><button data-follow="'+id+'">'+(state.followed.some(y=>y.uid===x.uid)?'★ Following':'☆ Follow')+'</button><button data-related="'+id+'">Related &amp; Cited Research</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Original source ↗</a>':'')+(officialRegistrySearchUrl(x.registry)?'<a href="'+esc(officialRegistrySearchUrl(x.registry))+'" target="_blank" rel="noopener">Official registry search ↗</a>':'')+(x.relatedPaperUrl&&x.relatedPaperUrl!==x.url?'<a href="'+esc(x.relatedPaperUrl)+'" target="_blank" rel="noopener">Linked paper ↗</a>':'')+'<a href="'+esc(whatsAppShareUrl(x))+'" target="_blank" rel="noopener">Share on WhatsApp ↗</a></div></article>'}).join('')+(visible.length<cappedList.length?'<div class="load-more-wrap"><button class="btn" id="loadMoreResults" type="button">Show next '+Math.min(50,cappedList.length-visible.length)+' of '+cappedList.length+' more trials</button></div>':'');}
 async function showRelatedResearch(uid){
@@ -789,7 +793,8 @@ function detail(uid){
   block('8. Limitations and source links',field('Important limitations / missing data',x.limitations||'Review protocol amendments, missing outcome data, sample size, study status and publication before drawing conclusions.')+field('Linked publications / references',x.references&&x.references.length?x.references.join('\\n'):'No linked references supplied by this registry feed.'));
  const full=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',protocol],['Sponsor',x.sponsor],['Study summary',x.summary],['Detailed description',x.detailed],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Eligibility',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.resultsSummary|| (x.results?'Results section indicated by source':'No registry results flag supplied')],['References',x.references?.join('\n')]].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';
  const body=$('detailBody');
- const views={snapshot,pico,methods,outcomes,clinical,full};
+ const cme=block('CME learning card · non-accredited',field('Learning focus',x.title)+field('Clinical question',x.summary||x.briefSummary||x.detailed||'Not reported in the source record')+field('Study design and population',[protocol,population].filter(Boolean).join(' • '))+field('Intervention and reported dose',[x.interventions,x.arms,x.doseSchedule].filter(Boolean).join(' • '))+field('Comparator',x.comparator||'Not reported in the source record')+field('Primary learning endpoints',Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||x.outcomes||'Not reported in the source record'))+field('Results status',x.resultsSummary||(x.results?'A results section is indicated; verify the numerical findings in the original record.':'Results are not posted or not reported in the retrieved record.'))+field('Critical appraisal prompts','Check allocation, sample size, comparator, follow-up, prespecified outcomes, missing data and adverse-event reporting before drawing conclusions.')+field('Teaching takeaway',x.authorsConclusion||x.clinicalInterpretation||(x.results?'Review the source results before judging clinical importance.':'This is a study plan or record, not evidence of treatment benefit.'))+field('Accreditation status','Educational summary only. This card is not an accredited CME activity and does not award CME credit.'));
+ const views={snapshot,cme,pico,methods,outcomes,clinical,full};
  const tabs=[...document.querySelectorAll('[data-detail-tab]')];
  const activate=key=>{body.innerHTML=views[key]||snapshot;tabs.forEach(tab=>{const active=tab.dataset.detailTab===key;tab.classList.toggle('secondary',!active);tab.setAttribute('aria-selected',active?'true':'false');});};
  tabs.forEach(tab=>{tab.onclick=()=>activate(tab.dataset.detailTab);});
@@ -801,39 +806,7 @@ function isIngredientDiscoveryQuery(q){
  return /\b(coq10|coenzyme|ubiquinol|ubiquinone|pqq|pyrroloquinoline|methoxatin|quercetin|melatonin|folate|folic acid|mthf|methylfolate|quatrefolic|levomefolate|inositol|carnitine|nac|acetylcysteine|iron|ferric|ferrous|magnesium|zinc|selenium|lactoferrin|probiotic|lactobacillus|bifidobacterium|dha|epa|omega|vitamin|glycine|arginine|citrulline|lycopene|astaxanthin|curcumin|resveratrol|progesterone|dhea|testosterone|sildenafil|ashwagandha|shatavari|vitex)\b/i.test(String(q||''));
 }
 function queryVariants(q,fastShortcut=false){
-  // High-yield synonym expansions apply to all typed searches, not only visible chips.
-  if(fastShortcut){
-   const t=String(q||'').toLowerCase();
-   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia|eclampsia|placent/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth','gestational diabetes','Gestational diabetes'];
-   if(/\bivf\b|\bicsi\b|embryo transfer|assisted reproduction|oocyte retrieval/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
-   if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','male factor infertility','sperm quality','semen analysis','azoospermia','oligospermia','varicocele'];
-   if(/female infertility|ovarian reserve|amh|diminished ovarian reserve/.test(t))return [q,'female infertility','female factor infertility','unexplained infertility','tubal factor infertility','ovarian reserve','AMH','infertility treatment'];
-   if(/\binfertility\b|subfertility|subfertile|\bfertility\b/.test(t))return [q,'female infertility','male infertility','subfertility','unexplained infertility','primary infertility','secondary infertility','infertility treatment'];
-   if(/fibroid|leiomyoma|myoma/.test(t))return [q,'uterine fibroid','uterine leiomyoma','myomectomy','fibroid pregnancy'];
-   if(/abnormal uterine bleeding|\baub\b|\bdub\b|menorrhagia|metrorrhagia/.test(t))return [q,'abnormal uterine bleeding','dysfunctional uterine bleeding','menorrhagia','endometrial'];
-   if(/premature ovarian insufficiency|ovarian insufficiency|\bpoi\b|diminished ovarian reserve|\bdor\b/.test(t))return [q,'premature ovarian insufficiency','ovarian insufficiency','diminished ovarian reserve','ovarian reserve'];
-   if(/cervical insufficiency|short cervix|cervical cerclage/.test(t))return [q,'cervical insufficiency','short cervix','cervical cerclage','preterm birth'];
-   if(/lactation|breastfeeding|postpartum/.test(t))return [q,'lactation','breastfeeding','postpartum','maternal health'];
-   if(/pcos|pcod|pmos|polycystic/.test(t))return [q,'PCOS','PCOD','polycystic ovary syndrome','ovulation'];
-   if(/endometriosis|adenomyosis/.test(t))return [q,'endometriosis','adenomyosis','endometrioma'];
-   if(/thyroid|hypothyroid|hyperthyroid|tsh|thyroxine/.test(t))return [q,'thyroid infertility','thyroid pregnancy','hypothyroidism pregnancy','thyroid dysfunction'];
-   if(/implantation failure|recurrent implantation|endometrial receptivity/.test(t))return [q,'recurrent implantation failure','implantation failure','endometrial receptivity','IVF'];
-   if(/recurrent pregnancy loss|recurrent miscarriage|miscarriage/.test(t))return [q,'recurrent pregnancy loss','recurrent miscarriage','pregnancy loss'];
-   if(/gestational diabetes|\bgdm\b/.test(t))return [q,'gestational diabetes','Gestational diabetes','diabetes in pregnancy','maternal glucose'];
-   if(/prolactin|hyperprolactin|prolactinoma/.test(t))return [q,'hyperprolactinemia infertility','hyperprolactinaemia infertility','prolactinoma','ovulatory dysfunction'];
-   if(/menopause|perimenopause|hot flush|hot flash/.test(t))return [q,'menopause','perimenopause','vasomotor symptoms'];
-   if(/endocrin|hormone|ovulatory dysfunction|anovulation/.test(t))return [q,'reproductive endocrinology','ovulatory dysfunction','ovarian reserve','hormonal infertility'];
-  }
-  // Specialty chips are broad discovery actions, not ingredient searches. Use a short high-yield set for fast first results.
-  if(fastShortcut){
-   const t=String(q||'').toLowerCase();
-   if(/obstetric|preterm|fetal|foetal|gestational diabetes|preeclampsia/.test(t))return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth'];
-   if(/\bivf\b|\bicsi\b|embryo transfer|assisted reproduction/.test(t))return [q,'IVF','ICSI','assisted reproduction','embryo transfer','fertility treatment'];
-   if(/male infertility|sperm|semen|andrology|azoospermia|oligospermia|varicocele|hypogonadism|testosterone/.test(t))return [q,'male infertility','andrology','sperm quality','azoospermia','hypogonadism'];
-   if(/female infertility|ovarian reserve|amh/.test(t))return [q,'female infertility','ovarian reserve','AMH','ovulation','infertility'];
-   if(/pcos|pcod|pmos|polycystic/.test(t))return [q,'PCOS','PCOD','polycystic ovary syndrome','ovulation'];
-   if(/endometriosis|adenomyosis/.test(t))return [q,'endometriosis','adenomyosis'];
-  }
+  // Typed searches and specialty chips share the same complete clinical synonym expansion.
  // Preserve the exact clinician query first, then put compound synonyms and
  // server-resolved ingredient aliases ahead of broad specialty expansions.
  const variants=new Set([q]);
@@ -925,7 +898,7 @@ function queryVariants(q,fastShortcut=false){
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
  const ingredientLookup=isIngredientDiscoveryQuery(q);
- const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?8:(ingredientLookup?10:8));
+ const terms=queryVariants(q,fastShortcut).slice(0,ingredientLookup?12:10);
  const primaryTerm=terms[0]||q;
  // Fetch the exact doctor-entered term first. Publish it immediately; related
  // clinical terms are searched after the first result batch, without blocking it.
@@ -1724,6 +1697,15 @@ if($('euctrShortcuts'))$('euctrShortcuts').addEventListener('click',e=>{const b=
 
 if($('anzctrShortcuts'))$('anzctrShortcuts').addEventListener('click',e=>{const b=e.target.closest('button[data-anzctr]');if(!b)return;$('anzctrQuery').value=b.dataset.anzctr;openRegistrySearch(b.dataset.anzctr,'https://anzctr.org.au/TrialSearch.aspx')});
 $('searchBtn').addEventListener('click',()=>search($('q').value));
+let queryDebounceTimer=null;
+$('q').addEventListener('input',()=>{
+ clearTimeout(queryDebounceTimer);
+ const typed=clean($('q').value);
+ if(typed.length<3)return;
+ queryDebounceTimer=setTimeout(()=>{
+  if(typed===clean($('q').value)&&typed!==state.query)search(typed,false);
+ },850);
+});
 if($('manualBriefBtn'))$('manualBriefBtn').addEventListener('click',generateManualBrief);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value)});
 const etiologyTopics=$('etiologyTopics');
 if(etiologyTopics)etiologyTopics.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;document.querySelectorAll('#etiologyTopics .chip,#specialties .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('q').value=b.dataset.q;search(b.dataset.q,true)});
