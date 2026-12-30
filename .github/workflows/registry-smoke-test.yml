@@ -7,6 +7,8 @@ on:
       - '.github/workflows/registry-smoke-test.yml'
       - 'cloudflare/worker.js'
       - 'cloudflare/dev-worker.js'
+      - 'cloudflare/trials-api.js'
+      - 'cloudflare/trials-api.wrangler.toml'
       - 'trials-v2.html'
       - 'scripts/trials-v2-smoke-test.py'
 jobs:
