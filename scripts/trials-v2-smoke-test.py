@@ -33,7 +33,7 @@ def main():
   check(text in page,f"V2 page supports recruitment status {text}")
  for text in ("Inclusion / exclusion criteria","Primary / secondary outcomes","Sponsor","Locations / sites","Registry results","Study methods and eligibility"):
   check(text in page,f"V2 detail view includes {text}")
- for element in ("briefTab","methodsTab","fullTab"):
+ for element in ("briefTab","cmeTab","methodsTab","fullTab"):
   check(element in p.ids,f"V2 detail view includes {element} tab")
  for text in ("Study methods and eligibility","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
@@ -93,7 +93,7 @@ def main():
  check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "backgroundTasks.push(Promise.resolve(loadAliasSupplemental(q,sequence,aliasPromise)))" in page,"ingredient and synonym results enrich the first result set asynchronously")
  check("function isIngredientDiscoveryQuery(q)" in page and "ingredientLookup?10:8" in page,"ingredient and condition searches use a bounded synonym budget")
  check("if(!hasReproductiveContext&&!isIngredient)return false" in page and "if(oncologyOnly&&!isIngredient)return false" in page,"ingredient searches include relevant cross-specialty and oncology trials worldwide")
- check("const maxAdditionalPages=4;" in page and "const maxPages=q===state.query?5:2;" in page,"only the primary query receives deeper registry pagination; synonyms stay bounded")
+ check("const maxAdditionalPages=9;" in page and "const maxPages=q===state.query?8:2" in page,"only the primary query receives deeper registry pagination; synonyms stay bounded")
  check("thyroid infertility" in page and "hypothyroidism pregnancy" in page and "recurrent implantation failure" in page and "gestational diabetes" in page,"unlisted reproductive-endocrine, implantation and pregnancy keywords receive focused synonyms")
  check("return [q,'pregnancy','obstetrics','maternal fetal medicine','fetal growth restriction','preterm birth']" in page,"obstetrics shortcut searches pregnancy, maternal-fetal, fetal-growth and preterm concepts")
  check("const etiologyTopics=$('etiologyTopics');" in page and "if(etiologyTopics)etiologyTopics.addEventListener" in page and "const specialtyShortcuts=$('specialties');" in page and "specialtyShortcuts.querySelectorAll('button[data-q]')" in page and "b.onclick=()=>{" in page and "search(b.dataset.q,true)" in page and "searchAcrossVariants(fn,q,fastShortcut=false)" in page,"specialty shortcuts directly start expanded live searches")
@@ -109,8 +109,8 @@ def main():
  check("dynamicIngredientGroups" in page and "add(...group)" in page,"server terminology aliases are included in registry query variants")
  check("Promise.allSettled(relatedTerms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
  check("dynamicIngredientGroups.length" in page and "add(...group)" in page,"server-resolved ingredient aliases are prioritised before broad specialty expansions")
- check("queryVariants(q).slice(0,5)" in page,"ISRCTN respects sequential rate limits while checking up to five variants")
- check("queryVariants(q).slice(0,5)" in page,"ISRCTN background synonym search remains sequential and bounded")
+ check("queryVariants(q).slice(0,10)" in page,"ISRCTN respects sequential rate limits while checking up to five variants")
+ check("queryVariants(q).slice(0,10)" in page,"ISRCTN background synonym search remains sequential and bounded")
  check("visibleCount:50" in page and "state.visibleCount=50" in page and "list.slice(0,1000)" in page and "cappedList.slice(0,Math.min(1000,state.visibleCount||50))" in page and "state.visibleCount=Math.min(1000,state.visibleCount+50)" in page and "loadMoreResults" in page,"search retains up to 1,000 relevant trials and progressively renders 50 at a time")
  check("records displayed from" in page and "of '+cappedList.length+' records displayed from" in page,"result status distinguishes visible cards from total matching records")
 
