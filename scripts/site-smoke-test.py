@@ -1,4 +1,3 @@
- check("ctis_search" in v2 and "EU CTIS" in v2 and "euclinicaltrials.eu" in v2,"EU CTIS is integrated through the current search pathway")
 #!/usr/bin/env python3
 """Static smoke tests for the unified Meditrue 360 Trials Desk."""
 import json, shutil, subprocess, tempfile
@@ -60,6 +59,7 @@ def main():
   check(source.lower() in v2.lower(),f"source discovery includes {source}")
  check("ctriIndexedPapers" in v2 and "ctriImportFile" in v2 and "ctri.nic.in" in v2,"CTRI includes indexed-paper discovery, local import and official verification")
  check("UMIN Japan" in v2 and "https://www.umin.ac.jp/ctr/" in v2,"UMIN identifiers are recognised and the official registry search is available")
+ check("ctis_search" in v2 and "EU CTIS" in v2 and "euclinicaltrials.eu" in v2,"EU CTIS is integrated through the current search pathway")
  check("data/trials-unified.json" in v2 and "data/drks-reproductive.json" in v2,"DRKS snapshot loaders are configured")
  check(isinstance(data.get("records"),list) and data.get("sourceCounts",{}).get("DRKS",0)>=1,"unified DRKS snapshot contains trial records")
  check(drks.get("registry")=="DRKS" and drks.get("reproductiveRecords",0)>=1 and "CC BY 4.0" in drks.get("attribution",""),"DRKS data retains count and attribution")
