@@ -121,7 +121,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 'use strict';
 const WORKER='https://meditrue360-trials-api.wani-vijay.workers.dev';
 const STORE='m360_trials_v2_';
-const state={items:[],visibleCount:50,selected:new Set(),query:'',quickView:'all',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],sourceWarnings:[],lastRun:'',changes:[],ctgovTruncated:false};
+const state={items:[],visibleCount:15,selected:new Set(),query:'',quickView:'all',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],sourceWarnings:[],lastRun:'',changes:[],ctgovTruncated:false};
 let activeSearchSequence=0;
 let activeSearchAbortController=new AbortController();
 function read(k,f){try{const v=JSON.parse(localStorage.getItem(STORE+k)||'null');return Array.isArray(v)?v:f}catch{return f}}
