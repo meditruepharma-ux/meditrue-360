@@ -876,6 +876,16 @@ function queryVariants(q,fastShortcut=false){
  if(/\binfertility\b|subfertility|subfertile/i.test(q)){
   add('female infertility','female factor infertility','male infertility','male factor infertility','unexplained infertility','primary infertility','secondary infertility','tubal factor infertility','ovarian factor infertility','uterine factor infertility','infertility treatment','subfertility');
  }
+ if(/fibroid|leiomyoma|myoma/i.test(q))add('uterine fibroid','uterine leiomyoma','myoma','myomectomy','fibroid pregnancy');
+ if(/abnormal uterine bleeding|\baub\b|\bdub\b|menorrhagia|metrorrhagia/i.test(q))add('abnormal uterine bleeding','dysfunctional uterine bleeding','menorrhagia','metrorrhagia','endometrial');
+ if(/premature ovarian insufficiency|ovarian insufficiency|\bpoi\b|diminished ovarian reserve|\bdor\b/i.test(q))add('premature ovarian insufficiency','ovarian insufficiency','diminished ovarian reserve','ovarian reserve','AMH');
+ if(/cervical insufficiency|short cervix|cervical cerclage/i.test(q))add('cervical insufficiency','short cervix','cervical cerclage','preterm birth');
+ if(/lactation|breastfeeding|postpartum/i.test(q))add('lactation','breastfeeding','postpartum','maternal health');
+ if(/endometriosis|adenomyosis/i.test(q))add('endometriosis','adenomyosis','endometrioma');
+ if(/implantation failure|recurrent implantation|endometrial receptivity/i.test(q))add('recurrent implantation failure','implantation failure','endometrial receptivity','IVF');
+ if(/recurrent pregnancy loss|recurrent miscarriage|miscarriage/i.test(q))add('recurrent pregnancy loss','recurrent miscarriage','pregnancy loss','early pregnancy loss');
+ if(/gestational diabetes|\bgdm\b/i.test(q))add('gestational diabetes','diabetes in pregnancy','maternal glucose','GDM');
+ if(/menopause|perimenopause|hot flush|hot flash/i.test(q))add('menopause','perimenopause','vasomotor symptoms');
  // Close record clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
   add('pregnancy','pregnant women','gestation','maternal','antenatal');
