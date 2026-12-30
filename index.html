@@ -120,6 +120,7 @@ const WORKER='https://meditrue360-trials-api.wani-vijay.workers.dev';
 const STORE='m360_trials_v2_';
 const state={items:[],visibleCount:50,selected:new Set(),query:'',quickView:'all',saved:read('searches',[]),followed:read('followed',[]),sourceErrors:[],sourceWarnings:[],lastRun:'',changes:[],ctgovTruncated:false};
 let activeSearchSequence=0;
+let activeSearchAbortController=new AbortController();
 function read(k,f){try{const v=JSON.parse(localStorage.getItem(STORE+k)||'null');return Array.isArray(v)?v:f}catch{return f}}
 function write(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v))}catch{}}
 const $=id=>document.getElementById(id);
@@ -199,7 +200,7 @@ function workerCacheTtl(payload){
  return 0;
 }
 async function worker(action,query,page=1,limit=20,extra={},timeoutMs=55000){
- return workerPayload({action,query,page,limit,...extra},timeoutMs);
+ return workerPayload({action,query,page,limit,...extra,__searchSequence:activeSearchSequence},timeoutMs);
 }
 let drksSnapshotPromise=null;
 async function loadDrksSnapshot(){
@@ -921,11 +922,13 @@ async function searchAcrossVariants(fn,q,fastShortcut=false){
  // clinical terms are searched after the first result batch, without blocking it.
  const primaryRows=await fn(primaryTerm);
  const primary=dedupe(Array.isArray(primaryRows)?primaryRows:[]);
- const relatedTerms=terms.slice(1);
+ const relatedTerms=terms.slice(1),searchSequence=activeSearchSequence;
  primary.enrichmentPromise=(async()=>{
   const rows=[],failures=[];
   for(let i=0;i<relatedTerms.length;i+=3){
+   if(searchSequence!==activeSearchSequence)break;
    const batch=await Promise.allSettled(relatedTerms.slice(i,i+3).map(term=>fn(term)));
+   if(searchSequence!==activeSearchSequence)break;
    batch.forEach((result,index)=>{
     if(result.status==='fulfilled')rows.push(...(Array.isArray(result.value)?result.value:[]));
     else failures.push({term:relatedTerms[i+index],message:result.reason?.message||'Request failed'});
@@ -1251,24 +1254,40 @@ async function openAlexTrials(q){
  });
 }
 async function workerPayload(payload,timeoutMs=55000){
- const ttl=workerCacheTtl(payload),key=ttl?JSON.stringify(payload):'';
+ const searchSequence=payload.__searchSequence;
+ const requestPayload={...payload};delete requestPayload.__searchSequence;
+ const ttl=workerCacheTtl(requestPayload),cacheKey=ttl?JSON.stringify(requestPayload):'';
+ const inflightKey=ttl?cacheKey+'|search:'+String(searchSequence??'none'):'';
  if(ttl){
-  const hit=workerResultCache.get(key);
+  const hit=workerResultCache.get(cacheKey);
   if(hit&&hit.expires>Date.now())return hit.value;
-  if(hit)workerResultCache.delete(key);
-  if(workerInflight.has(key))return workerInflight.get(key);
+  if(hit)workerResultCache.delete(cacheKey);
+  if(workerInflight.has(inflightKey))return workerInflight.get(inflightKey);
  }
  const request=(async()=>{
   await acquireWorkerSlot();
-  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
+  if(searchSequence!==undefined&&searchSequence!==activeSearchSequence){releaseWorkerSlot();throw Error('Search superseded by a newer query.');}
+  const controller=new AbortController();
+  const searchSignal=searchSequence===undefined?null:activeSearchAbortController?.signal;
+  const abortSearch=()=>controller.abort();
+  if(searchSignal){
+   if(searchSignal.aborted){releaseWorkerSlot();throw Error('Search superseded by a newer query.');}
+   searchSignal.addEventListener('abort',abortSearch,{once:true});
+  }
+  const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
-   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+   const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(requestPayload),signal:controller.signal});
    const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Evidence service failed');
-   if(ttl){if(workerResultCache.size>=60)workerResultCache.delete(workerResultCache.keys().next().value);workerResultCache.set(key,{value:j,expires:Date.now()+ttl});}
+   if(ttl){if(workerResultCache.size>=60)workerResultCache.delete(workerResultCache.keys().next().value);workerResultCache.set(cacheKey,{value:j,expires:Date.now()+ttl});}
    return j;
-  }finally{clearTimeout(timer);releaseWorkerSlot();if(ttl)workerInflight.delete(key)}
+  }finally{
+   clearTimeout(timer);
+   if(searchSignal)searchSignal.removeEventListener('abort',abortSearch);
+   releaseWorkerSlot();
+   if(ttl)workerInflight.delete(inflightKey);
+  }
  })();
- if(ttl)workerInflight.set(key,request);
+ if(ttl)workerInflight.set(inflightKey,request);
  return request;
 }
 async function generateManualBrief(){
@@ -1436,6 +1455,8 @@ async function search(q,fastShortcut=false){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search.';return}
  const sequence=++activeSearchSequence;
+ if(activeSearchAbortController)activeSearchAbortController.abort();
+ activeSearchAbortController=new AbortController();
  state.query=q;state.visibleCount=50;state.sourceErrors=[];state.sourceWarnings=[];state.ctgovTruncated=false;state.items=euctrImportedRecords.filter(x=>queryRelevant(x,q));
  activeSearchPreviousSnapshot=read('snapshot:'+q,[]);
  $('searchBtn').disabled=true;$('searchBtn').textContent='Searching…';
