@@ -68,7 +68,7 @@ def main():
  check(".pico-grid" in v2 and "@media(max-width:700px)" in v2,"PICO reader and workspace are responsive on mobile")
  check("visibleCount:15" in v2 and "state.items=dedupe([...state.items,...relevant]).slice(0,500)" in v2 and "scheduleRender()" in v2,"search caps retained records at 500, displays 15 at a time and coalesces DOM updates")
  check("m360-page-rail" in index and "data-jump=\"searchPanel\"" in index and "data-jump=\"results\"" in index,"fixed Search and Trials navigation stays available while scrolling")
- check("No matching records were found in the sources currently available" in v2 and "This does not mean that no research exists" in v2,"empty results explain current source coverage without implying no research exists")
+ check("No matching records have arrived yet" in v2 and "try a broader clinical term" in v2,"empty results explain current source coverage without implying no research exists")
  check('id="pubSearch"' not in v2 and 'id="publications"' in v2 and 'id="publicationItems"' in v2 and 'id="publications" class="panel" style="display:none"' in v2 and "Lancet journals" not in v2,"supplementary literature panel is hidden until requested and kept separate from primary trial results")
  check("topicConcepts" in v2 and "small for gestational age" in v2 and "placental insufficiency" in v2,"obstetric search supports clinical synonyms for preterm birth and fetal growth")
  check("meditrue360-trials-api.wani-vijay.workers.dev" in v2 and "meditrue360-trials-dev.wani-vijay.workers.dev" not in v2,"Trials Desk points to the dedicated production Cloudflare Worker, not development")
