@@ -64,6 +64,15 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 @media(max-width:420px){.specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.specialty-card{padding:9px}.specialty-card h3{font-size:11px}.specialty-card .chip{font-size:8px;padding:5px 6px}.specialty-intro small{display:none}}
 
 .trial-card{content-visibility:auto;contain-intrinsic-size:260px;contain:layout paint style}.trial-quickfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.trial-quickfacts span{display:block;min-width:0;background:#f8f9fd;border:1px solid #e9ebf2;border-radius:9px;padding:8px;font-size:10px;color:#52627b;overflow-wrap:anywhere}.trial-quickfacts b{display:block;font-size:9px;color:#8290a4;text-transform:uppercase;margin-bottom:3px}#results,#searchPanel{scroll-margin-top:76px}.m360-page-rail{position:fixed;right:14px;top:45%;z-index:20;display:flex;flex-direction:column;gap:7px}.m360-page-rail button{border:1px solid #dce2ed;background:#fff;color:#34476c;border-radius:999px;padding:10px 12px;font-size:11px;font-weight:800;box-shadow:0 5px 18px #1d2b521c;cursor:pointer}.m360-page-rail button:first-child{background:#354b91;color:#fff;border-color:#354b91}#detail{overflow-y:auto;overscroll-behavior:contain}#detail .detailbox{margin:0 auto 20px}#detail .detailhead{position:sticky;top:0;z-index:4}#detail .detail-tabs{position:sticky;top:54px;z-index:3;overflow-x:auto;white-space:nowrap}@media(max-width:700px){.trial-quickfacts{grid-template-columns:1fr 1fr}.m360-page-rail{right:8px;top:auto;bottom:12px;flex-direction:row}.m360-page-rail button{padding:9px 11px;font-size:10px}#detail .detail-tabs{top:49px}}
+
+/* Reliable page scrolling and native jump navigation */
+html{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;scroll-behavior:smooth}
+body{height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow-y:visible!important;overscroll-behavior-y:auto}
+#searchPanel,#results{scroll-margin-top:92px}
+.m360-page-rail a{display:block;text-decoration:none;text-align:center;border:1px solid #dce2ed;background:#fff;color:#34476c;border-radius:999px;padding:10px 12px;font-size:11px;font-weight:800;box-shadow:0 5px 18px #1d2b521c;white-space:nowrap}
+.m360-page-rail a:first-child{background:#354b91;color:#fff;border-color:#354b91}
+.m360-page-rail a:focus-visible{outline:3px solid #8d83c7;outline-offset:3px}
+@media(max-width:700px){.m360-page-rail a{padding:9px 12px;font-size:10px}}
 </style><script>window.__gcse={callback:function(){window.__m360GoogleReady=true;}};</script><script async src="https://cse.google.com/cse.js?cx=a418a908ec0ea4cb2"></script>
 </head>
 <body>
@@ -114,7 +123,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 
 <div id="m360GoogleCse" class="m360-google-cse" aria-hidden="true"><div class="gcse-searchresults-only" data-gname="m360google"></div></div>
 </main>
-<nav class="m360-page-rail" aria-label="Quick page navigation"><button type="button" data-jump="searchPanel">↑ Search</button><button type="button" data-jump="results">↓ Trials</button></nav>
+<nav class="m360-page-rail" aria-label="Quick page navigation"><a href="#searchPanel" aria-label="Jump to search">↑ Search</a><a href="#results" aria-label="Jump to trial results">↓ Trials</a></nav>
 <div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" role="tablist" aria-label="Trial record sections"><button type="button" class="btn" id="briefTab" data-detail-tab="snapshot" role="tab" aria-selected="true">Dr Brief</button><button type="button" class="btn secondary" id="cmeTab" data-detail-tab="cme" role="tab" aria-selected="false">CME Card</button><button type="button" class="btn secondary" id="picoTab" data-detail-tab="pico" role="tab" aria-selected="false">PICO</button><button type="button" class="btn secondary" id="methodsTab" data-detail-tab="methods" role="tab" aria-selected="false">Methods &amp; Eligibility</button><button type="button" class="btn secondary" id="outcomesTab" data-detail-tab="outcomes" role="tab" aria-selected="false">Outcomes &amp; Results</button><button type="button" class="btn secondary" id="clinicalTab" data-detail-tab="clinical" role="tab" aria-selected="false">Clinical Interpretation</button><button type="button" class="btn secondary" id="fullTab" data-detail-tab="full" role="tab" aria-selected="false">Full Trial</button></div><div class="detailbody" id="detailBody"></div></div></div>
 <script>
 (()=> {
