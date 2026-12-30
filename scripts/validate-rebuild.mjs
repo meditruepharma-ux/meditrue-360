@@ -3,13 +3,9 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const html=fs.readFileSync('rebuild/index.html','utf8');
-const start=html.indexOf('<script>');
-assert.notEqual(start,-1,'rebuild application script exists');
-const from=start+'<script>'.length;
-const end=html.indexOf('</script>',from);
-assert.ok(end>from,'rebuild application script closes');
-const js=html.slice(from,end);
-new vm.Script(js,{filename:'index.html:inline-script'});
+const inlineScripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+assert.ok(inlineScripts.length>=2,'Google integration and application inline scripts exist');
+for(let i=0;i<inlineScripts.length;i++)new vm.Script(inlineScripts[i][1],{filename:'index.html:inline-script-'+i});
 
 for(const [label,needle] of [
  ['single primary search','id="q"'],
@@ -66,8 +62,12 @@ assert.ok(html.includes('searchTerms.slice(i*3,i*3+3)'),'ClinicalTrials.gov spec
 assert.ok(html.includes('pageCount=Math.min(5'),'EU CTIS search retrieves up to five result pages');
 assert.ok(html.includes('const canReveal=visible.length<rows.length,canFetch=Boolean(nextCtToken)'),'loaded results and additional ClinicalTrials.gov pages stay reachable');
 assert.ok(html.includes("AND '+DOMAIN"),'ClinicalTrials.gov query is restricted to reproductive and maternal-health topics');
-assert.ok(!html.includes('runGoogleDiscovery'),'no Google overlay search is launched');
-assert.ok(!html.includes('googleDiscoveryPanel'),'no unrelated Google discovery panel');
+assert.ok(html.includes('id="m360-google-tab"'),'separate Google research tab is present');
+assert.ok(html.includes('id="m360-google-search"'),'Google research results panel is present');
+assert.ok(html.includes('https://cse.google.com/cse.js?cx=a418a908ec0ea4cb2'),'Google Programmable Search Engine is embedded with the configured engine ID');
+assert.ok(html.includes('function runM360GoogleSearch(q)'),'Google results can be triggered from the doctor search keyword');
+assert.ok(html.includes('el.execute(window.__m360GoogleQuery)'),'current doctor keyword is sent to Google search');
+assert.ok(html.includes('not verified registry records'),'Google web results are clearly separated from registered trials');
 assert.ok(!html.includes('otherRegistries'),'no external registry link panel is displayed');
 assert.ok(!html.includes('Open original registry record'),'no external registry links are displayed in trial cards');
 assert.ok(!html.includes('Automatic keyword search'),'no technical auto-search wording is shown');
