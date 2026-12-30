@@ -83,7 +83,7 @@ try {
       const button = document.querySelector("#searchBtn");
       const status = document.querySelector("#statusLine")?.innerText || "";
       return button && !button.disabled &&
-        /Showing \\d+ relevant records|Initial results are available|found across completed sources|found\\./i.test(status);
+        /Showing \d+ relevant records|Initial results are available|found across completed sources|found\./i.test(status);
     }, null, { timeout: 20000 });
     const status = await page.locator("#statusLine").innerText();
     // Accept both the initial progressive-search status and the completed-source status.
