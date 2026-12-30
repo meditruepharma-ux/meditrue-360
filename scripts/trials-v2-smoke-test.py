@@ -35,7 +35,7 @@ def main():
   check(text in page,f"V2 detail view includes {text}")
  for element in ("briefTab","methodsTab","fullTab"):
   check(element in p.ids,f"V2 detail view includes {element} tab")
- for text in ("Study design and protocol","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
+ for text in ("Study methods and eligibility","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page and "Clinical takeaway:" in page and "const methods=block(" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
  check("function picoAssessment(x)" in page and "Recently updated · PICO · completeness" in page,"complete PICO trials are prioritised ahead of partial PICO records")
