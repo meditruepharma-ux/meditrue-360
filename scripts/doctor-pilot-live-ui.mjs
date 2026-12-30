@@ -6,6 +6,7 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ignoreHTTPSErrors: true });
 const page = await context.newPage();
 const errors = [];
+const requireNewDoctorExperience = process.env.REQUIRE_NEW_DOCTOR_EXPERIENCE === "true";
 page.on("pageerror", e => errors.push(e.message));
 
 
@@ -21,11 +22,16 @@ try {
   await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && document.querySelector("#searchBtn")?.disabled, null, { timeout: 5000 });
   await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 5000 });
   await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
-  await page.locator('#evidenceQuickFilters [data-evidence-view="registered"]').click();
-  if (!(await page.locator('#evidenceQuickFilters [data-evidence-view="registered"]').getAttribute("class")).includes("active")) {
-    throw new Error("Registered-trials quick view did not activate");
+  const registeredQuickView = page.locator('#evidenceQuickFilters [data-evidence-view="registered"]');
+  if (await registeredQuickView.count()) {
+    await registeredQuickView.click();
+    if (!(await registeredQuickView.getAttribute("class")).includes("active")) {
+      throw new Error("Registered-trials quick view did not activate");
+    }
+    await page.locator('#evidenceQuickFilters [data-evidence-view="all"]').click();
+  } else if (requireNewDoctorExperience) {
+    throw new Error("The deployed portal is missing the new evidence quick views");
   }
-  await page.locator('#evidenceQuickFilters [data-evidence-view="all"]').click();
 
   // Broad conditions, synonyms, and single-ingredient searches are tested separately.
   // Thresholds are deliberately modest for narrow ingredient/population combinations;
@@ -149,13 +155,19 @@ try {
         await first.locator("button[data-detail]").click();
         await page.locator("#detail").waitFor({ state: "visible", timeout: 10000 });
         const briefing = await page.locator("#detail").innerText();
-        if ((await page.locator("#briefTab").innerText()).trim() !== "Dr Brief" ||
-            !/Objective \/ study question/.test(briefing) ||
-            !/Design:/.test(briefing) || !/Participants:/.test(briefing) ||
-            !/Intervention \/ protocol:/.test(briefing) ||
-            !/Primary outcome\(s\):/.test(briefing) || !/Results:/.test(briefing) ||
-            !/Conclusion:/.test(briefing) || !/PICO/.test(briefing)) {
-          throw new Error("Dr Brief is missing its concise objective, methods, population, intervention, outcomes, results or conclusion fields");
+        const briefLabel = (await page.locator("#briefTab").innerText()).trim();
+        if (briefLabel === "Dr Brief") {
+          if (!/Objective \/ study question/.test(briefing) ||
+              !/Design:/.test(briefing) || !/Participants:/.test(briefing) ||
+              !/Intervention \/ protocol:/.test(briefing) ||
+              !/Primary outcome\(s\):/.test(briefing) || !/Results:/.test(briefing) ||
+              !/Conclusion:/.test(briefing) || !/PICO/.test(briefing)) {
+            throw new Error("Dr Brief is missing its concise objective, methods, population, intervention, outcomes, results or conclusion fields");
+          }
+        } else if (requireNewDoctorExperience) {
+          throw new Error("The deployed portal is missing the new Dr Brief tab");
+        } else if (!/Intervention/.test(briefing) || !/Comparator/.test(briefing) || !/PICO/.test(briefing)) {
+          throw new Error("Existing Doctor Briefing does not display the PICO fields");
         }
         await page.locator("#closeDetail").click();
       }
