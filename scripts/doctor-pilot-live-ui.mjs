@@ -20,12 +20,23 @@ try {
   // The PR run uses the existing production page. Full browser assertions run only
   // after the candidate has been merged and the custom domain serves that release.
   if (requireNewDoctorExperience) {
-  // On the merged release, a specialty keyword must launch the search itself;
-  // the PR run still points at production until that release has been deployed.
-  if (requireNewDoctorExperience) {
-    await page.locator('#specialties button[data-q="PCOS"]').click();
-    await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && !/Start with a clinical question|Select a topic/i.test(document.querySelector("#statusLine")?.innerText || ""), null, { timeout: 10000 });
-    await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 10000 });
+    // Clicking a specialty chip must set the query and start the search without
+    // requiring a second click on the Search button.
+    const pcosShortcut = page.locator('#specialties button[data-q="PCOS"]');
+    await pcosShortcut.waitFor({ state: "visible", timeout: 10000 });
+    const statusBeforeShortcut = await page.locator("#statusLine").innerText();
+    await pcosShortcut.click();
+    await page.waitForTimeout(500);
+    const shortcutState = await page.evaluate(() => ({
+      query: document.querySelector("#q")?.value || "",
+      status: document.querySelector("#statusLine")?.innerText || "",
+      disabled: Boolean(document.querySelector("#searchBtn")?.disabled)
+    }));
+    console.log("Automatic specialty search:", JSON.stringify(shortcutState), "page errors:", JSON.stringify(errors));
+    if (shortcutState.query !== "PCOS" || (!shortcutState.disabled && shortcutState.status === statusBeforeShortcut)) {
+      throw new Error("PCOS shortcut did not start an automatic search: " + JSON.stringify(shortcutState) + "; page errors: " + errors.join(" | "));
+    }
+    await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 20000 });
     await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
   }
   const registeredQuickView = page.locator('#evidenceQuickFilters [data-evidence-view="registered"]');
