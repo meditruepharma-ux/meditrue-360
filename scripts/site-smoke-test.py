@@ -56,7 +56,8 @@ def main():
  check("const totalSources=11" in index and "const maxAdditionalPages=4;" in index and "q===searchQuery" in index,"main search runs multi-source retrieval with bounded primary-query pagination")
  check("data-detail-tab" in index and "tabs.forEach(tab=>{tab.onclick=()=>activate(tab.dataset.detailTab);})" in index,"all five trial-reader tabs are wired to their own content panels")
  check(">Dr Brief</button>" in index and "function buildDoctorBrief(x)" in index and "Primary outcome(s):" in index and "Results:" in index,"trial reader opens with a concise source-grounded Dr Brief")
- check('id="evidenceQuickFilters"' in index and all(x in index for x in ('data-evidence-view="registered"','data-evidence-view="publications"','data-evidence-view="reviews"','data-evidence-view="results"','data-evidence-view="recruiting"')),"doctor can switch between registered trials, publications, reviews, posted results and recruiting trials")
+ check('id="evidenceQuickFilters"' in index and all(x in index for x in ('data-evidence-view="registered"','data-evidence-view="publications"','data-evidence-view="reviews"','data-evidence-view="results"','data-evidence-view="recruiting"')) and index.index('id="evidenceQuickFilters"')<index.index('<details class="filter-drawer">'),"doctor can use visible quick evidence views without opening advanced filters")
+ check("if(!status||!results)return;" in index,"optional CCRAS panel cannot throw when its display is absent")
  check("searchAcrossVariants(ctgov,q,fastShortcut)" in index and "slice(0,fastShortcut?8:(ingredientLookup?10:8))" in index,"specialty shortcuts and typed searches use a bounded synonym expansion budget")
  check("if($('manualBriefBtn'))$('manualBriefBtn').addEventListener" in index,"optional manual-brief control cannot stop the rest of the search UI from initializing")
 
