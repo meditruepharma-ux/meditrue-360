@@ -19,7 +19,7 @@ try {
 
   // A specialty keyword must launch the search itself; the doctor must not need to press Search again.
   await page.locator('#specialties button[data-q="PCOS"]').click();
-  await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && document.querySelector("#searchBtn")?.disabled, null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && !/Start with a clinical question|Select a topic/i.test(document.querySelector("#statusLine")?.innerText || ""), null, { timeout: 5000 });
   await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 5000 });
   await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
   const registeredQuickView = page.locator('#evidenceQuickFilters [data-evidence-view="registered"]');
