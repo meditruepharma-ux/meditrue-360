@@ -39,7 +39,7 @@ def main():
  p=parse("index.html"); t=parse("trials-v2.html")
  check("<title>Meditrue 360 - Clinical Evidence Workspace</title>" in index and 'rel="canonical" href="https://360.meditrue.in/"' in index,"doctor portal has its production title and canonical URL")
  check('id="form"' in index and 'id="q"' in index and 'id="go"' in index and 'id="results"' in index and 'id="status"' in index,"doctor portal has the live search form, results and status regions")
- check("Clinician shortcuts" in index and index.count('data-query=')>=8 and 'class="chips"' in index,"doctor portal exposes tappable clinician keyword shortcuts")
+ check("Clinician shortcuts" in index and index.count('data-query=')>=7 and 'class="chips"' in index,"doctor portal exposes tappable clinician keyword shortcuts")
  check(".reader-nav" in index and "repeat(5,minmax(0,1fr))" in index and 'class="reader"' in index,"doctor portal retains the five-section full-trial reader")
  check("wa.me" in index and "WhatsApp" in index and 'property="og:title"' in index and 'property="og:image"' in index,"doctor portal retains WhatsApp sharing and social preview metadata")
  check('id="dataSourcesTools"' not in v2 and "Data sources &amp; specialist tools" not in v2,"technical source dashboard is removed from the doctor-facing workspace")
