@@ -108,7 +108,7 @@ try {
       const loadMore = page.locator("#loadMoreResults");
       if (await loadMore.count() && await loadMore.isVisible()) {
         const loadMoreLabel = await loadMore.innerText();
-        const availableMatch = loadMoreLabel.match(/of (\\d+) more trials/i);
+        const availableMatch = loadMoreLabel.match(/of (\d+) more trials/i);
         if (!availableMatch) throw new Error("PCOS pagination button did not disclose its available result count: " + loadMoreLabel);
         const available = Number(availableMatch[1]);
         if (available > 50) {
