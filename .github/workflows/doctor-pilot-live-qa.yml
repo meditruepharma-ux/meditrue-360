@@ -158,7 +158,7 @@ jobs:
           npm init -y >/dev/null
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-          PORTAL_URL=https://360.meditrue.in/trials-v2.html node scripts/doctor-pilot-live-ui.mjs
+          PORTAL_URL="https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" node scripts/doctor-pilot-live-ui.mjs
 
       - name: Report partial registry coverage
         run: |
