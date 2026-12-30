@@ -735,7 +735,7 @@ function renderAnalytics(){
  $('analyticsMeta').textContent=state.lastRun?'Updated '+new Date(state.lastRun).toLocaleString():'Updates with current results and filters';
 }
 function briefText(value,max=320){
- const text=String(value??'').replace(/\\s+/g,' ').trim();
+ const text=String(value??'').replace(/\s+/g,' ').trim();
  if(!text)return 'Not reported in the source record';
  return text.length>max?text.slice(0,max-1).trimEnd()+'…':text;
 }
@@ -755,7 +755,7 @@ function buildDoctorBrief(x){
   'Primary outcome(s): '+briefText(outcomes,260),
   'Results: '+briefText(findings,320),
   'Conclusion: '+briefText(conclusion,260)
- ].join('\\n');
+ ].join('\n');
 }
 function detail(uid){
  const x=byUid(uid);if(!x)return;
@@ -767,7 +767,7 @@ function detail(uid){
  const snapshot=
   '<div class="brief-intro"><b>Dr Brief · concise study summary</b><p>'+esc(buildDoctorBrief(x))+'</p></div>'+
   block('Trial identification',field('Registry / registration ID',x.registry+' • '+x.registryId)+field('Official title',x.officialTitle||x.title)+field('Sponsor',x.sponsor)+field('Recruitment status',x.status))+
-  block('Study design and protocol',field('Study design / phase',protocol)+field('Intervention and study arms',x.interventions+'\\n'+x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in this source record')+field('Participants and eligibility',population)+field('Inclusion / exclusion criteria',x.eligibility))+
+  block('Study design and protocol',field('Study design / phase',protocol)+field('Intervention and study arms',x.interventions+'\n'+x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in this source record')+field('Participants and eligibility',population)+field('Inclusion / exclusion criteria',x.eligibility))+
   block('Source and evidence status',field('Latest source update',x.lastUpdate||'Not supplied')+field('Results availability',x.resultsSummary||(x.results?'Registry results are indicated by the source.':'No structured registry results are indicated in this record.'))+field('Source limitation','This is a concise summary of the supplied record, not an independent appraisal. Verify the complete protocol and any linked publication before clinical interpretation.'));
  const pico=block('3. PICO — structured clinical question','<div class="pico-grid">'+
    '<section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc([x.conditions,x.age,x.sex].filter(Boolean).join(' • ')||'Population details not reported')+'</p><small>'+esc(x.eligibility||'Eligibility criteria not supplied in this record')+'</small></div></section>'+
