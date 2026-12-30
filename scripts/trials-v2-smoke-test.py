@@ -147,7 +147,7 @@ def main():
   print(f"PASS: inline script {i} parses")
  legacy=(ROOT/"trials.html").read_text(encoding="utf-8")
  check("./trials-v2.html" in legacy,"legacy Trials URL forwards to the unified desk")
- check("m360-page-rail" in page and "data-jump=\"searchPanel\"" in page and "data-jump=\"results\"" in page,"fixed Search and Trials navigation remains available while scrolling")
+ check("m360-page-rail" in page and "href=\"#searchPanel\"" in page and "href=\"#results\"" in page and "overflow-y:auto!important" in page,"native Search and Trials anchors remain available and page scrolling is explicitly enabled")
  check("content-visibility:auto" in page and "trial-quickfacts" in page,"result cards use a compact layout and browser content-visibility optimisation")
  print("Trials Desk V2 smoke tests completed.")
 if __name__=="__main__": main()
