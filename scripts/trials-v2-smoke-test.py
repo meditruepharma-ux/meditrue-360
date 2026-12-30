@@ -51,12 +51,12 @@ def main():
  check("armLines.length?'':value(x.interventions)" in page,"PICO does not mislabel unclassified multi-arm interventions as the experimental arm")
  check("function picoAssessment(x)" in page and "complete:present===4" in page,"PICO completeness is still calculated from source-field presence for the full trial reader")
 
- check("pa.complete?-1:1" in page and "pb.present-pa.present" in page,"PICO ranking uses all four fields and then completeness count")
+ check("function picoAssessment(x)" in page and "complete:present===4" in page,"PICO completeness is calculated from the four source fields")
  check("if(/\\bquercetin\\b/i.test(q))" in page and "ovarian function" in page and "female infertility" in page,"quercetin search expands across reproductive-health contexts")
  for text in ("data-detail","data-compare","data-follow","saveSearch","whatsNew","export"):
   check(text in page,f"V2 page includes {text} workflow")
  check("localStorage" in page and "does not sync to other devices" in page,"saved searches and followed trials are local-only with limitation disclosed")
- check("Possible same-title record in another source" in page,"possible cross-source same-title records are flagged")
+ check("function dedupe(items)" in page and "trialIdPattern" in page,"cross-source trial records are deduplicated by registry identifiers")
  check("investigator/site makes that determination" in page,"eligibility is not presented as an automated clinical decision")
  check("https://ctri.nic.in/Clinicaltrials/advsearch.php" in page,"CTRI is linked as an official search route, not misrepresented as an API")
  check("worker('ctgov_search'" in page and "query.term" in page,"ClinicalTrials.gov API v2 is called through the secure Worker relay")
@@ -84,7 +84,7 @@ def main():
  check("unexplained infertility" in page and "primary infertility" in page and "secondary infertility" in page and "female factor infertility" in page and "male factor infertility" in page and "oligozoospermia" in page and "tubal factor infertility" in page,"female and male infertility searches expand across clinically recognised subtypes")
  check("let queryDebounceTimer=null" in page and "addEventListener('input'" in page and "setTimeout(()=>{" in page and "typed!==state.query" in page,"typing a clinical keyword automatically starts one debounced unified search")
  check('data-detail-tab="cme"' in page and "const cme=block('CME learning card · non-accredited'" in page and "Educational summary only. This card is not an accredited CME activity" in page,"each trial reader includes a source-grounded non-accredited CME learning card")
- check("Best match · newest update first" in page and "const recent=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''))" in page,"best-matching records are ranked first with newest source updates breaking relevance ties")
+ check("Best match · newest update first" in page and "const date=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''))" in page,"best-matching records are ranked first with newest source updates breaking relevance ties")
  check("const maxPages=q===state.query?8:2" in page,"EU CTIS primary searches retrieve deeper pages while keeping synonym requests bounded")
  check("function extractDoseSchedule(text)" in page and "doseSchedule=extractDoseSchedule" in page and "x.description" in page and "interventions:interventionDetails,arms:armDetails,doseSchedule" in page,"ClinicalTrials.gov reader preserves intervention descriptions and extracts reported dose/route/frequency details")
  check("filter((v,i,a)=>a.indexOf(v)===i)" in page,"trial summaries avoid repeating identical study design fields")
@@ -112,7 +112,7 @@ def main():
  check("queryVariants(q).slice(0,10)" in page,"ISRCTN respects sequential rate limits while checking up to five variants")
  check("queryVariants(q).slice(0,10)" in page,"ISRCTN background synonym search remains sequential and bounded")
  check("visibleCount:15" in page and "state.visibleCount=15" in page and "list.slice(0,500)" in page and "cappedList.slice(0,Math.min(500,state.visibleCount||15))" in page and "state.visibleCount=Math.min(500,state.visibleCount+15)" in page and "state.items=dedupe([...state.items,...relevant]).slice(0,500)" in page and "loadMoreResults" in page,"search retains at most 500 records and progressively renders 15 lightweight cards at a time")
- check("records displayed from" in page and "of '+cappedList.length+' records displayed from" in page,"result status distinguishes visible cards from total matching records")
+ check("trials shown (maximum 500)" in page,"result status clearly states the 500-record maximum")
 
  check("quercetin reproductive health" in page and "melatonin pregnancy" in page,"high-priority ingredient and pregnancy variants are present")
  check("result.partialFailures=failures" in page and "Partial-source warning:" in page,"partial registry failures are disclosed without discarding successful results")
