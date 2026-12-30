@@ -113,15 +113,37 @@ jobs:
       - name: Verify actual custom-domain HTTPS
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --max-time 10 \
-            "https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" -o /tmp/live-trials-v2.html
+          deployed_new_ui=false
+          for attempt in $(seq 1 24); do
+            curl --fail --silent --show-error --max-time 10 \
+              "https://360.meditrue.in/trials-v2.html?qa=${GITHUB_SHA}" -o /tmp/live-trials-v2.html || true
+            if test -s /tmp/live-trials-v2.html && grep -q 'id="q"' /tmp/live-trials-v2.html && grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/live-trials-v2.html; then
+              if grep -q '>Dr Brief</button>' /tmp/live-trials-v2.html && grep -q 'id="evidenceQuickFilters"' /tmp/live-trials-v2.html && grep -q 'search(b.dataset.q,true)' /tmp/live-trials-v2.html; then
+                deployed_new_ui=true
+              fi
+              if [[ "${GITHUB_EVENT_NAME}" != "push" || "$deployed_new_ui" == "true" ]]; then
+                echo "Custom-domain HTTPS is valid. New doctor UX deployed: $deployed_new_ui"
+                break
+              fi
+            fi
+            if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+              echo "Waiting for the merged Pages release to reach the custom domain (attempt $attempt/24)…"
+              sleep 10
+            else
+              break
+            fi
+          done
           test -s /tmp/live-trials-v2.html
           grep -q 'id="q"' /tmp/live-trials-v2.html
           grep -q "meditrue360-trials-api.wani-vijay.workers.dev" /tmp/live-trials-v2.html
-          echo "Custom-domain HTTPS is valid and the live portal is current."
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            test "$deployed_new_ui" = "true" || { echo "New Dr Brief, quick evidence views or automatic shortcut search did not reach the custom domain."; exit 1; }
+          fi
 
       - name: Verify live doctor-facing browser experience
         if: always()
+        env:
+          REQUIRE_NEW_DOCTOR_EXPERIENCE: ${{ github.event_name == 'push' }}
         run: |
           set -euo pipefail
           npm init -y >/dev/null
