@@ -866,6 +866,16 @@ function queryVariants(q,fastShortcut=false){
   if(/pcos|pcod|pmos|polycystic/i.test(q))add('PCOS endocrine','insulin resistance PCOS','ovulatory dysfunction');
   add('reproductive endocrinology','ovarian reserve AMH','premature ovarian insufficiency');
  }
+ // Female and male infertility terms use one shared expansion path for typed searches and shortcut chips.
+ if(/female infertility|female factor infertility|ovarian reserve|diminished ovarian reserve|\bamh\b/i.test(q)){
+  add('female infertility','female factor infertility','unexplained infertility','tubal factor infertility','ovarian factor infertility','ovarian reserve','diminished ovarian reserve','AMH','infertility treatment','subfertility');
+ }
+ if(/male infertility|male factor infertility|azoospermia|oligospermia|sperm|semen|andrology/i.test(q)){
+  add('male infertility','male factor infertility','azoospermia','oligozoospermia','oligospermia','asthenozoospermia','teratozoospermia','sperm quality','semen analysis','spermatogenesis','varicocele');
+ }
+ if(/\binfertility\b|subfertility|subfertile/i.test(q)){
+  add('female infertility','female factor infertility','male infertility','male factor infertility','unexplained infertility','primary infertility','secondary infertility','tubal factor infertility','ovarian factor infertility','uterine factor infertility','infertility treatment','subfertility');
+ }
  // Close record clinical synonyms follow the exact term and ingredient aliases. Do not flood a broad search with unrelated conditions.
  if(/\b(pregnan\w*|gestation\w*|antenatal|prenatal|maternal)\b/i.test(q)){
   add('pregnancy','pregnant women','gestation','maternal','antenatal');
