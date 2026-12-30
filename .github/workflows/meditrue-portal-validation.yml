@@ -1,43 +1,46 @@
 name: Meditrue 360 portal validation
-
-concurrency:
-  group: meditrue-360-validation-${{ github.ref }}
-  cancel-in-progress: true
 on:
   pull_request:
     branches: [main]
     paths:
       - 'index.html'
-      - 'scripts/validate-rebuild.mjs'
-      - 'scripts/browser-rebuild-qa.mjs'
-      - 'scripts/isrctn-direct-smoke.mjs'
-      - 'scripts/registry-access-smoke.mjs'
+      - 'trials-v2.html'
+      - 'trials.html'
       - 'cloudflare/trials-api.js'
-      - 'docs/REGISTRY-ACCESS-STATUS.md'
+      - 'data/trials-unified.json'
+      - 'data/drks-reproductive.json'
+      - 'scripts/site-smoke-test.py'
+      - 'scripts/trials-v2-smoke-test.py'
       - '.github/workflows/meditrue-portal-validation.yml'
   push:
-    branches: [trial-radar-parity-v1]
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'trials-v2.html'
+      - 'trials.html'
+      - 'cloudflare/trials-api.js'
+      - 'data/trials-unified.json'
+      - 'data/drks-reproductive.json'
+      - 'scripts/site-smoke-test.py'
+      - 'scripts/trials-v2-smoke-test.py'
+      - '.github/workflows/meditrue-portal-validation.yml'
 permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Validate Cloudflare Worker source syntax
-        run: node --check cloudflare/trials-api.js
-      - name: Validate Meditrue 360 clean rebuild search, pagination and interface
-        run: node scripts/validate-rebuild.mjs
-      - name: Install browser QA runtime
-        run: |
-          npm install --no-save playwright@1.55.0
-          npx playwright install --with-deps chromium
-      - name: Browser interaction and mobile layout QA
-        run: node scripts/browser-rebuild-qa.mjs
-      - name: ReBEC and CRiS credential/access smoke test
-        run: node scripts/registry-access-smoke.mjs
-      - name: ISRCTN official API format diagnostic
-        run: node scripts/isrctn-direct-smoke.mjs
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate doctor-facing portal, research data and inline JavaScript
+        run: python scripts/site-smoke-test.py
+      - name: Validate full trial reader and evidence detail
+        run: python scripts/trials-v2-smoke-test.py
+      - name: Validate production Trials API Worker syntax
+        run: node --input-type=module --check < cloudflare/trials-api.js

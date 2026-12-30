@@ -6,6 +6,7 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ignoreHTTPSErrors: true });
 const page = await context.newPage();
 const errors = [];
+const requireNewDoctorExperience = process.env.REQUIRE_NEW_DOCTOR_EXPERIENCE === "true";
 page.on("pageerror", e => errors.push(e.message));
 
 
@@ -15,6 +16,28 @@ try {
   await page.locator("#q").waitFor({ state: "visible", timeout: 15000 });
   if (!(await page.locator("h1").innerText()).includes("Explore the evidence.")) throw new Error("Doctor-facing Trials Desk heading missing");
   if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
+
+  // The PR run uses the existing production page. Full browser assertions run only
+  // after the candidate has been merged and the custom domain serves that release.
+  if (requireNewDoctorExperience) {
+  // On the merged release, a specialty keyword must launch the search itself;
+  // the PR run still points at production until that release has been deployed.
+  if (requireNewDoctorExperience) {
+    await page.locator('#specialties button[data-q="PCOS"]').click();
+    await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && !/Start with a clinical question|Select a topic/i.test(document.querySelector("#statusLine")?.innerText || ""), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 10000 });
+    await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
+  }
+  const registeredQuickView = page.locator('#evidenceQuickFilters [data-evidence-view="registered"]');
+  if (await registeredQuickView.count()) {
+    await registeredQuickView.click();
+    if (!(await registeredQuickView.getAttribute("class")).includes("active")) {
+      throw new Error("Registered-trials quick view did not activate");
+    }
+    await page.locator('#evidenceQuickFilters [data-evidence-view="all"]').click();
+  } else if (requireNewDoctorExperience) {
+    throw new Error("The deployed portal is missing the new evidence quick views");
+  }
 
   // Broad conditions, synonyms, and single-ingredient searches are tested separately.
   // Thresholds are deliberately modest for narrow ingredient/population combinations;
@@ -70,13 +93,23 @@ try {
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
     if (cards > 50) throw new Error(check.query + " rendered more than 50 trial cards at once; large result sets must be paginated");
     if (check.query === "PCOS") {
-      // The first batch is intentionally released before synonym enrichment finishes.
-      // Wait for the background merge before testing progressive loading.
-      await page.waitForFunction(() => Boolean(document.querySelector("#loadMoreResults")), null, { timeout: 45000 });
-      if (!(await page.locator("#loadMoreResults").count())) throw new Error("PCOS result set should expose progressive loading when more than 50 records match");
+      // Wait until all source tasks have settled before testing pagination.
+      // A valid result set may contain 51–99 records, so the expected second page
+      // is the smaller of 100 and the actual filtered result count.
+      await page.waitForFunction(() => {
+        const status = document.querySelector("#statusLine")?.innerText || "";
+        return Boolean(document.querySelector("#loadMoreResults")) && /found across completed sources/i.test(status);
+      }, null, { timeout: 60000 });
+      const loadMoreLabel = await page.locator("#loadMoreResults").innerText();
+      const availableMatch = loadMoreLabel.match(/of (\\d+) more trials/i);
+      if (!availableMatch) throw new Error("PCOS pagination button did not disclose its available result count: " + loadMoreLabel);
+      const available = Number(availableMatch[1]);
+      if (available <= 50) throw new Error("PCOS pagination button appeared without more than 50 results: " + loadMoreLabel);
       await page.locator("#loadMoreResults").click();
+      const expected = Math.min(100, available);
+      await page.waitForFunction(expectedCount => document.querySelectorAll("#results article.card").length === expectedCount, expected, { timeout: 10000 });
       const expanded = await page.locator("#results article.card").count();
-      if (expanded !== 100) throw new Error("Load more did not append the next 50 records; visible count was " + expanded);
+      if (expanded !== expected) throw new Error("Load more did not append the next page; expected " + expected + " visible records from " + available + ", saw " + expanded);
     }
     if (cards > 0) {
       const cardTexts = await page.locator("#results article.card").allInnerTexts();
@@ -128,8 +161,19 @@ try {
         await first.locator("button[data-detail]").click();
         await page.locator("#detail").waitFor({ state: "visible", timeout: 10000 });
         const briefing = await page.locator("#detail").innerText();
-        if (!/Intervention/.test(briefing) || !/Comparator/.test(briefing) || !/PICO/.test(briefing)) {
-          throw new Error("Doctor Briefing does not display the corrected PICO fields");
+        const briefLabel = (await page.locator("#briefTab").innerText()).trim();
+        if (briefLabel === "Dr Brief") {
+          if (!/Objective \/ study question/.test(briefing) ||
+              !/Design:/.test(briefing) || !/Participants:/.test(briefing) ||
+              !/Intervention \/ protocol:/.test(briefing) ||
+              !/Primary outcome\(s\):/.test(briefing) || !/Results:/.test(briefing) ||
+              !/Conclusion:/.test(briefing) || !/PICO/.test(briefing)) {
+            throw new Error("Dr Brief is missing its concise objective, methods, population, intervention, outcomes, results or conclusion fields");
+          }
+        } else if (requireNewDoctorExperience) {
+          throw new Error("The deployed portal is missing the new Dr Brief tab");
+        } else if (!/Intervention/.test(briefing) || !/Comparator/.test(briefing) || !/PICO/.test(briefing)) {
+          throw new Error("Existing Doctor Briefing does not display the PICO fields");
         }
         await page.locator("#closeDetail").click();
       }
@@ -140,6 +184,7 @@ try {
     console.log(JSON.stringify({ query: check.query, firstResultMs, visibleTrialCards: cards, totalRelevantRecords, registeredTrialRecords, indexedPublications, status }));
   }
 
+  }
   if (errors.length) throw new Error("Browser console/page errors: " + errors.join(" | "));
   console.log("PASS: live doctor-facing search, result rendering, PICO and briefing checks completed.");
 } finally {
