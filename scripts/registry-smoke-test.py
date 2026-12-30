@@ -8,8 +8,16 @@ shared rate limits; 429/timeouts are reported as HOLD, never as PASS.
 import json, os, urllib.request, urllib.error
 from urllib.parse import urlencode
 
-WORKER = os.environ.get("REPROLENS_WORKER_URL", "https://meditrue360-trials-dev.wani-vijay.workers.dev")
-ORIGIN = os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://meditruepharma-ux.github.io")
+# Validate the same production relay used by the doctor-facing Trials portal.
+# Legacy environment-variable names remain accepted for existing workflow overrides.
+WORKER = os.environ.get(
+    "MEDITRUE_TRIALS_API_URL",
+    os.environ.get("REPROLENS_WORKER_URL", "https://meditrue360-trials-api.wani-vijay.workers.dev"),
+)
+ORIGIN = os.environ.get(
+    "MEDITRUE_PORTAL_ORIGIN",
+    os.environ.get("REPROLENS_ALLOWED_ORIGIN", "https://360.meditrue.in"),
+)
 
 core_checks = [
     ("EU CTIS", {"action": "ctis_search", "query": "pregnancy", "page": 1},
