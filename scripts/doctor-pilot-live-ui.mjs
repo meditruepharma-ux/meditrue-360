@@ -54,7 +54,9 @@ try {
         /found across completed sources|Initial results are available|found\\./i.test(status);
     }, null, { timeout: 20000 });
     const status = await page.locator("#statusLine").innerText();
-    const totalMatch = status.match(/(\d+) relevant records \((\d+) registered trials \+ (\d+) indexed publications\) found/);
+    // Accept both the initial progressive-search status and the completed-source status.
+    // Indexed registry leads are intentionally counted separately from registered trials.
+    const totalMatch = status.match(/(\d+) relevant records \((\d+) registered trials(?: \+ \d+ indexed registry leads)? \+ (\d+) indexed publications\)/);
     const totalRelevantRecords = totalMatch ? Number(totalMatch[1]) : 0;
     const registeredTrialRecords = totalMatch ? Number(totalMatch[2]) : 0;
     const indexedPublications = totalMatch ? Number(totalMatch[3]) : 0;
