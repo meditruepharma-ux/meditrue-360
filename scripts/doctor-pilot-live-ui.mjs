@@ -70,13 +70,23 @@ try {
     if (check.requireRecords && cards === 0) throw new Error(check.query + " returned no visible trial cards: " + status);
     if (cards > 50) throw new Error(check.query + " rendered more than 50 trial cards at once; large result sets must be paginated");
     if (check.query === "PCOS") {
-      // The first batch is intentionally released before synonym enrichment finishes.
-      // Wait for the background merge before testing progressive loading.
-      await page.waitForFunction(() => Boolean(document.querySelector("#loadMoreResults")), null, { timeout: 45000 });
-      if (!(await page.locator("#loadMoreResults").count())) throw new Error("PCOS result set should expose progressive loading when more than 50 records match");
+      // Wait until all source tasks have settled before testing pagination.
+      // A valid result set may contain 51–99 records, so the expected second page
+      // is the smaller of 100 and the actual filtered result count.
+      await page.waitForFunction(() => {
+        const status = document.querySelector("#statusLine")?.innerText || "";
+        return Boolean(document.querySelector("#loadMoreResults")) && /found across completed sources/i.test(status);
+      }, null, { timeout: 60000 });
+      const loadMoreLabel = await page.locator("#loadMoreResults").innerText();
+      const availableMatch = loadMoreLabel.match(/of (\\d+) more trials/i);
+      if (!availableMatch) throw new Error("PCOS pagination button did not disclose its available result count: " + loadMoreLabel);
+      const available = Number(availableMatch[1]);
+      if (available <= 50) throw new Error("PCOS pagination button appeared without more than 50 results: " + loadMoreLabel);
       await page.locator("#loadMoreResults").click();
+      const expected = Math.min(100, available);
+      await page.waitForFunction(expectedCount => document.querySelectorAll("#results article.card").length === expectedCount, expected, { timeout: 10000 });
       const expanded = await page.locator("#results article.card").count();
-      if (expanded !== 100) throw new Error("Load more did not append the next 50 records; visible count was " + expanded);
+      if (expanded !== expected) throw new Error("Load more did not append the next page; expected " + expected + " visible records from " + available + ", saw " + expanded);
     }
     if (cards > 0) {
       const cardTexts = await page.locator("#results article.card").allInnerTexts();
