@@ -16,6 +16,17 @@ try {
   if (!(await page.locator("h1").innerText()).includes("Explore the evidence.")) throw new Error("Doctor-facing Trials Desk heading missing");
   if (await page.locator("#publications").isVisible()) throw new Error("Supplementary literature panel should be hidden until requested");
 
+  // A specialty keyword must launch the search itself; the doctor must not need to press Search again.
+  await page.locator('#specialties button[data-q="PCOS"]').click();
+  await page.waitForFunction(() => document.querySelector("#q")?.value === "PCOS" && document.querySelector("#searchBtn")?.disabled, null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelectorAll("#results article.card").length > 0, null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector("#searchBtn")?.disabled, null, { timeout: 20000 });
+  await page.locator('#evidenceQuickFilters [data-evidence-view="registered"]').click();
+  if (!(await page.locator('#evidenceQuickFilters [data-evidence-view="registered"]').getAttribute("class")).includes("active")) {
+    throw new Error("Registered-trials quick view did not activate");
+  }
+  await page.locator('#evidenceQuickFilters [data-evidence-view="all"]').click();
+
   // Broad conditions, synonyms, and single-ingredient searches are tested separately.
   // Thresholds are deliberately modest for narrow ingredient/population combinations;
   // the test verifies actual matching records rather than inflating counts with publications.
@@ -138,8 +149,13 @@ try {
         await first.locator("button[data-detail]").click();
         await page.locator("#detail").waitFor({ state: "visible", timeout: 10000 });
         const briefing = await page.locator("#detail").innerText();
-        if (!/Intervention/.test(briefing) || !/Comparator/.test(briefing) || !/PICO/.test(briefing)) {
-          throw new Error("Doctor Briefing does not display the corrected PICO fields");
+        if ((await page.locator("#briefTab").innerText()).trim() !== "Dr Brief" ||
+            !/Objective \/ study question/.test(briefing) ||
+            !/Design:/.test(briefing) || !/Participants:/.test(briefing) ||
+            !/Intervention \/ protocol:/.test(briefing) ||
+            !/Primary outcome\(s\):/.test(briefing) || !/Results:/.test(briefing) ||
+            !/Conclusion:/.test(briefing) || !/PICO/.test(briefing)) {
+          throw new Error("Dr Brief is missing its concise objective, methods, population, intervention, outcomes, results or conclusion fields");
         }
         await page.locator("#closeDetail").click();
       }
