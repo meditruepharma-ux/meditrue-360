@@ -45,7 +45,7 @@ def main():
  check('id="dataSourcesTools"' not in v2 and "Data sources &amp; specialist tools" not in v2,"technical source dashboard is removed from the doctor-facing workspace")
  check("PICO · snapshot" in v2 and "Population" in v2 and "<b>Intervention</b>" in v2 and "<b>Comparator</b>" in v2 and "Primary:" in v2 and "Secondary:" in v2,"Doctor Briefing includes structured PICO with source-classified intervention/comparator fields and outcomes")
  check(".pico-grid" in v2 and "@media(max-width:700px)" in v2,"PICO cards and workspace are responsive on mobile")
- check("No registered trial records matched this search" in v2 and "No records match these filters" not in v2,"empty results explain registry coverage without discouraging search wording")
+ check("No matching records were found in the sources currently available" in v2 and "This does not mean that no research exists" in v2,"empty results explain current source coverage without implying no research exists")
  check('id="pubSearch"' not in v2 and 'id="publications"' in v2 and 'id="publicationItems"' in v2 and 'id="publications" class="panel" style="display:none"' in v2 and "Lancet journals" not in v2,"supplementary literature panel is hidden until requested and kept separate from primary trial results")
  check("topicConcepts" in v2 and "small for gestational age" in v2 and "placental insufficiency" in v2,"obstetric search supports clinical synonyms for preterm birth and fetal growth")
  check("meditrue360-trials-api.wani-vijay.workers.dev" in v2 and "meditrue360-trials-dev.wani-vijay.workers.dev" not in v2,"Trials Desk points to the dedicated production Cloudflare Worker, not development")
