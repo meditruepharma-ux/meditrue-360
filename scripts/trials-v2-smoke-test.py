@@ -31,13 +31,13 @@ def main():
   check(text.lower() in page.lower(),f"V2 page labels {text} source/route")
  for text in ("RECRUITING","NOT_YET_RECRUITING","ACTIVE_NOT_RECRUITING","COMPLETED","SUSPENDED","TERMINATED","WITHDRAWN"):
   check(text in page,f"V2 page supports recruitment status {text}")
- for text in ("Inclusion / exclusion criteria","Primary / secondary outcomes","Sponsor","Locations / sites","Registry results"):
+ for text in ("Inclusion / exclusion criteria","Primary / secondary outcomes","Sponsor","Locations / sites","Registry results","Study methods and eligibility"):
   check(text in page,f"V2 detail view includes {text}")
- for element in ("briefTab","fullTab"):
+ for element in ("briefTab","methodsTab","fullTab"):
   check(element in p.ids,f"V2 detail view includes {element} tab")
  for text in ("Study design and protocol","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
- check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
+ check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page and "Clinical takeaway:" in page and "const methods=block(" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
  check("function picoAssessment(x)" in page and "Recently updated · PICO · completeness" in page,"complete PICO trials are prioritised ahead of partial PICO records")
  check("const eligibility=value(x.eligibility)" in page and "Eligibility: '+eligibility.slice(0,280)" in page,"PICO population shows reported eligibility context when available")
  check('id="evidenceQuickFilters"' in page and 'data-evidence-view="recruiting"' in page and 'data-evidence-view="results"' in page and page.index('id="evidenceQuickFilters"')<page.index('<details class="filter-drawer">'),"quick evidence views are visible above the collapsed advanced-filter drawer")
@@ -79,7 +79,7 @@ def main():
  check("publication" not in task_line.lower() and "rebecTrials(q)" not in task_line,"primary registry results do not wait for the slower ReBEC supplementary feed")
  check("void loadRebecSupplemental(q,sequence)" in page and "async function loadRebecSupplemental(q,sequence)" in page and "worker('rebec_search'" in page,"authorised ReBEC search runs as a separate background request after primary results")
  check("sequence!==activeSearchSequence||state.query!==q" in page and "state.items=combined" in page,"late ReBEC responses merge only into the matching active search and cannot overwrite a newer query")
- check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[])" in page and "slice(0,fastShortcut?8:(ingredientLookup?10:8))" in page,"search resolves ingredient aliases while keeping query expansion bounded")
+ check("function queryVariants(q,fastShortcut=false)" in page and "const aliasPromise=resolveV2IngredientGroups(q).catch(()=>[])" in page and "slice(0,fastShortcut?8:(ingredientLookup?10:8))" in page and "primary.enrichmentPromise" in page,"search resolves ingredient aliases while keeping query expansion bounded")
  check("if(/\\bmelatonin\\b/i.test(q))" in page and "if(/\\bpqq\\b|pyrroloquinoline|methoxatin/i.test(q))" in page,"melatonin and PQQ synonym expansion uses working JavaScript word-boundary patterns")
  check("const tasks=[\n   ['ClinicalTrials.gov',()=>searchAcrossVariants(ctgov,q,fastShortcut)]" in page and "searchAcrossVariants(isrctn,q,fastShortcut)" in page,"shortcut and typed searches pass the correct synonym-expansion mode to registry queries")
  check("async function loadAliasSupplemental(q,sequence,aliasPromise)" in page and "void loadAliasSupplemental(q,sequence,aliasPromise)" in page,"ingredient and synonym results enrich the first result set asynchronously")
