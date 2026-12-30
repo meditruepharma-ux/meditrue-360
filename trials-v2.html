@@ -112,7 +112,7 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 
 <div id="m360GoogleCse" class="m360-google-cse" aria-hidden="true"><div class="gcse-searchresults-only" data-gname="m360google"></div></div>
 </main>
-<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" role="tablist" aria-label="Trial record sections"><button type="button" class="btn" id="briefTab" data-detail-tab="snapshot" role="tab" aria-selected="true">Dr Brief</button><button type="button" class="btn secondary" id="picoTab" data-detail-tab="pico" role="tab" aria-selected="false">PICO</button><button type="button" class="btn secondary" id="outcomesTab" data-detail-tab="outcomes" role="tab" aria-selected="false">Outcomes &amp; Results</button><button type="button" class="btn secondary" id="clinicalTab" data-detail-tab="clinical" role="tab" aria-selected="false">Clinical Interpretation</button><button type="button" class="btn secondary" id="fullTab" data-detail-tab="full" role="tab" aria-selected="false">Full Trial</button></div><div class="detailbody" id="detailBody"></div></div></div>
+<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" role="tablist" aria-label="Trial record sections"><button type="button" class="btn" id="briefTab" data-detail-tab="snapshot" role="tab" aria-selected="true">Dr Brief</button><button type="button" class="btn secondary" id="picoTab" data-detail-tab="pico" role="tab" aria-selected="false">PICO</button><button type="button" class="btn secondary" id="methodsTab" data-detail-tab="methods" role="tab" aria-selected="false">Methods &amp; Eligibility</button><button type="button" class="btn secondary" id="outcomesTab" data-detail-tab="outcomes" role="tab" aria-selected="false">Outcomes &amp; Results</button><button type="button" class="btn secondary" id="clinicalTab" data-detail-tab="clinical" role="tab" aria-selected="false">Clinical Interpretation</button><button type="button" class="btn secondary" id="fullTab" data-detail-tab="full" role="tab" aria-selected="false">Full Trial</button></div><div class="detailbody" id="detailBody"></div></div></div>
 <script>
 (()=> {
 'use strict';
@@ -743,18 +743,18 @@ function buildDoctorBrief(x){
  const design=[x.studyType,x.studyDesign,x.phases].filter(Boolean).join(' • ');
  const population=[x.conditions,x.enrollment?(x.enrollment+' participants ('+(x.enrollmentType||'type not specified')+')'):'',x.age,x.sex].filter(Boolean).join(' • ');
  const intervention=[x.interventions,x.arms,x.doseSchedule].filter(Boolean).join(' • ');
- const outcomes=Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||x.outcomes||'');
- const findings=x.resultsSummary||(x.results?'The source indicates that registry results are posted; review the result tables in the original record.':(x.summary?'The source summary/abstract is provided above; structured registry results are not separately supplied.':'No results are reported in this source record.'));
- const conclusion=x.authorsConclusion||'No structured author conclusion is supplied in this record.';
+ const primary=Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):(x.primaryOutcomes||'');
+ const secondary=Array.isArray(x.secondaryOutcomes)?x.secondaryOutcomes.join('; '):(x.secondaryOutcomes||'');
+ const outcomes=[primary,secondary,x.outcomes].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join('; ');
+ const findings=x.resultsSummary||(x.results?'Registry results are indicated; numerical findings should be checked in the source result tables.':'No posted registry results are supplied in this record.');
+ const takeaway=x.authorsConclusion||x.clinicalInterpretation||(x.results?'Review the posted results and linked publication before interpreting the clinical effect.':'This record describes the study plan; efficacy and safety conclusions cannot be drawn from a protocol alone.');
  return [
-  'Objective / study question: '+briefText(x.summary||x.briefSummary||x.detailed||x.title,360),
-  'Design: '+briefText(design,220),
-  'Participants: '+briefText(population,240),
-  'Intervention / protocol: '+briefText(intervention,300),
-  'Comparator: '+briefText(x.comparator||'Not separately specified in the source record',220),
-  'Primary outcome(s): '+briefText(outcomes,260),
-  'Results: '+briefText(findings,320),
-  'Conclusion: '+briefText(conclusion,260)
+  'Study question: '+briefText(x.summary||x.briefSummary||x.detailed||x.title,260),
+  'Design & participants: '+briefText([design,population].filter(Boolean).join(' • ')||'Not reported in the retrieved record',220),
+  'Intervention & comparator: '+briefText([intervention,x.comparator||'Comparator not reported'].filter(Boolean).join(' • '),240),
+  'Outcomes: '+briefText(outcomes||'Not reported in the retrieved record',220),
+  'Results: '+briefText(findings,240),
+  'Clinical takeaway: '+briefText(takeaway,220)
  ].join('\n');
 }
 function detail(uid){
@@ -765,10 +765,10 @@ function detail(uid){
  const protocol=[x.studyType,x.studyDesign,x.phases].filter(Boolean).join(' • ');
  const population=[x.enrollment?(x.enrollment+' participants planned/reported ('+(x.enrollmentType||'enrolment type not supplied')+')'):'',x.age,x.sex,x.healthy?'Healthy volunteers: '+x.healthy:''].filter(Boolean).join(' • ');
  const snapshot=
-  '<div class="brief-intro"><b>Dr Brief · concise study summary</b><p>'+esc(buildDoctorBrief(x))+'</p></div>'+
+  '<div class="brief-intro"><b>Dr Brief · concise study synopsis</b><p>'+esc(buildDoctorBrief(x))+'</p></div>'+
   block('Trial identification',field('Registry / registration ID',x.registry+' • '+x.registryId)+field('Official title',x.officialTitle||x.title)+field('Sponsor',x.sponsor)+field('Recruitment status',x.status))+
-  block('Study design and protocol',field('Study design / phase',protocol)+field('Intervention and study arms',x.interventions+'\n'+x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in this source record')+field('Participants and eligibility',population)+field('Inclusion / exclusion criteria',x.eligibility))+
-  block('Source and evidence status',field('Latest source update',x.lastUpdate||'Not supplied')+field('Results availability',x.resultsSummary||(x.results?'Registry results are indicated by the source.':'No structured registry results are indicated in this record.'))+field('Source limitation','This is a concise summary of the supplied record, not an independent appraisal. Verify the complete protocol and any linked publication before clinical interpretation.'));
+  block('Source and evidence status',field('Latest source update',x.lastUpdate||'Not supplied')+field('Results availability',x.resultsSummary||(x.results?'Registry results are indicated by the source.':'No structured registry results are indicated in this record.'))+field('Source limitation','This synopsis is limited to the retrieved source record. Verify the full protocol and linked publication before clinical interpretation.')));
+ const methods=block('Study methods and eligibility',field('Study design / phase',protocol)+field('Participants / population',population)+field('Intervention and study arms',x.interventions+'\n'+x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in this source record')+field('Comparator',x.comparator||'Not separately reported')+field('Inclusion / exclusion criteria',x.eligibility)+field('Study locations / sites',x.locations)+field('Study contacts',x.contacts)+field('Key dates', [x.start,x.primaryCompletion,x.lastUpdate].filter(Boolean).join(' • ')));
  const pico=block('3. PICO — structured clinical question','<div class="pico-grid">'+
    '<section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc([x.conditions,x.age,x.sex].filter(Boolean).join(' • ')||'Population details not reported')+'</p><small>'+esc(x.eligibility||'Eligibility criteria not supplied in this record')+'</small></div></section>'+
    '<section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(picoAssessment(x).fields.I||'Not reported in the source record')+'</p><small>'+esc(x.doseSchedule||'Dose, route and duration: refer to the original protocol')+'</small></div></section>'+
@@ -779,7 +779,7 @@ function detail(uid){
   block('8. Limitations and source links',field('Important limitations / missing data',x.limitations||'Review protocol amendments, missing outcome data, sample size, study status and publication before drawing conclusions.')+field('Linked publications / references',x.references&&x.references.length?x.references.join('\\n'):'No linked references supplied by this registry feed.'));
  const full=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',protocol],['Sponsor',x.sponsor],['Study summary',x.summary],['Detailed description',x.detailed],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Eligibility',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.resultsSummary|| (x.results?'Results section indicated by source':'No registry results flag supplied')],['References',x.references?.join('\n')]].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';
  const body=$('detailBody');
- const views={snapshot,pico,outcomes,clinical,full};
+ const views={snapshot,pico,methods,outcomes,clinical,full};
  const tabs=[...document.querySelectorAll('[data-detail-tab]')];
  const activate=key=>{body.innerHTML=views[key]||snapshot;tabs.forEach(tab=>{const active=tab.dataset.detailTab===key;tab.classList.toggle('secondary',!active);tab.setAttribute('aria-selected',active?'true':'false');});};
  tabs.forEach(tab=>{tab.onclick=()=>activate(tab.dataset.detailTab);});
@@ -914,20 +914,28 @@ function queryVariants(q,fastShortcut=false){
  return [...variants].filter(Boolean);
 }
 async function searchAcrossVariants(fn,q,fastShortcut=false){
-  const ingredientLookup=isIngredientDiscoveryQuery(q);
-  const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?8:(ingredientLookup?10:8)),rows=[],failures=[];
- // Keep a small concurrency ceiling and isolate each term's failure. One throttled
- // synonym must never erase successful records returned for the main query.
- for(let i=0;i<terms.length;i+=3){
-  const batch=await Promise.allSettled(terms.slice(i,i+3).map(term=>fn(term)));
-  batch.forEach((result,index)=>{
-   if(result.status==='fulfilled')rows.push(...(Array.isArray(result.value)?result.value:[]));
-   else failures.push({term:terms[i+index],message:result.reason?.message||'Request failed'});
-  });
- }
- const result=dedupe(rows);result.partialFailures=failures;
- if(!result.length&&failures.length)throw Error('All query variants failed ('+failures.length+').');
- return result;
+ const ingredientLookup=isIngredientDiscoveryQuery(q);
+ const terms=queryVariants(q,fastShortcut).slice(0,fastShortcut?8:(ingredientLookup?10:8));
+ const primaryTerm=terms[0]||q;
+ // Fetch the exact doctor-entered term first. Publish it immediately; related
+ // clinical terms are searched after the first result batch, without blocking it.
+ const primaryRows=await fn(primaryTerm);
+ const primary=dedupe(Array.isArray(primaryRows)?primaryRows:[]);
+ const relatedTerms=terms.slice(1);
+ primary.enrichmentPromise=(async()=>{
+  const rows=[],failures=[];
+  for(let i=0;i<relatedTerms.length;i+=3){
+   const batch=await Promise.allSettled(relatedTerms.slice(i,i+3).map(term=>fn(term)));
+   batch.forEach((result,index)=>{
+    if(result.status==='fulfilled')rows.push(...(Array.isArray(result.value)?result.value:[]));
+    else failures.push({term:relatedTerms[i+index],message:result.reason?.message||'Request failed'});
+   });
+  }
+  const enriched=dedupe(rows);enriched.partialFailures=failures;
+  if(!enriched.length&&failures.length)throw Error('All related clinical-term searches failed ('+failures.length+').');
+  return enriched;
+ })();
+ return primary;
 }
 function indiaScopeQuery(q){
  const specialty=$('specialty')?.value||'';
@@ -1475,12 +1483,24 @@ async function search(q,fastShortcut=false){
    ['Google-indexed registry leads',()=>googleIndexedRegistryLeads(q,sequence)]
   ];
   const started=tasks.map(()=>Date.now());
+  const backgroundTasks=[];
   const tracked=tasks.map(([label,run],i)=>Promise.resolve().then(run).then(rows=>{
    if(sequence!==activeSearchSequence)return;
    completed++;const latency=Date.now()-started[i];
-   const partial=rows.partialFailures||[];
-   if(partial.length)state.sourceWarnings.push(label+' had '+partial.length+' failed query variant(s); successful variants were retained.');
-   publish(label,rows,latency);
+   publish(label,rows,latency,'Exact-term first pass');
+   if(rows.enrichmentPromise){
+    const enrichment=rows.enrichmentPromise.then(extra=>{
+     if(sequence!==activeSearchSequence||state.query!==q)return;
+     const partial=extra.partialFailures||[];
+     if(partial.length)state.sourceWarnings.push(label+' related-term search had '+partial.length+' partial failures; successful terms were retained.');
+     if(extra.length)publish(label+' · related terms',extra,Date.now()-started[i],'Clinical synonym expansion');
+    }).catch(error=>{
+     if(sequence!==activeSearchSequence||state.query!==q)return;
+     state.sourceWarnings.push(label+' related-term expansion was incomplete: '+(error?.message||'temporarily unavailable'));
+     sourceStatus(label+' · related terms',error?.message||'Temporarily unavailable',false);
+    });
+    backgroundTasks.push(enrichment);
+   }
   }).catch(error=>{
    if(sequence!==activeSearchSequence)return;
    completed++;sourceFailure(label,error,Date.now()-started[i]);
@@ -1501,24 +1521,26 @@ async function search(q,fastShortcut=false){
    new Promise(resolve=>setTimeout(()=>resolve('deadline'),4000))
   ]);
   if(sequence!==activeSearchSequence)return;
-  settledAll=firstBatch==='all';
+  settledAll=false;
   if(!state.items.length)render();
-  if(!settledAll){
-   $('statusLine').textContent='Initial results are available. '+resultCountSummary(state.items)+' available so far; remaining registries are still searching and will add results automatically.';
+  if(firstBatch!=='all'){
+   $('statusLine').textContent='Initial results are available. '+resultCountSummary(state.items)+' available so far; additional registries and related clinical terms are still searching.';
   }else{
-   $('statusLine').textContent=resultCountSummary(state.items)+' found across completed sources.';
+   $('statusLine').textContent=resultCountSummary(state.items)+' from the first-pass searches. Related clinical terms are now being checked automatically.';
   }
   if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
   if(failed===totalSources&&!state.items.length)$('statusLine').textContent='Connected evidence sources are temporarily unavailable. Please try again shortly.';
   $('searchBtn').disabled=false;$('searchBtn').textContent='Search evidence';
   // Continue enrichment without blocking the search control or first result batch.
   sourceStatus('ReBEC • Brazil','Loading authorised feed in the background; other registry results are ready.',true);
-  void loadRebecSupplemental(q,sequence);
-  void loadAliasSupplemental(q,sequence,aliasPromise);
-  Promise.allSettled(allTasks).then(()=>{
+  backgroundTasks.push(Promise.resolve(loadRebecSupplemental(q,sequence)));
+  backgroundTasks.push(Promise.resolve(loadAliasSupplemental(q,sequence,aliasPromise)));
+  Promise.allSettled(allTasks).then(async()=>{
+   if(sequence!==activeSearchSequence||state.query!==q)return;
+   await Promise.allSettled(backgroundTasks);
    if(sequence!==activeSearchSequence||state.query!==q)return;
    settledAll=true;updateSnapshot();
-   $('statusLine').textContent=resultCountSummary(state.items)+' found. Registry searches have finished.';
+   $('statusLine').textContent=resultCountSummary(state.items)+' found. Registry searches and related-term expansion have finished.';
    if(state.sourceWarnings.length)$('statusLine').textContent+=' Partial-source warning: '+state.sourceWarnings.join(' ');
    if(failed===totalSources&&!state.items.length)$('statusLine').textContent='Connected evidence sources are temporarily unavailable. Please try again shortly.';
   });
