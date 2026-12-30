@@ -99,7 +99,7 @@ def main():
 
 
  check("dynamicIngredientGroups" in page and "add(...group)" in page,"server terminology aliases are included in registry query variants")
- check("Promise.allSettled(terms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
+ check("Promise.allSettled(relatedTerms.slice(i,i+3)" in page,"registry synonym requests retain successful variants when another variant fails")
  check("dynamicIngredientGroups.length" in page and "add(...group)" in page,"server-resolved ingredient aliases are prioritised before broad specialty expansions")
  check("queryVariants(q).slice(0,5)" in page,"ISRCTN respects sequential rate limits while checking up to five variants")
  check("queryVariants(q).slice(0,5)" in page,"ISRCTN background synonym search remains sequential and bounded")
