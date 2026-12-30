@@ -58,7 +58,7 @@ def main():
  for source in ("ClinicalTrials.gov","EU CTIS","ISRCTN","Europe PMC","PubMed","OpenAlex","DRKS","CTRI","UMIN"):
   check(source.lower() in v2.lower(),f"source discovery includes {source}")
  check("ctriIndexedPapers" in v2 and "ctriImportFile" in v2 and "ctri.nic.in" in v2,"CTRI includes indexed-paper discovery, local import and official verification")
- check("uminFile" in v2 and "umin.info/ctr/csvdata.html" in v2,"UMIN uses official snapshots processed locally")
+ check("UMIN Japan" in v2 and "https://www.umin.ac.jp/ctr/" in v2,"UMIN identifiers are recognised and the official registry search is available")
  check('id="euctrPanel"' in v2 and "EU Clinical Trials Register" in v2,"historical EudraCT records have an in-portal local import route")
  check("function parseEuctrText(raw)" in v2 and "rec.sourceMode='bulk-sync'" in v2,"EudraCT text imports are mapped as imported registry records")
  check("reader.readAsText(file,'UTF-8')" in v2 and "not uploaded" in v2,"EudraCT imports are browser-local and are not uploaded")
