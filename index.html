@@ -65,17 +65,16 @@ header{background:linear-gradient(120deg,#1c2454,#244c78 58%,#087f78);color:#fff
     </div>
     <div class="status-line"><div id="status" class="status" aria-live="polite">Ready.</div><div id="sources" class="sources"></div></div>
   </section>
-  <div class="evidence-switch" role="tablist" aria-label="Evidence sources"><button type="button" id="m360-trials-tab" class="active" role="tab" aria-selected="true">Registered trials</button><button type="button" id="m360-google-tab" role="tab" aria-selected="false">Google research</button></div>
   <section class="panel" id="m360-registered-trials-panel">
     <div class="result-head"><h2>Matching registered trials</h2><span class="count" id="count">0 records</span></div>
     <div id="results"><div class="empty">Trial results will appear here.</div></div>
     <div id="more" class="more-row" hidden><span id="moreText" class="hint"></span><button id="loadMore" class="btn" type="button">Load next page</button></div>
-  </section>
-  <section class="panel" id="m360-google-search" hidden>
-    <div class="result-head"><h2>Google-discovered research</h2><span class="count">Web-indexed pages</span></div>
-    <p class="google-note">Searches your configured Google Programmable Search Engine. These are web-discovered pages—not verified registry records—and are kept separate from registered-trial counts. Check the original source for study status and publication details.</p>
-    <div class="google-state" id="m360-google-state" aria-live="polite">Run a clinical search to discover matching research pages.</div>
-    <div class="google-results"><div class="gcse-searchresults-only" data-gname="m360google"></div></div>
+    <section class="google-inline" aria-label="Additional indexed research">
+      <div class="result-head"><h3>Additional research pages</h3><span class="count">Google index</span></div>
+      <p class="google-note">Automatically searched with the same keyword. These are discovery links, not verified registry trial records, and are not included in the registered-trial count.</p>
+      <div class="google-state" id="m360-google-state" aria-live="polite">Additional research pages will appear here when available.</div>
+      <div class="google-results"><div class="gcse-searchresults-only" data-gname="m360google"></div></div>
+    </section>
   </section>
 <section class="panel" id="researchWorkspace"><div class="result-head"><h2>Research workspace</h2><span class="count">Saved on this device</span></div><div class="workspace-tools"><div class="workspace-card"><h3>My Research</h3><p>Keep useful trials in a personal reading list on this browser.</p><div id="savedTrials" class="workspace-list"><div class="hint">No saved trials yet.</div></div></div><div class="workspace-card"><h3>Evidence Updates</h3><p>Keep a local watchlist of clinical topics. Select a topic to run a fresh search when you return.</p><div class="tool-actions"><button class="tool-btn" id="watchCurrent" type="button">Watch current search</button></div><div id="watchedTopics" class="workspace-list"><div class="hint">No watched topics yet.</div></div></div></div><div id="comparePanel" class="compare-panel" hidden><div class="result-head"><h3>Compare selected trials</h3><button class="tool-btn" id="clearCompare" type="button">Clear comparison</button></div><div id="compareContent" class="compare-scroll"></div><div class="reader-tab-note">Side-by-side comparison uses only fields available in the retrieved records. Missing fields remain marked as not reported.</div></div></section>  <section class="panel"><p class="disclaimer">Meditrue 360 is an evidence-discovery aid, not a treatment recommendation system. A registered study does not establish efficacy. Missing fields are not inferred.</p></section>
   <details class="panel source-method-details"><summary>Data Sources &amp; Multi-Registry Methodology</summary>
@@ -114,10 +113,9 @@ header{background:linear-gradient(120deg,#1c2454,#244c78 58%,#087f78);color:#fff
 <p class="formulation-note">Composition entries are a clinician reference, not claims of clinical efficacy. Confirm current approved product labels and applicable regulatory requirements before external publication.</p>
 </div></dialog>
 <script>
-window.__m360GoogleQuery="";window.__m360GoogleReady=false;window.__gcse={callback:function(){window.__m360GoogleReady=true;}};
-function runM360GoogleSearch(q){window.__m360GoogleQuery=String(q||"").trim();if(!window.__m360GoogleQuery)return;const state=document.getElementById("m360-google-state");if(state)state.textContent="Searching Google-indexed research pages…";const el=window.google?.search?.cse?.element?.getElement("m360google");if(el){el.execute(window.__m360GoogleQuery);if(state)state.textContent="Google results for: "+window.__m360GoogleQuery;return;}if(state)state.textContent="Google search is loading. If results do not appear, check the engine configuration.";}
-function showM360Evidence(which){const google=which==="google";document.getElementById("m360-registered-trials-panel").hidden=google;document.getElementById("m360-google-search").hidden=!google;document.getElementById("m360-trials-tab").classList.toggle("active",!google);document.getElementById("m360-google-tab").classList.toggle("active",google);document.getElementById("m360-trials-tab").setAttribute("aria-selected",String(!google));document.getElementById("m360-google-tab").setAttribute("aria-selected",String(google));if(google&&window.__m360GoogleQuery)runM360GoogleSearch(window.__m360GoogleQuery);}
-document.addEventListener("DOMContentLoaded",function(){document.getElementById("m360-trials-tab")?.addEventListener("click",()=>showM360Evidence("trials"));document.getElementById("m360-google-tab")?.addEventListener("click",()=>showM360Evidence("google"));});
+window.__m360GoogleQuery="";window.__m360GoogleReady=false;
+window.__gcse={callback:function(){window.__m360GoogleReady=true;if(window.__m360GoogleQuery)runM360GoogleSearch(window.__m360GoogleQuery);}};
+function runM360GoogleSearch(q){window.__m360GoogleQuery=String(q||"").trim();if(!window.__m360GoogleQuery)return;const state=document.getElementById("m360-google-state");if(state)state.textContent="Searching additional research pages for: "+window.__m360GoogleQuery;const el=window.google?.search?.cse?.element?.getElement("m360google");if(el){el.execute(window.__m360GoogleQuery);return;}if(state)state.textContent="Connecting to the research index…";}
 </script>
 <script async src="https://cse.google.com/cse.js?cx=a418a908ec0ea4cb2"></script>
 <script>
@@ -213,8 +211,8 @@ await Promise.all(jobs.map(async(job,i)=>{
 }));
 clearTimeout(timeout);}
 $("form").addEventListener("submit",e=>{e.preventDefault();search($("q").value).catch(err=>{if(err.name!=="AbortError")$("status").textContent="Search could not be completed.";$("go").disabled=false;});});
-// Keep the Google-discovered web evidence synchronized with the doctor's current keyword.
-const m360OriginalSearch=search;search=async function(q,loadMore=false){if(!loadMore)window.__m360GoogleQuery=String(q||"").trim();const result=await m360OriginalSearch(q,loadMore);if(!loadMore&& !document.getElementById("m360-google-search").hidden)runM360GoogleSearch(window.__m360GoogleQuery);return result;};
+// Automatically include Google-indexed research pages in the same doctor search view.
+const m360OriginalSearch=search;search=async function(q,loadMore=false){if(!loadMore)window.__m360GoogleQuery=String(q||"").trim();const result=await m360OriginalSearch(q,loadMore);if(!loadMore)runM360GoogleSearch(window.__m360GoogleQuery);return result;};
 $("loadMore").addEventListener("click",()=>{if(visibleCount<(window.currentTrials||[]).length){visibleCount=Math.min(window.currentTrials.length,visibleCount+50);renderTrials(window.currentTrials);return;}if(nextCtToken&&activeQuery){visibleCount+=50;search(activeQuery,true).catch(err=>{if(err.name!=="AbortError")$("status").textContent="Could not load more trials.";});}});
 document.addEventListener("click",e=>{const chip=e.target.closest("[data-query]");if(chip){document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===chip));$("q").value=chip.dataset.query;search(chip.dataset.query).catch(()=>{});return;}const tab=e.target.closest("[data-view]");if(tab){const i=Number(tab.dataset.i),row=window.currentTrials?.[i];if(!row)return;tab.parentElement.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));const views={snapshot:snapshotBoxHtml,pico:picoHtml,outcomesResults:outcomesResultsBoxHtml,clinical:clinicalBoxHtml,full:fullTrialHtml};$("detail-"+i).innerHTML=(views[tab.dataset.view]||snapshotBoxHtml)(row);}});
 document.querySelectorAll(".chips [data-query]").forEach(chip=>{chip.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===chip));const q=chip.getAttribute("data-query")||"";$("q").value=q;search(q).catch(err=>{if(err.name!=="AbortError")$("status").textContent="Keyword search could not be completed.";});});});
