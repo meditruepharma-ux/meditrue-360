@@ -42,6 +42,7 @@ def main():
  check("Clinician shortcuts" in index and index.count('data-q=')>=7 and 'id="specialties"' in index,"doctor portal exposes tappable clinician keyword shortcuts")
  check('class="specialty-grid"' in index and all(x in index for x in ("Fertility &amp; ART","Gynecology","Pregnancy &amp; Fetal Medicine","Andrology &amp; Urology")),"doctor home presents four clear clinical entry pathways")
  check("function relevanceScore(item,q)" in index and "relevanceScore(b,state.query)-relevanceScore(a,state.query)" in index,"relevance sorting ranks title and clinical-field matches before date/PICO tie-breaks")
+ check("const dateOrder=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''))" in index,"recently updated sorting prioritizes the newest source update before PICO tie-breaks")
  check('.detail-tabs' in index and all('id="'+tab+'"' in index for tab in ("briefTab","picoTab","outcomesTab","clinicalTab","fullTab")),"doctor portal retains five working trial-detail tabs")
  check("wa.me" in index and "WhatsApp" in index and 'property="og:title"' in index and 'property="og:image"' in index,"doctor portal retains WhatsApp sharing and social preview metadata")
  check('id="dataSourcesTools"' not in v2 and "Data sources &amp; specialist tools" not in v2,"technical source dashboard is removed from the doctor-facing workspace")
