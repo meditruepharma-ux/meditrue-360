@@ -111,7 +111,7 @@ def main():
  check("dynamicIngredientGroups.length" in page and "add(...group)" in page,"server-resolved ingredient aliases are prioritised before broad specialty expansions")
  check("queryVariants(q).slice(0,10)" in page,"ISRCTN respects sequential rate limits while checking up to five variants")
  check("queryVariants(q).slice(0,10)" in page,"ISRCTN background synonym search remains sequential and bounded")
- check("visibleCount:50" in page and "state.visibleCount=50" in page and "list.slice(0,1000)" in page and "cappedList.slice(0,Math.min(1000,state.visibleCount||50))" in page and "state.visibleCount=Math.min(1000,state.visibleCount+50)" in page and "loadMoreResults" in page,"search retains up to 1,000 relevant trials and progressively renders 50 at a time")
+ check("visibleCount:50" in page and "state.visibleCount=50" in page and "list.slice(0,500)" in page and "cappedList.slice(0,Math.min(500,state.visibleCount||50))" in page and "state.visibleCount=Math.min(500,state.visibleCount+50)" in page and "loadMoreResults" in page,"search caps results at 500 relevant trials and progressively renders 50 at a time")
  check("records displayed from" in page and "of '+cappedList.length+' records displayed from" in page,"result status distinguishes visible cards from total matching records")
 
  check("quercetin reproductive health" in page and "melatonin pregnancy" in page,"high-priority ingredient and pregnancy variants are present")
