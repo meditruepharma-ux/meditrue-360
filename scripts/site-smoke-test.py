@@ -64,7 +64,7 @@ def main():
  check(isinstance(data.get("records"),list) and data.get("sourceCounts",{}).get("DRKS",0)>=1,"unified DRKS snapshot contains trial records")
  check(drks.get("registry")=="DRKS" and drks.get("reproductiveRecords",0)>=1 and "CC BY 4.0" in drks.get("attribution",""),"DRKS data retains count and attribution")
  check("location.replace('./trials-v2.html'" in legacy,"legacy Trials URL redirects to the unified desk")
- check("network-only policy" in sw and "no fetch handler" in sw,"service worker avoids stale HTML and trial data")
+ check("network-only policy" in sw.lower() and "no fetch handler" in sw.lower() and "addEventListener('fetch'" not in sw,"service worker avoids stale HTML and trial data")
  check("rebec_search" in v2 and "ReBEC • Brazil" in v2,"authorised ReBEC relay is wired into the unified Trials Desk")
  check("sourceLinks" in v2 and "relatedPaperUrl" in v2,"merged trial records retain original registry and publication links")
  node=shutil.which("node"); check(node is not None,"Node.js available for syntax checks")
