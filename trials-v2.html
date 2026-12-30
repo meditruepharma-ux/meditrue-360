@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#041d3b"><meta name="description" content="A clinician-focused research workspace bringing together registered clinical trials and indexed scientific literature across reproductive and maternal health."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/meditrue-icon.svg" type="image/svg+xml"><title>Meditrue 360 | Clinical Evidence & Trial Intelligence</title>
+<meta name="theme-color" content="#041d3b"><meta name="description" content="Meditrue 360 brings together clinical trial registries and indexed research for OB/GYN, IVF/ART, infertility, reproductive endocrinology and fetal medicine clinicians."><link rel="canonical" href="https://360.meditrue.in/"><meta property="og:title" content="Meditrue 360 | Clinical Evidence Workspace"><meta property="og:description" content="One clinician search across clinical-trial registries and indexed research, with structured trial briefs, PICO and original-source details."><meta property="og:url" content="https://360.meditrue.in/"><meta property="og:type" content="website"><meta property="og:image" content="https://360.meditrue.in/assets/og-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/meditrue-icon.svg" type="image/svg+xml"><title>Meditrue 360 - Clinical Evidence Workspace</title>
 <style>
 :root{--navy:#041d3b;--blue:#0f4c81;--teal:#0d9488;--bg:#eef4fa;--ink:#172033;--muted:#64748b;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -54,9 +54,11 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 #sourceNotes{scroll-margin-top:20px}
 @media(max-width:700px){.top{padding:9px 12px}.topbar{gap:8px;flex-wrap:wrap}.portal-brand b{font-size:12px}.portal-mark{width:32px;height:32px}.portal-nav{order:3;width:100%;margin:0;gap:2px;border-top:1px solid #edf0f5;padding-top:6px}.portal-nav a{font-size:10px;padding:6px 9px}.install-chip{margin-left:auto;font-size:9px;padding:6px 9px}header{padding:38px 14px 72px}.hero h1{font-size:34px}.hero p{font-size:12px}.hero-tags{font-size:9px;gap:7px}main{padding:0 11px 36px;margin-top:-34px}.search-panel{padding:19px 14px 15px}.search-intro h2{font-size:19px}.search{display:flex}.search input{padding:12px 10px;font-size:12px}.search .btn{padding:10px 12px;font-size:11px}.chips .chip{font-size:9px;padding:6px 9px}.panel,.card{padding:13px;border-radius:13px}.card h3{font-size:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detailbody{padding:13px}#detail{padding:8px}.detailhead{padding:13px}.detail-tabs{padding:9px!important}.detail-tabs .btn{font-size:10px}.brief-intro{padding:11px}.actions a,.actions button{font-size:9px}}
 @media(max-width:380px){.portal-nav a{font-size:9px;padding:6px 7px}.search{flex-wrap:wrap}.search input{flex-basis:100%}.search .btn{width:100%}.hero h1{font-size:30px}}
-</style></head>
+.detail-tabs{display:flex;gap:7px;padding:10px 12px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}.detail-tabs .btn{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:8px 10px}.m360-google-cse{position:absolute!important;left:-10000px!important;top:0!important;width:1000px!important;height:2px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}</style><script>window.__gcse={callback:function(){window.__m360GoogleReady=true;}};</script><script async src="https://cse.google.com/cse.js?cx=a418a908ec0ea4cb2"></script>
+</head>
 <body>
-<div class="top"><div class="wrap topbar"><a class="portal-brand" href="./index.html" aria-label="Meditrue 360 home"><span class="portal-mark">m<span>360</span></span><span><b>Meditrue 360</b><small>by Meditrue Pharmaceuticals</small></span></a><nav class="portal-nav" aria-label="Main navigation"><a href="./index.html">Home</a><a class="active" href="#searchPanel">Trials &amp; Evidence</a></nav><button id="installApp" class="chip install-chip" type="button">Install app</button></div></div>
+<div id="top"></div>
+<div class="top"><div class="wrap topbar"><a class="portal-brand" href="#top" aria-label="Meditrue 360 home"><span class="portal-mark">m<span>360</span></span><span><b>Meditrue 360</b><small>by Meditrue Pharmaceuticals</small></span></a><nav class="portal-nav" aria-label="Main navigation"><a href="#top">Home</a><a class="active" href="#searchPanel">Trials &amp; Evidence</a></nav><button id="installApp" class="chip install-chip" type="button">Install app</button></div></div>
 <header><div class="wrap hero"><div class="hero-kicker"><span></span>CLINICAL EVIDENCE · REPRODUCTIVE & MATERNAL HEALTH</div><h1>Explore the evidence. <em>Understand the science.</em></h1><p>A unified research experience for clinicians exploring reproductive medicine, fertility, pregnancy and related specialties. Investigate clinical questions, examine trial design and outcomes, and open the original source record.</p><div class="hero-tags"><span>Complimentary access</span><i></i><span>Original-source access</span><i></i><span>Designed for clinicians</span></div></div></header>
 <main>
 <section class="panel search-panel" id="searchPanel">
@@ -95,8 +97,9 @@ main{max-width:1160px;margin:-43px auto 0;padding:0 20px 56px;position:relative;
 
 <section id="compare" class="panel"><h2 style="font-size:16px">Compare selected trials</h2><div id="compareBody"></div><button class="btn secondary" id="clearCompare">Clear comparison</button></section>
 
+<div id="m360GoogleCse" class="m360-google-cse" aria-hidden="true"><div class="gcse-searchresults-only" data-gname="m360google"></div></div>
 </main>
-<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" style="display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)"><button type="button" class="btn" id="briefTab" aria-selected="true">Clinician’s trial brief</button><button type="button" class="btn secondary" id="fullTab" aria-selected="false">Original registry details</button></div><div class="detailbody" id="detailBody"></div></div></div>
+<div id="detail" role="dialog" aria-modal="true" aria-label="Trial record"><div class="detailbox"><div class="detailhead"><b id="detailTitle">Trial record</b><button class="btn secondary" id="closeDetail">Close record</button></div><div class="detail-tabs" role="tablist" aria-label="Trial record sections"><button type="button" class="btn" id="briefTab" data-detail-tab="snapshot" role="tab" aria-selected="true">Trial Snapshot</button><button type="button" class="btn secondary" id="picoTab" data-detail-tab="pico" role="tab" aria-selected="false">PICO</button><button type="button" class="btn secondary" id="outcomesTab" data-detail-tab="outcomes" role="tab" aria-selected="false">Outcomes &amp; Results</button><button type="button" class="btn secondary" id="clinicalTab" data-detail-tab="clinical" role="tab" aria-selected="false">Clinical Interpretation</button><button type="button" class="btn secondary" id="fullTab" data-detail-tab="full" role="tab" aria-selected="false">Full Trial</button></div><div class="detailbody" id="detailBody"></div></div></div>
 <script>
 (()=> {
 'use strict';
@@ -315,14 +318,16 @@ function reproductiveRelevant(item){
  const text=' '+String([item.title,item.officialTitle,item.conditions,item.interventions,item.summary,item.briefSummary,item.detailed,item.detailedText,item.outcomes,item.primaryOutcomes,item.eligibility,item.studyDesign,item.arms,item.keywords].flat().join(' ').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim())+' ';
  return /\b(preterm|prematur\w*|fetal|foetal|growth restrict\w*|iugr|fgr|small for gestational age|placent\w*|obstetric\w*|maternal|pregnan\w*|gestation\w*|antenatal|prenatal|perinatal|preeclamp\w*|eclamp\w*|stillbirth|intrauterine growth|labou?r|delivery|neonat\w*|ivf|icsi|in vitro fertil\w*|assisted reproduct\w*|embryo\w*|infertil\w*|subfertil\w*|fertilit\w*|reproduct\w*|oocyte\w*|ovarian|ovulation|polycystic ovary|pcos|pcod|pmos|endometriosis|adenomyosis|implantation|sperm\w*|semen|spermatogen\w*|androlog\w*|azoospermia|oligozoospermia|oligospermia|varicocele|amh|ovarian reserve|egg retrieval|follicular|luteal phase)\b/.test(text);
 }
+function isIndexedRegistryLead(item){return /google-indexed registry lead/i.test(String([item.studyType,item.registry,item.registryName].join(' ')))}
 function isIndexedPublication(item){
- return /publication|indexed report/i.test(String([item.registry,item.registryName,item.studyType,item.sourceMode].join(' ')));
+ return !isIndexedRegistryLead(item)&&/publication|indexed report/i.test(String([item.registry,item.registryName,item.studyType,item.sourceMode].join(' ')));
 }
 function resultCountSummary(items){
  const rows=Array.isArray(items)?items:[];
+ const leads=rows.filter(isIndexedRegistryLead).length;
  const publications=rows.filter(isIndexedPublication).length;
- const registered=rows.length-publications;
- return rows.length+' relevant records ('+registered+' registered trials + '+publications+' indexed publications)';
+ const registered=rows.length-publications-leads;
+ return rows.length+' relevant records ('+registered+' registered trials + '+leads+' indexed registry leads + '+publications+' indexed publications)';
 }
 function queryRelevant(item,q){
  const norm=s=>' '+String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')+' ';
@@ -558,7 +563,7 @@ function dedupe(items){
  const map=new Map(),index=new Map(),titleIndex=new Map();
  const normalizeTitle=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
  const trialIdPattern=/^(?:NCT\d{8}|ISRCTN\d{8,}|EUCTR\d{4}-\d{6}-\d{2}|CTRI\/\d{4}\/\d{2,3}\/\d+|ACTRN\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\d{9}|DRKS\d{8}|RBR-[a-z0-9]+|PACTR\d+|IRCT\d+|NTR\d+|NL-OMON\d+)$/i;
- const isPaper=x=>/publication|PubMed|OpenAlex|Europe PMC|Crossref|Preprints|Cochrane|Semantic Scholar/i.test(x.registry||'');
+ const isPaper=x=>/publication|PubMed|OpenAlex|Europe PMC|Crossref|Preprints|Cochrane|Semantic Scholar/i.test(String([x.registry,x.registryName,x.studyType].join(' ')))&&!isIndexedRegistryLead(x);
  for(const x of items){
   const ids=[x.externalId,x.registryId,...(x.secondaryIds||[])].filter(Boolean).map(v=>String(v).trim());
   const trialIds=ids.filter(v=>trialIdPattern.test(v));
@@ -690,26 +695,27 @@ function detail(uid){
  const block=(heading,content)=>'<h3 class="brief-heading">'+esc(heading)+'</h3>'+content;
  const protocol=[x.studyType,x.studyDesign,x.phases].filter(Boolean).join(' • ');
  const population=[x.enrollment?(x.enrollment+' participants planned/reported ('+(x.enrollmentType||'enrolment type not supplied')+')'):'',x.age,x.sex,x.healthy?'Healthy volunteers: '+x.healthy:''].filter(Boolean).join(' • ');
- const briefing=
+ const snapshot=
   '<div class="brief-intro"><b>Trial overview</b><p>This brief summarizes the information reported in the source record. Missing details are identified rather than inferred.</p></div>'+
   block('1. Trial identity',field('Registry / registration ID',x.registry+' • '+x.registryId)+field('Official title',x.officialTitle||x.title)+field('Sponsor / collaborators',x.sponsor)+field('Registration and latest update',[x.firstPost,x.lastUpdate].filter(Boolean).join(' • '))+(x.retrievedAt?field('Source data retrieved',x.retrievedAt):''))+
   block('2. Clinical question and objective',field('Condition / population studied',x.conditions)+field('Study summary / objective',x.summary)+field('Detailed rationale / description',x.detailed))+
-  block('3. PICO · — structured clinical question', '<div class="pico-grid">'+
+  block('4. Study design and protocol',field('Design / phase',protocol)+field('Protocol design details',x.protocolDetails)+field('Treatment protocol / intervention',x.interventions)+field('Study arms and comparator',x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in the available registry feed; inspect intervention and arm descriptions in Full Trial.')+field('Recruitment status',x.status))+
+  block('5. Participants and eligibility',field('Sample size',population)+field('Inclusion / exclusion criteria',x.eligibility)+field('Study locations',x.locations)+renderEligibilityChecklist(x));
+ const pico=block('3. PICO — structured clinical question','<div class="pico-grid">'+
    '<section class="pico-card"><div class="pico-letter">P</div><div><b>Population</b><p>'+esc([x.conditions,x.age,x.sex].filter(Boolean).join(' • ')||'Population details not reported')+'</p><small>'+esc(x.eligibility||'Eligibility criteria not supplied in this record')+'</small></div></section>'+
    '<section class="pico-card"><div class="pico-letter">I</div><div><b>Intervention</b><p>'+esc(picoAssessment(x).fields.I||'Not reported in the source record')+'</p><small>'+esc(x.doseSchedule||'Dose, route and duration: refer to the original protocol')+'</small></div></section>'+
    '<section class="pico-card"><div class="pico-letter">C</div><div><b>Comparator</b><p>'+esc(picoAssessment(x).fields.C||'Not reported in the source record')+'</p><small>'+esc(String(x.arms||'').split(String.fromCharCode(10)).filter(Boolean).join(String.fromCharCode(10))||'Study-arm descriptions not supplied in this record')+'</small></div></section>'+
-   '<section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p><strong>Primary:</strong> '+esc(Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):x.primaryOutcomes||x.outcomes||'Not separately reported')+'</p><small><strong>Secondary:</strong> '+esc(Array.isArray(x.secondaryOutcomes)?x.secondaryOutcomes.join('; '):x.secondaryOutcomes||'Not separately reported')+'</small><small><strong>Assessment timepoints:</strong> '+esc(x.outcomeTimepoints||'See outcome descriptions in the original record')+'</small></div></section></div>')+
-  block('4. Study design and protocol',field('Design / phase',protocol)+field('Protocol design details',x.protocolDetails)+field('Treatment protocol / intervention',x.interventions)+field('Study arms and comparator',x.arms)+field('Dose, route, frequency and duration',x.doseSchedule||'Not separately structured in the available registry feed; inspect intervention and arm descriptions in Original registry details.')+field('Recruitment status',x.status))+
-  block('5. Participants and eligibility',field('Sample size',population)+field('Inclusion / exclusion criteria',x.eligibility)+field('Study locations',x.locations)+renderEligibilityChecklist(x))+
-  block('6. Outcomes and findings',field('Primary and secondary endpoints',x.outcomes)+field('Posted registry results',x.resultsSummary)+field('Safety / adverse events',x.safetySummary||'Not separately reported in the available registry data')+field('Results availability',x.results?'Registry indicates a results section; see posted results and original record.':'No posted results section is indicated in this record.'))+
-  block('7. Conclusion and clinical interpretation',field('Authors\' conclusion',x.authorsConclusion||'Not supplied as a structured conclusion in this registry record. Open linked publication(s) or the original record to verify the authors\' interpretation.')+field('Clinical interpretation',x.clinicalInterpretation||'Not generated. A clinical interpretation requires review of the complete methods, numerical results, risk of bias and publication; the registry record alone may be insufficient.'))+
-  block('8. Limitations and source links',field('Important limitations / missing data',x.limitations||'Review protocol amendments, missing outcome data, sample size, study status and publication before drawing conclusions.')+field('Linked publications / references',x.references&&x.references.length?x.references.join('\n'):'No linked references supplied by this registry feed.'))+
-  '<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div>';
+   '<section class="pico-card"><div class="pico-letter">O</div><div><b>Outcomes</b><p><strong>Primary:</strong> '+esc(Array.isArray(x.primaryOutcomes)?x.primaryOutcomes.join('; '):x.primaryOutcomes||x.outcomes||'Not separately reported')+'</p><small><strong>Secondary:</strong> '+esc(Array.isArray(x.secondaryOutcomes)?x.secondaryOutcomes.join('; '):x.secondaryOutcomes||'Not separately reported')+'</small><small><strong>Assessment timepoints:</strong> '+esc(x.outcomeTimepoints||'See outcome descriptions in the original record')+'</small></div></section></div>');
+ const outcomes=block('6. Outcomes and findings',field('Primary and secondary endpoints',x.outcomes)+field('Posted registry results',x.resultsSummary)+field('Safety / adverse events',x.safetySummary||'Not separately reported in the available registry data')+field('Results availability',x.results?'Registry indicates a results section; see posted results and original record.':'No posted results section is indicated in this record.'));
+ const clinical=block('7. Conclusion and clinical interpretation',field('Authors’ conclusion',x.authorsConclusion||'Not supplied as a structured conclusion in this registry record. Open linked publication(s) or the original record to verify the authors’ interpretation.')+field('Clinical interpretation',x.clinicalInterpretation||'Not generated. A clinical interpretation requires review of the complete methods, numerical results, risk of bias and publication; the registry record alone may be insufficient.'))+
+  block('8. Limitations and source links',field('Important limitations / missing data',x.limitations||'Review protocol amendments, missing outcome data, sample size, study status and publication before drawing conclusions.')+field('Linked publications / references',x.references&&x.references.length?x.references.join('\\n'):'No linked references supplied by this registry feed.'));
  const full=[['Registry / ID',x.registry+' • '+x.registryId],['Recruitment status',x.status],['Study design / phase',protocol],['Sponsor',x.sponsor],['Study summary',x.summary],['Detailed description',x.detailed],['Conditions',x.conditions],['Interventions / arms',x.interventions+'\n'+x.arms],['Primary / secondary outcomes',x.outcomes],['Eligibility',x.eligibility],['Age / sex',x.age+' • '+x.sex],['Locations / sites',x.locations],['Contacts',x.contacts],['Dates / latest update',x.start+' • '+x.primaryCompletion+' • '+x.lastUpdate],['Registry results',x.resultsSummary|| (x.results?'Results section indicated by source':'No registry results flag supplied')],['References',x.references?.join('\n')]].map(([h,v])=>'<h4>'+esc(h)+'</h4><p>'+esc(v||'Not supplied by source')+'</p>').join('')+'<div class="actions"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original registry record ↗</a></div><div class="note">Eligibility text is reproduced for review only. A registry match cannot establish individual eligibility; the trial investigator/site makes that determination.</div>';
  const body=$('detailBody');
- body.dataset.briefing=briefing;body.dataset.full=full;body.innerHTML=briefing;
- $('briefTab').onclick=()=>{body.innerHTML=body.dataset.briefing;$('briefTab').classList.remove('secondary');$('fullTab').classList.add('secondary');$('briefTab').setAttribute('aria-selected','true');$('fullTab').setAttribute('aria-selected','false')};
- $('fullTab').onclick=()=>{body.innerHTML=body.dataset.full;$('fullTab').classList.remove('secondary');$('briefTab').classList.add('secondary');$('fullTab').setAttribute('aria-selected','true');$('briefTab').setAttribute('aria-selected','false')};
+ const views={snapshot,pico,outcomes,clinical,full};
+ const tabs=[...document.querySelectorAll('[data-detail-tab]')];
+ const activate=key=>{body.innerHTML=views[key]||snapshot;tabs.forEach(tab=>{const active=tab.dataset.detailTab===key;tab.classList.toggle('secondary',!active);tab.setAttribute('aria-selected',active?'true':'false');});};
+ tabs.forEach(tab=>{tab.onclick=()=>activate(tab.dataset.detailTab);});
+ activate('snapshot');
  $('detail').classList.add('open');
 }
 function compare(){const xs=[...state.selected].map(byUid).filter(Boolean);$('compare').style.display=xs.length>1?'block':'none';if(xs.length<2)return;const fields=['registry','registryId','status','studyType','studyDesign','phases','enrollment','sponsor','conditions','interventions','arms','primaryOutcomes','secondaryOutcomes','outcomes','resultsSummary','eligibility','countries','locations','lastUpdate','url'];$('compareBody').innerHTML='<div style="overflow:auto"><table class="compare-table"><thead><tr><th>Field</th>'+xs.map(x=>'<th>'+esc(x.title)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(f=>'<tr><th>'+esc(f)+'</th>'+xs.map(x=>'<td>'+esc(x[f]||'Not supplied')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
@@ -1297,6 +1303,54 @@ async function pubmedTrialReports(q){
   return mapOther({regId:pmid?'PMID:'+pmid:'',title,statusLabel:'PUBLICATION',studyType:'PubMed indexed clinical-trial publication',summary:abstract,detailed:abstract,condition:abstract,interventions:abstract,outcomes:abstract,journal:n.querySelector('ISOAbbreviation')?.textContent||'',lastUpdateDt:n.querySelector('PubDate Year')?.textContent||'',url:pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':'https://pubmed.ncbi.nlm.nih.gov/'},'PubMed • Clinical-trial publications');
  }).filter(x=>x.title);
 }
+let googleCseSearchSequence=0;
+function googleIndexedRegistryLeads(query,sequence){
+ return new Promise(resolve=>{
+  const root=$('m360GoogleCse');let finished=false,observer=null,timer=null;
+  const finish=rows=>{if(finished)return;finished=true;if(observer)observer.disconnect();if(timer)clearTimeout(timer);resolve(rows||[])};
+  const registryFor=url=>{
+   const rules=[
+    [/ctri\.nic\.in|ctri\.icmr\.org\.in/i,'CTRI India'],
+    [/anzctr\.org\.au/i,'ANZCTR'],
+    [/isrctn\.com/i,'ISRCTN'],
+    [/drks\.de/i,'DRKS'],
+    [/euclinicaltrials\.eu|clinicaltrialsregister\.eu/i,'EU CTIS'],
+    [/clinicaltrials\.gov/i,'ClinicalTrials.gov'],
+    [/umin\.ac\.jp|jrct\.niph\.go\.jp/i,'UMIN / jRCT'],
+    [/chictr\.org\.cn/i,'ChiCTR'],
+    [/ensaiosclinicos\.gov\.br/i,'ReBEC'],
+    [/pactr\.samrc\.ac\.za/i,'PACTR'],
+    [/irct\.beh?dasht\.gov\.ir/i,'IRCT'],
+    [/trialregister\.nl/i,'Dutch Trial Register']
+   ];
+   return rules.find(([pattern])=>pattern.test(url))?.[1]||'';
+  };
+  const parse=()=>{
+   if(sequence!==activeSearchSequence||state.query!==query){finish([]);return}
+   const cards=[...root.querySelectorAll('.gsc-webResult')],rows=[];
+   for(const card of cards){
+    const link=card.querySelector('a.gs-title')||card.querySelector('.gs-title a')||card.querySelector('a');
+    const url=link?.href||'';if(!url||!/^https?:/i.test(url))continue;
+    const registry=registryFor(url);if(!registry)continue;
+    const title=(link.textContent||'').trim(),snippet=(card.querySelector('.gs-snippet')?.textContent||'').trim();
+    if(!title||!/(trial|study|protocol|randomi[sz]ed|recruitment|registration)/i.test(title+' '+snippet))continue;
+    const identity=(title+' '+snippet+' '+url).match(/NCT\d{8}|ISRCTN\d{8,}|EUCTR\d{4}-\d{6}-\d{2}|CTRI\/\d{4}\/\d{2,3}\/\d+|ACTRN\d{14}|ChiCTR[A-Z0-9-]{6,18}|jRCT[A-Za-z0-9]+|UMIN\d{9}|DRKS\d{8}|RBR-[a-z0-9]+|PACTR\d+|IRCT\d+|NTR\d+|NL-OMON\d+/i);
+    const id=identity?.[0]||url;
+    const row=mapOther({regId:id,title,statusLabel:'INDEXED_LEAD_NOT_VERIFIED',studyType:'Google-indexed registry lead',summary:snippet,condition:query,url},registry+' • indexed lead');
+    row.sourceMode='live-indexed';row.studyType='Google-indexed registry lead — original registry record not yet verified';row.evidenceLevel='Indexed registry lead';row.registryId=identity?.[0]||'Identifier not extracted';row.externalId=id;row.sourceUrl=url;row.url=url;
+    rows.push(row);
+   }
+   finish(dedupe(rows));
+  };
+  const element=window.google?.search?.cse?.element?.getElement?.('m360google');
+  if(!element){timer=setTimeout(()=>finish([]),7000);return}
+  observer=new MutationObserver(()=>{if(root.querySelector('.gsc-webResult'))parse()});
+  observer.observe(root,{childList:true,subtree:true});
+  timer=setTimeout(parse,7000);
+  try{element.clearAllResults?.();element.execute('('+query+') clinical trial registry trial registration CTRI ANZCTR UMIN ChiCTR jRCT ISRCTN DRKS ReBEC')}
+  catch(_){finish([])}
+ });
+}
 async function search(q,fastShortcut=false){
  q=clean(q);
  if(q.length<3){$('statusLine').textContent='Enter at least 3 characters to search.';return}
@@ -1307,7 +1361,7 @@ async function search(q,fastShortcut=false){
  $('statusLine').textContent='Searching connected clinical-trial registries and evidence sources…';$('results').innerHTML='';
  $('changeLog').style.display='none';
  let completed=0,failed=0,settledAll=false;
- const totalSources=9;
+ const totalSources=11;
  const updateSnapshot=()=>{
   if(sequence!==activeSearchSequence)return;
   state.lastRun=new Date().toISOString();
@@ -1343,7 +1397,9 @@ async function search(q,fastShortcut=false){
    ['DRKS',()=>searchAcrossVariants(drks,q,false)],
     ['Europe PMC trial publications',()=>searchAcrossVariants(europePmcTrialReports,q,false)],
     ['PubMed trial publications',()=>searchAcrossVariants(pubmedTrialReports,q,false)],
-    ['OpenAlex trial publications',()=>searchAcrossVariants(openAlexTrials,q,false)]
+    ['OpenAlex trial publications',()=>searchAcrossVariants(openAlexTrials,q,false)],
+   ['Regional registry-indexed reports',()=>regionalIndexedTrials(q)],
+   ['Google-indexed registry leads',()=>googleIndexedRegistryLeads(q,sequence)]
   ];
   const started=tasks.map(()=>Date.now());
   const tracked=tasks.map(([label,run],i)=>Promise.resolve().then(run).then(rows=>{
