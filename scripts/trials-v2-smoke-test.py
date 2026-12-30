@@ -38,7 +38,7 @@ def main():
  for text in ("Study methods and eligibility","Dose, route, frequency and duration","Conclusion and clinical interpretation","Clinical interpretation","Important limitations / missing data","Linked publications / references","resultsSummary"):
   check(text in page,f"Doctor Briefing includes {text}")
  check("PICO · snapshot" in page and "picoAssessment(x)" in page and ">Dr Brief</button>" in page and "function buildDoctorBrief(x)" in page and "Clinical takeaway:" in page and "const methods=block(" in page,"Dr Brief and PICO are available in the full trial reader and result cards")
- check("function picoAssessment(x)" in page and "Recently updated · PICO · completeness" in page,"complete PICO trials are prioritised ahead of partial PICO records")
+ check("function picoAssessment(x)" in page and "Newest update first" in page,"complete PICO trials are prioritised ahead of partial PICO records")
  check("const eligibility=value(x.eligibility)" in page and "Eligibility: '+eligibility.slice(0,280)" in page,"PICO population shows reported eligibility context when available")
  check('id="evidenceQuickFilters"' in page and 'data-evidence-view="recruiting"' in page and 'data-evidence-view="results"' in page and page.index('id="evidenceQuickFilters"')<page.index('<details class="filter-drawer">'),"quick evidence views are visible above the collapsed advanced-filter drawer")
  check("if(!status||!results)return;" in page,"optional CCRAS loader safely skips when its panel is absent")
