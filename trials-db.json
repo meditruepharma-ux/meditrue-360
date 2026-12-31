@@ -1,5 +1,5 @@
 {
-  "updatedAt": "31 Dec 2026, 02:39 AM IST",
+  "updatedAt": "01 Jan 2027, 02:34 AM IST",
   "count": 946,
   "items": [
     {
@@ -770,8 +770,8 @@
       "topic": "Upcoming OB/GYN Trials",
       "source": "ClinicalTrials.gov",
       "sourceKey": "ctgov",
-      "statusGroup": "future",
-      "statusLabel": "Upcoming: NOT YET RECRUITING",
+      "statusGroup": "registry",
+      "statusLabel": "Registered: NOT YET RECRUITING",
       "badgeClass": "b-ct",
       "hasFullText": true,
       "pmcid": "",
@@ -27518,8 +27518,8 @@
       "topic": "Upcoming OB/GYN Trials",
       "source": "ClinicalTrials.gov",
       "sourceKey": "ctgov",
-      "statusGroup": "future",
-      "statusLabel": "Upcoming: NOT YET RECRUITING",
+      "statusGroup": "registry",
+      "statusLabel": "Registered: NOT YET RECRUITING",
       "badgeClass": "b-ct",
       "hasFullText": true,
       "pmcid": "",
