@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T21:30:44+00:00",
+  "generatedAt": "2027-01-01T21:29:52+00:00",
   "monitorMeaning": "A changed source page is a human-review signal only. It is not proof that a clinical recommendation or guideline version changed.",
   "curatedListMeaning": "Selected official reference documents, not an exhaustive guideline catalogue. Confirm the live source before clinical use.",
   "curatedGuidelines": [
@@ -51,11 +51,11 @@
       "url": "https://www.who.int/publications/i/item/9789241549912",
       "publisher": "World Health Organization",
       "httpStatus": 200,
-      "contentHash": "8eec302574974226ff5a02817082bf2d6d4381d764d6da7c841301ac021685f5",
-      "lastCheckedAt": "2026-12-31T21:30:44+00:00",
-      "monitorStatus": "no_page_change_detected",
-      "reviewRequired": false,
-      "lastChangedAt": null
+      "contentHash": "10936c993ee031d8f85608590b34002576bcf8ecb4c94f318fdfb65d3a1d762b",
+      "lastCheckedAt": "2027-01-01T21:29:52+00:00",
+      "monitorStatus": "changed_review_required",
+      "reviewRequired": true,
+      "lastChangedAt": "2027-01-01T21:29:52+00:00"
     },
     {
       "id": "who-preeclampsia",
@@ -63,11 +63,11 @@
       "url": "https://www.who.int/publications/i/item/9789241548335",
       "publisher": "World Health Organization",
       "httpStatus": 200,
-      "contentHash": "0f7a770deccba70c006c877ace52d94f20773536075bbacbba386433b48be09f",
-      "lastCheckedAt": "2026-12-31T21:30:44+00:00",
-      "monitorStatus": "no_page_change_detected",
-      "reviewRequired": false,
-      "lastChangedAt": null
+      "contentHash": "70e2e32cb65870860705f04bf232496001be14099bd856ee35a74bd748aa2b5f",
+      "lastCheckedAt": "2027-01-01T21:29:52+00:00",
+      "monitorStatus": "changed_review_required",
+      "reviewRequired": true,
+      "lastChangedAt": "2027-01-01T21:29:52+00:00"
     },
     {
       "id": "who-intrapartum",
@@ -75,11 +75,11 @@
       "url": "https://www.who.int/publications/i/item/9789241550215",
       "publisher": "World Health Organization",
       "httpStatus": 200,
-      "contentHash": "3e821e31ca2f7089210ffe516a822ef605e4ec81f97f98f8e53889e7dfdb064b",
-      "lastCheckedAt": "2026-12-31T21:30:44+00:00",
-      "monitorStatus": "no_page_change_detected",
-      "reviewRequired": false,
-      "lastChangedAt": null
+      "contentHash": "e5b9937e851754d8e9176a2eecbff098d2dd6c1353558a8032c769bd24224717",
+      "lastCheckedAt": "2027-01-01T21:29:52+00:00",
+      "monitorStatus": "changed_review_required",
+      "reviewRequired": true,
+      "lastChangedAt": "2027-01-01T21:29:52+00:00"
     },
     {
       "id": "who-maternal-perinatal",
@@ -88,7 +88,7 @@
       "publisher": "World Health Organization",
       "httpStatus": 200,
       "contentHash": "27d1520ed4e77c1f26eb5eb0e7ace4b9d5fa204ef9e77598d3aedf4750f9b4f8",
-      "lastCheckedAt": "2026-12-31T21:30:44+00:00",
+      "lastCheckedAt": "2027-01-01T21:29:52+00:00",
       "monitorStatus": "no_page_change_detected",
       "reviewRequired": false,
       "lastChangedAt": null
