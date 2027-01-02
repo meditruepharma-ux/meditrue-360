@@ -1169,7 +1169,7 @@ async function loadRebecAllRecords(){
   // Do not assume ReBEC uses a particular element name for each ICTRP record.
   // Discover the smallest XML elements that contain both a registry identifier and title.
   const get=(node,names)=>fields(node,names);
-  const idFields=['primary_registry_id','primary_id','primary_identifier','org_study_id','trial_id','trialid','trial_number','trialnumber','registration_number','registry_id','record_id','unique_id','rbr_id','id'];
+  const idFields=['trial_id','main_id','primary_registry_id','primary_id','primary_identifier','org_study_id','trialid','trial_number','trialnumber','registration_number','registry_id','record_id','unique_id','rbr_id'];
   const titleFields=['public_title','scientific_title','study_title','brief_title','trial_title','official_title','title'];
   const hasIdentity=node=>{
    const id=get(node,idFields)||node.getAttribute?.('id')||'';
@@ -1182,15 +1182,16 @@ async function loadRebecAllRecords(){
   const rows=nodes.map(node=>{
    const id=get(node,idFields)||node.getAttribute?.('id')||'';
    const title=get(node,titleFields);
-   const conditions=get(node,['health_condition','health_conditions','condition','conditions']);
-   const intervention=get(node,['intervention','intervention_name','intervention_description','interventions','arm']);
+   const conditions=get(node,['hc_freetext','hc_keyword','hc_code','health_condition','health_conditions','condition','conditions']);
+   const intervention=get(node,['i_freetext','i_keyword','i_code','intervention','intervention_name','intervention_description','interventions','arm']);
    const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
    const secondary=get(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
    const inclusion=get(node,['inclusion_criteria','eligibility_criteria','inclusion']);
+   const exclusion=get(node,['exclusion_criteria','exclusion']);
    const comparator=get(node,['control_intervention','comparator','control_group']);
    const summary=get(node,['brief_summary','summary','scientific_title','public_title']);
-   const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name','source_support']);
-   const countries=get(node,['countries','country','recruitment_country']);
+   const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name','source_name','source_support']);
+   const countries=get(node,['country2','countries','country','recruitment_country']);
    const sourceUrl=get(node,['url','web_address','trial_url','public_url']);
    const fullText=String(node.textContent||'').replace(/\\s+/g,' ').trim();
    const url=sourceUrl||(/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id)+'/':'https://ensaiosclinicos.gov.br/');
@@ -1201,14 +1202,14 @@ async function loadRebecAllRecords(){
     summary,condition:conditions,interventions:intervention,
     primaryOutcomes:primary,secondaryOutcomes:secondary,
     outcomes:[primary,secondary].filter(Boolean).join(' | '),
-    eligibility:inclusion,authors:sponsor,locations:countries,
+    eligibility:[inclusion,exclusion].filter(Boolean).join(' | '),exclusionText:exclusion,authors:sponsor,locations:countries,
     startDate:get(node,['date_enrolment','start_date','study_start_date']),
     lastUpdateDt:get(node,['date_registration','last_update_submitted','last_update']),
     url
    },'ReBEC • Brazil');
    rec.sourceMode='live-api';
    rec.conditions=conditions;rec.interventions=intervention;rec.summary=summary;
-   rec.eligibility=inclusion;rec.studyDesign=get(node,['study_design','design']);
+   rec.eligibility=[inclusion,exclusion].filter(Boolean).join(' | ');rec.exclusionText=exclusion;rec.studyDesign=get(node,['study_design','design']);
    rec.population=inclusion||conditions;rec.intervention=intervention;
    rec.comparator=comparator;rec.outcomes=[primary,secondary].filter(Boolean).join(' | ');
    rec.matchedTerms=fullText;rec.matchedFields=fullText;
