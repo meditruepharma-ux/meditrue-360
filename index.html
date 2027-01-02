@@ -1150,57 +1150,77 @@ async function semanticScholarTrials(q){
   return rec;
  }).filter(x=>x.title&&queryRelevant(x,q));
 }
+let rebecAllRecordsPromise=null;
+let rebecAllRecordsLoadedAt=0;
+async function loadRebecAllRecords(){
+ if(rebecAllRecordsPromise&&Date.now()-rebecAllRecordsLoadedAt<6*60*60*1000)return rebecAllRecordsPromise;
+ rebecAllRecordsPromise=(async()=>{
+  const j=await worker('rebec_search','__ALL__',1,20,{},180000);
+  if(j.completeDataset!==true||!j.raw)throw Error('ReBEC did not confirm delivery of its complete XML dataset.');
+  const doc=new DOMParser().parseFromString(String(j.raw),'text/xml');
+  if(doc.querySelector('parsererror'))throw Error('ReBEC returned unreadable XML');
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const fields=(node,names)=>{
+   const wanted=new Set(names.map(norm));
+   const all=[node,...node.getElementsByTagName('*')];
+   const vals=all.filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
+   return [...new Set(vals)].join('; ');
+  };
+  const recordNames=new Set(['trial','clinicalstudy','clinicaltrial','studyrecord','record']);
+  let nodes=[...doc.getElementsByTagName('*')].filter(e=>recordNames.has(norm(e.localName||e.nodeName)));
+  const get=(node,names)=>fields(node,names);
+  const hasIdentity=node=>{
+   const id=get(node,['primary_registry_id','primary_id','primary_identifier','org_study_id','trial_id','registration_number','rbr_id','id'])||node.getAttribute?.('id')||'';
+   const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
+   return Boolean(id&&title);
+  };
+  nodes=nodes.filter(hasIdentity);
+  if(!nodes.length&&hasIdentity(doc.documentElement))nodes=[doc.documentElement];
+  const rows=nodes.map(node=>{
+   const id=get(node,['primary_registry_id','primary_id','primary_identifier','org_study_id','trial_id','registration_number','rbr_id','id'])||node.getAttribute?.('id')||'';
+   const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
+   const conditions=get(node,['health_condition','health_conditions','condition','conditions']);
+   const intervention=get(node,['intervention','intervention_name','intervention_description','interventions','arm']);
+   const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
+   const secondary=get(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
+   const inclusion=get(node,['inclusion_criteria','eligibility_criteria','inclusion']);
+   const comparator=get(node,['control_intervention','comparator','control_group']);
+   const summary=get(node,['brief_summary','summary','scientific_title','public_title']);
+   const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name','source_support']);
+   const countries=get(node,['countries','country','recruitment_country']);
+   const sourceUrl=get(node,['url','web_address','trial_url','public_url']);
+   const fullText=String(node.textContent||'').replace(/\\s+/g,' ').trim();
+   const url=sourceUrl||(/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id)+'/':'https://ensaiosclinicos.gov.br/');
+   const rec=mapOther({
+    regId:id,title,statusLabel:get(node,['recruitment_status','overall_status','status']),
+    studyType:get(node,['study_type','study_design','design']),
+    phase:get(node,['phase','study_phase']),
+    summary,condition:conditions,interventions:intervention,
+    primaryOutcomes:primary,secondaryOutcomes:secondary,
+    outcomes:[primary,secondary].filter(Boolean).join(' | '),
+    eligibility:inclusion,authors:sponsor,locations:countries,
+    startDate:get(node,['date_enrolment','start_date','study_start_date']),
+    lastUpdateDt:get(node,['date_registration','last_update_submitted','last_update']),
+    url
+   },'ReBEC • Brazil');
+   rec.sourceMode='live-api';
+   rec.conditions=conditions;rec.interventions=intervention;rec.summary=summary;
+   rec.eligibility=inclusion;rec.studyDesign=get(node,['study_design','design']);
+   rec.population=inclusion||conditions;rec.intervention=intervention;
+   rec.comparator=comparator;rec.outcomes=[primary,secondary].filter(Boolean).join(' | ');
+   rec.matchedTerms=fullText;rec.matchedFields=fullText;
+   rec.registryName='ReBEC';rec.externalId=id;rec.sourceUrl=url;rec.url=url;
+   return rec;
+  }).filter(x=>x.externalId&&x.title);
+  if(!rows.length)throw Error('The complete ReBEC XML was received, but no trial records with recognised IDs and titles could be parsed. XML structure needs review.');
+  rebecAllRecordsLoadedAt=Date.now();
+  return dedupe(rows);
+ })().catch(error=>{rebecAllRecordsPromise=null;throw error});
+ return rebecAllRecordsPromise;
+}
 async function rebecTrials(q){
- // ReBEC's authorised XML export can take longer than the normal search relays.
- const j=await worker('rebec_search',q,1,20,{},150000);
- const doc=new DOMParser().parseFromString(String(j.raw||''),'text/xml');
- if(doc.querySelector('parsererror'))throw Error('ReBEC returned unreadable XML');
- const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
- const fields=(node,names)=>{
-  const wanted=new Set(names.map(norm));
-  const all=[node,...node.getElementsByTagName('*')];
-  const vals=all.filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
-  return [...new Set(vals)].join('; ');
- };
- const recordNames=new Set(['trial','clinicalstudy','clinicaltrial','studyrecord','record']);
- let nodes=[...doc.getElementsByTagName('*')].filter(e=>recordNames.has(norm(e.localName||e.nodeName)));
- const get=(node,names)=>fields(node,names);
- const hasIdentity=node=>get(node,['primary_registry_id','org_study_id','trial_id','registration_number','rbr_id','id']).length>0&&get(node,['public_title','scientific_title','study_title','brief_title','title']).length>0;
- nodes=nodes.filter(hasIdentity);
- if(!nodes.length&&hasIdentity(doc.documentElement))nodes=[doc.documentElement];
- const rows=nodes.map(node=>{
-  const id=get(node,['primary_registry_id','org_study_id','trial_id','registration_number','rbr_id','id']);
-  const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
-  const conditions=get(node,['health_condition','health_conditions','condition','conditions']);
-  const intervention=get(node,['intervention','intervention_name','intervention_description','interventions','arm']);
-  const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
-  const secondary=get(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
-  const inclusion=get(node,['inclusion_criteria','eligibility_criteria','inclusion']);
-  const comparator=get(node,['control_intervention','comparator','control_group']);
-  const summary=get(node,['brief_summary','summary','scientific_title']);
-  const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name']);
-  const countries=get(node,['countries','country','recruitment_country']);
-  const url=/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id)+'/':'https://ensaiosclinicos.gov.br/';
-  const rec=mapOther({
-   regId:id,title,statusLabel:get(node,['recruitment_status','overall_status','status']),
-   studyType:get(node,['study_type','study_design','design']),
-   phase:get(node,['phase','study_phase']),
-   summary,condition:conditions,interventions:intervention,
-   primaryOutcomes:primary,secondaryOutcomes:secondary,
-   outcomes:[primary,secondary].filter(Boolean).join(' | '),
-   eligibility:inclusion,authors:sponsor,locations:countries,
-   startDate:get(node,['date_enrolment','start_date','study_start_date']),
-   lastUpdateDt:get(node,['date_registration','last_update_submitted','last_update']),
-   url
-  },'ReBEC • Brazil');
-  rec.sourceMode='live-api';
-  rec.conditions=conditions;rec.interventions=intervention;rec.summary=summary;
-  rec.eligibility=inclusion;rec.studyDesign=get(node,['study_design','design']);
-  rec.population=inclusion||conditions;rec.intervention=intervention;
-  rec.comparator=comparator;rec.outcomes=[primary,secondary].filter(Boolean).join(' | ');
-  return rec;
- }).filter(x=>x.externalId&&x.title&&queryRelevant(x,q));
- return dedupe(rows);
+ const rows=await loadRebecAllRecords();
+ return rows.filter(x=>queryRelevant(x,q));
 }
 
 let activeSearchPreviousSnapshot=[];
