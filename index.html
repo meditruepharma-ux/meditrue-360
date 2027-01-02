@@ -1166,19 +1166,22 @@ async function loadRebecAllRecords(){
    const vals=all.filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
    return [...new Set(vals)].join('; ');
   };
-  const recordNames=new Set(['trial','clinicalstudy','clinicaltrial','studyrecord','record']);
-  let nodes=[...doc.getElementsByTagName('*')].filter(e=>recordNames.has(norm(e.localName||e.nodeName)));
+  // Do not assume ReBEC uses a particular element name for each ICTRP record.
+  // Discover the smallest XML elements that contain both a registry identifier and title.
   const get=(node,names)=>fields(node,names);
+  const idFields=['primary_registry_id','primary_id','primary_identifier','org_study_id','trial_id','trialid','trial_number','trialnumber','registration_number','registry_id','record_id','unique_id','rbr_id','id'];
+  const titleFields=['public_title','scientific_title','study_title','brief_title','trial_title','official_title','title'];
   const hasIdentity=node=>{
-   const id=get(node,['primary_registry_id','primary_id','primary_identifier','org_study_id','trial_id','registration_number','rbr_id','id'])||node.getAttribute?.('id')||'';
-   const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
+   const id=get(node,idFields)||node.getAttribute?.('id')||'';
+   const title=get(node,titleFields);
    return Boolean(id&&title);
   };
-  nodes=nodes.filter(hasIdentity);
+  const allElements=[...doc.getElementsByTagName('*')];
+  let nodes=allElements.filter(node=>hasIdentity(node)&&![...node.children].some(child=>hasIdentity(child)));
   if(!nodes.length&&hasIdentity(doc.documentElement))nodes=[doc.documentElement];
   const rows=nodes.map(node=>{
-   const id=get(node,['primary_registry_id','primary_id','primary_identifier','org_study_id','trial_id','registration_number','rbr_id','id'])||node.getAttribute?.('id')||'';
-   const title=get(node,['public_title','scientific_title','study_title','brief_title','title']);
+   const id=get(node,idFields)||node.getAttribute?.('id')||'';
+   const title=get(node,titleFields);
    const conditions=get(node,['health_condition','health_conditions','condition','conditions']);
    const intervention=get(node,['intervention','intervention_name','intervention_description','interventions','arm']);
    const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
