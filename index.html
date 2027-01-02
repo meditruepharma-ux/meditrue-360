@@ -406,14 +406,14 @@ function queryRelevant(item,q){
  // Broad specialty shortcuts match clinical topics across title, condition,
  // intervention and abstract fields instead of requiring exact ingredient mentions.
  const broadTopics=[
-  [/^pcos$|^pcod$|^pmos$|polycystic/i,['pcos','pcod','pmos','polycystic ovary','polycystic ovarian','polycystic ovaries','polycystic ovarian disease','stein leventhal','hyperandrogenism','anovulation','oligo ovulation','ovulation','ovulatory dysfunction','ovarian morphology','insulin resistance','hyperinsulinemia','hyperinsulinaemia','hirsutism','metabolic syndrome','menstrual irregularity','amenorrhea','acne']],
+  [/^pcos$|^pcod$|^pmos$|polycystic/i,['pcos','pcod','pmos','sop','polycystic ovary','polycystic ovarian','polycystic ovaries','polycystic ovarian disease','stein leventhal','sindrome dos ovarios policisticos','sindrome do ovario policistico','ovarios policisticos','ovario policistico','ovario policistico','hyperandrogenism','anovulation','oligo ovulation','ovulation','ovulatory dysfunction','ovarian morphology','insulin resistance','hyperinsulinemia','hyperinsulinaemia','hirsutism','metabolic syndrome','menstrual irregularity','amenorrhea','acne']],
   [/^ivf$|^icsi$|ivf|assisted reproduction/i,['ivf','icsi','in vitro fertil','assisted reproduct','assisted conception','assisted reproductive technology','embryo transfer','frozen embryo transfer','embryology','embryo cryopreservation','embryo freezing','embryo culture','blastocyst','preimplantation genetic testing','pgta','pgd','oocyte retrieval','oocyte pick up','ovarian stimulation','intracytoplasmic sperm','fertility treatment','fertility preservation','intrauterine insemination','iui','artificial insemination']],
   [/female infertility|^infertility$/i,['infertil','subfertil','female factor','male factor','ovarian reserve','tubal factor','uterine factor','unexplained infertility','primary infertility','secondary infertility','conception','fertility treatment','fertility evaluation','reproductive medicine','reproductive endocrinology','assisted reproduct','ivf','icsi']],
   [/male infertility|^andrology$/i,['male infertil','sperm','semen','spermatogen','azoospermia','oligozoospermia','varicocele','testicular','androlog']],
   [/hypogonadism|male hormones/i,['hypogonad','testosterone','androgen deficiency','gonadal dysfunction','testicular function','male infertility']],
   [/thyroid/i,['thyroid','hypothyroid','hyperthyroid','thyroxine','levothyroxine','tsh','thyroid stimulating hormone']],
   [/reproductive urology|urology/i,['urolog','androlog','erectile dysfunction','ejaculatory dysfunction','varicocele','prostat','male reproductive','lower urinary tract']],
-  [/endometriosis/i,['endometriosis','adenomyosis','endometrioma','endometrial lesion']],
+  [/endometriosis/i,['endometriosis','endometriose','adenomyosis','adenomiose','endometrioma','endometrial lesion']],
   [/gestational diabetes|^gdm$/i,['gestational diabetes','diabetes in pregnancy','maternal glucose','gdm']],
   [/preeclampsia|pre eclampsia/i,['preeclampsia','pre eclampsia','eclampsia','hypertensive disorder of pregnancy','pregnancy induced hypertension']],
   [/^pregnancy$|obstetric/i,['pregnan','gestation','obstetric','maternal','antenatal','prenatal','perinatal','childbirth','labour','labor','delivery','fetal','foetal']]
