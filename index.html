@@ -1160,63 +1160,69 @@ async function loadRebecAllRecords(){
   const doc=new DOMParser().parseFromString(String(j.raw),'text/xml');
   if(doc.querySelector('parsererror'))throw Error('ReBEC returned unreadable XML');
   const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const allElements=[...doc.getElementsByTagName('*')];
+  const descendants=node=>[node,...node.getElementsByTagName('*')];
   const fields=(node,names)=>{
    const wanted=new Set(names.map(norm));
-   const all=[node,...node.getElementsByTagName('*')];
-   const vals=all.filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
+   const vals=descendants(node).filter(e=>wanted.has(norm(e.localName||e.nodeName))).map(e=>(e.textContent||'').trim()).filter(Boolean);
    return [...new Set(vals)].join('; ');
   };
-  // Do not assume ReBEC uses a particular element name for each ICTRP record.
-  // Discover the smallest XML elements that contain both a registry identifier and title.
-  const get=(node,names)=>fields(node,names);
-  const idFields=['trial_id','main_id','primary_registry_id','primary_id','primary_identifier','org_study_id','trialid','trial_number','trialnumber','registration_number','registry_id','record_id','unique_id','rbr_id'];
+  const idFields=['trial_id','main_id','primary_registry_id','primary_id','primary_identifier','org_study_id','trialid','trial_number','trialnumber','registration_number','registry_id','record_id','unique_id','rbr_id','registration_id','registry_trial_id'];
   const titleFields=['public_title','scientific_title','study_title','brief_title','trial_title','official_title','title'];
-  const hasIdentity=node=>{
-   const id=get(node,idFields)||node.getAttribute?.('id')||'';
-   const title=get(node,titleFields);
-   return Boolean(id&&title);
+  const idsIn=node=>[...new Set((String(node?.textContent||'').match(/RBR-[A-Za-z0-9-]+/gi)||[]).map(v=>v.toUpperCase()))];
+  const idFrom=node=>{
+   const tagged=fields(node,idFields);
+   const match=tagged.match(/RBR-[A-Za-z0-9-]+/i)||String(node?.textContent||'').match(/RBR-[A-Za-z0-9-]+/i);
+   return match?match[0].toUpperCase():'';
   };
-  const allElements=[...doc.getElementsByTagName('*')];
-  let nodes=allElements.filter(node=>hasIdentity(node)&&![...node.children].some(child=>hasIdentity(child)));
-  if(!nodes.length&&hasIdentity(doc.documentElement))nodes=[doc.documentElement];
-  const rows=nodes.map(node=>{
-   const id=get(node,idFields)||node.getAttribute?.('id')||'';
-   const title=get(node,titleFields);
-   const conditions=get(node,['hc_freetext','hc_keyword','hc_code','health_condition','health_conditions','condition','conditions']);
-   const intervention=get(node,['i_freetext','i_keyword','i_code','intervention','intervention_name','intervention_description','interventions','arm']);
-   const primary=get(node,['primary_outcome','primary_outcomes','primary_endpoint']);
-   const secondary=get(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
-   const inclusion=get(node,['inclusion_criteria','eligibility_criteria','inclusion']);
-   const exclusion=get(node,['exclusion_criteria','exclusion']);
-   const comparator=get(node,['control_intervention','comparator','control_group']);
-   const summary=get(node,['brief_summary','summary','scientific_title','public_title']);
-   const sponsor=get(node,['primary_sponsor','sponsor','sponsor_name','source_name','source_support']);
-   const countries=get(node,['country2','countries','country','recruitment_country']);
-   const sourceUrl=get(node,['url','web_address','trial_url','public_url']);
+  const titleFrom=node=>fields(node,titleFields).split('; ').map(v=>v.trim()).find(Boolean)||'';
+  // ReBEC's ICTRP XML has appeared with different wrapper element names.
+  // Identify one record by its unique RBR identifier, then select the outermost
+  // single-record container (its parent contains multiple record IDs).
+  const candidates=allElements.filter(node=>idsIn(node).length===1&&titleFrom(node));
+  const nodes=candidates.filter(node=>{
+   const parent=node.parentElement;
+   return !parent||idsIn(parent).length!==1;
+  });
+  const selectedNodes=nodes.length?nodes:candidates.filter(node=>!candidates.some(other=>other!==node&&other.contains(node)&&idsIn(other).length===1));
+  const rows=selectedNodes.map(node=>{
+   const id=idFrom(node);
+   const title=titleFrom(node);
+   const conditions=fields(node,['hc_freetext','hc_keyword','hc_code','health_condition','health_conditions','condition','conditions']);
+   const intervention=fields(node,['i_freetext','i_keyword','i_code','intervention','intervention_name','intervention_description','interventions','arm']);
+   const primary=fields(node,['primary_outcome','primary_outcomes','primary_endpoint']);
+   const secondary=fields(node,['secondary_outcome','secondary_outcomes','secondary_endpoint']);
+   const inclusion=fields(node,['inclusion_criteria','eligibility_criteria','inclusion']);
+   const exclusion=fields(node,['exclusion_criteria','exclusion']);
+   const comparator=fields(node,['control_intervention','comparator','control_group']);
+   const summary=fields(node,['brief_summary','summary','scientific_title','public_title'])||title;
+   const sponsor=fields(node,['primary_sponsor','sponsor','sponsor_name','source_name','source_support']);
+   const countries=fields(node,['country2','countries','country','recruitment_country']);
+   const sourceUrl=fields(node,['url','web_address','trial_url','public_url']);
    const fullText=String(node.textContent||'').replace(/\\s+/g,' ').trim();
-   const url=sourceUrl||(/^RBR-/i.test(id)?'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id)+'/':'https://ensaiosclinicos.gov.br/');
+   const url=sourceUrl||'https://ensaiosclinicos.gov.br/rg/'+encodeURIComponent(id)+'/';
    const rec=mapOther({
-    regId:id,title,statusLabel:get(node,['recruitment_status','overall_status','status']),
-    studyType:get(node,['study_type','study_design','design']),
-    phase:get(node,['phase','study_phase']),
+    regId:id,title,statusLabel:fields(node,['recruitment_status','overall_status','status']),
+    studyType:fields(node,['study_type','study_design','design']),
+    phase:fields(node,['phase','study_phase']),
     summary,condition:conditions,interventions:intervention,
     primaryOutcomes:primary,secondaryOutcomes:secondary,
     outcomes:[primary,secondary].filter(Boolean).join(' | '),
     eligibility:[inclusion,exclusion].filter(Boolean).join(' | '),exclusionText:exclusion,authors:sponsor,locations:countries,
-    startDate:get(node,['date_enrolment','start_date','study_start_date']),
-    lastUpdateDt:get(node,['date_registration','last_update_submitted','last_update']),
+    startDate:fields(node,['date_enrolment','start_date','study_start_date']),
+    lastUpdateDt:fields(node,['date_registration','last_update_submitted','last_update']),
     url
    },'ReBEC • Brazil');
    rec.sourceMode='live-api';
    rec.conditions=conditions;rec.interventions=intervention;rec.summary=summary;
-   rec.eligibility=[inclusion,exclusion].filter(Boolean).join(' | ');rec.exclusionText=exclusion;rec.studyDesign=get(node,['study_design','design']);
+   rec.eligibility=[inclusion,exclusion].filter(Boolean).join(' | ');rec.exclusionText=exclusion;rec.studyDesign=fields(node,['study_design','design']);
    rec.population=inclusion||conditions;rec.intervention=intervention;
    rec.comparator=comparator;rec.outcomes=[primary,secondary].filter(Boolean).join(' | ');
    rec.matchedTerms=fullText;rec.matchedFields=fullText;
    rec.registryName='ReBEC';rec.externalId=id;rec.sourceUrl=url;rec.url=url;
    return rec;
-  }).filter(x=>x.externalId&&x.title);
-  if(!rows.length)throw Error('The complete ReBEC XML was received, but no trial records with recognised IDs and titles could be parsed. XML structure needs review.');
+  }).filter(x=>/^RBR-[A-Z0-9-]+$/i.test(x.externalId)&&x.title);
+  if(!rows.length)throw Error('The complete ReBEC XML was received, but no RBR registration records with titles were parsed. XML structure needs review.');
   rebecAllRecordsLoadedAt=Date.now();
   return dedupe(rows);
  })().catch(error=>{rebecAllRecordsPromise=null;throw error});
