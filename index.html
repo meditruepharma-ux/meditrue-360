@@ -101,6 +101,7 @@ body{height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow
 <details class="filter-drawer"><summary><span>Refine results</span><small>Specialty · record type · recruitment · location · study design</small></summary><div class="filters">
   <select id="specialty" aria-label="Specialty"><option value="">All specialties</option><option>Gynecology</option><option>IVF &amp; ART</option><option>Infertility</option><option>Fetal Medicine</option><option>Reproductive Endocrinology</option><option>Andrology</option><option>Urology</option></select>
   <select id="registry" aria-label="Evidence type"><option value="">All record types</option><option value="Trial registries">Registered clinical trials</option><option value="Published trial reports">Published trial reports</option><option value="Systematic reviews">Systematic reviews · meta-analyses</option></select>
+  <select id="sourceRegistry" aria-label="Trial registry source"><option value="">All registries</option></select>
   <select id="evidenceLevel" aria-label="Evidence level"><option value="">All evidence levels</option><option>Systematic Reviews &amp; Meta-Analyses</option><option>Completed RCTs with Results</option><option>Recruiting Trials</option><option>Observational / Cohort</option><option>Preprints</option></select>
   <select id="status" aria-label="Recruitment status"><option value="">All recruitment statuses</option><option>RECRUITING</option><option>NOT_YET_RECRUITING</option><option>ACTIVE_NOT_RECRUITING</option><option>COMPLETED</option><option>SUSPENDED</option><option>TERMINATED</option><option>WITHDRAWN</option></select>
   <select id="geo" aria-label="Geography"><option value="">All locations</option><option value="India">India</option><option value="Maharashtra">Maharashtra</option><option value="Pune">Pune</option></select>
@@ -206,8 +207,30 @@ const workerInflight=new Map();
 // Cap per-tab Worker bursts; completed sources still publish progressively.
 let workerActiveRequests=0;
 const workerRequestQueue=[];
-function acquireWorkerSlot(){if(workerActiveRequests<4){workerActiveRequests++;return Promise.resolve()}return new Promise(resolve=>workerRequestQueue.push(resolve))}
-function releaseWorkerSlot(){const next=workerRequestQueue.shift();if(next)next();else workerActiveRequests=Math.max(0,workerActiveRequests-1)}
+function acquireWorkerSlot(signal){
+ if(signal?.aborted)return Promise.reject(new DOMException('Search superseded by a newer query.','AbortError'));
+ if(workerActiveRequests<4){workerActiveRequests++;return Promise.resolve()}
+ return new Promise((resolve,reject)=>{
+  const entry={resolve,reject,signal,onAbort:null};
+  entry.onAbort=()=>{
+   const index=workerRequestQueue.indexOf(entry);
+   if(index>=0)workerRequestQueue.splice(index,1);
+   signal.removeEventListener('abort',entry.onAbort);
+   reject(new DOMException('Search superseded by a newer query.','AbortError'));
+  };
+  if(signal)signal.addEventListener('abort',entry.onAbort,{once:true});
+  workerRequestQueue.push(entry);
+ });
+}
+function releaseWorkerSlot(){
+ while(workerRequestQueue.length){
+  const next=workerRequestQueue.shift();
+  if(next.signal)next.signal.removeEventListener('abort',next.onAbort);
+  if(next.signal?.aborted){next.reject(new DOMException('Search superseded by a newer query.','AbortError'));continue}
+  next.resolve();return;
+ }
+ workerActiveRequests=Math.max(0,workerActiveRequests-1);
+}
 function workerCacheTtl(payload){
  const action=String(payload?.action||'');
  if(action==='ctgov_search'||action==='isrctn_search')return 120000;
@@ -668,7 +691,7 @@ function classifyEvidenceLevel(x){
  return x.evidenceLevel||'Registered Trial';
 }
 function filterItems(items){
- const specialty=$('specialty')?.value||'',registry=$('registry')?.value||'',level=$('evidenceLevel')?.value||'',quickView=state.quickView||'all';
+ const specialty=$('specialty')?.value||'',registry=$('registry')?.value||'',sourceRegistry=$('sourceRegistry')?.value||'',level=$('evidenceLevel')?.value||'',quickView=state.quickView||'all';
  const status=$('status').value,geo=$('geo').value,kind=$('kind').value,design=$('design').value,phase=$('phase').value,res=$('resultsFilter').value;
  return items.filter(x=>{
   if(quickView==='registered'&&!['live-api','bulk-sync'].includes(x.sourceMode))return false;
@@ -677,6 +700,7 @@ function filterItems(items){
   if(quickView==='results'&&!x.results)return false;
   if(quickView==='recruiting'&&x.status!=='RECRUITING')return false;
   if(specialty&&classifySpecialty(x)!==specialty)return false;
+  if(sourceRegistry&&String(x.registryName||x.registry||'')!==sourceRegistry)return false;
   if(registry==='Trial registries'&&!['live-api','bulk-sync'].includes(x.sourceMode))return false;
   if(registry==='Published trial reports'&&!isPaper(x))return false;
   if(registry==='Systematic reviews'&&classifyEvidenceLevel(x)!=='Systematic Reviews & Meta-Analyses')return false;
@@ -703,6 +727,8 @@ function whatsAppShareUrl(x){
 let renderQueued=false;
 function scheduleRender(){if(renderQueued)return;renderQueued=true;setTimeout(()=>{renderQueued=false;render()},180)}
 function render(){
+ const sourceSelect=$('sourceRegistry');
+ if(sourceSelect){const selected=sourceSelect.value;const names=[...new Set(state.items.filter(x=>x.registryName||x.registry).map(x=>String(x.registryName||x.registry)).filter(Boolean))].sort((a,b)=>a.localeCompare(b));sourceSelect.innerHTML='<option value="">All registries</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(names.includes(selected))sourceSelect.value=selected;}
  const list=filterItems(state.items);
  list.sort((a,b)=>{if($('sort').value==='relevance'){const score=relevanceScore(b,state.query)-relevanceScore(a,state.query);if(score)return score;}const date=String(b.lastUpdate||b.updated||'').localeCompare(String(a.lastUpdate||a.updated||''));if(date)return date;return String(b.title||'').localeCompare(String(a.title||''));});
  const cappedList=list.slice(0,500);renderAnalytics();
@@ -1264,11 +1290,11 @@ async function workerPayload(payload,timeoutMs=55000){
   if(hit)workerResultCache.delete(cacheKey);
   if(workerInflight.has(inflightKey))return workerInflight.get(inflightKey);
  }
+ const searchSignal=searchSequence===undefined?null:activeSearchAbortController?.signal;
  const request=(async()=>{
-  await acquireWorkerSlot();
+  await acquireWorkerSlot(searchSignal);
   if(searchSequence!==undefined&&searchSequence!==activeSearchSequence){releaseWorkerSlot();throw Error('Search superseded by a newer query.');}
   const controller=new AbortController();
-  const searchSignal=searchSequence===undefined?null:activeSearchAbortController?.signal;
   const abortSearch=()=>controller.abort();
   if(searchSignal){
    if(searchSignal.aborted){releaseWorkerSlot();throw Error('Search superseded by a newer query.');}
@@ -1742,7 +1768,7 @@ if(specialtyShortcuts){
   };
  });
 }
-['specialty','registry','evidenceLevel','status','geo','kind','design','phase','resultsFilter','sort'].forEach(id=>$(id).addEventListener('change',()=>{state.visibleCount=50;render()}));
+['specialty','registry','sourceRegistry','evidenceLevel','status','geo','kind','design','phase','resultsFilter','sort'].forEach(id=>$(id).addEventListener('change',()=>{state.visibleCount=50;render()}));
  $('evidenceQuickFilters')?.addEventListener('click',e=>{
   const b=e.target.closest('button[data-evidence-view]');if(!b)return;
   state.quickView=b.dataset.evidenceView||'all';state.visibleCount=50;
