@@ -28,8 +28,9 @@ core_checks = [
 optional_checks = [
     ("ISRCTN", {"action": "isrctn_search", "query": "pregnancy", "limit": 2},
      lambda d: isinstance(d.get("raw"), str) and "<" in d["raw"]),
-    ("ReBEC authorised XML feed", {"action": "rebec_search", "query": "pregnancy"},
-     lambda d: (isinstance(d.get("raw"), str) and "<" in d["raw"] and "RBR" in d["raw"]) or (d.get("sourceMode") == "bulk-sync" and isinstance(d.get("records"), list) and len(d["records"]) > 0 and all(isinstance(r, dict) and r.get("registryId") and r.get("title") for r in d["records"][:5]))),
+    ("ReBEC authorised complete XML feed", {"action": "rebec_search", "query": "__ALL__"},
+     lambda d: d.get("registry") == "ReBEC" and d.get("completeDataset") is True
+     and isinstance(d.get("raw"), str) and "<" in d["raw"] and "RBR" in d["raw"]),
     ("Semantic Scholar", {"action": "semantic_scholar_search", "query": "PCOS infertility", "limit": 3},
      lambda d: isinstance(d.get("data", {}).get("data"), list)),
 ]
@@ -113,8 +114,8 @@ for name, url, validate in optional_public_checks:
 
 for name, payload, validate in optional_checks:
     try:
-        timeout = 150 if name == "ReBEC authorised XML feed" else 25
-        max_bytes = 8_000_001 if name == "ReBEC authorised XML feed" else 2_000_001
+        timeout = 180 if name == "ReBEC authorised complete XML feed" else 25
+        max_bytes = 50_000_001 if name == "ReBEC authorised complete XML feed" else 2_000_001
         ok, detail = post_check(name, payload, validate, timeout, max_bytes)
         if ok:
             print(f"PASS | {name} relay | {detail}")
