@@ -206,8 +206,30 @@ const workerInflight=new Map();
 // Cap per-tab Worker bursts; completed sources still publish progressively.
 let workerActiveRequests=0;
 const workerRequestQueue=[];
-function acquireWorkerSlot(){if(workerActiveRequests<4){workerActiveRequests++;return Promise.resolve()}return new Promise(resolve=>workerRequestQueue.push(resolve))}
-function releaseWorkerSlot(){const next=workerRequestQueue.shift();if(next)next();else workerActiveRequests=Math.max(0,workerActiveRequests-1)}
+function acquireWorkerSlot(signal){
+ if(signal?.aborted)return Promise.reject(new DOMException('Search superseded by a newer query.','AbortError'));
+ if(workerActiveRequests<4){workerActiveRequests++;return Promise.resolve()}
+ return new Promise((resolve,reject)=>{
+  const entry={resolve,reject,signal,onAbort:null};
+  entry.onAbort=()=>{
+   const index=workerRequestQueue.indexOf(entry);
+   if(index>=0)workerRequestQueue.splice(index,1);
+   signal.removeEventListener('abort',entry.onAbort);
+   reject(new DOMException('Search superseded by a newer query.','AbortError'));
+  };
+  if(signal)signal.addEventListener('abort',entry.onAbort,{once:true});
+  workerRequestQueue.push(entry);
+ });
+}
+function releaseWorkerSlot(){
+ while(workerRequestQueue.length){
+  const next=workerRequestQueue.shift();
+  if(next.signal)next.signal.removeEventListener('abort',next.onAbort);
+  if(next.signal?.aborted){next.reject(new DOMException('Search superseded by a newer query.','AbortError'));continue}
+  next.resolve();return;
+ }
+ workerActiveRequests=Math.max(0,workerActiveRequests-1);
+}
 function workerCacheTtl(payload){
  const action=String(payload?.action||'');
  if(action==='ctgov_search'||action==='isrctn_search')return 120000;
@@ -1264,11 +1286,11 @@ async function workerPayload(payload,timeoutMs=55000){
   if(hit)workerResultCache.delete(cacheKey);
   if(workerInflight.has(inflightKey))return workerInflight.get(inflightKey);
  }
+ const searchSignal=searchSequence===undefined?null:activeSearchAbortController?.signal;
  const request=(async()=>{
-  await acquireWorkerSlot();
+  await acquireWorkerSlot(searchSignal);
   if(searchSequence!==undefined&&searchSequence!==activeSearchSequence){releaseWorkerSlot();throw Error('Search superseded by a newer query.');}
   const controller=new AbortController();
-  const searchSignal=searchSequence===undefined?null:activeSearchAbortController?.signal;
   const abortSearch=()=>controller.abort();
   if(searchSignal){
    if(searchSignal.aborted){releaseWorkerSlot();throw Error('Search superseded by a newer query.');}
